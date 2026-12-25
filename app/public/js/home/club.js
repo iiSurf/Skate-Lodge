@@ -12,6 +12,7 @@ import { placeOf, clock as clubClock, kindWord, dayBrief, placeInTime, daysTo, w
 import { parseISODate } from "../util.js";
 import { newestIn } from "../messages/newest.js";
 import { levelFrom } from "../game/xp.js";
+import { rings } from "../frame/ring.js";
 import { placed } from "./firstday.js";
 
 const $ = (id) => document.getElementById(id);
@@ -126,11 +127,12 @@ function noClub() {
 function drawLevel(p) {
   const box = $("hm-level");
   if (!Number.isFinite(p?.total)) return;
-  const l = levelFrom(p.total), bar = el("span", "lk-meter"), i = el("i");
-  i.style.setProperty("--p", `${Math.round((100 * l.into) / l.need)}%`);
-  bar.dataset.c = "gold";
-  bar.append(i);
-  box.replaceChildren(el("b", null, `Level ${l.level}`), icon("trophy"), bar, el("small", null, `${l.need - l.into} XP to go`));
+  const l = levelFrom(p.total), ring = el("span", "hm-lv"), n = el("b", null, String(l.level)), said = el("span", "hm-lw");
+  ring.setAttribute("aria-hidden", "true");
+  n.dataset.long = String(n.textContent.length);
+  ring.append(rings(66, [{ r: 28.5, w: 7.5, c: "b", v: l.into / l.need }]).svg, n);
+  said.append(el("b", null, `Level ${l.level}`), el("small", null, `${l.need - l.into} XP to go`));
+  box.replaceChildren(ring, said);
   box.hidden = false;
 }
 
@@ -154,7 +156,7 @@ const life = (id, ms) => askOnce(`life${id}`, () => gameCall("club_life", { p_cl
    down from the account, so your week is asked for again. */
 export async function start(told, { fresh = false } = {}) {
   const me = user();
-  if (!me) return void placed("club");
+  if (!me) return placed("club"), void placed("level");
   const show = (c, l, chats, last) => {
     club = c && { id: c.id, coming: l?.ok ? l.coming : [] };
     if (day) drawComing();
@@ -168,7 +170,7 @@ export async function start(told, { fresh = false } = {}) {
     if (!p || p.error || p.signedIn === false || user() !== me) return;
     drawLevel(p);
     told({ week: p.week, goal: p.goal });
-  }).catch(() => {});
+  }).catch(() => {}).finally(() => placed("level"));
   const chats = await askOnce("chats", () => gameCall("my_chats")).catch(() => null);
   if (!chats || chats.error || user() !== me) return void placed("club");
   const c = chats.clubs?.[0] || null;

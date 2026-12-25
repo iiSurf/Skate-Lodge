@@ -12,6 +12,8 @@ import { CARDS } from "./cards.js";
 
 const LIGHTS = {
   day: [["#ffffff", "#c3d2ea", 1.35], ["#fff6ec", 2.1, [2.6, 4, 3.4]], ["#bcd4ff", 1.5, [-3.5, 2.5, -2.5]]],
+  /* The pond's own light (design/new-look/pond3d.js), so a skater belongs on it. */
+  pond: [["#9fb0ff", "#3a43b0", 0.92], ["#ffeedd", 1.05, [5, 7, 10]], ["#6fa8ff", 1.5, [-9, 7, -7]], ["#a26bff", 1.4, [10, 5, -8]]],
   night: [["#9fb0ff", "#2a2360", 0.9], ["#fff3e4", 2.2, [2.4, 3.6, 3.4]], ["#58d5ff", 4, [-3, 2.6, -3]], ["#a26bff", 4, [3.4, 1.2, -2.6]]],
 };
 /* Both arms up, over the finish line (design/new-look-mix-hours.jpg). */
@@ -44,7 +46,7 @@ export async function drawer() {
     const sk = model ? softSkater(model, outfit) : skater(outfit), q = { root: { y: 0 }, ...(o.cheer ? poseOf(CHEER) : o.card ? poseOn(CARDS[o.card], o.t).q : poseOf(o.pose || "stand")) };
     (model ? poseSoft : poseHard)(sk, q);
     const turned = new THREE.Group();
-    turned.rotation.y = o.ry || 0;
+    turned.rotation.y = (o.ry || 0) + (o.box ? q.root?.ry || 0 : 0); // a frame of a moving skill turns as the skill does
     turned.position.x = o.along || 0;
     sk.root.rotation.y = 0;
     if (o.tip) sk.root.rotation.x = -o.tip; // lying back, or down on the floor
@@ -70,7 +72,8 @@ export async function drawer() {
       t.width = t.height = BIG;
       const g = t.getContext("2d", { willReadFrequently: true });
       g.drawImage(r.domElement, 0, 0);
-      const [x, y, w, h] = edges(g.getImageData(0, 0, BIG, BIG).data, BIG), k = Math.min(1, (o.max || 500) / Math.max(w, h)), u = document.createElement("canvas");
+      const [x, y, w, h] = o.box || edges(g.getImageData(0, 0, BIG, BIG).data, BIG), // a box of its own: frames that stay in line with each other
+        k = Math.min(1, (o.max || 500) / Math.max(w, h)), u = document.createElement("canvas");
       u.width = Math.max(1, Math.round(w * k));
       u.height = Math.max(1, Math.round(h * k));
       const c = u.getContext("2d");

@@ -7,6 +7,7 @@ import { CARDS } from "./cards.js";
 import { localWorn, knowsWorn, myOutfit } from "./outfit.js";
 import { moveScene } from "./moves.js";
 import { keptFace, keepFace } from "../frame/face.js";
+import { STAND } from "./heads.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
 const DRAWN = 2; // one more whenever a picture is drawn differently, so the kept ones are drawn again
@@ -58,6 +59,12 @@ export const sceneOf = (id) => {
   if (SCENES[id]) return SCENES[id];
   /* "head-wave": your headshot in a pose from the profile pictures (heads.js), on a clear background: the tour's guide. */
   if (/^head-[a-z]+$/.test(id)) return { head: id.slice(5) };
+  /* "pond-wave", "rink-hips": the whole skater on the pond or the night rink, in one of the stands (heads.js). */
+  const at = /^(pond|rink)-([a-z]+)$/.exec(id);
+  if (at && Object.hasOwn(STAND, at[2])) return { ...STAND[at[2]], light: at[1] === "pond" ? "pond" : "night", max: 900 };
+  /* "jump-36": the waltz jump 36 hundredths of the way through, from the side: the frames of the tour's takeoff. */
+  const cut = /^jump-(\d\d)$/.exec(id);
+  if (cut) return { card: "pre-free-skate.waltz-jump", t: Number(cut[1]) / 100, ry: H * 0.9, box: [120, 20, 860, 940], max: 520 };
   const m = moveScene(id);
   if (m) return m;
   const s = stillOf(id);
@@ -67,7 +74,10 @@ export const sceneOf = (id) => {
 /* A short name for what the skater wears, so a picture is only ever used for the clothes it was drawn in. */
 export function wornName(outfit) {
   let h = 5381;
-  for (const c of JSON.stringify(Object.entries(outfit || {}).sort())) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  /* How they stand picks a picture and changes none, so it isn't part of the name. */
+  const { stand, ...look } = outfit?.look || {};
+  const worn = { ...outfit, look: Object.keys(look).length ? look : undefined };
+  for (const c of JSON.stringify(Object.entries(worn).filter(([, v]) => v !== undefined).sort())) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
   return h.toString(36);
 }
 const keyOf = (id, outfit) => `/skater-pictures/${wornName(outfit)}/${encodeURIComponent(id)}-${DRAWN}`;

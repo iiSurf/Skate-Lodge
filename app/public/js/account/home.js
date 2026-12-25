@@ -8,6 +8,8 @@ import { yourPictures } from "../skill/pictures.js";
 import { PICTURES, CHARMS, artNode } from "../profile/art.js";
 import { icon } from "../frame/icons.js";
 import { ICONS, iconOf, onComputer } from "./icon.js";
+import { LESSONS, readLearned } from "../tour/plan.js";
+import { rings } from "../frame/ring.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -39,6 +41,15 @@ function paint() {
   const scene = { in: "night-land", up: "night-stroke" }[top];
   if (scene) yourPictures([{ img: $("ac-you"), id: scene }]).catch(() => {});
 }
+
+/* Learn the app: how many of the ten small things you've tried (/learn). */
+export function showLearned() {
+  const n = readLearned().length, all = LESSONS.length;
+  $("v-learn").textContent = n === all ? "All ten tried" : n ? `${n} of ${all} tried` : "Ten small things to try";
+  $("learn-ring").replaceChildren(...(n ? [rings(40, [{ r: 15.5, w: 6, c: "blue", v: n / all }]).svg] : []));
+}
+showLearned();
+addEventListener("pageshow", showLearned);
 
 /* ---------- the parts a line opens ---------- */
 

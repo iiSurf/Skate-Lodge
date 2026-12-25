@@ -29,6 +29,7 @@
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
   <link rel="modulepreload" href="/js/frame/side.js">
+  <link rel="modulepreload" href="/js/frame/sheet.js">
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
@@ -68,10 +69,10 @@
   <link rel="modulepreload" href="/js/home/tiles.js">
   <link rel="modulepreload" href="/js/crowd.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/frame/ring.js">
   <link rel="modulepreload" href="/js/team/model.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
-  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skates/edges.js">
   <link rel="modulepreload" href="/js/practice/stars.js">
@@ -79,12 +80,14 @@
   <link rel="modulepreload" href="/js/practice/punchcard.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/skill/moves.js">
+  <link rel="modulepreload" href="/js/skill/heads.js">
   <link rel="modulepreload" href="/js/reports.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/practice/punch.js">
   <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/season/model.js">
+  <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/formmsg.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
@@ -95,14 +98,22 @@
   <script type="module" src="/js/home.js"></script>
 </head>
 <body>
-  <!-- The night rink (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): your next ice, big, and your own skater,
-       drawn by js/home/hero.js. -->
+  <!-- Two tops, and a little switch between them (design/home-pond.jpg, the owner's yes 2026-12-24): your pond, or the night
+       rink. js/home/room.js says which before the page is drawn; js/home/hero.js draws your next ice and your skater. -->
   <header class="top hm-top">
     <div class="hm-rink" aria-hidden="true">
       <i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-floor"></i>
       <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
-      <span class="hm-you" id="hm-you"><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"></span>
     </div>
+    <a class="hm-pond pn" href="/pond" aria-label="Your pond">
+      <span class="pn-in">
+        <i class="pn-snow"></i>
+        <span class="pd-ice" id="hm-stickers" aria-hidden="true"></span>
+        <span class="pn-sk pn-pal" id="hm-pal" aria-hidden="true"><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"></span>
+        <span class="pn-sk" id="hm-you" aria-hidden="true"><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"></span>
+      </span>
+      <span class="hm-tag" id="hm-tag">Your pond</span>
+    </a>
     <div class="top-in">
       <div class="top-words"><h1 id="hm-hello">&nbsp;</h1></div>
       <div class="top-acts"></div>
@@ -111,9 +122,18 @@
       <div class="hm-next" id="hm-next" aria-live="polite"></div>
       <div class="hm-ice" id="hm-ice"></div>
     </div>
+    <button type="button" class="hm-flip" id="hm-flip" aria-label="Show the night rink">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 6.500 10.500h3L5 17h14l-4.500-6.500h3z"/><path d="M12 17v4"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2.500M9 5.500h6l1.500 4h-9z"/><path d="M8 9.500 4 20M16 9.500 20 20M8 20h8"/></svg>
+    </button>
   </header>
 
   <main id="main" class="home">
+    <!-- Your level and your blades, right under the top (the owner, 2026-12-24). -->
+    <div class="hm-two">
+      <a class="hm-half hm-card" id="hm-level" href="/trophies" hidden></a>
+      <section class="hm-half" id="hm-blade" aria-label="Blade time"></section>
+    </div>
     <section class="hm-rings lk-card" aria-labelledby="hm-rings-h">
       <div class="lk-h"><h2 id="hm-rings-h">Your rings</h2><a href="/trophies">Trophies</a></div>
       <div class="hm-rings-in" id="hm-rings-in"></div>
@@ -153,33 +173,7 @@
         <li><a href="/map"><span class="jelly" data-c="map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><rect x="7" y="9" width="10" height="6" rx="3"/><path d="M12 9v6"/></svg></span>Rink map</a></li>
       </ul>
     </section>
-    <div class="hm-two">
-      <section class="hm-half" id="hm-blade" aria-label="Blade time"></section>
-      <a class="hm-half hm-card" id="hm-level" href="/trophies" hidden></a>
-    </div>
     <section class="hm-tell card stack" id="hm-tell" hidden></section>
-
-    <!-- Your pond (design/friends-pond-chat.jpg, approved 2026-12-22): your own 3-D skater, drawn over the picture by
-         js/pond/figures.js once the page has settled, and the stickers friends left. -->
-    <a class="village pond" href="/pond" aria-label="Your pond">
-      <svg viewBox="0 0 344 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <g class="v-aurora"><path d="M0 60C60 20 130 86 200 40S300 40 344 20" stroke="#5ff2c9" stroke-width="16" opacity=".4"/><path d="M0 84C80 44 150 100 230 60S320 70 344 46" stroke="#b58cff" stroke-width="12" opacity=".38"/></g>
-        <g class="v-sparkle"><path d="M36 20l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M118 16l1.3 4 4 1.3-4 1.3-1.3 4-1.3-4-4-1.3 4-1.3z"/><path d="M252 12l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M306 34l1.3 4 4 1.3-4 1.3-1.3 4-1.3-4-4-1.3 4-1.3z"/></g>
-        <g class="v-peak"><path d="M20 150 96 62l24 30 42-54 92 112z"/><path d="M200 150l70-74 74 60v14z"/></g>
-        <path class="v-cap" d="M162 38l-21 27 14-3 9 8 12-9 11 5zM96 62 82 79l12-2 8 6 10-3zM270 76l-15 16 11-2 8 5 11-6z"/>
-        <path class="v-snow2" d="M0 142c70-18 130-4 190-12s110 4 154-2v172H0z"/>
-        <g class="v-pine2"><path d="M2 190l18-52 18 52z"/><path d="M306 190l18-52 18 52z"/></g>
-        <g transform="translate(128 118)"><rect class="v-wall" x="8" y="26" width="74" height="42"/><path class="v-roof" d="M0 30 45-4l45 34z"/><path class="v-snow" d="M8 24 45-4l37 28-14-4-12-8-11 4-13-6-12 10z"/><rect class="v-glow" x="18" y="38" width="15" height="13" rx="2"/><rect class="v-glow" x="57" y="38" width="15" height="13" rx="2"/><path class="v-roof" d="M38 68V48q7-8 14 0v20z"/></g>
-        <path class="v-snow" d="M0 184c80-10 150 4 220-2s90 2 124-2v120H0z"/>
-        <g class="v-pine"><path d="M-14 206l20-58 20 58z"/><path d="M318 206l20-58 20 58z"/></g>
-        <ellipse class="v-rim" cx="172" cy="238" rx="176" ry="52"/><ellipse class="v-ice" cx="172" cy="236" rx="166" ry="45"/>
-        <path class="v-glint" d="M58 232q50-20 104-2t112-6M104 258q60-10 130 0"/>
-        <g class="v-snow v-flakes"><circle cx="30" cy="20" r="1.8"/><circle cx="80" cy="44" r="1.5"/><circle cx="110" cy="14" r="2"/><circle cx="222" cy="30" r="1.6"/><circle cx="290" cy="16" r="1.9"/><circle cx="320" cy="60" r="1.5"/><circle cx="50" cy="96" r="1.4"/><circle cx="246" cy="72" r="1.4"/></g>
-      </svg>
-      <span class="pd-ice" id="hm-stickers" aria-hidden="true"></span>
-      <canvas class="pd-figs" id="hm-skater" aria-hidden="true"></canvas>
-      <span class="village-tag">Your pond</span>
-    </a>
 
     <!-- The journal look's taped target card (design/journal.html); only that look shows it, and only with a jump target. -->
     <section class="hm-goal" id="hm-goal" hidden>

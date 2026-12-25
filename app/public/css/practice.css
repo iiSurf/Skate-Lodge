@@ -27,7 +27,7 @@
 /* The log: a card a skill. */
 .logrow { border: 0; border-radius: 22px; padding: 14px; background: var(--floor); } .logrow h3 { font-size: 1.1rem; }
 .pr-main .card { border-radius: 28px; border: 0; } .pr-main .skillrow { border: 0; border-radius: 22px; padding: 13px 16px; box-shadow: var(--shadow); }
-.lk-bar[data-k="last"] { --c: #1689a8; } .jelly[data-c="skates"] { --c1: #8fa9d6; --c2: #4c67a6; }
+.lk-bar[data-k="last"] { --c: #1689a8; }
 /* The skill beside the list, by day: ink for the ticks. Only a computer shows it. */
 .pr-pane-top { display: flex; align-items: baseline; gap: 14px; } .pr-pane-top h2 { font-size: 1.75rem; letter-spacing: -0.045em; } .pr-pane-top a { color: inherit; text-decoration: none; } .pr-pane-top .note { margin: 0; }
 .pr-pane .sk-show { margin: 0; max-width: none; width: 100%; } .pr-pane .sk-ticks input { --ink: var(--navy); } .pr-pane .sk-ticks .sk-play { background: var(--navy); color: var(--card); }

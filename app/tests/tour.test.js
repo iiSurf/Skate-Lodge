@@ -10,30 +10,68 @@ import { FACES } from "../public/js/skill/lookbook.js";
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const box = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
 
-test("eight stops on real pages, each with a face the skater can make, ending at Explore", () => {
-  assert.equal(T.STOPS.length, 8);
+test("six stops on real pages, each with a face the skater can make, ending at Learn the app", () => {
+  assert.equal(T.STOPS.length, 6);
   const pages = new Set(OPENED.map(([, , path]) => path)), faces = JSON.stringify(FACES);
   for (const s of T.STOPS) {
     assert.ok(pages.has(s.path), s.path);
     assert.ok(faces.includes(`"${s.face}"`), s.face);
     assert.ok(s.title.length <= 20 && s.words.length <= 40, `${s.title}: few words`);
+    assert.ok(s.try ? T.lesson(s.try) : s === T.STOPS.at(-1), `${s.title}: something to try`);
   }
-  assert.ok(existsSync(new URL("../public/explore.html", import.meta.url)) && T.END === "/explore");
-  assert.equal(openedName("/explore"), null, "Explore itself isn't one of the pages to find");
+  assert.ok(existsSync(new URL("../public/learn.html", import.meta.url)) && T.END === "/learn");
+  for (const p of ["/explore", "/learn"]) assert.equal(openedName(p), null, `${p} itself isn't one of the pages to find`);
 });
 
 test("the tour goes on at the next page, follows Back, and ends when the skater goes elsewhere", () => {
   assert.equal(T.stopHere("0", "/home"), 0);
-  assert.equal(T.stopHere("2", "/index.html"), 2);
-  assert.equal(T.stopHere("3", "/practice.html"), 3);
-  assert.equal(T.stopHere("3", "/"), 2, "Back from Practice to Ice");
+  assert.equal(T.stopHere("1", "/index.html"), 1);
+  assert.equal(T.stopHere("2", "/practice.html"), 2);
+  assert.equal(T.stopHere("2", "/"), 1, "Back from Practice to Ice");
+  assert.equal(T.stopHere("5", "/club"), 5, "two stops on one page: the later one");
   assert.equal(T.stopHere("5", "/friends"), null);
-  for (const bad of [null, "", "x", "-1", "8", "1.5"]) assert.equal(T.stopHere(bad, "/home"), null, String(bad));
+  for (const bad of [null, "", "x", "-1", "6", "1.5"]) assert.equal(T.stopHere(bad, "/home"), null, String(bad));
   const tab = box();
   T.keepAt(4, tab);
   assert.equal(T.readAt(tab), "4");
   T.keepAt(null, tab);
   assert.equal(T.readAt(tab), null);
+});
+
+test("ten things to try, each with a preview, and the account keeps the same ten (0076)", () => {
+  const ids = T.LESSONS.map((l) => l.id), tries = read("js/tour/tries.js"), css = read("css/frame.css"), icons = read("js/frame/icons.js");
+  assert.equal(new Set(ids).size, 10);
+  for (const l of T.LESSONS) {
+    assert.match(tries, new RegExp(`\\n  ${l.id}: \\{`), `${l.id}: its preview`);
+    assert.ok(css.includes(`.jelly[data-c="${l.color}"]`), `${l.id}: its color`);
+    assert.match(icons, new RegExp(`\\n  ${l.icon}: \\[`), `${l.id}: its icon`);
+  }
+  const sql = readFileSync(new URL("../supabase/migrations/0076_pond_and_home.sql", import.meta.url), "utf8");
+  assert.deepEqual([...sql.match(/learned <@ array\[([^\]]+)\]/)[1].matchAll(/'([a-z]+)'/g)].map((m) => m[1]), ids);
+});
+
+test("what's been tried is kept once, only from the ten, and the next one goes down the list and round", () => {
+  const s = box();
+  assert.deepEqual(T.readLearned(s), []);
+  assert.equal(T.keepLearned("here", s), true);
+  assert.equal(T.keepLearned("here", s), false, "once");
+  assert.equal(T.keepLearned("<b>", s), false);
+  T.keepLearned("landed", s);
+  assert.deepEqual(T.readLearned(s), ["landed", "here"], "in the list's order");
+  s.setItem(T.LEARNED_KEY, "not json");
+  assert.deepEqual(T.readLearned(s), []);
+  assert.equal(T.nextLesson("landed", ["landed"]).id, "star");
+  assert.equal(T.nextLesson("here", ["here"]).id, "landed", "round to the top");
+  assert.equal(T.nextLesson("star", ["star", "takeoff"]).id, "friend", "past the ones done");
+  assert.equal(T.nextLesson("star", T.LESSONS.map((l) => l.id)), null);
+  assert.ok(PHONE_KEYS.includes(T.LEARNED_KEY), "forgotten at sign-out");
+});
+
+test("a preview asks nobody, sends nothing and writes no record", () => {
+  const all = read("js/tour/tries.js") + read("js/tour/preview.js") + read("js/tour/bits.js") + read("js/learn.js");
+  assert.doesNotMatch(all, /innerHTML|insertAdjacentHTML|outerHTML/);
+  assert.doesNotMatch(all, /gameCall|supabase|fetch\(|\.rpc\(|savePlan|saveLog|setItem|setOutfit|set_outfit|checkIn\(/);
+  assert.match(read("js/tour/preview.js"), /Preview, nothing is saved/);
 });
 
 test("it's offered by itself once, and only to a new account", () => {

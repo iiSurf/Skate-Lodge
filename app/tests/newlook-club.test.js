@@ -90,7 +90,8 @@ test("the passport: closed on its table until a tap, and the pond's friend is as
   assert.match(h, /id="shut"[^>]*>Close it</);
   assert.match(j, /\$\("shut"\)\.addEventListener\("click"/);
   assert.match(h, /Rinks left to skate/);
-  /* The night top paints its links white: the two buttons on the ice keep their own colours. */
-  assert.match(css, /header\.pd-top > \.pd-go a\.pd-btn\.pd-btn \{ color: var\(--on-solid\); \} header\.pd-top > \.pd-go a\.pd-btn\.pd-btn--card \{ color: var\(--solid\); \}/);
+  /* A top paints its links white: the pond's buttons are outside it, so they keep their own colours. */
+  const pond = read("pond.html");
+  assert.ok(pond.indexOf('id="go"') > pond.indexOf("</header>"));
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.pd-new \.pd-st1 \{ animation: none/);
 });

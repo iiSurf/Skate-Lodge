@@ -18,6 +18,7 @@ export const ICONS = {
   flag: ["M5 21V4M5 4h11l-2 4 2 4H5"],
   user: [{ c: [12, 8, 4] }, "M4 21a8 8 0 0 1 16 0"],
   shield: ["M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"],
+  cap: ["M2.5 9.5 12 5l9.5 4.5L12 14z", "M6.5 11.8v4.4c3.2 2.4 7.8 2.4 11 0v-4.4M21.5 9.5v5.500"],
   /* A skate: the boot and its blade (2026-12-09). */
   skate: ["M6 3h5l1 6c3.5.8 6.5 2.2 7.5 4.5V16H5.5z", "M4 20h16.5", "M8 16v4M17 16v4"],
   /* A music note, for the music room (2026-12-11). */

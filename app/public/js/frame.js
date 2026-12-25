@@ -1,13 +1,13 @@
 /* The frame on every page (the redesign, approved by the owner 2026-12-03, design/looks.html and design/screens.html):
    the slim top bar gets today's date and the You button, and the page gets the floating bottom bar: three pages, the skate button
-   and "All", which opens a sheet with every page in groups: glass cards with candy icons (the owner's mix,
-   design/all-sheet-mix.html). Built from the fixed list in frame/pages.js as plain text,
+   and "All", which opens a sheet with every page in groups (frame/sheet.js). Built from the fixed list in frame/pages.js as plain text,
    never as HTML; the three pages are kept on this phone only. */
 
-import { page, readFavs, activeTab, grouped, sheetRows, pageForPath, isYouPage, FAVS_KEY } from "./frame/pages.js";
+import { page, readFavs, activeTab, pageForPath, isYouPage, FAVS_KEY } from "./frame/pages.js";
 import { barStep, keyboardUp, takesTyping } from "./frame/bar.js";
 import { icon } from "./frame/icons.js";
 import { sideMenu } from "./frame/side.js";
+import { openAll } from "./frame/sheet.js";
 import { keptFace } from "./frame/face.js";
 import { columnsWhenWide } from "./frame/columns.js";
 import { storedSession, decide, phoneFacts, lineWords, sheetWords, triedWords, recheckDelay, CHANGED, WAITING_KEY, SYNC_KEY, PRACTICE_KEY, SAID_NO_KEY } from "./frame/cloud.js";
@@ -59,56 +59,6 @@ function topbar(onId) {
   }
 }
 
-let sheet = null;
-
-function buildSheet(onId) {
-  const d = el("dialog", "all-sheet");
-  d.setAttribute("aria-labelledby", "all-h");
-  const inner = el("div", "all-in");
-  const head = el("div", "all-head");
-  const h = el("h2", null, "All pages");
-  h.id = "all-h";
-  const close = el("button", "top-btn all-close");
-  close.type = "button";
-  close.setAttribute("aria-label", "Close");
-  close.append(icon("close"));
-  close.addEventListener("click", () => d.close());
-  head.append(h, close);
-  inner.append(el("div", "all-grab"), head);
-  /* Each group is a card; two small groups share a row. */
-  for (const row of sheetRows(grouped())) {
-    const r = el("div", row.length === 2 ? "all-row all-row--pair" : "all-row");
-    for (const g of row) {
-      const sec = el("section", "all-group");
-      sec.dataset.group = g.id;
-      const gh = el("h3", null, g.name);
-      const ul = el("ul", "all-list");
-      for (const p of g.pages) {
-        const li = el("li");
-        const a = el("a", "all-tile");
-        a.href = p.path;
-        a.dataset.page = p.id;
-        if (p.id === onId) a.setAttribute("aria-current", "page");
-        const ic = el("span", "all-ic");
-        ic.append(icon(p.icon));
-        a.append(ic, el("span", "all-name", p.name));
-        li.append(a);
-        ul.append(li);
-      }
-      sec.append(gh, ul);
-      r.append(sec);
-    }
-    inner.append(r);
-  }
-  d.append(inner);
-  /* A tap outside the sheet closes it. */
-  d.addEventListener("click", (e) => {
-    if (e.target === d) d.close();
-  });
-  document.body.append(d);
-  return d;
-}
-
 /* The bottom bar: two pages, the skate button, one more page, then All. onId is the page you're on, lit in the "All"
    sheet. */
 function tabbar(favs, onId) {
@@ -156,11 +106,6 @@ function tabbar(favs, onId) {
   shrinkOnScroll(nav);
   hideForKeyboard(nav);
 }
-function openAll() {
-  if (!sheet) sheet = buildSheet(pageForPath(location.pathname + location.hash));
-  sheet.showModal();
-}
-
 /* The skate button: start on the ice, warm up, or look back; while you're on the ice, end it (frame/go.js, fetched on the
    first tap). A gold ring says the clock is running. */
 const CLOCK_KEY = "skatelodge.clock.v1"; // the same name as in skates/clock.js

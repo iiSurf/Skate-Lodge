@@ -31,7 +31,7 @@
     var log = read("practice") || {}, skates = read("skates") || {}, first = read("firstday") || {};
     var plan = list(log.plan && log.plan.items).length, pairs = list(skates.pairs);
     var done = [list(read("myice")).length > 0, pairs.length > 0, plan > 0 || list(log.sessions).length > 0].filter(Boolean).length;
-    if (signedIn) room.push("in", "bell", "club", "friends");
+    if (signedIn) room.push("in", "bell", "level", "club", "friends");
     else if (first.seen === true || done) room.push("join");
     if (first.seen === true && first.notNow !== true && done < 3) room.push("left");
     if (plan || !(first.seen === true && first.notNow !== true && done < 3)) room.push("plan");
@@ -43,4 +43,10 @@
     /* no storage: signed out, with nothing kept */
   }
   document.documentElement.setAttribute("data-room", room.join(" "));
+  /* Which top this skater picked: your pond, or the night rink (home/hero.js, the little switch). */
+  try {
+    if (localStorage.getItem("skatelodge.hometop.v1") === "rink") document.documentElement.setAttribute("data-top", "rink");
+  } catch (e) {
+    /* your pond */
+  }
 })();

@@ -167,7 +167,7 @@ function build(nav, onId) {
   if (!same) kept.picture = null;
   shownFor = user;
   showMe(mine, user, kept);
-  if (user) whenLoaded(() => (kept?.fresh && same ? null : ask(mine, user, kept)));
+  if (user) whenLoaded(() => (kept?.fresh && same && !kept.part ? null : ask(mine, user, kept)));
   return mine;
 }
 
@@ -194,17 +194,26 @@ function showMe({ me, count }, user, facts) {
   count.replaceChildren(n > 99 ? "99+" : String(n), el("span", "sr", " new"));
 }
 
+/* Your name, level and new messages, kept for this tab. The All sheet on a phone asks too (sheet.js): what it keeps is
+   marked part, since your picture isn't drawn there. */
+export async function whoAmI(user, kept, part = true) {
+  const { gameCall, myName, myProgress } = await import("../account/auto.js");
+  const [name, chats, progress] = await Promise.all([askOnce("name", myName), askOnce("chats", () => gameCall("my_chats")).catch(() => null), askOnce("progress", myProgress).catch(() => null)]);
+  if (!name?.username || readyAs() !== user) return null;
+  const { levelFrom } = await import("../game/xp.js"), level = Number.isFinite(progress?.total) ? levelFrom(progress.total).level : kept?.level ?? null;
+  const facts = { name: name.username, level, unread: chats && !chats.error ? newMessages(chats) : kept?.unread || 0, picture: kept?.picture || null, worn: kept?.worn, friends: keptSide(user)?.friends, part: part && !kept?.picture };
+  keepSide(user, facts);
+  return facts;
+}
+
 /* Asked once the page is done with its own work. Signed out, nothing here runs. */
 async function ask(parts, user, kept) {
   try {
-    const { gameCall, myName, myProgress } = await import("../account/auto.js");
-    const [name, chats, progress] = await Promise.all([askOnce("name", myName), askOnce("chats", () => gameCall("my_chats")).catch(() => null), askOnce("progress", myProgress).catch(() => null)]);
-    if (!name?.username || readyAs() !== user) return;
-    const { levelFrom } = await import("../game/xp.js"), level = Number.isFinite(progress?.total) ? levelFrom(progress.total).level : kept?.level ?? null;
-    const facts = { name: name.username, level, unread: chats && !chats.error ? newMessages(chats) : kept?.unread || 0, picture: kept?.picture || null, worn: kept?.worn, friends: keptSide(user)?.friends };
-    keepSide(user, facts);
+    const facts = await whoAmI(user, kept, false);
+    if (!facts) return;
     showMe(parts, user, facts);
     if (facts.picture) return;
+    const { gameCall } = await import("../account/auto.js");
     /* Your skater's head, drawn once for this tab, then kept as a small picture. */
     const [{ myOutfit }, { portraits }, { behindOf }] = await Promise.all([import("../skill/outfit.js"), import("../pond/figures.js"), import("../skill/lookbook.js")]);
     const mine = await myOutfit(gameCall), canvas = document.createElement("canvas");
@@ -229,7 +238,7 @@ async function ask(parts, user, kept) {
 export function sayUnread(chats) {
   const user = readyAs(), kept = keptSide(user);
   if (!built || !kept) return;
-  const facts = { name: kept.name, level: kept.level, picture: kept.picture, worn: kept.worn, friends: kept.friends, unread: newMessages(chats) };
+  const facts = { name: kept.name, level: kept.level, picture: kept.picture, worn: kept.worn, friends: kept.friends, part: kept.part, unread: newMessages(chats) };
   keepSide(user, facts);
   showMe(built, user, facts);
 }

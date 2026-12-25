@@ -638,15 +638,14 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 - [x] A tap on "Level 2" in the notifications opens the level road at that level, with what it unlocked. Built on `owner-notes`; not live yet.
 - [x] No XP for pages the tour opens: "XP should not be earned by visiting the pages through a tutorial but instead the users own page discovery". Built on `owner-notes`; not live yet.
 - [x] "Go through the whole app and fix awkward wording and remove hyphens", starting with the tour's "Chat, dates, and sign-ups". Built on `owner-notes`; not live yet, and script `0075` has to be run in both projects. Names of real things keep theirs: Pre-Free Skate, Sno-King, and the names coaches gave their YouTube videos.
-- [ ] Home: your level and your blades' ice time sit higher up, and the skater on top faces the viewer, so hair, makeup and clothes show. Drawn in `design/home-pond.jpg`; waits for the owner's yes.
-- [ ] "Your pond" in the new look, and on Home: either where it is or as the picture at the top. Drawn in `design/home-pond.jpg` (A: the pond is the top; B: a card) and `design/pond-new.jpg`; waits for the owner's yes.
-- [ ] The All menu: every icon and its word fits on a small iPhone without scrolling, and its candy look is on every icon in the app. Drawn in `design/all-menu.jpg`; waits for the owner's yes.
-- [ ] The tour asks whether you want to try a page, in a preview where nothing is saved: "users learn better by doing. Some are okay with just showing the page", and it "can't be too long". What was skipped can be opened later from Profile. Drawn in `design/tour-try.jpg`; waits for the owner's yes.
-
-**Suggested by the agent, in those drawings (no answer yet):**
-- A "Pose" button on your pond: pick how your skater stands there and on Home.
-- Five more pages in the All menu: Messages, Your pond, Shops, Programs and Journal.
-- The ten things to try, about 20 seconds each, listed under "Learn the app" on Profile.
+- [x] Home: your level and your blades' ice time sit right under the top, and the skater on top faces the viewer, so hair, makeup and clothes show. Built on `owner-notes` as in `design/home-pond.jpg`; not live yet.
+- [x] Home has both tops, and each skater picks one: "I believe both home A and home B (without the extra pond below on home B)", with "a little switch toggle" on the ice. A is your pond, B is the night rink, and the pond card under B is left out. The choice is kept in the account. Built on `owner-notes`; not live yet.
+- [x] The pond's lights are warm white patio lights, not Christmas colors, since "in two days Christmas will be over". Built on `owner-notes`; not live yet.
+- [x] "Your pond" in the new look (`design/pond-new.jpg`), and every friend's pond with it. Built on `owner-notes`; not live yet.
+- [x] The All menu: every page and its word fits on a small iPhone without scrolling, and its candy look is on every icon in the app (`design/all-menu.jpg`). Built on `owner-notes`; not live yet.
+- [ ] The All menu's background: liquid glass, or the white one? The owner asked which reads better. The agent suggested frosted glass (`design/all-glass.jpg`) and built it that way, so the owner can see it working; waits for the owner's yes.
+- [x] The tour asks whether you want to try a page, in a preview where nothing is saved: "users learn better by doing. Some are okay with just showing the page", and it "can't be too long". What was skipped can be opened later from Profile (`design/tour-try.jpg`). Built on `owner-notes`; not live yet.
+- [x] With those drawings the owner also took: a "Pose" button on your pond (how your skater stands there and on Home), five more pages in the All menu (Messages, Pond, Shops, Programs, Journal), and ten things to try under "Learn the app" on Profile.
 
 ### From the sweep, 2026-12-13 (the owner)
 

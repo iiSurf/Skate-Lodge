@@ -17,7 +17,7 @@ const { wornName } = await import("../public/js/skill/pictures.js");
 const DIR = new URL("../public/models/looks/", import.meta.url), read = (n) => gunzipSync(readFileSync(new URL(`${n}.bin`, DIR)));
 
 test("the page's choices are the database's", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/0072_looks.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/0076_pond_and_home.sql", import.meta.url), "utf8");
   const theirs = Object.fromEntries([...sql.matchAll(/when '([a-z]+)' then array\[([^\]]+)\]/g)].map((m) => [m[1], [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1])]));
   assert.deepEqual(theirs, LOOK);
   assert.equal(HAIRS.length, 18);

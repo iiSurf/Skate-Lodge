@@ -7409,3 +7409,27 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,508 JavaScript tests: 1,498 pass, none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. All database tests pass with the new script in, except `sweep_18_anon_invite`, which is known. 27 pages photographed at the size of a small iPhone with made-up skaters.
 
 **Not checked:** the script in the testing and real projects; a real iPhone; VoiceOver. On the smallest rows a friend request still breaks a long username onto two lines.
+
+## 2026-12-24: Both tops for Home, your pond, the All menu and a tour you can try (branch `owner-notes`)
+
+**Decided by the owner**, looking at the four drawings: "both home A and home B (without the extra pond below on home B)", with a small switch on the ice, and patio lights in "a soft warm white" in place of the Christmas colors. The owner asked whether the All menu should be liquid glass or white. The agent suggested frosted glass and built that; it waits for a yes.
+
+**What could a stranger do with this?** Nothing new. A pose, the top Home shows and what you tried are choices from fixed lists that the database checks, so none of them can hold typed words. A pose is seen by the people who already see your clothes. Nobody else can read which top you picked or what you tried. The previews in the tour ask the account nothing and send nothing.
+
+**Built, Home** (`js/home/hero.js`, `js/home/room.js`, `css/rink.css`): two tops, your pond and the night rink, and a switch in the corner of the ice. Your skater faces you on both. Level and blade time are right under it.
+
+**Built, your pond** (`pond.html`, `js/pond.js`): the new picture with warm white lights, Dress up, and Pose with eight ways to stand. Friends' ponds, the pond on Friends and the signed out welcome page use the same picture.
+
+**Built, the All menu** (`js/frame/sheet.js`): twenty pages in three groups, all on one screen down to 320 by 568. Every page has one candy icon and one color, the same one everywhere.
+
+**Built, the tour** (`js/tour/`): six stops instead of eight. Five offer "Try it" beside "Next". A preview is one small thing to do on a make-believe page: land a fifth waltz jump, star an ice time, find the takeoff, take a bake sale spot, run a session. It says "Preview, nothing is saved" and gives no XP.
+
+**Built, Learn the app** (`learn.html`): all ten previews in one list, from Profile and the top of the All menu, with the ones you've tried ticked. That list is the only thing a preview leaves behind, and it follows you to a new phone.
+
+**Database:** `0076_pond_and_home.sql` (not yet run in either project) adds the poses, which top Home shows and the ten things to try. `ready.sql` has row 97 for it, and `supabase/tests/pond_and_home.sql` tries to break it.
+
+**Found by looking at the pages, fixed before anyone saw them:** Friends on a phone had lost its night rink, so its title was white on white. The pond slid sideways on the smallest phone. "Level 2" was cut off there too. On a narrow computer window the pond's label covered "Sessions". A friend request broke a short username in two. The old village drawing's styles are gone, since no page uses them.
+
+**Checked:** all 1,512 JavaScript tests: none fail, 1 is marked to do, and 9 were skipped because they need the testing project's settings. The database tests in the chain pass, with the new one. The All menu's words were measured in the pictures in all fifteen looks: the faintest was 4.4 to 1 and has been made darker. All ten previews were finished by a script, with and without Reduce Motion, and it listed what changed on the device: which were tried, and the kept picture of your skater. Home, the pond, the menu, Learn and two previews were also looked at in Safari's engine.
+
+**Not checked:** `0075` and `0076` in the testing and real projects; a real iPhone; VoiceOver; the tour with the browser's Back button; the switch on Home by touch.

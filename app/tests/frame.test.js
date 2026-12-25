@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { barStep, BAR_START, SHRINK_AFTER, GROW_AFTER } from "../public/js/frame/bar.js";
-import { PAGES, GROUPS, DEFAULT_FAVS, FAV_COUNT, readFavs, pageForPath, activeTab, grouped, page, sheetRows } from "../public/js/frame/pages.js";
+import { PAGES, GROUPS, DEFAULT_FAVS, FAV_COUNT, readFavs, pageForPath, activeTab, grouped, page, sheetGroups, sheetPage, ROOMS } from "../public/js/frame/pages.js";
 
 const PUBLIC = new URL("../public/", import.meta.url);
 
@@ -97,19 +97,41 @@ test("the frame builds the page with text, never HTML", () => {
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
 });
 
-const G = (id, n) => ({ id, pages: Array.from({ length: n }, (_, i) => ({ id: `${id}${i}` })) });
-const ids = (rows) => rows.map((r) => r.map((g) => g.id).join("+"));
-
-test("the sheet's groups and their order, as the owner approved (2026-12-13, design/layout-before-after.html)", () => {
-  const names = grouped().map((g) => [g.name, g.pages.map((p) => p.name)]);
-  assert.deepEqual(names, [
-    ["At the rink", ["Ice", "Rink map", "Passport"]],
-    ["Training", ["Practice", "Sessions", "Warm up", "Jump Lab", "Music room", "Coach", "My skates"]],
+test("the side menu's groups and their order (2026-12-13; My skates moved to the rink, 2026-12-24)", () => {
+  assert.deepEqual(grouped().map((g) => [g.name, g.pages.map((p) => p.name)]), [
+    ["At the rink", ["Ice", "Rink map", "Passport", "My skates"]],
+    ["Training", ["Practice", "Sessions", "Warm up", "Jump Lab", "Music room", "Coach"]],
     ["The lodge", ["Home", "Friends", "Club", "Trophies", "Explore"]],
     ["Your account", ["Profile", "Privacy"]],
   ]);
-  /* At the rink is three pages now, so it no longer pairs with You: every group gets its own row. */
-  assert.deepEqual(ids(sheetRows(grouped())), ["rink", "training", "lodge", "you"]);
+});
+
+test("the All sheet: twenty pages in three groups, four across with no gap, as drawn (design/all-menu.jpg)", () => {
+  const groups = sheetGroups();
+  assert.deepEqual(groups.map((g) => [g.name, g.pages.map((p) => p.name)]), [
+    ["At the rink", ["Ice", "Rink map", "Passport", "My skates"]],
+    ["Training", ["Practice", "Sessions", "Warm up", "Jump Lab", "Coach", "Music", "Programs", "Journal"]],
+    ["The lodge", ["Home", "Messages", "Friends", "Club", "Trophies", "Pond", "Shops", "Explore"]],
+  ]);
+  const all = groups.flatMap((g) => g.pages);
+  assert.equal(new Set(all.map((p) => p.path)).size, 20, "no page twice");
+  for (const g of groups) assert.equal(g.pages.length % 4, 0, `${g.name}: whole rows`);
+  for (const p of all) assert.ok(existsSync(new URL(p.path === "/" ? "index.html" : `${p.path.slice(1)}.html`, PUBLIC)), p.path);
+  /* The rest of the side menu is in the card at the top of the sheet. */
+  const sheet = readFileSync(new URL("js/frame/sheet.js", PUBLIC), "utf8");
+  for (const p of PAGES) if (!all.some((x) => x.id === p.id)) assert.match(sheet, new RegExp(`"${p.path}"`), p.id);
+  assert.match(sheet, /"\/learn"/);
+  assert.doesNotMatch(sheet, /innerHTML|outerHTML|insertAdjacentHTML/);
+});
+
+test("the sheet marks the page you're on, the five rooms by their own name", () => {
+  for (const r of ROOMS) assert.equal(sheetPage(r.path), r.id);
+  assert.equal(sheetPage("/pond#u=mossy_axel"), "pond");
+  assert.equal(sheetPage("/journal.html"), "journal");
+  assert.equal(sheetPage("/"), "ice");
+  assert.equal(sheetPage("/skill"), "practice");
+  assert.equal(sheetPage("/nowhere"), null);
+  assert.equal(activeTab("/journal", DEFAULT_FAVS), "practice", "the bar still lights Practice for the journal");
 });
 
 test("Sessions and Warm-up are menu pages of their own, with icons from the set and a colour each", () => {
@@ -139,34 +161,26 @@ test("a list of four kept from before the new look gives the default three, and 
   assert.deepEqual(DEFAULT_FAVS, ["home", "ice", "practice"], "the bar's default");
 });
 
-test("the rows follow how many pages each group has", () => {
-  assert.deepEqual(ids(sheetRows([G("a", 2), G("b", 1), G("c", 4)])), ["a+b", "c"], "two small groups next to each other");
-  assert.deepEqual(ids(sheetRows([G("a", 3), G("b", 2), G("c", 5), G("d", 1)])), ["a", "b+d", "c"], "a small group waits for the next small one");
-  assert.deepEqual(ids(sheetRows([G("a", 2), G("b", 2), G("c", 2)])), ["a+b", "c"], "an odd one out gets the whole row");
-  assert.deepEqual(ids(sheetRows([G("a", 1)])), ["a"]);
-  assert.deepEqual(ids(sheetRows([G("a", 3), G("b", 4)])), ["a", "b"], "no small groups, no pairs");
-  assert.deepEqual(ids(sheetRows([G("a", 0), G("b", 2), G("c", 0), G("d", 2)])), ["b+d"], "an empty group is left out");
-  assert.deepEqual(sheetRows([]), []);
-});
-
-test("every group appears once in the sheet's rows, whatever the sizes", () => {
-  for (const sizes of [[1, 2, 3, 4], [5, 1, 1, 1, 6, 2], [2, 2, 2, 2], [3, 3]]) {
-    const groups = sizes.map((n, i) => G(`g${i}`, n));
-    const seen = sheetRows(groups).flat().map((g) => g.id);
-    assert.deepEqual([...seen].sort(), groups.map((g) => g.id).sort(), sizes.join(","));
-    for (const row of sheetRows(groups)) if (row.length === 2) assert.ok(row.every((g) => g.pages.length <= 2), "only small groups pair");
-  }
-});
-
 test("every page has its candy colours and every group its glass tint", () => {
   const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
   for (const p of PAGES) assert.match(css, new RegExp(`:is\\(\\.all-tile, \\.tab\\)\\[data-page="${p.id}"\\] \\{ --c1: #[0-9a-f]{6}; --c2: #[0-9a-f]{6}; --c-sh: rgba\\([^)]*\\); --c-ink: #[0-9a-f]{6}; \\}`), p.id);
-  for (const [id] of GROUPS) assert.match(css, new RegExp(`\\.all-group\\[data-group="${id}"\\] \\{ --g-a:`), id);
+  for (const { id } of sheetGroups()) assert.match(css, new RegExp(`\\.all-group\\[data-group="${id}"\\] \\{ --g-a:`), id);
+});
+
+test("one page, one candy icon: the All sheet's color is the color everywhere (the owner, 2026-12-24)", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
+  const colors = (re) => { const m = css.match(re); return m && m[1].match(/#[0-9a-f]{6}/g).slice(0, 2); };
+  for (const { pages } of sheetGroups()) for (const p of pages) {
+    const jelly = colors(new RegExp(`\\.jelly\\[data-c="${p.id}"\\] \\{([^}]*)\\}`));
+    assert.ok(jelly, `${p.id}: has an icon color`);
+    const tile = colors(new RegExp(`\\[data-page="${p.id}"\\] \\{([^}]*)\\}`));
+    assert.deepEqual(jelly, tile, p.id);
+  }
 });
 
 test("the glass sheet turns solid when the phone can't blur, or the skater asks for less see-through", () => {
   const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
-  assert.match(css, /-webkit-backdrop-filter: blur\(26px\)/, "Safari's own name for the blur");
+  assert.match(css, /-webkit-backdrop-filter: blur\(22px\)/, "Safari's own name for the blur");
   assert.match(css, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{ \.all-in \{ background: var\(--card\); \} \}/);
   assert.match(css, /prefers-reduced-transparency: reduce\) \{ \.all-in \{ background: var\(--card\);/);
 });

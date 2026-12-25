@@ -242,11 +242,7 @@ function you() {
 }
 $("tell").addEventListener("changed", () => refresh());
 
-/* The village's pond behind them in a wide window (home/scene.js). */
-const spread = () => isWide() && !$("fr-vil").firstChild && import("./home/scene.js").then((m) => $("fr-vil").firstChild || $("fr-vil").append(m.scene(1214, 430))).catch(() => {});
-spread();
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => {
-  spread();
   if (data && !data.error) drawFriends();
 });
 

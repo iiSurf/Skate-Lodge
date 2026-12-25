@@ -1,5 +1,5 @@
-/* The top of Home (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): your next ice as one big time over a night
-   rink with your own skater; while the clock runs, how long you've been on; and with nothing picked, "Find your ice". A tap
+/* The top of Home (design/new-look-mix-home.jpg, the owner's yes 2026-12-23, and design/home-pond.jpg, 2026-12-24): your next
+   ice as one big time over your pond or a night rink, whichever you picked, with your own skater; while the clock runs, how long you've been on; and with nothing picked, "Find your ice". A tap
    on the time opens what you can do about it: say you're going, get directions, see it in Ice, and how many usually come.
    The words are read from this phone's picks and the public week; nothing new is sent. DOM calls only, never HTML. */
 
@@ -13,7 +13,8 @@ import { icon } from "../frame/icons.js";
 import { gameCall, syncSoon } from "../account/auto.js";
 import { stamp } from "../account/stamps.js";
 import { signedIn } from "./firstday.js";
-import { picturesFor } from "../skill/pictures.js";
+import { picturesFor, picturesIn } from "../skill/pictures.js";
+import { standOf, standFor } from "../skill/lookbook.js";
 export { drawFace } from "../skill/pictures.js";
 
 const $ = (id) => document.getElementById(id);
@@ -146,18 +147,62 @@ function openNext(d, opener) {
   s.d.showModal();
 }
 
-/* ---------- your skater on the night rink ---------- */
+/* ---------- your skater, on your pond or on the night rink ---------- */
 
-/* Gliding in a spiral towards your ice; landing, with nothing picked yet or while the clock runs (the buttons need the
-   room); arms up on a day you've saved a session. */
-export const sceneFor = ({ hero, skated }) => (hero === "ice" ? "night-land" : skated ? "night-cheer" : hero === "find" ? "night-land" : "night-spiral");
+/* Facing you, so their hair and makeup show (the owner, 2026-12-24): in the stand picked on the pond; with none picked,
+   waving on the pond and hands on hips on the rink, and arms up on a day you've saved a session. */
+export const TOP_KEY = "skatelodge.hometop.v1";
+export const topNow = () => (document.documentElement.dataset.top === "rink" ? "rink" : "pond");
+export const standNow = (outfit, where, skated) => (skated && !outfit?.look?.stand ? "cheer" : standOf(outfit, where));
 let shown = "";
 export async function showSkater(outfit, skated) {
-  const box = $("hm-you"), id = sceneFor({ hero: document.body.dataset.hero, skated }), key = `${id}|${JSON.stringify(outfit)}`;
-  if (!box || shown === key || document.body.dataset.hero === "wait") return;
+  const box = $("hm-you"), top = topNow(), stand = standNow(outfit, top, skated), id = `${top}-${stand}`, key = `${id}|${JSON.stringify(outfit)}`;
+  if (!box || shown === key) return;
   shown = key;
-  box.dataset.pic = id;
-  const pair = box.querySelectorAll("img");
+  await stood(box, stand, (pair) => picturesFor(pair.map((img) => ({ img, id })), outfit));
+}
+/* A friend who is online, beside you on the pond: a wide window has the room. null takes them off. */
+let beside = "";
+export async function showPal(outfit, name = "") {
+  const box = $("hm-pal"), stand = standFor(name, outfit), key = outfit ? `${stand}|${JSON.stringify(outfit)}` : "";
+  if (!box || beside === key) return;
+  beside = key;
+  await stood(box, stand, (pair) => outfit && picturesIn("beside", pair.map((img) => ({ img, id: `pond-${stand}`, outfit }))));
+}
+function stood(box, stand, draw) {
+  const pair = [...box.querySelectorAll("img")];
   for (const i of pair) i.classList.remove("is-in");
-  await picturesFor([...pair].map((img) => ({ img, id })), outfit);
+  box.dataset.stand = stand;
+  return draw(pair);
+}
+
+/* The little switch on the ice (design/home-pond.jpg): the other top, kept with the account's settings. */
+export function flips(then) {
+  const b = $("hm-flip"), say = () => b.setAttribute("aria-label", topNow() === "rink" ? "Show your pond" : "Show the night rink");
+  say();
+  b.addEventListener("click", () => {
+    const to = topNow() === "rink" ? "pond" : "rink";
+    keepTop(to);
+    putTop(to);
+    say();
+    then();
+  });
+  return () => (putTop(readTop()), say(), then());
+}
+const putTop = (to) => (to === "rink" ? (document.documentElement.dataset.top = "rink") : delete document.documentElement.dataset.top);
+const readTop = () => {
+  try {
+    return localStorage.getItem(TOP_KEY) === "rink" ? "rink" : "pond";
+  } catch {
+    return "pond";
+  }
+};
+function keepTop(to) {
+  try {
+    localStorage.setItem(TOP_KEY, to);
+    stamp("settings");
+    syncSoon();
+  } catch {
+    /* for this visit only */
+  }
 }

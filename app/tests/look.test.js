@@ -12,12 +12,11 @@ test("Aurora is the default, Frost is gone, and the list has all fifteen themes"
   assert.deepEqual([...list].sort(), ["aurora", "bold", "cabin", "candy", "evergreen", "iceberry", "journal", "neon", "nightice", "pixel", "purplegold", "rinklines", "seattle", "snowglobe", "sunrise"]);
 });
 
-test("every theme has its colours, its village, a picker tile and a browser-bar colour", () => {
-  const frame = read("css/frame.css"), home = read("css/home.css"), you = read("account.html");
+test("every theme has its colours, a picker tile and a browser-bar colour", () => {
+  const frame = read("css/frame.css"), you = read("account.html");
   const look = read("js/look.js"), picker = read("js/account/look.js");
   for (const t of list) {
     assert.match(frame, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*(color-scheme: dark;\\s*)?--navy:`), `${t}: colours`);
-    assert.match(home, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*--v-sky1:`), `${t}: village`);
     assert.ok(you.includes(`name="look" value="${t}"`), `${t}: a tile on You`);
     const tile = read("css/you.css").match(new RegExp(`input\\[value="${t}"\\]\\), \\[data-look="${t}"\\]\\) \\.look-sw \\{([^}]*)\\}`))?.[1];
     assert.ok(tile, `${t}: a tiny app`);

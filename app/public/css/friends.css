@@ -1,10 +1,10 @@
 /* The Friends page and a friend's own page (design/new-look-rest-talk.jpg and -desk.jpg, the owner's yes 2026-12-23). The night
-   rink is css/rink.css, a wide window's village is css/home.css. */
+   rink is css/rink.css, a wide window's lake is .pn there. */
 .fr-page { position: relative; }
 .fr-page main { gap: 14px; }
 .fr-page .rk-top { --rk: 386px; }
 .fr-page.is-quiet:not([data-mate]) .rk-top { --rk: 330px; }
-.fr-vil.village { display: none; }
+.fr-vil { display: none; }
 .fr-page :is(.fr-count, .fr-sub, .fr-tag, .fr-back, .fr-more, .fr-you, .fr-mate, .fr-all, .fr-every, .fr-sent, .fr-cups, .lk-nums)[hidden] { display: none; }
 .fr-count { max-width: 560px; margin: 22px auto 0; padding-left: 2px; display: flex; align-items: baseline; gap: 12px; }
 .fr-count .rk-n { font-size: 6.5rem; }
@@ -32,6 +32,8 @@
 .fr-mate, .fr-all { display: grid; gap: 14px; }
 .fr-page .lk-ln .pd-head { --hs: 56px; }
 .fr-page .lk-pill { min-height: 44px; padding-inline: 19px; font-size: 1rem; }
+@media (max-width: 400px) { .fr-page .lk-ln { gap: 11px; padding-inline: 14px; } .fr-page .lk-ln .pd-head { --hs: 46px; } .fr-page .lk-pill { padding-inline: 14px; } .fr-page .lk-words b { overflow-wrap: anywhere; } }
+@media (max-width: 350px) { .fr-page .rk-top > .fr-ice .fr-on[data-at="3"] { --x: 81%; } .fr-acts .btn { font-size: 0.98rem; gap: 6px; } .fr-acts .ic { width: 18px; height: 18px; } }
 .fr-no { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -6px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; } .fr-no .ic { width: 21px; height: 21px; }
 .fr-ask { display: none; gap: 10px; padding: 15px 16px 16px; } .fr-ask.is-open { display: grid; }
 .fr-ask label { font-size: 1.06rem; font-weight: 680; letter-spacing: -0.015em; } .fr-ask p { margin: 0; }
@@ -76,9 +78,8 @@
 @media (min-width: 1000px) {
   .fr-page .rk-top, .fr-page.is-quiet:not([data-mate]) .rk-top { --rk: 388px; padding: 20px max(32px, calc((100% - 1320px) / 2 + 32px)) 0; }
   .fr-page:not([data-mate]) .hm-rink { display: none; }
-  .fr-page:not([data-mate]) .fr-vil.village { display: block; position: absolute; inset: 0; z-index: 0; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; transform: none; }
-  .fr-vil > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .fr-vil::before { content: none; }
-  .fr-vil::after { content: ""; position: absolute; inset: 0 48% 0 0; background: linear-gradient(90deg, var(--night-b), color-mix(in srgb, var(--night-b) 88%, transparent) 46%, transparent); }
+  .fr-page:not([data-mate]) .rk-top > .fr-vil { display: block; position: absolute; inset: 0; z-index: 0; }
+  .fr-vil::after { content: ""; position: absolute; inset: 0 40% 0 0; background: linear-gradient(90deg, rgba(7, 9, 32, 0.9), rgba(7, 9, 32, 0.66) 46%, transparent); }
   .fr-page:not([data-mate]) h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; }
   .fr-count { max-width: none; margin: 14px 0 0; padding: 0; } .fr-count .rk-n { font-size: 9.4rem; } .fr-count span { font-size: 1.6rem; }
   .fr-page .rk-top > .fr-ice { inset: 0 26px 0 36%; }

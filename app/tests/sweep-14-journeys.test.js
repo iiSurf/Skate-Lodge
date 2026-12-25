@@ -300,7 +300,7 @@ test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session
   for (const [to, name] of [["jumplab", "Jump Lab"], ["warmup", "Warm up"], ["music", "Music"], ["coach", "Coach"], ["sessions", "Sessions"], ["journal", "Journal"], ["passport", "Passport"], ["map", "Rink map"]]) {
     assert.match(h, new RegExp(`<li><a href="/${to}"><span class="jelly"[^>]*>(?:(?!</li>).)*</span>${name}</a></li>`), name);
   }
-  assert.match(h, /class="village pond" href="\/pond"[^>]*aria-label="Your pond"/);
+  assert.match(h, /class="hm-pond pn" href="\/pond"[^>]*aria-label="Your pond"/);
   const skates = SRC["js/home/skates.js"];
   assert.match(skates, /\["warm", "Warm up", "\/warmup"\], \["sessions", "Sessions", "\/sessions"\]/);
   assert.match(skates, /btn\("", "btn hm-go", \(\) => startIce\([\s\S]*?"Start"\)/);

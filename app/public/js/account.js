@@ -18,7 +18,7 @@ import { signOutAndClear, clearWords } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone, renewAlerts } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
 import { drawChoices } from "./friends/choices.js";
-import { topOf, titled, toHome, drawYou, forgetYou } from "./account/home.js";
+import { topOf, titled, toHome, drawYou, forgetYou, showLearned } from "./account/home.js";
 import { needWhy, showNeed } from "./account/need.js";
 import { iconOf, iconWords } from "./account/icon.js";
 import { afterSignIn } from "./home/hsguide.js";
@@ -629,7 +629,10 @@ async function signedIn(user, profile) {
   drawAlerts();
   if (pushAllowed(lastSync(), user.id)) {
     /* Everything new on this phone goes up, and anything from another device comes down, without a button. */
-    autoSync().then(() => showLastSync(user.id));
+    autoSync().then(() => {
+      showLastSync(user.id);
+      showLearned(); // tried on another device
+    });
   } else {
     await askMoveIn();
   }

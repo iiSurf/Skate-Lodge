@@ -596,6 +596,12 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.prosrc like '%Off-ice%' or p.prosrc like '%lower-case letters%' or p.prosrc like '%Lock-screen%'
       or p.prosrc like '%''Cancelled: ''%' or p.prosrc like '%Sign-ups aren%' or p.prosrc like '%''Getting regular''%')$q$) = 0
     and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Avatar colour%'$q$) = 0
-    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Ring color: %'$q$) = 8)
+    and pg_temp.n($q$select count(*) from public.level_rewards where name like 'Ring color: %'$q$) = 8),
+  -- The pond's poses, which top Home shows, and what's been tried in Learn the app (0076).
+  (97, 'Your pond, Home and Learn the app: a pose, a top and what you''ve tried can be saved, only from the lists (0076)',
+    pg_temp.n($q$select count(*) where public.look_ok('{"stand":"spiral"}') and public.look_ok('{"hair":"curls","stand":"hips"}') and not public.look_ok('{"stand":"backflip"}')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'my_outfit' and p.prosrc like '%''stands'', true%'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conrelid = 'public.phone_settings'::regclass and c.conname = 'phone_settings_home_top' and pg_get_constraintdef(c.oid) like '%pond%rink%'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conrelid = 'public.phone_settings'::regclass and c.conname = 'phone_settings_learned' and pg_get_constraintdef(c.oid) like '%takeoff%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

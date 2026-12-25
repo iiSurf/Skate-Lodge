@@ -18,7 +18,7 @@ export const OPENED = [
 ];
 const IDS = new Set(OPENED.map(([id]) => id));
 /* Pages the menu lights another for, but which count as themselves; and the ones that aren't for looking around. */
-const OWN = { "/skill": "skill", "/programs": "programs", "/journal": "journal", "/shops": "shops", "/messages": "messages", "/pond": "pond", "/wardrobe": "wardrobe", "/team": "club", "/review": null, "/start": null, "/first-day": null, "/probe": null };
+const OWN = { "/skill": "skill", "/programs": "programs", "/journal": "journal", "/shops": "shops", "/messages": "messages", "/pond": "pond", "/wardrobe": "wardrobe", "/team": "club", "/review": null, "/learn": null, "/start": null, "/first-day": null, "/probe": null };
 
 export function openedName(path) {
   const p = String(path || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "") || "/";

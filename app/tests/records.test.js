@@ -167,7 +167,9 @@ test("only what the account takes is sent: calendar picks of today on, known kin
   assert.deepEqual(R.cleanPickKeys(["kent|2026-12-08|06:00|07:00|freestyle", "kent|2026-12-01|06:00|07:00|freestyle", "kent|2026-12-08|25:00|07:00|freestyle", "<script>", 5], TODAY), ["kent|2026-12-08|06:00|07:00|freestyle"]);
   assert.deepEqual(R.cleanChoiceKeys(["kent|freestyle", "kent|hockey", "kent|freestyle", "Kent|public"]), ["kent|freestyle"]);
   assert.deepEqual(R.cleanDrills([3, 1, 1, 40, -1, 2.5, "2"]), [1, 3]);
-  assert.deepEqual(R.cleanSettings({ look: "hotpink", iceView: "all" }), { look: null, iceView: "all", seasonMonth: null });
+  assert.deepEqual(R.cleanSettings({ look: "hotpink", iceView: "all" }), { look: null, iceView: "all", seasonMonth: null, homeTop: null, learned: [] });
+  assert.deepEqual(R.cleanSettings({ homeTop: "forest", learned: ["here", "my address is", "landed", "here", 5] }), { look: null, iceView: null, seasonMonth: null, homeTop: null, learned: ["landed", "here"] });
+  assert.equal(R.cleanSettings({ homeTop: "pond" }).homeTop, "pond");
   assert.deepEqual(R.cleanSettings({ seasonMonth: "13" }).seasonMonth, null);
   assert.deepEqual(R.cleanSettings({ seasonMonth: "9" }).seasonMonth, 9);
 });

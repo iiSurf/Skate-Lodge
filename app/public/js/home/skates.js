@@ -44,8 +44,8 @@ function showCard() {
   const kind = pair?.kind || "classic", bar = el("span", "lk-meter"), fill = el("i"), of = pair ? Math.round(pair.limitMin / 60) : 0;
   let a;
   if (due) a = btn("", "hm-card hm-card--due", () => openAlert(v));
-  else a = link("", "hm-card", pair ? "/skates" : "/skates#setup");
-  const words = el("span", "hm-card-words"), say = !pair ? "Add your skates" : due ? "Time to sharpen" : `${Math.floor(v.min / 60)} of ${of} hours`, then = !pair ? "Know when to sharpen" : due ? (v.over ? `${S.hm(v.over)} over` : "Due now") : `Sharpen in ${S.hm(v.left)}`;
+  else a = link("", pair ? "hm-card" : "hm-card hm-card--new", pair ? "/skates" : "/skates#setup");
+  const words = el("span", "hm-card-words"), say = !pair ? "Add your skates" : due ? "Time to sharpen" : `${Math.floor(v.min / 60)} of ${of} h`, then = !pair ? "Know when to sharpen" : due ? (v.over ? `${S.hm(v.over)} over` : "Due now") : "Blades";
   fill.style.setProperty("--p", `${pair ? v.pct : 0}%`);
   bar.dataset.c = due ? "due" : "blade";
   bar.append(fill);

@@ -1,16 +1,15 @@
 /* Skaters on a pond, and small portraits of friends (the owner's approved drawing, 2026-12-22, design/friends-pond-chat.jpg).
-   A clear drawing surface over the pond's picture. Skaters glide slowly round their own part of the ice; with Reduce
-   Motion they hold a glide. It rests while it's off the screen or the app is behind another. */
+   A clear drawing surface over the pond's own picture (design/pond-new.jpg, 2026-12-24): each stands the way they picked, breathing
+   and waving; with Reduce Motion they hold still. It rests while it's off the screen or the app is behind another. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
 import { loadModel, softSkater, poseSoft } from "../skill/soft.js";
 import { looksReady, hasLook } from "../skill/looks.js";
 import { skater, pose, POSES } from "../skill/skater.js";
 import { poseOn, poseOf } from "../skill/poses.js";
-import { headShot } from "../skill/heads.js";
+import { headShot, STAND } from "../skill/heads.js";
 import { CARDS } from "../skill/cards.js";
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-const STROKE = CARDS["basic-3.fwd-stroking"];
 
 function lights(s) {
   s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));
@@ -40,16 +39,41 @@ function shadow() {
   return m;
 }
 
-/* people: [{ outfit, x, z, rx, rz, still, turn, from }]: the middle and size of the oval each glides round, or a pose
-   (still) held while turning a little. cam: how far back the eye is. Gives { dress(i, outfit) }. */
-export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = {}) {
+/* The eyes the pond's two pictures were drawn with (design/new-look/pond3d.js), so a skater stands on their ice: in metres,
+   the way the camera sees it. at: where you stand, and a friend beside you. */
+export const PLATES = {
+  page: { size: [786, 1300], fov: 36, eye: [0, 1.7, 12.6], look: [0, 2.12, 0], alone: [0.1, 5.6], you: [-0.62, 5.2], friend: [0.62, 5.7] },
+  wide: { size: [2428, 800], fov: 18.5, eye: [-3.9, 1.5, 16.5], look: [-3.9, 1.66, 0], alone: [-1.35, 5.2], you: [-1.35, 5.2], friend: [0.35, 4.2] },
+};
+const LIGHT = [["#ffeedd", 1.05, [5, 7, 10]], ["#6fa8ff", 1.5, [-9, 7, -7]], ["#a26bff", 1.4, [10, 5, -8]]];
+
+/* people: [{ outfit, at: [x, z], stand }]: where each stands, and how (heads.js, STAND). They breathe, turn a little and wave, with a
+   faint reflection in the ice; with Reduce Motion they hold still. The canvas can be any part of the picture (.pn-in, css/rink.css):
+   it shows that part. Gives { dress(i, outfit), stand(i, id) }. */
+export function pondView(canvas, people, plate = PLATES.page) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
-  const s = new THREE.Scene();
-  lights(s);
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
-  camera.position.set(0, eye, far);
-  camera.lookAt(0, look, 0);
+  r.autoClear = false;
+  const s = new THREE.Scene(), all = new THREE.Group();
+  s.add(new THREE.HemisphereLight("#9fb0ff", "#3a43b0", 0.92), all);
+  for (const [colour, n, at] of LIGHT) {
+    const l = new THREE.DirectionalLight(colour, n);
+    l.position.set(...at);
+    s.add(l);
+  }
+  const camera = new THREE.PerspectiveCamera(plate.fov, plate.size[0] / plate.size[1], 0.3, 60);
+  camera.position.set(...plate.eye);
+  camera.lookAt(...plate.look);
+  camera.updateMatrixWorld();
+  /* What fades the reflection: a sheet over it that keeps less and less of it the further down it is. */
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { top: { value: 0 }, low: { value: -1 } }, depthTest: false, depthWrite: false, transparent: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor,
+    vertexShader: "varying float y; void main() { y = position.y; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: "varying float y; uniform float top; uniform float low; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.42 * smoothstep(low, top, y)); }",
+  })), over = new THREE.Scene();
+  veil.frustumCulled = false;
+  over.add(veil);
   const on = people.map((p) => {
     const sh = shadow();
     sh.visible = false;
@@ -58,38 +82,47 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
   });
   let model, seen = true, running = false, last = 0, clock = 0;
 
-  const place = (p) => {
+  const place = (p, i) => {
     if (!p.sk) return;
-    const moving = !reduce.matches, w = clock / 11 + (p.from || 0);
-    let x = p.x || 0, z = p.z || 0, ry, q;
-    if (p.still) {
-      q = p.still;
-      ry = (p.turn || 0) + (moving ? Math.sin(clock / 2.6) * 0.22 : 0);
-    } else {
-      const a = (moving ? w : p.rest ?? 0.75) * Math.PI * 2, rx = p.rx ?? 0.5, rz = p.rz ?? 0.3;
-      x += Math.cos(a) * rx;
-      z += Math.sin(a) * rz;
-      q = moving ? poseOn(STROKE, (clock / 3.4) % 1).q : POSES.glide;
-      ry = Math.atan2(-Math.sin(a) * rx, Math.cos(a) * rz) + (moving ? q.root?.ry || 0 : 0);
+    const st = STAND[p.stand] || STAND.wave, t = reduce.matches ? 0 : clock + i * 1.7, q = { ...(st.card ? poseOn(CARDS[st.card], st.t).q : poseOf(st.pose)) };
+    if (!reduce.matches) {
+      const bend = (k, axis, by) => ((q[k] = [...(q[k] || [0, 0, 0])]), (q[k][axis] = (q[k][axis] || 0) + by));
+      bend("torso", 0, Math.sin(t * 1.5) * 0.012);
+      bend("head", 1, Math.sin(t * 0.55) * 0.09);
+      /* The wave: a few beats, then a rest. */
+      if ((p.stand || "wave") === "wave" && t % 7 < 2.6) bend("rfa", 2, Math.sin((t % 7) * 7.2) * 0.3 * Math.sin(((t % 7) / 2.6) * Math.PI));
+      if (p.stand === "cheer") for (const k of ["lua", "rua"]) bend(k, 2, Math.sin(t * 2.2) * 0.07 * (k === "lua" ? 1 : -1));
     }
     put(model, p.sk, q);
-    p.sk.root.rotation.y = ry;
-    p.sk.root.position.x = x;
-    p.sk.root.position.z = z;
-    p.sh.position.x = x;
-    p.sh.position.z = z;
+    const [x, z] = p.at;
+    p.sk.root.rotation.y = (st.ry || 0) - x * 0.07 + Math.sin(t / 2.4) * 0.1;
+    p.sk.root.position.x = p.sh.position.x = x + (reduce.matches ? 0 : Math.sin(t / 3.1) * 0.035);
+    p.sk.root.position.z = p.sh.position.z = z;
     p.sh.visible = true;
+  };
+  const show = (mirror) => {
+    all.scale.y = mirror ? -1 : 1;
+    for (const p of on) p.sh.visible = !mirror && Boolean(p.sk);
+    r.render(s, camera);
   };
   const draw = () => {
     on.forEach(place);
-    r.render(s, camera);
+    r.clear();
+    if (on.some((p) => p.sk)) {
+      show(true);
+      const at = new THREE.Vector3(0, 0.02, on[0].at[1]).project(camera).y, low = new THREE.Vector3(0, -0.72, on[0].at[1]).project(camera).y;
+      veil.material.uniforms.top.value = at;
+      veil.material.uniforms.low.value = low;
+      r.render(over, camera);
+      r.clearDepth();
+    }
+    show(false);
   };
   const fit = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight, whole = canvas.parentElement;
     if (!w || !h) return;
     r.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    camera.setViewOffset(whole.clientWidth, whole.clientHeight, canvas.offsetLeft, canvas.offsetTop, w, h);
     draw();
   };
   const dress = (i, outfit, tried = false) => {
@@ -99,12 +132,12 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
     if (model === undefined) return;
     if (model && outfit && !tried && !hasLook(outfit)) return void looksReady(outfit).then(() => p.outfit === outfit && dress(i, outfit, true));
     if (p.sk) {
-      s.remove(p.sk.root);
+      all.remove(p.sk.root);
       drop(p.sk);
     }
     /* No outfit: nobody there (yet). */
     p.sk = outfit === undefined ? null : make(model, outfit);
-    if (p.sk) s.add(p.sk.root);
+    if (p.sk) all.add(p.sk.root);
     else p.sh.visible = false;
     draw();
   };
@@ -140,7 +173,11 @@ export function pondView(canvas, people, { far = 5, eye = 1.35, look = 0.72 } = 
     canvas.classList.add("is-in");
     decide();
   });
-  return { dress };
+  const stand = (i, id) => {
+    if (on[i]) on[i].stand = id;
+    if (model !== undefined) draw();
+  };
+  return { dress, stand };
 }
 
 /* Pictures of many skaters, drawn one after another by one surface (a phone allows only a few 3-D surfaces at once): head

@@ -1,93 +1,4 @@
-/* Home (the redesign, approved by the owner 2026-12-03, design/looks.html). The village takes its colours from the
-   theme: each theme's village colours are below. */
-
-:root {
-  --v-sky1: #bfdcfa; --v-sky2: #eef6ff; --v-snow: #ffffff; --v-snow2: #e4eefa; --v-pine: #3f7a8c; --v-pine2: #8db4c7;
-  --v-wall: #f2e7d8; --v-roof: #6c8fb8; --v-glow: #ffd479; --v-ice: #d6ecff; --v-ice2: #a6cdf2; --v-skater: #13284a;
-  --v-tag: rgba(255, 255, 255, 0.78);
-}
-:root[data-theme="cabin"] {
-  --v-sky1: #f4c9a0; --v-sky2: #fbe8d4; --v-snow: #fffdf8; --v-snow2: #f3e6d6; --v-pine: #2e5d48; --v-pine2: #6f9a7f;
-  --v-wall: #a8643a; --v-roof: #6b3a26; --v-glow: #ffcf6b; --v-ice: #d9eef5; --v-ice2: #a9d2df; --v-skater: #3a2a20;
-  --v-tag: rgba(255, 250, 243, 0.82);
-}
-/* The six themes of 2026-12-05 (design/default-themes.html). Aurora, the default, adds northern lights over the village. */
-:root[data-theme="aurora"] {
-  --v-sky1: #123a5c; --v-sky2: #5b4bb0; --v-snow: #eef6fb; --v-snow2: #d9e4f2; --v-pine: #2f6f86; --v-pine2: #6b8fb5;
-  --v-wall: #f3e6cf; --v-roof: #2c2f5c; --v-glow: #ffd66b; --v-ice: #bdf0e6; --v-ice2: #6fd3c2; --v-skater: #1d2342;
-  --v-tag: rgba(255, 255, 255, 0.88);
-}
-:root[data-theme="sunrise"] {
-  --v-sky1: #fbb48a; --v-sky2: #f7d6a8; --v-snow: #fff7f0; --v-snow2: #f6e2d6; --v-pine: #7a3d5e; --v-pine2: #c98a9a;
-  --v-wall: #fff1df; --v-roof: #5a2a52; --v-glow: #ffcf5a; --v-ice: #ffd9c6; --v-ice2: #f3a98a; --v-skater: #3b1f3f;
-  --v-tag: rgba(255, 250, 246, 0.88);
-}
-:root[data-theme="snowglobe"] {
-  --v-sky1: #a9a6ef; --v-sky2: #f2c9e4; --v-snow: #fbfaff; --v-snow2: #e7e4f7; --v-pine: #6c66c4; --v-pine2: #b0abe6;
-  --v-wall: #fff6ea; --v-roof: #3c3a85; --v-glow: #ffd66b; --v-ice: #d6e4ff; --v-ice2: #a7bdf4; --v-skater: #22204a;
-  --v-tag: rgba(255, 255, 255, 0.88);
-}
-:root[data-theme="evergreen"] {
-  --v-sky1: #bfe2d3; --v-sky2: #eef7ef; --v-snow: #f8fbf8; --v-snow2: #dfeadf; --v-pine: #2f6b52; --v-pine2: #7fae95;
-  --v-wall: #f4e5cf; --v-roof: #173a2c; --v-glow: #ffc457; --v-ice: #c4ece2; --v-ice2: #86cdbb; --v-skater: #173a2c;
-  --v-tag: rgba(255, 255, 255, 0.88);
-}
-:root[data-theme="bold"] {
-  --v-sky1: #6f9bff; --v-sky2: #c9dbff; --v-snow: #ffffff; --v-snow2: #e3ebff; --v-pine: #2456e6; --v-pine2: #8fb0ff;
-  --v-wall: #fff3d6; --v-roof: #111c33; --v-glow: #ffd84d; --v-ice: #bff2e2; --v-ice2: #6fd8b8; --v-skater: #111c33;
-  --v-tag: rgba(255, 255, 255, 0.9);
-}
-:root[data-theme="iceberry"] {
-  --v-sky1: #0c2f47; --v-sky2: #2a7d93; --v-snow: #eaf4f8; --v-snow2: #cfe2ea; --v-pine: #0f3b57; --v-pine2: #4f8aa0;
-  --v-wall: #f6e8d4; --v-roof: #c42f62; --v-glow: #ffd66b; --v-ice: #a9e0ec; --v-ice2: #5fbcd2; --v-skater: #15303f;
-  --v-tag: rgba(255, 255, 255, 0.88);
-}
-/* Three more (2026-12-06): Purple & Gold with gold sparkles, Seattle with a mountain behind, Night ice under a night sky. */
-:root[data-theme="purplegold"] {
-  --v-sky1: #4b2e83; --v-sky2: #c8b6e8; --v-snow: #ffffff; --v-snow2: #e7def5; --v-pine: #2a1850; --v-pine2: #7a62a8;
-  --v-wall: #efe6d2; --v-roof: #4b2e83; --v-glow: #f2cf6b; --v-ice: #ece3fa; --v-ice2: #c5b27f; --v-skater: #2a1850;
-  --v-tag: rgba(255, 255, 255, 0.88);
-}
-:root[data-theme="seattle"] {
-  --v-sky1: #a9d6cf; --v-sky2: #e4f3ef; --v-snow: #f7fbfa; --v-snow2: #d7ebe5; --v-pine: #1d5a45; --v-pine2: #4f8a72;
-  --v-wall: #d8e3dc; --v-roof: #2b4d52; --v-glow: #ffd479; --v-ice: #7fd6c5; --v-ice2: #2a9d9a; --v-skater: #0f3836;
-  --v-tag: rgba(255, 255, 255, 0.88);
-}
-:root[data-theme="nightice"] {
-  --v-sky1: #1b2a63; --v-sky2: #3b3f8f; --v-snow: #dfe7ff; --v-snow2: #9fb0e6; --v-pine: #13204a; --v-pine2: #2c3b79;
-  --v-wall: #3a4486; --v-roof: #1a2353; --v-glow: #ffd66e; --v-ice: #79e5d0; --v-ice2: #b49cff; --v-skater: #0d1530;
-  --v-tag: rgba(24, 35, 74, 0.88);
-}
-:root[data-theme="journal"] {
-  --v-sky1: #cfe2f2; --v-sky2: #f3ead6; --v-snow: #fffdf8; --v-snow2: #ece2cc; --v-pine: #5b8a6b; --v-pine2: #a9c4ae;
-  --v-wall: #f6d9a8; --v-roof: #b93e27; --v-glow: #ffd66b; --v-ice: #d6ecf2; --v-ice2: #9cc6d6; --v-skater: #33291f;
-  --v-tag: rgba(255, 253, 248, 0.92);
-}
-/* The four of 2026-12-12 (design/ten-looks.html). */
-:root[data-theme="pixel"] {
-  --v-sky1: #2b2f6b; --v-sky2: #3a3f8a; --v-snow: #f4f4e8; --v-snow2: #b9bbd8; --v-pine: #3fa56b; --v-pine2: #2a7a4c;
-  --v-wall: #c9583a; --v-roof: #8f3a24; --v-glow: #ffe66b; --v-ice: #6fd6f0; --v-ice2: #3a9fc0; --v-skater: #1c1f3f;
-  --v-tag: rgba(28, 31, 63, 0.92);
-}
-:root[data-theme="rinklines"] {
-  --v-sky1: #cfe2f6; --v-sky2: #f4f9fd; --v-snow: #ffffff; --v-snow2: #e1e9f1; --v-pine: #2f5d8a; --v-pine2: #8fb3d6;
-  --v-wall: #ffffff; --v-roof: #d4372c; --v-glow: #ffd98a; --v-ice: #eaf4fc; --v-ice2: #2f6fd0; --v-skater: #1a2b4a;
-  --v-tag: rgba(255, 255, 255, 0.9);
-}
-:root[data-theme="candy"] {
-  --v-sky1: #ffd1e8; --v-sky2: #fff0b8; --v-snow: #ffffff; --v-snow2: #fbe6f2; --v-pine: #8fd9bf; --v-pine2: #c9f1e4;
-  --v-wall: #e3d6ff; --v-roof: #ff8fc0; --v-glow: #fff0b8; --v-ice: #c9f1e4; --v-ice2: #e3d6ff; --v-skater: #5a3a63;
-  --v-tag: rgba(255, 255, 255, 0.9);
-}
-:root[data-theme="neon"] {
-  --v-sky1: #1a0b33; --v-sky2: #3d0f5c; --v-snow: #3a1a66; --v-snow2: #5a2a8a; --v-pine: #ff4fd8; --v-pine2: #9b2fa0;
-  --v-wall: #2a1450; --v-roof: #4ff0ff; --v-glow: #ffd23f; --v-ice: #4ff0ff; --v-ice2: #ff4fd8; --v-skater: #170a2e;
-  --v-tag: rgba(23, 10, 46, 0.9);
-}
-.v-aurora, .v-sparkle { display: none; }
-.v-aurora { fill: none; stroke-linecap: round; }
-:root:is([data-theme="aurora"], [data-theme="nightice"]) .v-aurora { display: inline; }
-:root[data-theme="purplegold"] .v-sparkle { display: inline; fill: #f2cf6b; }
+/* Home. Its two tops, the night rink and your pond, are in css/rink.css, which other pages share. */
 
 /* ---------- The new look (the owner's yes, 2026-12-23): design/new-look-mix-home.jpg on a phone; css/desktop.css has the
    computer's (design/new-look-mix-computer.jpg) ---------- */
@@ -97,21 +8,35 @@ main.home > [hidden] { display: none; }
 .hm-list, .hm-tiles, .hm-rl { list-style: none; margin: 0; padding: 0; }
 .hm-list li + li .lk-ln::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--line-soft); }
 
-/* The night rink itself is css/rink.css, which the club's hours share. */
+/* The night rink and the pond themselves are css/rink.css, which other pages share. */
 .hm-top { --st: max(env(safe-area-inset-top), 10px); height: calc(var(--st) + 432px); margin: 0; padding: calc(var(--st) + 6px) max(18px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); border-radius: 0; overflow: hidden; background: var(--ice-c); }
-.hm-top > :not(.hm-rink) { position: relative; z-index: 1; }
+.hm-top > :not(.hm-rink, .hm-pond, .hm-flip) { position: relative; z-index: 1; }
 .hm-top > :is(.top-in, .hm-now) { max-width: 520px; margin-inline: auto; }
 .hm-top .top-in { align-items: center; min-height: 44px; }
 .hm-top h1 { font-size: 1.2rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; }
 
-/* Your own skater, gliding in, and a faint reflection in the ice. */
-.hm-you { --tall: min(236px, 60vw); position: absolute; right: max(12px, calc(50% - 262px)); bottom: 31px; height: var(--tall); }
-.hm-you[data-pic="night-land"] { --tall: min(264px, 67vw); right: max(24px, calc(50% - 240px)); } .hm-you[data-pic="night-cheer"] { --tall: min(270px, 69vw); right: max(34px, calc(50% - 230px)); }
-.hm-you img { display: block; height: 100%; width: auto; opacity: 0; }
-.hm-you img.is-in { opacity: 1; animation: hm-glide 0.95s cubic-bezier(0.16, 0.84, 0.3, 1) both; }
-.hm-you .hm-under { position: absolute; left: 0; top: calc(100% - 7px); transform: scaleY(-1); -webkit-mask: linear-gradient(0deg, rgba(0, 0, 0, 0.26), transparent 26%); mask: linear-gradient(0deg, rgba(0, 0, 0, 0.26), transparent 26%); }
-@keyframes hm-glide { from { translate: -84px 0; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hm-you img.is-in { animation: none; } }
+/* The top this skater picked (room.js): the pond, or the night rink. The words sit on the darker side. */
+.hm-top > .hm-pond { position: absolute; z-index: 0; color: inherit; text-decoration: none; }
+.hm-pond::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(84% 46% at 4% 36%, rgba(7, 9, 32, 0.86), rgba(7, 9, 32, 0.62) 52%, transparent), linear-gradient(180deg, rgba(7, 9, 32, 0.7), transparent 52%); }
+.hm-pond::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--ice-c)); }
+.hm-pond .pn-sk { z-index: 2; } .hm-pond:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.hm-now, .hm-top .top-in { pointer-events: none; } .hm-top :is(a, button) { pointer-events: auto; }
+:root:not([data-top="rink"]) .hm-top > .hm-rink { display: none; }
+:root[data-top="rink"] .hm-pond { background: none; } :root[data-top="rink"] .hm-pond::before, :root[data-top="rink"] .hm-pond::after, :root[data-top="rink"] .hm-pond :is(.pn-snow, .pd-ice, .pn-pal) { display: none; }
+:root[data-top="rink"] .pn-in { inset: 0; height: auto; aspect-ratio: auto; translate: none; background: none; }
+:root[data-top="rink"] #hm-you { left: calc(50% + min(21vw, 128px)); bottom: 27px; height: calc(min(138px, 32.5vw) * var(--tall, 1.94)); }
+.hm-tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* The little switch between them, in the corner of the ice. */
+.hm-top > .hm-flip { position: absolute; z-index: 3; left: max(18px, calc(50% - 262px)); bottom: 24px; display: grid; grid-template-columns: 1fr 1fr; width: 92px; height: 48px; padding: 0; border: 0; border-radius: 24px; color: #fff; cursor: pointer; background: linear-gradient(180deg, rgba(11, 16, 64, 0.52), rgba(11, 16, 64, 0.38)); -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 8px 20px rgba(11, 16, 64, 0.28); }
+.hm-flip::before { content: ""; position: absolute; left: 4px; top: 4px; width: 42px; height: 40px; border-radius: 20px; background: #fff; box-shadow: 0 3px 8px rgba(11, 16, 64, 0.3); transition: transform 0.26s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.hm-flip .ic { position: relative; place-self: center; width: 24px; height: 24px; } :root:not([data-top="rink"]) .hm-flip .ic:first-child, :root[data-top="rink"] .hm-flip .ic:last-child { color: #1f45ff; }
+:root[data-top="rink"] .hm-flip::before { transform: translateX(42px); }
+@media (prefers-reduced-motion: reduce) { .hm-flip::before { transition: none; } }
+/* Friends' stickers, lying on the ice round your skater. */
+@media (max-width: 599.98px) {
+  .hm-pond.pn .pd-st { font-size: 1.6rem; } .hm-pond.pn .pd-st1 { left: 41%; bottom: 10%; } .hm-pond.pn .pd-st2 { left: 57%; bottom: 15%; } .hm-pond.pn .pd-st3 { left: 60%; bottom: 6.5%; } .hm-pond.pn .pd-st4 { left: 16%; bottom: 21%; } .hm-pond.pn .pd-st5 { left: 33%; bottom: 19%; } .hm-pond.pn .pd-st6 { left: 47%; bottom: 22%; }
+  .hm-pond.pn .pd-st7 { left: 95%; bottom: 13%; } .hm-pond.pn .pd-st8 { left: 24%; bottom: 26%; } .hm-pond.pn .pd-st9 { left: 8%; bottom: 28%; } .hm-pond.pn .pd-st10 { left: 40%; bottom: 27%; } .hm-pond.pn .pd-st11 { left: 56%; bottom: 27%; } .hm-pond.pn .pd-st12 { left: 95%; bottom: 24%; }
+}
 
 /* The big time, and what it is. */
 .hm-now { padding-top: 8px; }
@@ -169,37 +94,22 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hm-on-say { flex: none; width: 44px; height: 44px; display: grid; place-items: center; color: var(--blue-deep); border-radius: 50%; } .hm-on-say .ic { width: 25px; height: 25px; }
 .hm-club + .hm-on:not([hidden]) { margin-top: -12px; }
 
-/* Blades and your level, side by side. */
-.hm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .hm-two:has(> #hm-level[hidden]) { grid-template-columns: 1fr; }
+/* Your level and your blades, side by side right under the top (design/home-pond.jpg). */
+.hm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: -10px; } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) { grid-template-columns: 1fr; }
 .hm-half { min-width: 0; display: grid; }
-.hm-card { display: grid; grid-template-rows: auto 1fr auto auto; gap: 9px; width: 100%; min-height: 146px; padding: 16px 17px 15px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.hm-card-h, #hm-level > b { font-size: 1.05rem; font-weight: 690; letter-spacing: -0.02em; }
-.hm-card .blade { align-self: center; margin: 0 -4px; } .hm-two:has(> #hm-level[hidden]) .blade { max-width: 220px; justify-self: center; width: 100%; }
-.hm-card-words b, #hm-level small, .hm-card-words small { font-size: 0.93rem; font-weight: 500; color: var(--mute); }
-.hm-card-words b { display: block; } .hm-card-words small { display: none; }
-.hm-card--due .hm-card-words b { color: var(--coral); font-weight: 700; }
-#hm-level[hidden] { display: none; }
-#hm-level > .ic { width: 46px; height: 46px; justify-self: center; align-self: center; color: #c98a00; stroke-width: 1.9; }
+.hm-card { display: grid; align-content: center; gap: 7px; width: 100%; min-height: 104px; padding: 12px 15px 13px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.hm-card-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hm-card .blade { width: 78%; justify-self: center; margin: 0; } .hm-two:has(> #hm-level[hidden]) .blade { max-width: 200px; }
+.hm-card-words { display: flex; justify-content: space-between; gap: 8px; } .hm-card-words :is(b, small) { font-size: 0.93rem; white-space: nowrap; } .hm-card-words b { font-weight: 700; letter-spacing: -0.02em; } .hm-card-words small { color: var(--mute); overflow: hidden; text-overflow: ellipsis; }
+.hm-card--new .hm-card-words { display: block; } .hm-card--new .hm-card-words :is(b, small) { display: block; white-space: normal; line-height: 1.25; }
+.hm-card--due .hm-card-words b { color: var(--coral); }
+#hm-level { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 10px 12px 14px; } #hm-level[hidden] { display: none; }
+.hm-lv { position: relative; display: grid; place-items: center; width: 66px; height: 66px; } .hm-lv .rg { position: absolute; inset: 0; width: 100%; height: 100%; } .hm-lv b { font-size: 1.75rem; font-weight: 760; letter-spacing: -0.06em; color: var(--ring-b); font-variant-numeric: lining-nums; } .hm-lv b[data-long="2"] { font-size: 1.5rem; }
+.hm-lw { min-width: 0; } .hm-lw b { display: block; font-size: 1.3rem; font-weight: 740; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; } .hm-lw small { display: block; margin-top: 3px; font-size: 0.9rem; line-height: 1.25; color: var(--mute); letter-spacing: -0.01em; text-wrap: balance; }
+@media (max-width: 359.98px) { #hm-level { gap: 7px; padding: 12px 6px 12px 8px; } .hm-lv { width: 46px; height: 46px; } .hm-lv b { font-size: 1.35rem; } .hm-lv b[data-long="2"] { font-size: 1.15rem; } .hm-lw b { font-size: 1.02rem; } .hm-lw small { font-size: 0.82rem; } .hm-card-words :is(b, small) { font-size: 0.8rem; } .hm-half { grid-template-columns: minmax(0, 1fr); } .hm-card { padding-inline: 11px; } }
 
 /* Your pond. */
-/* The village, with its tag. */
-.village { position: relative; display: block; aspect-ratio: 344 / 246; border-radius: 28px; overflow: hidden; background: linear-gradient(180deg, var(--v-sky1), var(--v-sky2) 92%, var(--v-snow) 92%); box-shadow: var(--shadow); color: var(--navy); text-decoration: none; }
-.village svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.village-tag { position: absolute; left: 14px; top: 12px; padding: 4px 11px; border-radius: 999px; background: var(--v-tag); font-weight: 800; font-size: 0.82rem; }
-.v-snow { fill: var(--v-snow); } .v-snow2 { fill: var(--v-snow2); } .v-pine { fill: var(--v-pine); } .v-pine2 { fill: var(--v-pine2); }
-.v-wall { fill: var(--v-wall); } .v-roof { fill: var(--v-roof); } .v-glow { fill: var(--v-glow); }
-.v-peak { fill: var(--v-pine2); opacity: 0.8; } .v-cap { fill: #fff; opacity: 0.95; }
-.v-rim { fill: var(--v-snow); stroke: var(--v-snow2); stroke-width: 2; } .v-ice { fill: var(--v-ice); }
-.v-glint { fill: none; stroke: var(--v-ice2); stroke-width: 2; opacity: 0.8; stroke-linecap: round; }
 /* Chimney smoke drifts and the snow twinkles, gently; both stop for Reduce Motion. */
-.v-smoke { animation: v-drift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 0 100%; }
-.v-flakes circle { animation: v-twinkle 3.6s ease-in-out infinite; }
-.v-flakes circle:nth-child(2n) { animation-delay: 1.2s; } .v-flakes circle:nth-child(3n) { animation-delay: 2.4s; }
-@keyframes v-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -3px); } }
-@keyframes v-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-.v-sparkle path { animation: v-twinkle 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.v-sparkle path:nth-child(2n) { animation-delay: 0.9s; } .v-sparkle path:nth-child(3n) { animation-delay: 1.8s; }
-@media (prefers-reduced-motion: reduce) { .v-smoke, .v-flakes circle, .v-sparkle path { animation: none !important; } }
 
 
 /* The note of the day, and where it's all kept: two quiet lines at the end. */
@@ -208,11 +118,8 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hm-phone { display: flex; gap: 8px; align-items: center; justify-content: center; margin: -10px 0 0; font-size: 0.88rem; font-weight: 650; color: var(--mute); }
 .hm-phone .ic { width: 16px; height: 16px; }
 
-/* The journal's Home: the village taped in like a photo, the note of the day on a sticky note in ink, your target on a taped
+/* The journal's Home: the note of the day on a sticky note in ink, your target on a taped
    card (design/journal.html). The tilts are still, so there is nothing to turn off for Reduce Motion. */
-:root[data-theme="journal"] .village { border: 8px solid #fffdf8; border-bottom-width: 12px; border-radius: 6px; transform: rotate(-1deg); overflow: visible; box-shadow: 0 6px 14px rgba(60, 40, 20, 0.18); }
-:root[data-theme="journal"] .village svg { border-radius: 2px; }
-:root[data-theme="journal"] .village::before { content: ""; position: absolute; z-index: 2; top: -16px; left: 50%; width: 84px; height: 24px; margin-left: -42px; background: rgba(240, 160, 160, 0.72); transform: rotate(-4deg); }
 :root[data-theme="journal"] .hm-note { position: relative; background: #fff4a8; border: 0; border-radius: 2px; transform: rotate(0.8deg); box-shadow: 0 8px 14px rgba(80, 60, 10, 0.16); padding-top: 18px; }
 :root[data-theme="journal"] .hm-note::before { content: ""; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #c9452d; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3); }
 :root[data-theme="journal"] .hm-note figcaption { color: #6a5418; }
@@ -228,13 +135,6 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hm-ticks span.on::after { content: "✓"; position: absolute; inset: -6px 0 0 3px; color: #b93e27; font-family: var(--hand); font-size: 1.4rem; line-height: 1; }
 .hm-goal-left { font-family: var(--hand); font-size: 1.2rem; color: #24357a; }
 
-:root[data-theme="pixel"] .village-tag { font-family: var(--pixel); text-transform: uppercase; }
-:root[data-theme="pixel"] .village { border: 4px solid #f4f4e8; box-shadow: 4px 4px 0 #000; }
-/* Hard edges on the village's shapes, like a pixel picture. */
-:root[data-theme="pixel"] .village svg { shape-rendering: crispEdges; }
-/* The village inside the boards: round ends, like a rink seen from above. */
-:root[data-theme="rinklines"] .village { border: 3px solid #c9d8e4; border-radius: 48px; }
-:root[data-theme="neon"] .village { border: 2px solid #ff4fd8; box-shadow: 0 0 18px rgba(255, 79, 216, 0.5); }
 
 /* The Home Screen guide (js/home/hsguide.js, design/screens.html): three numbered steps in a sheet. */
 .hsg-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -253,7 +153,7 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 :root[data-room~="phone"] .hm-phone[hidden] { display: flex !important; }
 :root[data-room~="left"] .hm-start[hidden], :root[data-room~="plan"] .hm-skills[hidden] { display: block !important; min-height: 218px; }
 :root[data-room~="club"] .hm-club[hidden] { display: block !important; min-height: 176px; }
-#hm-blade:empty { min-height: 146px; }
+:root[data-room~="level"] #hm-level[hidden] { display: grid !important; } #hm-blade:empty { min-height: 104px; }
 
 @media (max-width: 999.98px) { .hm-on.is-none { display: none; } }
 

@@ -164,7 +164,9 @@ test("every key the app keeps about a skater is either cleared or kept on purpos
        about the skater. */
     "skatelodge.mapView.v1",
     /* The month a season starts (js/season/model.js): a setting like the look, kept in the account too. */
-    "skatelodge.season.v1"];
+    "skatelodge.season.v1",
+    /* Which top Home shows, the rink or the pond (js/home/hero.js): a setting like the look, kept in the account too. */
+    "skatelodge.hometop.v1"];
   const all = new Set();
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {

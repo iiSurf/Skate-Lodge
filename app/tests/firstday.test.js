@@ -124,7 +124,7 @@ test("Home has Start here and tonight's skills as drawn, You has the setup, and 
   const home = read("home.html");
   assert.match(home, /<section class="hm-start" id="hm-start" aria-label="Start here" hidden><\/section>/);
   assert.match(home, /<section class="hm-skills" id="hm-skills" aria-label="Tonight's skills" hidden><\/section>/);
-  assert.ok(home.indexOf('id="hm-start"') < home.indexOf('id="hm-blade"'), "Start here above the blades");
+  assert.ok(home.indexOf('id="hm-level"') < home.indexOf('id="hm-blade"') && home.indexOf('id="hm-blade"') < home.indexOf('id="hm-start"'), "level and blade time right under the top (the owner, 2026-12-24)");
   assert.ok(home.indexOf('id="hm-next"') < home.indexOf('id="hm-skills"'), "Tonight's skills under your next ice");
   assert.match(home, /Kept on this device only/);
   const hjs = read("js/home/firstday.js");
