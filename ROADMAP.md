@@ -694,6 +694,11 @@ Drawn on 2026-12-24. The owner's answer the same day: "all looks great except th
 - [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`, drawn again the same day as a slow glide while talking to you.
 - [x] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`. Built 2026-12-24 (`js/addhome.js`, pictures in `design/add-to-home-built.jpg`), on the branch `level-road`, not live yet.
 
+The redrawn skater and road: "Okay and two final things," (the owner, 2026-12-24, on seeing both). Taken as a yes to build them as drawn.
+
+- [ ] The first time a skating buddy is unlocked, it comes out of an egg that cracks open, with light in the cracks as the shell opens. The owner is choosing between white eggs with a different color of light for each buddy and colored eggs. Drawn both ways: `design/hatching-eggs.mp4` (kept on the owner's computer) and all 24 in `design/hatching-eggs.jpg`.
+- [ ] New app icons: "the app icons are all from the previous UI design, I believe we should redesign these app icons, but the only one we keep is the UWFS app icon, or if we need to update that to look cleaner in some way, but for it to have that logo." Drawn: `design/app-icons.jpg`.
+
 ### From the sweep, 2026-12-13 (the owner)
 
 The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left questions only the owner could answer.
@@ -793,6 +798,9 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
   - Time trophies count once each a day, on the server, while the app is open and being used, and never while an ice session is running, because the game is for before and after the ice.
   - Counts on more trophies: a finished week, a warm up first, a 90 minute session, a personal best, helping the club.
   - The trophies themselves in 3-D.
+- (the agent, 2026-12-24, in the drawings `design/hatching-eggs.jpg` and `design/app-icons.jpg`)
+  - Colored eggs, each in its buddy's own colors and marks, with golden light in the cracks. Three taps open it, and it plays once for each buddy. With Reduce Motion on: a still picture of the buddy in its open shell.
+  - Nine new icons beside the UWFS one: Skate (the one everybody starts with), Black skate, Lodge, The S, Figure eight, Spiral, Penguin, Fox and Skater. Somebody who had picked an old one gets Skate until they pick again.
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
 - A buddy arrives frozen in an ice cube that thaws with minutes on the ice, so it is not a copy of an egg.
 - An album with empty outlines for the buddies not yet found.

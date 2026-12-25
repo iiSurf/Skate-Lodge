@@ -1,0 +1,12 @@
+/* Two phones, one with each kind of egg (hatchpage.js). */
+* { box-sizing: border-box; margin: 0; }
+body { width: 1600px; height: 900px; overflow: hidden; background: #e6edf8; font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; display: flex; gap: 150px; justify-content: center; align-items: center; }
+.ph { position: relative; width: 388px; height: 800px; border-radius: 54px; overflow: hidden; color: #fff; background: linear-gradient(rgba(8, 11, 48, .5), rgba(8, 11, 48, .1) 46%, rgba(8, 11, 48, .72)), #0a0d32 url("/img/pond/page.webp") 50% 100% / cover; box-shadow: 0 26px 60px rgba(20, 30, 70, .32), 0 0 0 9px #0b0d1d; }
+.ph canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ph h2 { position: absolute; left: 0; right: 0; top: 78px; text-align: center; font-size: 60px; font-weight: 780; letter-spacing: -.06em; line-height: .95; } .ph p { position: absolute; left: 0; right: 0; top: 142px; text-align: center; font-size: 19px; font-weight: 600; opacity: .92; }
+.ph .go { position: absolute; left: 20px; right: 20px; bottom: 74px; height: 62px; border-radius: 99px; background: #1f45ff; display: grid; place-items: center; font-size: 20px; font-weight: 720; letter-spacing: -.02em; } .ph .no { position: absolute; left: 0; right: 0; bottom: 32px; text-align: center; font-size: 17px; font-weight: 640; }
+.ph .tap { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.ph .dot { position: absolute; width: 74px; height: 74px; margin: -37px; border-radius: 50%; left: 50%; top: 53%; border: 3px solid #fff; background: rgba(255, 255, 255, .28); opacity: 0; }
+.side { text-align: center; } .cap { margin-bottom: 20px; font-size: 27px; font-weight: 740; letter-spacing: -.035em; color: #13284a; }
+body.one { width: 390px; height: 700px; background: #0a0d32; } body.one .ph { width: 390px; height: 700px; border-radius: 0; box-shadow: none; } body.one .cap { display: none; }
+body.eggs { width: 1960px; height: auto; display: grid; grid-template-columns: repeat(8, 220px); gap: 16px 16px; padding: 40px; justify-content: center; overflow: visible; } body.eggs h1 { grid-column: 1 / -1; font-size: 34px; letter-spacing: -.045em; color: #13284a; } body.eggs i { display: block; border-radius: 34px; overflow: hidden; background: linear-gradient(#171c5c, #3b46a6 62%, #7f8fe0); height: 262px; } body.eggs canvas, body.eggs img { width: 220px; height: 262px; display: block; }

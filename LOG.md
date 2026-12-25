@@ -7706,3 +7706,17 @@ Nothing in the app changed. These are drawings, made on the real pages.
 **Checked:** in that simulator, from the first screen to the icon on the Home Screen: the UW Figure Skating icon arrived as picked, and the copy opened from it did not ask again. In Chrome made to look like each phone: iOS 27, 26 and 18, Android, and Instagram's browser, plus screens from 320 wide. A new account got the steps, then the tour.
 
 **Not checked:** a real iPhone or Android phone. Safari 26 and 18, an iPad, Samsung's browser and apps' own browsers: their steps are from guides and memory. The install question on Android with a real Chrome: a pretend one was asked and answered both ways, and worked. The skater's new motion on a real phone, for speed and battery.
+
+## 2026-12-24: Drawn: a buddy hatching from its egg, and new app icons (branch `level-road`)
+
+**Asked:** "when unlocking a skating buddy for the first time, can we have a fun animation like the animal coming out of an egg that cracks open? Not sure if all of the eggs should be white with a different color of cracks in the egg lit up as the egg shell is opening or to have different colored eggs." And new app icons, since today's are from the look before this one, keeping only the UWFS logo. Only drawings today. Nothing in the app changed.
+
+**Drawn**
+
+- The hatch (`design/play/hatch.js`), in real 3-D with the buddies already drawn. The egg glides in, three taps crack it, light pours out, the top lifts off, the buddy looks around with a bit of shell on its head, hops onto the ice and glides up to you. Ten seconds. Both ideas side by side in `design/hatching-eggs.mp4`, and all 24 eggs both ways in `design/hatching-eggs.jpg`.
+- Nine new icons (`design/appicons/icons.py` in Blender, put together by `icons.js`), in `design/app-icons.jpg`, large and at the size a phone shows them.
+- The UWFS icon, cleaner (`design/appicons/uwfs.mjs`). Today's borrowed a phone font for the ring of letters. The real letters are square with a foot and a cap on the I, so they were drawn again from the team's own picture and laid over it to compare: they line up. The logo is larger, in the middle, and the purple has a little light in it.
+
+**What could a stranger do with this?** Nothing: these are drawings. When it is built, the hatch may only play for a buddy the server says was earned, and which buddies have hatched is kept in the account.
+
+**Not checked:** the hatch on a real phone, for speed and battery. The still picture for Reduce Motion is not drawn yet. The icons in Android's round shape.
