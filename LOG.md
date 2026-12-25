@@ -7570,3 +7570,28 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,528 JavaScript tests: 1,518 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order (61), with a new one that tries to get around every rule above. `ready.sql` was run on this computer's copy: all 98 rows are true except the nine timers that only the real projects have. With the app's real pages and real database code, two made-up clubmates who aren't friends found each other, wrote, answered, switched it off and on, and blocked; one removed as a friend couldn't open the chat again, and the one who removed them could; an adult and someone under 18 never got a chat. That was done at a phone's size and a computer's. The new screens were looked at 320, 375, 1000 and 1280 wide and in the night look, with no contrast, name or width problems on the ones measured. A clash with an older style had set the whole Messages list in from the edges; it was found by looking, fixed, and has a test.
 
 **Not checked:** a real iPhone, Safari, VoiceOver, or two real accounts. `0079` has not been run in the testing and real projects.
+
+## 2026-12-24: Notes from someone who tried it (branch `club-members`)
+
+**Asked for by the owner,** passing on what a person they let try the app said: My ice and All ice need capitals; the icons in the All menu are so unlike Practice's that they wondered if it was the same app; their phone was trying to put it in dark mode. The owner also asked whether Learn to Skate USA could claim copyright on the skills.
+
+**What could a stranger do with this?** Nothing new. It changes words, colors and one line in each page's head. No permission, address or stored thing changes. Skills keep their ids, so nobody's log is touched.
+
+**Built**
+
+- My Ice and All Ice everywhere they are read, and Choose My Ice.
+- Dark mode: some phones darken any page that doesn't say otherwise. Chrome's forced dark mode was switched on here and gave black cards and muddy pictures. Each page now says "only light", and the three dark looks say "only dark". The same phone then shows the app as drawn, in both.
+- The icons: three calmer styles drawn on the real pages (`design/calmer-icons.jpg`). Nothing is changed until the owner picks one, because the glossy ones were the owner's choice.
+
+**Copyright.** General information from the U.S. Copyright Office, not legal advice.
+
+- Circular 33: names, titles and short phrases can't be copyrighted, and neither can a method or a system. The words, photos and drawings that explain one can.
+- Circular 52: feats of physical skill and athletic moves can't be registered as choreography, nor can a list made of them. Its examples are a golf swing and snowboarding tricks.
+- A 2015 appeals court decision about yoga (Bikram's Yoga against Evolation Yoga) said the same of a set order of 26 poses: the book is protected, the poses and their order are not.
+- What is left: the levels follow Learn to Skate USA's order. Its choice of what goes where is the part someone could argue about, though the yoga decision went the other way. Its name is a trademark, which is a separate matter. Written permission would settle both.
+
+**What the check found.** The book's 21 pages were read as text on this computer, in a folder outside the repository, and a script looked for shared runs of words. None of our tips, steps or mistakes share more than 7 words in a row with the book, and those are names of moves. The names were closer than this log and the pages had said: several longer ones matched word for word, up to 13 words. 103 of the 477 are now in our own words, and what still matches is plain names such as "Forward swizzles (3 in a row)". "Every skill is in our own words" wasn't quite true, so the note now says skills go by their usual names and the pictures and tips are ours. Snowplow Sam is their bear, and a search summary of U.S. Figure Skating's brand rules lists it among what needs permission (the page itself wouldn't open), so those four levels are Little Skaters.
+
+**Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. Practice and Home in Chrome's forced dark mode before and after, and the Night ice look in it. The Ice page 320, 375 and 1280 wide. The skill list at 320. No database script changed.
+
+**Not checked:** the phone of the person who said it (which phone and browser isn't known), Samsung's browser, a real iPhone in dark mode. No lawyer has looked at any of this.

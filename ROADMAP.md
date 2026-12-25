@@ -663,6 +663,13 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 - [x] When the owner marks a club as checked, or approves one, the app asks right there whether to unlock every outfit for its members (built 2026-12-24, live the same day). The app never goes by a club's name, because anyone could type one.
 - [x] Learn to Skate USA's name is off the app's labels and lists (the owner asked whether it can legally be used). It is named once, in a line on Practice and the skill cards that says the levels are named after its classes and that it has not approved Skate Lodge. No logos, no badge art, no Snowplow Sam bear, and every skill is in our own words.
 
+### Notes from someone the owner let try it, 2026-12-24
+
+- [ ] My Ice and All Ice, both words with a capital. Built on `club-members`, not live yet.
+- [ ] A phone in dark mode no longer darkens the app by itself. Built on `club-members`, not live yet. Tried with Chrome's own forced dark mode. Samsung's browser may still do it: its makers and its users disagree on whether it listens.
+- [ ] The All menu's icons should look like the same app as Practice. Three ways are drawn (`design/calmer-icons.jpg`), **waiting for the owner's choice**. The drawings also show the other page names with capitals (Rink Map, My Skates, Warm Up).
+- [ ] Nothing of Learn to Skate USA's that could be protected (the owner's worry about copyright). Built on `club-members`, not live yet: the longer skill names are in our own words, Snowplow Sam is called Little Skaters, and the note on Practice and the skill cards says exactly what is whose. LOG.md, 2026-12-24, has what the Copyright Office says.
+
 ### From the sweep, 2026-12-13 (the owner)
 
 The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left questions only the owner could answer.
@@ -849,7 +856,8 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 ### Skate shops and names (the agent, 2026-12-24)
 
-- Ask Learn to Skate USA and U.S. Figure Skating for written permission to name the levels. The owner would send it.
+- Ask Learn to Skate USA and U.S. Figure Skating for written permission to name the levels. The owner would send it. Asking is still the surest answer to the copyright worry too, since the levels follow its order.
+- The app's own Night ice look for a phone that is in dark mode, unless the skater picked a look (the agent, 2026-12-24).
 - Show shops waiting for a second skater on the owner's Reports page. Today nobody is told: a suggestion waits on the Skate shops page for skaters of that rink.
 - Ask Skates U.S. whether it minds the badge. Its terms keep its marks and its dealer list to itself; the badge says one fact in plain text and copies neither. The owner would send it.
 

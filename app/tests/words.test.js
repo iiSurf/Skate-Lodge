@@ -65,3 +65,18 @@ test("a script for the database after 0075 doesn't bring the old words back", ()
     for (const w of old) assert.ok(!s.includes(w), `${f} says ${w}`);
   }
 });
+
+/* A skater's notes, 2026-12-24: the two views of Ice are names, so both words get a capital. */
+test("My Ice and All Ice are written as names everywhere people read", () => {
+  const seen = [...walk("public").filter((f) => f.endsWith(".html")).flatMap((f) => pageText(read(f)).map((t) => [f, t])),
+    ...walk("public/js").filter((f) => f.endsWith(".js")).map((f) => [f, read(f).replace(/\/\*[\s\S]*?\*\//g, "")])];
+  assert.deepEqual(seen.filter(([, t]) => /\b(?:[Mm]y|All) ice\b/.test(t)).map(([f]) => f), []);
+});
+
+/* Learn to Skate USA's own things stay out: its bear's name, and its book's way of saying "each foot" and "both ways". */
+test("no level carries the name of Learn to Skate USA's bear, and names use our own words for which way", () => {
+  for (const { file } of JSON.parse(read("public/data/skills/index.json")).lists) {
+    const list = JSON.parse(read(`public/data/skills/${file}`));
+    for (const t of [list.program, ...list.levels.flatMap((l) => [l.name, ...l.skills.map((s) => s.name)])]) assert.doesNotMatch(t, /Snowplow Sam|clockwise|right and left|to a count of/, t);
+  }
+});

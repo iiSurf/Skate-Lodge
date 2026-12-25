@@ -27,41 +27,41 @@
     { "id": "badge-4", "name": "Badge 4", "skills": [
       { "id": "badge-4.bkwd-two-foot-glide", "name": "Backward two foot glide, as long as your height", "cat": "skills" },
       { "id": "badge-4.two-foot-jump", "name": "Two foot jump in place", "cat": "jumps" },
-      { "id": "badge-4.one-foot-snowplow", "name": "One foot snowplow stop (right and left)", "cat": "skills" },
-      { "id": "badge-4.one-foot-glide", "name": "Forward one foot glide, as long as your height (right and left)", "cat": "skills" }
+      { "id": "badge-4.one-foot-snowplow", "name": "One foot snowplow stop (each foot)", "cat": "skills" },
+      { "id": "badge-4.one-foot-glide", "name": "Forward one foot glide, as long as your height (each foot)", "cat": "skills" }
     ] },
     { "id": "badge-5", "name": "Badge 5", "skills": [
       { "id": "badge-5.fwd-stroking", "name": "Forward stroking across the rink", "cat": "skills" },
       { "id": "badge-5.bkwd-swizzles", "name": "Backward swizzles (5 over 10 feet)", "cat": "skills" },
-      { "id": "badge-5.curves", "name": "Two foot curves across the rink (right and left)", "cat": "skills" },
+      { "id": "badge-5.curves", "name": "Two foot curves across the rink (both ways)", "cat": "skills" },
       { "id": "badge-5.two-foot-turn", "name": "Two foot turn in place, front to back", "cat": "skills" }
     ] },
     { "id": "badge-6", "name": "Badge 6", "skills": [
       { "id": "badge-6.moving-two-foot-turn", "name": "Two foot turn while gliding, forward to backward", "cat": "skills" },
       { "id": "badge-6.half-swizzles", "name": "Forward half swizzles on a circle (5 each way)", "cat": "skills" },
-      { "id": "badge-6.bkwd-one-foot-glide", "name": "Backward one foot glide, as long as your height (right and left)", "cat": "skills" },
+      { "id": "badge-6.bkwd-one-foot-glide", "name": "Backward one foot glide, as long as your height (each foot)", "cat": "skills" },
       { "id": "badge-6.fwd-pivot", "name": "Forward pivot", "cat": "skills" }
     ] },
     { "id": "badge-7", "name": "Badge 7", "skills": [
       { "id": "badge-7.bkwd-stroking", "name": "Backward stroking across the rink", "cat": "skills" },
       { "id": "badge-7.bkwd-to-fwd-turn", "name": "Two foot turn while gliding, backward to forward", "cat": "skills" },
-      { "id": "badge-7.t-stop", "name": "T stop (right or left)", "cat": "skills" },
-      { "id": "badge-7.two-foot-turn-circle", "name": "Forward two foot turn on a circle (right and left)", "cat": "skills" }
+      { "id": "badge-7.t-stop", "name": "T stop (either foot)", "cat": "skills" },
+      { "id": "badge-7.two-foot-turn-circle", "name": "Two foot turn on a circle, forward to backward (both ways)", "cat": "skills" }
     ] },
     { "id": "badge-8", "name": "Badge 8", "skills": [
       { "id": "badge-8.fwd-xovers", "name": "Forward crossovers (5 each way)", "cat": "skills" },
-      { "id": "badge-8.fo-edge", "name": "Forward outside edge (right and left)", "cat": "skills" },
+      { "id": "badge-8.fo-edge", "name": "Forward outside edge (each foot)", "cat": "skills" },
       { "id": "badge-8.bkwd-half-swizzles", "name": "Backward half swizzles on a circle (5 each way)", "cat": "skills" },
       { "id": "badge-8.two-foot-spin", "name": "Two foot spin", "cat": "spins" }
     ] },
     { "id": "badge-9", "name": "Badge 9", "skills": [
-      { "id": "badge-9.fo-three-turn", "name": "Forward outside three turn (right and left)", "cat": "skills" },
-      { "id": "badge-9.fi-edge", "name": "Forward inside edge (right and left)", "cat": "skills" },
+      { "id": "badge-9.fo-three-turn", "name": "Forward outside three turn (each foot)", "cat": "skills" },
+      { "id": "badge-9.fi-edge", "name": "Forward inside edge (each foot)", "cat": "skills" },
       { "id": "badge-9.lunge-or-duck", "name": "Forward lunge or shoot the duck, any depth", "cat": "skills" },
       { "id": "badge-9.bunny-hop", "name": "Bunny hop", "cat": "jumps" }
     ] },
     { "id": "badge-10", "name": "Badge 10", "skills": [
-      { "id": "badge-10.fi-three-turn", "name": "Forward inside three turn (right and left)", "cat": "skills" },
+      { "id": "badge-10.fi-three-turn", "name": "Forward inside three turn (each foot)", "cat": "skills" },
       { "id": "badge-10.bkwd-xovers", "name": "Backward crossovers (5 each way)", "cat": "skills" },
       { "id": "badge-10.hockey-stop", "name": "Hockey stop", "cat": "skills" },
       { "id": "badge-10.fwd-spiral", "name": "Forward spiral, three times your height", "cat": "skills" }
@@ -69,7 +69,7 @@
     { "id": "badge-11", "name": "Badge 11", "skills": [
       { "id": "badge-11.fo-edges", "name": "Forward outside edges in a row (2 on each foot)", "cat": "skills" },
       { "id": "badge-11.fi-edges", "name": "Forward inside edges in a row (2 on each foot)", "cat": "skills" },
-      { "id": "badge-11.fi-mohawk", "name": "Forward inside mohawk (right and left)", "cat": "skills" },
+      { "id": "badge-11.fi-mohawk", "name": "Forward inside mohawk (both ways)", "cat": "skills" },
       { "id": "badge-11.bo-edges", "name": "Backward outside edges in a row (2 on each foot)", "cat": "skills" },
       { "id": "badge-11.bi-edges", "name": "Backward inside edges in a row (2 on each foot)", "cat": "skills" }
     ] },

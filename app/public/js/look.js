@@ -13,6 +13,10 @@
   document.documentElement.setAttribute("data-theme", theme);
   var meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", BAR[theme]);
+  /* A phone in dark mode may darken a page by itself, which turns every look muddy. Each page says "only light"; the
+     three dark looks say "only dark" (js/account/look.js does the same when a look is picked). */
+  var scheme = document.querySelector('meta[name="color-scheme"]');
+  if (scheme && (theme === "nightice" || theme === "pixel" || theme === "neon")) scheme.setAttribute("content", "only dark");
 
   /* The app icon chosen on this phone (the owner, 2026-12-11; the picker is in Look, js/account/icon.js). A phone takes
      the icon these links name at the moment Skate Lodge is added to its Home Screen, so every page names the chosen one.

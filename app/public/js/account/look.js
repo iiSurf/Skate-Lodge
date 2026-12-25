@@ -5,6 +5,8 @@ import { stamp } from "./stamps.js";
 
 const KEY = "skatelodge.look.v1";
 const BAR = { aurora: "#12736e", cabin: "#f8f1e6", sunrise: "#fff3ec", snowglobe: "#eeecfa", evergreen: "#eef4ee", bold: "#f7f8fb", iceberry: "#0f3b57", purplegold: "#f5f1fb", seattle: "#eef6f3", nightice: "#0d1530", journal: "#fbf6ea", pixel: "#1c1f3f", rinklines: "#f4f8fb", candy: "#fff5fb", neon: "#170a2e" };
+/* The looks that are dark already (js/look.js has the same three). */
+const DARK = ["nightice", "pixel", "neon"];
 
 export function pickLook(name, doc = document, store = localStorage) {
   if (!Object.hasOwn(BAR, name)) return false;
@@ -14,6 +16,7 @@ export function pickLook(name, doc = document, store = localStorage) {
   } catch { /* a private window may refuse; the page still changes */ }
   doc.documentElement.setAttribute("data-theme", name);
   doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR[name]);
+  doc.querySelector('meta[name="color-scheme"]')?.setAttribute("content", DARK.includes(name) ? "only dark" : "only light");
   return true;
 }
 

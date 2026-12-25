@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "note": "Skill and level lists, one file per program, in the order they are offered: Fundamentals, then Specialty. Every level in the owner's record book since 2026-12-24 (ROADMAP.md, Decided). The first three were copied from MySkate's catalog (Artifact 2) and compared with the book on 2026-12-23. The names are plain words for each skill, never the book's text.",
+  "note": "Skill and level lists, one file per program, in the order they are offered: Fundamentals, then Specialty. Every level in the owner's record book since 2026-12-24 (ROADMAP.md, Decided). The first three were copied from MySkate's catalog (Artifact 2) and compared with the book on 2026-12-23. Skills go by their usual names. Longer names, and everything on the cards, are our own words.",
   "lists": [
-    {"id": "snowplow-sam", "file": "snowplow-sam.json", "group": "Fundamentals", "program": "Snowplow Sam"},
+    {"id": "snowplow-sam", "file": "snowplow-sam.json", "group": "Fundamentals", "program": "Little Skaters"},
     {"id": "lts-basic", "file": "lts-basic.json", "group": "Fundamentals", "program": "Basic Skills"},
     {"id": "hockey", "file": "hockey.json", "group": "Fundamentals", "program": "Hockey and Power"},
     {"id": "lts-adult", "file": "lts-adult.json", "group": "Fundamentals", "program": "Adult"},

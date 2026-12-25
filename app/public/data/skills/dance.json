@@ -7,23 +7,23 @@
   "checked": "2026-12-24",
   "levels": [
     { "id": "dance-1", "name": "Ice Dance 1", "skills": [
-      { "id": "dance-1.swing-rolls-6", "name": "Forward outside swing rolls to a count of 6", "cat": "skills" },
-      { "id": "dance-1.progressives-6", "name": "Forward progressives, one way and then the other, to a count of 6", "cat": "skills" },
+      { "id": "dance-1.swing-rolls-6", "name": "Forward outside swing rolls, 6 counts", "cat": "skills" },
+      { "id": "dance-1.progressives-6", "name": "Forward progressives, one way and then the other,, 6 counts", "cat": "skills" },
       { "id": "dance-1.kilian", "name": "Kilian hold", "cat": "skills" },
       { "id": "dance-1.dutch-corner", "name": "Dutch Waltz corner steps: left outside, right inside (3 beats each)", "cat": "skills" },
       { "id": "dance-1.dutch-waltz", "name": "Dutch Waltz to music", "cat": "skills" }
     ] },
     { "id": "dance-2", "name": "Ice Dance 2", "skills": [
-      { "id": "dance-2.progressive-chasses", "name": "Progressive and chasse sequence on a circle to a count of 4 (both ways)", "cat": "skills" },
-      { "id": "dance-2.slide-chasses", "name": "Forward slide chasses on a circle to a count of 4 (4 or more, both ways)", "cat": "skills" },
-      { "id": "dance-2.swing-rolls-4", "name": "Forward swing rolls to a count of 4", "cat": "skills" },
+      { "id": "dance-2.progressive-chasses", "name": "Progressive and chasse sequence on a circle, 4 counts (both ways)", "cat": "skills" },
+      { "id": "dance-2.slide-chasses", "name": "Forward slide chasses on a circle, 4 counts (4 or more, both ways)", "cat": "skills" },
+      { "id": "dance-2.swing-rolls-4", "name": "Forward swing rolls, 4 counts", "cat": "skills" },
       { "id": "dance-2.cross-rolls", "name": "Forward outside cross rolls", "cat": "skills" },
       { "id": "dance-2.reverse-kilian", "name": "Reverse Kilian hold", "cat": "skills" },
       { "id": "dance-2.canasta-tango", "name": "Canasta Tango to music", "cat": "skills" }
     ] },
     { "id": "dance-3", "name": "Ice Dance 3", "skills": [
-      { "id": "dance-3.promenade", "name": "Promenade progressives on a circle to a count of 4", "cat": "skills" },
-      { "id": "dance-3.inside-swing-rolls", "name": "Forward inside swing rolls to a count of 4", "cat": "skills" },
+      { "id": "dance-3.promenade", "name": "Promenade progressives on a circle, 4 counts", "cat": "skills" },
+      { "id": "dance-3.inside-swing-rolls", "name": "Forward inside swing rolls, 4 counts", "cat": "skills" },
       { "id": "dance-3.lilt", "name": "Lilt, step 5 of the Rhythm Blues", "cat": "skills" },
       { "id": "dance-3.cross-behinds", "name": "Cross behind steps at the end of the Rhythm Blues", "cat": "skills" },
       { "id": "dance-3.rhythm-blues", "name": "Rhythm Blues to music", "cat": "skills" }
@@ -36,9 +36,9 @@
       { "id": "dance-4.cha-cha", "name": "Cha Cha to music", "cat": "skills" }
     ] },
     { "id": "dance-5", "name": "Ice Dance 5", "skills": [
-      { "id": "dance-5.swing-rolls-4", "name": "Forward outside swing rolls to a count of 4", "cat": "skills" },
+      { "id": "dance-5.swing-rolls-4", "name": "Forward outside swing rolls, 4 counts", "cat": "skills" },
       { "id": "dance-5.open-mohawk", "name": "Forward inside open mohawk", "cat": "skills" },
-      { "id": "dance-5.bo-swing-rolls", "name": "Backward outside swing rolls to a count of 4", "cat": "skills" },
+      { "id": "dance-5.bo-swing-rolls", "name": "Backward outside swing rolls, 4 counts", "cat": "skills" },
       { "id": "dance-5.bkwd-chasse", "name": "Backward chasse", "cat": "skills" },
       { "id": "dance-5.waltz-hold", "name": "Waltz hold and hand in hand, moving between them", "cat": "skills" },
       { "id": "dance-5.swing-dance", "name": "Swing Dance to music", "cat": "skills" }

@@ -62,12 +62,12 @@
    "skills": [
     {
      "id": "basic-2.scooter-pushes",
-     "name": "Scooter pushes (right and left)",
+     "name": "Scooter pushes (each foot)",
      "cat": "skills"
     },
     {
      "id": "basic-2.fwd-one-foot-glides",
-     "name": "Forward one foot glides (right and left)",
+     "name": "Forward one foot glides (each foot)",
      "cat": "skills"
     },
     {
@@ -87,7 +87,7 @@
     },
     {
      "id": "basic-2.two-foot-turns",
-     "name": "Two foot turns, forward to backward, in place (clockwise and counterclockwise)",
+     "name": "Two foot turns, forward to backward, in place (both ways)",
      "cat": "skills"
     },
     {
@@ -114,12 +114,12 @@
     },
     {
      "id": "basic-3.half-swizzle-pumps",
-     "name": "Forward half swizzle pumps on a circle (6 to 8, clockwise and counterclockwise)",
+     "name": "Forward half swizzle pumps on a circle (6 to 8, both ways)",
      "cat": "skills"
     },
     {
      "id": "basic-3.moving-two-foot-turns",
-     "name": "Moving forward to backward two foot turns on a circle (clockwise and counterclockwise)",
+     "name": "Two foot turns on a circle while moving, forward to backward (both ways)",
      "cat": "skills"
     },
     {
@@ -129,7 +129,7 @@
     },
     {
      "id": "basic-3.bkwd-snowplow-stop",
-     "name": "Backward snowplow stop (right and left)",
+     "name": "Backward snowplow stop (each foot)",
      "cat": "skills"
     },
     {
@@ -139,7 +139,7 @@
     },
     {
      "id": "basic-3.fwd-pivots",
-     "name": "Forward pivots (clockwise and counterclockwise)",
+     "name": "Forward pivots (both ways)",
      "cat": "skills",
      "bonus": true
     }
@@ -151,27 +151,27 @@
    "skills": [
     {
      "id": "basic-4.fo-edge",
-     "name": "Forward outside edge on a circle (right and left)",
+     "name": "Forward outside edge on a circle (each foot)",
      "cat": "skills"
     },
     {
      "id": "basic-4.fi-edge",
-     "name": "Forward inside edge on a circle (right and left)",
+     "name": "Forward inside edge on a circle (each foot)",
      "cat": "skills"
     },
     {
      "id": "basic-4.fwd-crossovers",
-     "name": "Forward crossovers (4 to 6, clockwise and counterclockwise)",
+     "name": "Forward crossovers (4 to 6, both ways)",
      "cat": "skills"
     },
     {
      "id": "basic-4.bkwd-half-swizzle-pumps",
-     "name": "Backward half swizzle pumps on a circle (6 to 8, clockwise and counterclockwise)",
+     "name": "Backward half swizzle pumps on a circle (6 to 8, both ways)",
      "cat": "skills"
     },
     {
      "id": "basic-4.bkwd-one-foot-glides",
-     "name": "Backward one foot glides (right and left)",
+     "name": "Backward one foot glides (each foot)",
      "cat": "skills"
     },
     {
@@ -193,22 +193,22 @@
    "skills": [
     {
      "id": "basic-5.bo-edge",
-     "name": "Backward outside edge on a circle (right and left)",
+     "name": "Backward outside edge on a circle (each foot)",
      "cat": "skills"
     },
     {
      "id": "basic-5.bi-edge",
-     "name": "Backward inside edge on a circle (right and left)",
+     "name": "Backward inside edge on a circle (each foot)",
      "cat": "skills"
     },
     {
      "id": "basic-5.bkwd-crossovers",
-     "name": "Backward crossovers (4 to 6, clockwise and counterclockwise)",
+     "name": "Backward crossovers (4 to 6, both ways)",
      "cat": "skills"
     },
     {
      "id": "basic-5.fo-three-turn",
-     "name": "Forward outside three turn (right and left)",
+     "name": "Forward outside three turn (each foot)",
      "cat": "skills"
     },
     {
@@ -218,12 +218,12 @@
     },
     {
      "id": "basic-5.hockey-stop",
-     "name": "Hockey stop (both directions)",
+     "name": "Hockey stop (both ways)",
      "cat": "skills"
     },
     {
      "id": "basic-5.side-toe-hop",
-     "name": "Side toe hop (right and left)",
+     "name": "Side toe hop (to each side)",
      "cat": "jumps",
      "bonus": true
     }
@@ -235,17 +235,17 @@
    "skills": [
     {
      "id": "pre-free-skate.fi-open-mohawk",
-     "name": "Forward inside open mohawk from a standstill (both directions)",
+     "name": "Open mohawk on forward inside edges, from a standstill (both ways)",
      "cat": "skills"
     },
     {
      "id": "basic-6.fi-three-turn",
-     "name": "Forward inside three turn (right and left)",
+     "name": "Forward inside three turn (each foot)",
      "cat": "skills"
     },
     {
      "id": "basic-6.bkwd-to-fwd-two-foot-turn",
-     "name": "Moving backward to forward two foot turn on a circle (clockwise and counterclockwise)",
+     "name": "Two foot turn on a circle while moving, backward to forward (both ways)",
      "cat": "skills"
     },
     {
@@ -260,7 +260,7 @@
     },
     {
      "id": "basic-6.t-stops",
-     "name": "T stops (right and left)",
+     "name": "T stops (each foot)",
      "cat": "skills"
     },
     {
@@ -270,12 +270,12 @@
     },
     {
      "id": "basic-6.fwd-spiral",
-     "name": "Forward spiral on a straight line (right or left)",
+     "name": "Forward spiral in a straight line (either foot)",
      "cat": "skills"
     },
     {
      "id": "basic-6.shoot-the-duck",
-     "name": "Shoot the duck (right and left)",
+     "name": "Shoot the duck (each foot)",
      "cat": "skills",
      "bonus": true
     }

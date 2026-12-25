@@ -90,7 +90,7 @@
   --glass-shadow: rgba(15, 56, 54, 0.3); --scrim: rgba(15, 56, 54, 0.45);
 }
 :root[data-theme="nightice"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --navy: #eef2ff; --navy-2: #c9d2f0; --mute: #a3b0d6; --floor: #0d1530; --card: #18234a; --chip: #1e2b58;
   --line: #33427a; --line-soft: #25336a; --blue: #5ee0c1; --blue-deep: #8ff0d8; --blue-soft: #1d4b52;
   --solid: #5ee0c1; --on-solid: #0d1530; --shadow: 0 8px 22px rgba(0, 0, 0, 0.28); --av-dark: #3a4486;
@@ -153,7 +153,7 @@
    moves, so there is nothing to turn off for Reduce Motion. Every text colour checked for 4.5 to 1 or more on what it sits
    on (LOG.md, 2026-12-12). The rink screens keep plain type: the block letters and glows are for names of pages only. */
 :root[data-theme="pixel"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --navy: #f4f4e8; --navy-2: #d9d9c8; --mute: #b9bbd8; --floor: #1c1f3f; --card: #2b2f6b; --chip: #363b7e;
   --line: #7a80c4; --line-soft: #444a92; --blue: #ffe66b; --blue-deep: #fff2a8; --blue-soft: #4a4630;
   --solid: #ffe66b; --on-solid: #1c1f3f; --shadow: 4px 4px 0 #000; --av-dark: #444a92;
@@ -200,7 +200,7 @@
 }
 :root[data-theme="candy"] .top h1 { font-family: var(--round); font-weight: 800; }
 :root[data-theme="neon"] {
-  color-scheme: dark;
+  color-scheme: only dark;
   --navy: #f6e9ff; --navy-2: #dccbf0; --mute: #c0abdc; --floor: #170a2e; --card: #24124a; --chip: #2f1959;
   --line: #6a4aa0; --line-soft: #3c2270; --blue: #4ff0ff; --blue-deep: #a8f8ff; --blue-soft: #123a50;
   --solid: #ff4fd8; --on-solid: #170a2e; --shadow: 0 0 14px rgba(79, 240, 255, 0.22); --av-dark: #3c2270;

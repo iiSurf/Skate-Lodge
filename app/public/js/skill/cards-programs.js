@@ -1,4 +1,4 @@
-/* Skill cards for the programs beyond Basic, Adult and Free Skate (the owner, 2026-12-24): Snowplow Sam, hockey and power,
+/* Skill cards for the programs beyond Basic, Adult and Free Skate (the owner, 2026-12-24): Little Skaters, hockey and power,
    adaptive, speed and the Axel. Dance, pairs, teams and theatre are in cards-together.js. A skill that is the same move as
    one with a card shares it (cards-same.js). Built from the recipes in cards-more.js; the words are our own, and
    every card waits for a coach to check it. */
