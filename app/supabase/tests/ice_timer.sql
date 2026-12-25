@@ -38,6 +38,7 @@ reset role;
 
 insert into public.job_tickets values (sha256(convert_to(repeat('b', 64), 'UTF8')), 'refresh', now() - interval '3 minutes');
 select pg_temp.want(not public.take_job_ticket('refresh', repeat('b', 64)), 'a ticket ends after 2 minutes');
-select pg_temp.want(public.start_job('refresh') and (select count(*) from public.job_tickets) = 1, 'old tickets are swept up');
+select pg_temp.want(public.start_job('refresh'), 'asks again');
+select pg_temp.want((select count(*) = 1 and bool_and(made_at > now() - interval '2 minutes') from public.job_tickets), 'old tickets are swept up');
 delete from public.job_tickets;
 drop schema net cascade;

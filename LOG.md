@@ -7892,3 +7892,40 @@ The owner ran `0081_sweep_four.sql` and `ready.sql` in the testing project and t
 **Checked:** 1,548 of the app's tests pass and none fail; the new `ice_timer.sql` and the other database checks pass on a local copy; `ready.sql` now has 102 rows. **Not checked:** the timer itself, which only runs in a real Supabase project, and that Vercel lets a read finish when it takes longer than the minute the timer waits (its documents say stopping early is something a site has to ask for, and ours doesn't).
 
 **Next:** push, then `0082_ice_timer.sql` and `ready.sql` in the testing project and the real one, then merge. Either order is safe: until both are in, the timer's calls are refused.
+
+## 2026-12-25: planned, then set aside: a free backup on the owner's computer
+
+**The owner:** "Yes, build the free backup", after asking whether one is needed, how big it is, and how often it would be used. Supabase Pro waits until the app is to be sold. Supabase's own advice for free projects is to export the data regularly and keep a copy elsewhere (read 2026-12-25).
+
+**The plan:** one command on the owner's computer, run once a week and before every database script. It uses Postgres's own `pg_dump`, so accounts, passwords (as hashes), sessions and everything else are in it. A copy through the site's own key would miss some of those. The file has the date in its name and is locked with a passphrase, in a folder beside the project, not inside it, so Git can't pick it up. Old copies are cleared after a set number. A second command puts a copy into an empty database on the same computer and counts what's there: a backup nobody has restored isn't one.
+
+**What could a stranger do with this?** The file holds everyone's private information, so it's the most sensitive thing on the computer. The owner's Documents folder syncs to iCloud, so the file is locked before it's written there, and never exists unlocked on the disk. The database password and the passphrase stay in Doppler, in a config that isn't synced to Vercel or GitHub, and are never shown, logged or passed where other programs can see them. The connection checks it's really Supabase. Losing the passphrase means losing the backups. A deleted account stays in older copies until they're cleared, so the privacy page must say how long that is.
+
+**Not in it:** coach video clips and channel photos, which are files in Supabase's storage. They need a copy of their own.
+
+**Set aside the same day** (the owner: "lets skip this back up for now. We will rely on supabase for now"). Nothing was installed or built. Supabase's free plan makes no backups, which the owner was told, so until Supabase Pro or a copy of our own there's nothing to restore from.
+
+## 2026-12-25: the ice times' timer is live (`ice-timer` merged into `main`)
+
+The owner ran `0082_ice_timer.sql` and `ready.sql` in both projects ("Done, both are in") and said "Yes, merge it". Merged as `cfeb4f1`.
+
+**Checked:** GitHub's jobs passed, all 601 files on the live site are the same as ours, and both addresses refuse a missing or made-up ticket. The timer's first run was on time: all seven of the other calendars and pages were read at 11:21 am, with no errors. **Not checked yet:** the timer's first read of the two Kraken calendars, due at 12:43 pm.
+
+## 2026-12-25: a sweep of the ice timer only, and its fixes (branch `sweep-timer`, not live yet)
+
+**The owner:** "lets run a test and logical error sweep only on the changes we have made since we started talking again a little over an hour ago." Four looked for problems, three checked what they found by making it happen, and two more tried to break the fixes.
+
+**Found and fixed, all in `app/server/kraken.js`, and only when the rink's site is in trouble:**
+
+- One short trouble at the rink could count as two looks. When the site shows far fewer sessions, or an empty week, the good ones are kept until the next look agrees. GitHub's spare looks an hour after the timer, and the browser minutes after that, so one glitch could agree with itself and take good sessions away until the next good read. Now a doubt carries when it was first seen, and only a look four hours or more after that settles it. The spare and the browser also leave alone a calendar the site answered for in the last four hours.
+- The first fix was wrong, and the second check caught it: it counted from the last try, so a failed read just before each good one meant a real change was never believed. That's why the time now stays with the doubt itself.
+- The workflow's warning that a calendar was held back had gone quiet when the timer was the one that read it. It's said again.
+- An older good read could hide a newer failed one, so the browser wasn't sent.
+
+**Also fixed:** a check in `ice_timer.sql` that couldn't fail, a table's name in a comment of `0082` (nothing to run again), and tests for each of the above, for the ticket's request, and for the times GitHub's spares start.
+
+**What could a stranger do with this?** Nothing new: no new address, input or permission. The sweep found no way in through the tickets, and nothing wrong in the database script.
+
+**Seen and left:** a spare that asks while the timer's read is still going sends no browser until the next spare; a database that takes over three seconds to answer a ticket misses that run; two Kraken calendars failing alerts nobody by itself. While the rink's site is failing the spare asks it once more after each timer read, as it has since `0082`.
+
+**Checked:** 1,554 of the app's tests pass and none fail; `ice_timer.sql` and `ready.sql` pass on a local copy. The new logic was broken on purpose in 15 ways, and a test noticed each one. In simulations of many days, a short trouble never removed a session, and a real change was believed as soon as before. **Not checked:** the real rink in trouble.

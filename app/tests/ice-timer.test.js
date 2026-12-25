@@ -13,6 +13,7 @@ async function withSite(answer, run) {
   Object.assign(process.env, { SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test", JOB_SECRET: "a-long-made-up-job-secret" });
   globalThis.fetch = async (u, i) => {
     asked.push([String(u).split("/").pop(), i?.body]);
+    Object.defineProperty(asked, "last", { value: { u: String(u), ...i }, configurable: true });
     return answer(String(u), asked.length);
   };
   const call = async (handler, auth, extra) => {
@@ -35,6 +36,8 @@ test("a spent, made-up or odd ticket gets 401, and an odd one never reaches the 
       asked.length = 0;
       assert.equal((await call(handler, `Ticket ${T}`)).code, 401);
       assert.deepEqual(asked, [["take_job_ticket", JSON.stringify({ p_job: job, p_ticket: T })]], "asked for its own job, and nothing after");
+      const { u, method, headers } = asked.last;
+      assert.deepEqual([u, method, headers.apikey, headers.authorization, headers["content-type"]], ["https://bxwnpefnmlmvmwglrely.supabase.co/rest/v1/rpc/take_job_ticket", "POST", "sb_secret_test", "Bearer sb_secret_test", "application/json"]);
       for (const bad of [`Ticket ${T}0`, `Ticket ${T.slice(1)}`, "Ticket ", `Ticket ${T.toUpperCase()}`, `Bearer ${T}`, undefined]) assert.equal((await call(handler, bad)).code, 401, String(bad));
       assert.equal(asked.length, 1);
     }
@@ -67,6 +70,7 @@ test("0082: uneven minutes, never midnight in Seattle, a fixed address, and read
     assert.ok(+min % 5 !== 0, "not the reminders' minute");
     assert.ok(![7, 8].includes(+hour), "never midnight, summer or winter");
   }
+  assert.equal((read("../.github/workflows/refresh.yml").match(/- cron:/g) || []).length, 1, "the spare, once a day");
   assert.match(sql, /url := 'https:\/\/skate-lodge\.vercel\.app\/api\/' \|\| p_job/);
   assert.equal((sql.match(/security definer set search_path = ''/g) || []).length, 2);
   assert.match(read("supabase/checks/ready.sql"), /\(104, 'Scheduled: ice times read four times a day/);
