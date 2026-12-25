@@ -8,7 +8,7 @@ import * as W from "./warmup/model.js";
 import { autoSync, syncSoon } from "./account/auto.js";
 import { stamp } from "./account/stamps.js";
 import { clearOnChange } from "./formmsg.js";
-import { icon } from "./frame/icons.js";
+import { icon, thing } from "./frame/icons.js";
 import { yourPictures } from "./skill/pictures.js";
 
 const RUN_KEY = "skatelodge.warmup.run.v1";
@@ -118,12 +118,10 @@ function drawPick() {
   }
   const others = W.allRoutines(data).filter((x) => x.id !== r.id);
   if (changed("others", others)) $("others").replaceChildren(...others.map((x) => {
-    const b = button("", "lk-ln", () => pick(x.id, true)), j = el("span", "jelly jelly--s"), words = el("span", "lk-words"), end = el("span", "lk-end is-mute");
-    j.dataset.c = x.kind === "warm" ? "warmup" : "passport";
-    j.append(icon(x.kind === "warm" ? "warm" : "flake"));
+    const b = button("", "lk-ln", () => pick(x.id, true)), words = el("span", "lk-words"), end = el("span", "lk-end is-mute");
     words.append(el("b", null, W.routineName(x)), el("small", null, `${W.howLong(x)}${x.kind === "warm" ? "" : ", after you step off"}`));
     end.append(icon("go"));
-    b.append(j, words, end);
+    b.append(thing(x.kind === "warm" ? "warmup" : "cool", { small: true, color: x.kind === "warm" ? "coach" : "ice" }), words, end);
     return b;
   }));
   const days = W.recent(data, day);

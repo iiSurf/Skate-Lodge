@@ -184,16 +184,15 @@ test("the Home Screen steps fit both kinds of Safari, and the alerts note points
   assert.doesNotMatch(alerts, /Share, then Add to Home Screen/, "only one copy of the steps");
 });
 
-test("Sessions is the cyan clock with a list, apart from Practice's red page (the owner, 2026-12-13, option C)", async () => {
+test("Sessions is a clock and Practice a list, in the menus and as objects (the owner, 2026-12-13 and 2026-12-24)", async () => {
   const { readFileSync } = await import("node:fs");
   const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
   const { ICONS } = await import("../public/js/frame/icons.js");
   assert.deepEqual(ICONS.sessions, [{ c: [9, 12, 6.5] }, "M9 8.5V12l2.3 1.6", "M18 8h3.5M18 12h3.5M18 16h3.5"]);
   assert.deepEqual(ICONS.book, ["M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z", "M9 9h6M9 13h6"], "Practice unchanged");
-  const css = read("css/frame.css");
-  assert.match(css, /\[data-page="sessions"\] \{ --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba\(22, 137, 168, 0\.34\); --c-ink: #146f88; \}/);
-  assert.match(css, /\[data-page="practice"\] \{ --c1: #ff8a6e; --c2: #e0443a;/, "Practice's red unchanged");
-  assert.match(read("practice.html"), /<a href="\/sessions"><span class="jelly" data-c="sessions"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6.5"\/><path d="M9 8\.5V12l2\.3 1\.6"\/><path d="M18 8h3\.5M18 12h3\.5M18 16h3\.5"\/><\/svg>/);
+  assert.match(read("css/desktop.css"), /\.side-a\[data-page="sessions"\] \{ --c1: #4fd3e6; \}/);
+  assert.match(read("css/desktop.css"), /\.side-a\[data-page="practice"\] \{ --c1: #ff8a6e; \}/);
+  assert.match(read("practice.html"), /<a href="\/sessions"><span class="jelly" data-c="sessions" data-pic="sessions" aria-hidden="true"><\/span>Sessions<\/a>/);
 });
 
 test("on a computer the words are about the Dock, and the page opens again after a choice so Safari sees it (the owner, 2026-12-23)", () => {

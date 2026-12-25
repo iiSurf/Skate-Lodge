@@ -6,13 +6,13 @@
 :root[data-theme="cabin"] {
   --navy: #3a2a20;
   --navy-2: #5a4636;
-  --mute: #806a58;
+  --mute: #766250;
   --floor: #f8f1e6;
   --card: #fffaf3;
   --chip: #efe3d2;
   --line: #dccbb4;
   --line-soft: #efe2cf;
-  --blue: #c2473a;
+  --blue: #ae4235;
   --blue-deep: #8e2c22;
   --blue-soft: #f7ddd6;
   --solid: #c2473a;
@@ -35,12 +35,11 @@
   --navy: #12162b; --navy-2: #3a4260; --mute: #56607e; --floor: #eef4fd; --card: #ffffff; --chip: #e2e9f7;
   --line: #ccd6ea; --line-soft: #e8ecf5; --blue: #1f45ff; --blue-deep: #1a3ae0; --blue-soft: #dfe6ff;
   --solid: #1f45ff; --on-solid: #fff; --shadow: 0 8px 26px rgba(27, 37, 80, 0.07);
-  --page-bg: linear-gradient(180deg, #eaf2fe 0%, #f4f8fe 60%, #eef3fc 100%);
   --glass-shadow: rgba(27, 37, 80, 0.16); --scrim: rgba(12, 16, 48, 0.5);
 }
 :root[data-theme="sunrise"] {
   --navy: #3b1f3f; --navy-2: #5a3a5c; --mute: #74546a; --floor: #fff3ec; --card: #ffffff; --chip: #fbe3d8;
-  --line: #efcfc2; --line-soft: #f6e4dc; --blue: #c43f2a; --blue-deep: #a3321f; --blue-soft: #fde0d6;
+  --line: #efcfc2; --line-soft: #f6e4dc; --blue: #bc3d28; --blue-deep: #a3321f; --blue-soft: #fde0d6;
   --solid: #c43f2a; --on-solid: #fff; --shadow: 0 6px 16px rgba(120, 50, 40, 0.1);
   --glass-shadow: rgba(120, 50, 40, 0.2); --scrim: rgba(59, 31, 63, 0.45);
 }
@@ -48,13 +47,11 @@
   --navy: #22204a; --navy-2: #3f3d70; --mute: #5a5884; --floor: #eeecfa; --card: #ffffff; --chip: #e6e4f8;
   --line: #d3d0ee; --line-soft: #e8e6f6; --blue: #5050c8; --blue-deep: #3a3aa6; --blue-soft: #e2e1fb;
   --solid: #5050c8; --on-solid: #fff; --shadow: 0 6px 16px rgba(60, 50, 140, 0.12);
-  --page-bg: radial-gradient(circle at 20% 30%, #fff 0 1.6px, transparent 2.2px) 0 0 / 34px 34px,
-    radial-gradient(circle at 70% 75%, #fff 0 1.2px, transparent 1.8px) 0 0 / 26px 26px, linear-gradient(180deg, #ecebfb, #f6effa);
   --glass-shadow: rgba(60, 50, 140, 0.22); --scrim: rgba(34, 32, 74, 0.45);
 }
 :root[data-theme="evergreen"] {
   --navy: #173a2c; --navy-2: #2f5444; --mute: #4a665a; --floor: #eef4ee; --card: #ffffff; --chip: #dfeae1;
-  --line: #c9dacd; --line-soft: #e3ece4; --blue: #b9520c; --blue-deep: #8f3f0a; --blue-soft: #fde3cf;
+  --line: #c9dacd; --line-soft: #e3ece4; --blue: #a4480c; --blue-deep: #8f3f0a; --blue-soft: #fde3cf;
   --solid: #b9520c; --on-solid: #fff; --shadow: 0 6px 16px rgba(30, 70, 50, 0.1);
   --glass-shadow: rgba(16, 43, 31, 0.3); --scrim: rgba(23, 58, 44, 0.45);
 }
@@ -66,7 +63,7 @@
 }
 :root[data-theme="iceberry"] {
   --navy: #15303f; --navy-2: #2f4c5c; --mute: #4d6577; --floor: #f2f6f8; --card: #ffffff; --chip: #e3edf1;
-  --line: #cddbe2; --line-soft: #e6eef2; --blue: #c42f62; --blue-deep: #9c234c; --blue-soft: #f8dbe5;
+  --line: #cddbe2; --line-soft: #e6eef2; --blue: #bc2d5e; --blue-deep: #9c234c; --blue-soft: #f8dbe5;
   --solid: #c42f62; --on-solid: #fff; --shadow: 0 8px 18px rgba(15, 59, 87, 0.12);
   --glass-shadow: rgba(15, 59, 87, 0.22); --scrim: rgba(15, 59, 87, 0.45);
 }
@@ -78,14 +75,11 @@
   --line: #d9c7a0; --line-soft: #ead9b0; --blue: #4b2e83; --blue-deep: #3a2266; --blue-soft: #e8ddf7;
   --solid: #4b2e83; --on-solid: #fff; --shadow: 0 6px 18px rgba(75, 46, 131, 0.14);
   --gold-fill: #e8c46a; --gold-soft: #f6ecd2; --gold-text: #7a5a10;
-  /* "Even more purple and gold" (the owner, 2026-12-06): a purple band with gold specks, a page from lavender to soft gold,
-     and gold edges on the cards. */
-  --page-bg: linear-gradient(180deg, #efe6fb 0%, #f4ecf6 45%, #f8efd9 100%);
   --glass-shadow: rgba(75, 46, 131, 0.32); --scrim: rgba(42, 24, 80, 0.45);
 }
 :root[data-theme="seattle"] {
   --navy: #0f3836; --navy-2: #2a5450; --mute: #4a6a66; --floor: #eef6f3; --card: #ffffff; --chip: #dcefe9;
-  --line: #b9d8cf; --line-soft: #dcebe6; --blue: #17786b; --blue-deep: #12665b; --blue-soft: #d3f0e8;
+  --line: #b9d8cf; --line-soft: #dcebe6; --blue: #177063; --blue-deep: #12665b; --blue-soft: #d3f0e8;
   --solid: #17786b; --on-solid: #fff; --shadow: 0 6px 18px rgba(15, 56, 54, 0.09);
   --glass-shadow: rgba(15, 56, 54, 0.3); --scrim: rgba(15, 56, 54, 0.45);
 }
@@ -97,12 +91,6 @@
   --gold-text: #f4c04e; --gold-soft: #3a3218; --coral: #ff8a78; --coral-soft: #4a2230; --red: #ff7a6e;
   --wait-bg: #3a3218; --wait-ink: #f4d58a;
   --glass-shadow: rgba(0, 0, 0, 0.4); --scrim: rgba(0, 0, 0, 0.55);
-  /* A quiet starry sky behind everything (the owner, 2026-12-06), still, so there is nothing to turn off for Reduce Motion. */
-  --page-bg: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.65) 0 1px, transparent 1.6px) 0 0 / 93px 97px,
-    radial-gradient(circle at 62% 64%, rgba(255, 255, 255, 0.4) 0 0.9px, transparent 1.5px) 0 0 / 131px 127px,
-    radial-gradient(circle at 40% 80%, rgba(180, 156, 255, 0.55) 0 1.2px, transparent 1.9px) 0 0 / 173px 181px,
-    radial-gradient(circle at 85% 30%, rgba(94, 224, 193, 0.5) 0 1.1px, transparent 1.8px) 0 0 / 211px 199px,
-    linear-gradient(180deg, #0d1530 0%, #121a45 60%, #19143f 100%);
 }
 /* ---------- The journal (the owner's favourite, drawn 2026-12-03 in design/journal.html, built 2026-12-06) ----------
    A school notebook: lined cream paper with a red margin, handwriting for page names, taped-in cards, a sticky note in ink,
@@ -112,18 +100,9 @@
   --line: #ddcfb0; --line-soft: #e9dfc8; --blue: #b93e27; --blue-deep: #8f2f1d; --blue-soft: #f8dccf;
   --solid: #b93e27; --on-solid: #fff; --shadow: 0 4px 10px rgba(80, 60, 30, 0.12);
   --hand: "Marker Felt", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive;
-  --page-bg: linear-gradient(90deg, transparent 26px, rgba(214, 90, 80, 0.38) 26px 28px, transparent 28px),
-    repeating-linear-gradient(180deg, transparent 0 27px, #e8dcc2 27px 28px);
   --glass-shadow: rgba(51, 41, 31, 0.3); --scrim: rgba(51, 41, 31, 0.45);
 }
-:root[data-theme="journal"] body { background: var(--page-bg); background-color: var(--floor); }
-:root[data-theme="journal"] body:is(:has(main.home), :has(#log-date)) {
-  /* Placed below the page name, three times down the page, never behind the words at the top. */
-  background: url("/img/journal-doodles.svg") 0 200px / 400px auto no-repeat, url("/img/journal-doodles.svg") 0 920px / 400px auto no-repeat,
-    url("/img/journal-doodles.svg") 0 1640px / 400px auto no-repeat, var(--page-bg); background-color: var(--floor);
-}
 :root[data-theme="journal"] .top h1 { font-family: var(--hand); font-weight: 400; letter-spacing: 0.01em; }
-:root[data-theme="journal"] .card { border: 1px solid var(--line-soft); }
 
 /* In the dark themes (Night ice, Pixel, Neon) the ink is light, so the places that put white words on the ink colour get the
    theme's dark instead (--on-solid, the dark the theme puts on its solid colour). */
@@ -156,19 +135,13 @@
   color-scheme: only dark;
   --navy: #f4f4e8; --navy-2: #d9d9c8; --mute: #b9bbd8; --floor: #1c1f3f; --card: #2b2f6b; --chip: #363b7e;
   --line: #7a80c4; --line-soft: #444a92; --blue: #ffe66b; --blue-deep: #fff2a8; --blue-soft: #4a4630;
-  --solid: #ffe66b; --on-solid: #1c1f3f; --shadow: 4px 4px 0 #000; --av-dark: #444a92;
+  --solid: #ffe66b; --on-solid: #1c1f3f; --shadow: 0 8px 22px rgba(0, 0, 0, 0.3); --av-dark: #444a92;
   --gold-text: #ffe66b; --gold-soft: #3a3218; --coral: #ff9a7e; --coral-soft: #4a2420; --red: #ff8a7e;
   --wait-bg: #3a3218; --wait-ink: #f4d58a; --r: 0px;
   --pixel: Menlo, Monaco, "Courier New", monospace;
   --glass-shadow: rgba(0, 0, 0, 0.5); --scrim: rgba(0, 0, 0, 0.6);
-  /* Square stars, a pixel each: a corner of a cone, so the dots have hard edges. */
-  --page-bg: conic-gradient(from 270deg at 3px 3px, rgba(244, 244, 232, 0.55) 90deg, transparent 0) 11px 17px / 97px 89px,
-    conic-gradient(from 270deg at 2px 2px, rgba(255, 230, 107, 0.6) 90deg, transparent 0) 53px 61px / 131px 127px,
-    conic-gradient(from 270deg at 2px 2px, rgba(111, 214, 240, 0.5) 90deg, transparent 0) 29px 7px / 173px 151px,
-    #1c1f3f;
 }
 :root[data-theme="pixel"] .top h1 { font-family: var(--pixel); text-transform: uppercase; letter-spacing: 0.02em; font-size: clamp(1.4rem, 6vw, 1.9rem); }
-:root[data-theme="pixel"] .card { border: 3px solid var(--line); box-shadow: 4px 4px 0 #000; }
 :root[data-theme="pixel"] :is(.btn, .chip) { box-shadow: 3px 3px 0 #000; }
 :root[data-theme="pixel"] :is(.btn, .chip, .seg, .seg button, input, select, textarea, .sk-go, .tabbar) { border-radius: 0; }
 :root[data-theme="rinklines"] {
@@ -177,13 +150,7 @@
   --solid: #2457ad; --on-solid: #fff; --shadow: 0 4px 12px rgba(26, 43, 74, 0.07);
   --coral: #c3302a; --red: #c8322a;
   --glass-shadow: rgba(26, 43, 74, 0.18); --scrim: rgba(26, 43, 74, 0.45);
-  /* The ice from above, down the page: a blue line, the red centre line with its circle, a blue line, faint. */
-  --page-bg: radial-gradient(circle at 50% 600px, transparent 0 54px, rgba(42, 99, 192, 0.14) 55px 58px, transparent 59px) 0 0 / 100% 1200px,
-    linear-gradient(180deg, transparent 0 299px, rgba(42, 99, 192, 0.14) 299px 305px, transparent 305px 597px, rgba(212, 55, 44, 0.14) 597px 603px,
-      transparent 603px 895px, rgba(42, 99, 192, 0.14) 895px 901px, transparent 901px) 0 0 / 100% 1200px,
-    linear-gradient(#f4f8fb, #f4f8fb);
 }
-:root[data-theme="rinklines"] .card { border: 2px solid var(--line-soft); }
 :root[data-theme="candy"] {
   --navy: #5a3a63; --navy-2: #654670; --mute: #71517a; --floor: #fff5fb; --card: #ffffff; --chip: #fbe6f2;
   --line: #f0c8de; --line-soft: #f8e0ed; --blue: #a8215f; --blue-deep: #8f1f54; --blue-soft: #ffe1f0;
@@ -191,12 +158,6 @@
   --round: ui-rounded, "SF Pro Rounded", "Avenir Next", var(--font);
   --gold-text: #7f5a00; --coral: #b83a2e; --red: #c22f24;
   --glass-shadow: rgba(90, 58, 99, 0.18); --scrim: rgba(90, 58, 99, 0.45);
-  /* Soft bubbles of mint, butter and lilac behind everything. */
-  --page-bg: radial-gradient(circle at -20px 140px, #c9f1e4 0 110px, transparent 111px),
-    radial-gradient(circle at calc(100% + 30px) 520px, #fff0b8 0 90px, transparent 91px),
-    radial-gradient(circle at 10% 1040px, #ebe2ff 0 100px, transparent 101px),
-    radial-gradient(circle at 95% 1500px, #c9f1e4 0 80px, transparent 81px),
-    linear-gradient(#fff5fb, #fff5fb);
 }
 :root[data-theme="candy"] .top h1 { font-family: var(--round); font-weight: 800; }
 :root[data-theme="neon"] {
@@ -207,14 +168,8 @@
   --gold-text: #ffd23f; --gold-soft: #3a2a18; --coral: #ff8fb0; --coral-soft: #4a1a3a; --red: #ff7a9a;
   --wait-bg: #3a2a18; --wait-ink: #ffe08a;
   --glass-shadow: rgba(255, 79, 216, 0.3); --scrim: rgba(10, 4, 22, 0.6);
-  /* Night purple down the page, with a glowing grid near the top that fades out. */
-  --page-bg: linear-gradient(180deg, rgba(23, 10, 46, 0) 0, #170a2e 420px),
-    repeating-linear-gradient(90deg, rgba(79, 240, 255, 0.22) 0 1px, transparent 1px 44px) 0 0 / 100% 420px no-repeat,
-    repeating-linear-gradient(180deg, rgba(79, 240, 255, 0.22) 0 1px, transparent 1px 44px) 0 0 / 100% 420px no-repeat,
-    linear-gradient(180deg, #170a2e 0%, #2a0f4a 60%, #3b0f52 100%);
 }
 :root[data-theme="neon"] .top h1 { color: #4ff0ff; text-shadow: 0 0 10px rgba(79, 240, 255, 0.6); }
-:root[data-theme="neon"] .card { border: 1px solid rgba(79, 240, 255, 0.45); }
 :root[data-theme="neon"] .btn:not(.btn--plain) { box-shadow: 0 0 12px rgba(255, 79, 216, 0.45); }
 
 /* ---------- The night rink above every page, in each theme's own colours (the new look, 2026-12-23) ----------
@@ -236,13 +191,32 @@
 :root[data-theme="candy"] { --night-a: #361b3e; --night-b: #6b3268; --night-c: #ab3f7c; --night-d: rgba(143, 111, 224, 0.55); }
 :root[data-theme="neon"] { --night-a: #090316; --night-b: #1d0b3c; --night-c: #55198a; --night-d: rgba(255, 79, 216, 0.4); }
 
-:root { --night: radial-gradient(85% 88% at 50% 122%, var(--night-c), transparent 74%), radial-gradient(60% 92% at 98% -4%, var(--night-d), transparent), linear-gradient(180deg, var(--night-a), var(--night-b) 72%, var(--night-c) 150%); }
-:root[data-theme="purplegold"] { --night: radial-gradient(circle at 18% 30%, rgba(242, 207, 107, 0.75) 0 1.2px, transparent 1.8px) 0 0 / 46px 38px, radial-gradient(85% 88% at 50% 122%, var(--night-c), transparent 74%), radial-gradient(60% 92% at 98% -4%, var(--night-d), transparent), linear-gradient(180deg, var(--night-a), var(--night-b) 72%, var(--night-c) 150%); }
+/* ---------- Each theme is a place (the owner, 2026-12-24, design/themes-places.jpg) ----------
+   The same pond at another time of day and in other weather, drawn by design/themes/draw.mjs: on Home, on the pond's page,
+   and as a strip of sky and treetops behind each page's name. It replaces the wallpapers the themes had before the new look.
+   --sh is the shade behind white words on it, a color of that sky, so a day sky stays blue under it and not gray.
+   --page-bg starts in the same color as --ice-c (css/rink.css), where the pond fades into the page. */
+:root { --sh: 7 9 32; --page-bg: linear-gradient(180deg, #d7e1fd, #d7e1fd 460px, #eef4fd 1200px); --pond-home: url("/img/pond/home.webp"); --pond-page: url("/img/pond/page.webp"); --pond-tile: url("/img/pond/tile.webp"); --pond-wide: url("/img/pond/wide.webp"); --pond-head: url("/img/pond/head.webp"); }
+:root[data-theme="cabin"] { --sh: 42 13 8; --page-bg: linear-gradient(180deg, #f5e5d3, #f5e5d3 460px, #f8f1e6 1200px); --pond-home: url("/img/ponds/cabin-home.webp"); --pond-page: url("/img/ponds/cabin-page.webp"); --pond-tile: url("/img/ponds/cabin-tile.webp"); --pond-wide: url("/img/ponds/cabin-wide.webp"); --pond-head: url("/img/ponds/cabin-head.webp"); }
+:root[data-theme="sunrise"] { --sh: 72 21 82; --page-bg: linear-gradient(180deg, #ffe8df, #ffe8df 460px, #fff3ec 1200px); --pond-home: url("/img/ponds/sunrise-home.webp"); --pond-page: url("/img/ponds/sunrise-page.webp"); --pond-tile: url("/img/ponds/sunrise-tile.webp"); --pond-wide: url("/img/ponds/sunrise-wide.webp"); --pond-head: url("/img/ponds/sunrise-head.webp"); }
+:root[data-theme="snowglobe"] { --sh: 52 55 158; --page-bg: linear-gradient(180deg, #dddbf4, #dddbf4 460px, #eeecfa 1200px); --pond-home: url("/img/ponds/snowglobe-home.webp"); --pond-page: url("/img/ponds/snowglobe-page.webp"); --pond-tile: url("/img/ponds/snowglobe-tile.webp"); --pond-wide: url("/img/ponds/snowglobe-wide.webp"); --pond-head: url("/img/ponds/snowglobe-head.webp"); }
+:root[data-theme="evergreen"] { --sh: 4 24 15; --page-bg: linear-gradient(180deg, #d8e5dc, #d8e5dc 460px, #eef4ee 1200px); --pond-home: url("/img/ponds/evergreen-home.webp"); --pond-page: url("/img/ponds/evergreen-page.webp"); --pond-tile: url("/img/ponds/evergreen-tile.webp"); --pond-wide: url("/img/ponds/evergreen-wide.webp"); --pond-head: url("/img/ponds/evergreen-head.webp"); }
+:root[data-theme="bold"] { --sh: 10 31 156; --page-bg: linear-gradient(180deg, #e0e7fb, #e0e7fb 460px, #f7f8fb 1200px); --pond-home: url("/img/ponds/bold-home.webp"); --pond-page: url("/img/ponds/bold-page.webp"); --pond-tile: url("/img/ponds/bold-tile.webp"); --pond-wide: url("/img/ponds/bold-wide.webp"); --pond-head: url("/img/ponds/bold-head.webp"); }
+:root[data-theme="iceberry"] { --sh: 6 58 90; --page-bg: linear-gradient(180deg, #daeaf0, #daeaf0 460px, #f2f6f8 1200px); --pond-home: url("/img/ponds/iceberry-home.webp"); --pond-page: url("/img/ponds/iceberry-page.webp"); --pond-tile: url("/img/ponds/iceberry-tile.webp"); --pond-wide: url("/img/ponds/iceberry-wide.webp"); --pond-head: url("/img/ponds/iceberry-head.webp"); }
+:root[data-theme="purplegold"] { --sh: 22 5 56; --page-bg: linear-gradient(180deg, #e6d9f6, #e6d9f6 460px, #f3ecfb 1200px); --pond-home: url("/img/ponds/purplegold-home.webp"); --pond-page: url("/img/ponds/purplegold-page.webp"); --pond-tile: url("/img/ponds/purplegold-tile.webp"); --pond-wide: url("/img/ponds/purplegold-wide.webp"); --pond-head: url("/img/ponds/purplegold-head.webp"); }
+:root[data-theme="seattle"] { --sh: 10 43 45; --page-bg: linear-gradient(180deg, #d6e8e4, #d6e8e4 460px, #eef6f3 1200px); --pond-home: url("/img/ponds/seattle-home.webp"); --pond-page: url("/img/ponds/seattle-page.webp"); --pond-tile: url("/img/ponds/seattle-tile.webp"); --pond-wide: url("/img/ponds/seattle-wide.webp"); --pond-head: url("/img/ponds/seattle-head.webp"); }
+:root[data-theme="nightice"] { --sh: 2 6 20; --page-bg: linear-gradient(180deg, #10203e, #10203e 460px, #0d1530 1200px); --pond-home: url("/img/ponds/nightice-home.webp"); --pond-page: url("/img/ponds/nightice-page.webp"); --pond-tile: url("/img/ponds/nightice-tile.webp"); --pond-wide: url("/img/ponds/nightice-wide.webp"); --pond-head: url("/img/ponds/nightice-head.webp"); }
+:root[data-theme="journal"] { --sh: 27 79 108; --page-bg: linear-gradient(180deg, #e9ece4, #e9ece4 460px, #fbf6ea 1200px); --pond-home: url("/img/ponds/journal-home.webp"); --pond-page: url("/img/ponds/journal-page.webp"); --pond-tile: url("/img/ponds/journal-tile.webp"); --pond-wide: url("/img/ponds/journal-wide.webp"); --pond-head: url("/img/ponds/journal-head.webp"); }
+:root[data-theme="pixel"] { --sh: 11 13 42; --page-bg: linear-gradient(180deg, #252357, #252357 460px, #1c1f3f 1200px); --pond-home: url("/img/ponds/pixel-home.webp"); --pond-page: url("/img/ponds/pixel-page.webp"); --pond-tile: url("/img/ponds/pixel-tile.webp"); --pond-wide: url("/img/ponds/pixel-wide.webp"); --pond-head: url("/img/ponds/pixel-head.webp"); }
+:root[data-theme="rinklines"] { --sh: 11 63 146; --page-bg: linear-gradient(180deg, #e0ecf8, #e0ecf8 460px, #f4f8fb 1200px); --pond-home: url("/img/ponds/rinklines-home.webp"); --pond-page: url("/img/ponds/rinklines-page.webp"); --pond-tile: url("/img/ponds/rinklines-tile.webp"); --pond-wide: url("/img/ponds/rinklines-wide.webp"); --pond-head: url("/img/ponds/rinklines-head.webp"); }
+:root[data-theme="candy"] { --sh: 90 36 164; --page-bg: linear-gradient(180deg, #fae6f8, #fae6f8 460px, #fff5fb 1200px); --pond-home: url("/img/ponds/candy-home.webp"); --pond-page: url("/img/ponds/candy-page.webp"); --pond-tile: url("/img/ponds/candy-tile.webp"); --pond-wide: url("/img/ponds/candy-wide.webp"); --pond-head: url("/img/ponds/candy-head.webp"); }
+:root[data-theme="neon"] { --sh: 10 2 34; --page-bg: linear-gradient(180deg, #2e0d44, #2e0d44 460px, #170a2e 1200px); --pond-home: url("/img/ponds/neon-home.webp"); --pond-page: url("/img/ponds/neon-page.webp"); --pond-tile: url("/img/ponds/neon-tile.webp"); --pond-wide: url("/img/ponds/neon-wide.webp"); --pond-head: url("/img/ponds/neon-head.webp"); }
+:root { --night: linear-gradient(90deg, rgb(var(--sh) / 0.88), rgb(var(--sh) / 0.74) 45%, rgb(var(--sh) / 0.5)), var(--pond-head) 100% 50% / cover, rgb(var(--sh)); }
 
 /* Safari colours the strip behind the clock with the page's background colour, so that is the night's own dark (simulator
    test, 2026-12-05). The picture on top still fills the page. */
 /* --page-bg's last layer covers everything: the band's colour below it only shows when the page is pulled past its end. */
-body { background: var(--page-bg, linear-gradient(var(--floor), var(--floor))); background-color: var(--night-a); }
+body { background: var(--page-bg); background-color: rgb(var(--sh)); }
 :root.is-down body:not([data-scene="finish"]) { background-color: var(--floor); }
 /* A short page still reaches under Safari's bar, so the night doesn't show below it. */
 @media (max-width: 759px) and (display-mode: browser) { body:not([data-scene="finish"], .ms-in) { min-height: calc(100lvh + 62px); } }
@@ -382,7 +356,7 @@ dialog.all-sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-
 dialog.all-sheet::backdrop { background: var(--sheet-scrim); }
 /* The sheet slides up. No fade, and nothing is held once it lands: a held fade turns the blur off in Chrome. */
 dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-.all-in { --z: clamp(34px, 7.4vh, 54px); --gap: clamp(5px, 1.1vh, 10px); --z: clamp(34px, 7.4dvh, 54px); --gap: clamp(5px, 1.1dvh, 10px);
+.all-in { --z: clamp(36px, 7.8vh, 60px); --gap: clamp(5px, 1.1vh, 10px); --z: clamp(36px, 7.8dvh, 60px); --gap: clamp(5px, 1.1dvh, 10px);
   border-radius: 32px 32px 0 0; padding: 0 14px calc(var(--gap) + 6px + env(safe-area-inset-bottom)); display: grid; gap: var(--gap); max-height: 96dvh; overflow-y: auto; overscroll-behavior: contain;
   background: var(--card);
   background: linear-gradient(180deg, var(--glass), var(--glass-2));
@@ -396,7 +370,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .all-grab::before { content: ""; width: 42px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.24; }
 .all-grab:focus-visible { outline: 0; } .all-grab:focus-visible::before { opacity: 1; background: var(--blue); }
 /* You, with Learn the app and Privacy. */
-.all-me { display: flex; align-items: center; gap: 10px; padding: clamp(5px, 1vh, 9px); border-radius: 24px; color: #fff; background: radial-gradient(90% 140% at 100% 0, #7a3fd4, transparent 70%), linear-gradient(120deg, #141a5a, #2a37a0); }
+.all-me { display: flex; align-items: center; gap: 10px; padding: clamp(5px, 1vh, 9px); border-radius: 24px; color: #fff; background: var(--night); }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .all-me { background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28); }
 .all-you { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; border-radius: 17px; }
 .all-face { flex: none; width: clamp(40px, 6.9vh, 48px); aspect-ratio: 1; border-radius: 15px; overflow: hidden; display: grid; place-items: center; background: #ffd3e2; color: #3a1650; font-size: 1.3rem; font-weight: 750; } .all-face img { width: 100%; height: 100%; object-fit: cover; }
@@ -425,47 +399,31 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .all-tile { position: relative; display: grid; justify-items: center; gap: clamp(2px, 0.5vh, 5px); border-radius: 16px; color: var(--navy); text-decoration: none; font-weight: 660; font-size: clamp(0.75rem, 1.9vh, 0.86rem); letter-spacing: -0.015em; line-height: 1.25; text-align: center; }
 .all-tile:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .all-name { white-space: nowrap; } :root[data-theme="candy"] .all-name { color: #3d2146; }
-.all-tile .all-ic { width: var(--z); height: var(--z); border-radius: calc(var(--z) * 0.335); } .all-tile .all-ic .ic { width: calc(var(--z) * 0.48); height: calc(var(--z) * 0.48); }
+.all-tile .all-ic { width: var(--z); height: var(--z); border-radius: calc(var(--z) * 0.335); }
 .all-n { position: absolute; z-index: 2; left: calc(50% + var(--z) * 0.26); top: -4px; min-width: 21px; padding: 0 6px; border-radius: 99px; background: #d3213f; color: #fff; font-size: 0.8rem; font-weight: 720; line-height: 21px; } .all-n[hidden] { display: none; }
 
-/* The candy icon, the same one everywhere in the app: deep color, a glossy top, light glowing up through the bottom, a soft
-   shadow in its own color (the owner, 2026-12-24: "I do love the candy look"). */
-:is(.all-ic, .jelly) { flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: #fff; --c1: #6f8fff; --c2: #1f45ff;
-  background: radial-gradient(85% 55% at 50% 108%, rgba(255, 255, 255, 0.45), transparent 72%), linear-gradient(165deg, var(--c1), var(--c2));
-  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.22), inset 0 -2px 4px rgba(0, 0, 0, 0.16), 0 8px 16px color-mix(in srgb, var(--c2) 34%, transparent), 0 2px 3px color-mix(in srgb, var(--c2) 34%, transparent);
-  transition: transform 0.18s var(--spring); }
-:is(.all-ic, .jelly)::before { content: ""; position: absolute; left: 9%; right: 9%; top: 5.5%; height: 46%; border-radius: 26% 26% 45% 45% / 56% 56% 65% 65%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.06)); }
-:is(.all-ic, .jelly)::after { content: ""; position: absolute; left: 17%; top: 13%; width: 13%; height: 7.5%; border-radius: 50%; background: #fff; opacity: 0.9; transform: rotate(-20deg); }
-:is(.all-ic, .jelly) > * { position: relative; z-index: 1; }
-:is(.all-ic, .jelly) .ic { width: 26px; height: 26px; stroke-width: 2.3; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.28)); }
-.all-tile .all-ic { --c1: inherit; --c2: inherit; }
+/* A soft square for every page and everything to do, the same one all over the app (the owner, 2026-12-24, "D. On soft
+   squares", design/icons-new.jpg). data-c is its pastel, --sq, and --ik the line icon on it (4.5 to 1). A page or a thing
+   shows its own small object instead: data-pic names it, all of them in one picture (design/icons3d). */
+.jelly { --sq: #dfe8ff; --ik: #1d4fd6; flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: var(--ik); background: var(--sq); transition: transform 0.18s var(--spring); }
+.jelly .ic { width: 26px; height: 26px; stroke-width: 2.3; }
+.jelly[data-pic]::after { content: ""; position: absolute; inset: 9.5%; background: url("/img/things.webp") var(--at) / 500% 600% no-repeat; }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .jelly { color: var(--sq); background: color-mix(in srgb, var(--sq) 24%, var(--card)); }
+.jelly:is([data-c="ice"], [data-c="sessions"], [data-c="programs"], [data-c="club"], [data-c="shops"], [data-c="learn"]) { --sq: #dfe8ff; --ik: #1d4fd6; }
+.jelly:is([data-c="map"], [data-c="warmup"], [data-c="journal"], [data-c="trophies"], [data-c="account"]) { --sq: #e0f3ec; --ik: #0f6b5e; }
+.jelly:is([data-c="passport"], [data-c="jumplab"], [data-c="home"], [data-c="pond"], [data-c="privacy"]) { --sq: #efe6ff; --ik: #6a3fc4; }
+.jelly:is([data-c="skates"], [data-c="practice"], [data-c="music"], [data-c="messages"], [data-c="explore"], [data-c="skill"], [data-c="warm"]) { --sq: #fdf0d8; --ik: #94500a; }
+.jelly:is([data-c="coach"], [data-c="friends"], [data-c="wardrobe"]) { --sq: #ffe5ec; --ik: #b8305c; }
+.jelly:is([data-c="quiet"]) { --sq: #e7ebf4; --ik: #4c5c7c; }
+[data-pic="home"] { --at: 0% 0%; } [data-pic="ice"] { --at: 25% 0%; } [data-pic="map"] { --at: 50% 0%; } [data-pic="practice"] { --at: 75% 0%; } [data-pic="sessions"] { --at: 100% 0%; }
+[data-pic="messages"] { --at: 0% 20%; } [data-pic="passport"] { --at: 25% 20%; } [data-pic="skates"] { --at: 50% 20%; } [data-pic="warmup"] { --at: 75% 20%; } [data-pic="jumplab"] { --at: 100% 20%; }
+[data-pic="friends"] { --at: 0% 40%; } [data-pic="music"] { --at: 25% 40%; } [data-pic="coach"] { --at: 50% 40%; } [data-pic="programs"] { --at: 75% 40%; } [data-pic="journal"] { --at: 100% 40%; }
+[data-pic="club"] { --at: 0% 60%; } [data-pic="trophies"] { --at: 25% 60%; } [data-pic="pond"] { --at: 50% 60%; } [data-pic="shops"] { --at: 75% 60%; } [data-pic="explore"] { --at: 100% 60%; }
+[data-pic="wardrobe"] { --at: 0% 80%; } [data-pic="account"] { --at: 25% 80%; } [data-pic="learn"] { --at: 50% 80%; } [data-pic="skill"] { --at: 75% 80%; } [data-pic="privacy"] { --at: 100% 80%; }
+[data-pic="bake"] { --at: 0% 100%; } [data-pic="cool"] { --at: 25% 100%; } [data-pic="star"] { --at: 50% 100%; } [data-pic="bell"] { --at: 75% 100%; } [data-pic="heart"] { --at: 100% 100%; }
 .all-tile:active .all-ic { transform: scale(0.94); }
-/* The page you're on gets a ring in its color. */
-.all-tile[aria-current="page"] .all-ic { outline: 2.5px solid var(--c2); outline-offset: 2px; }
-:is(.all-tile, .tab)[data-page="ice"] { --c1: #4c9bff; --c2: #1d5fd6; --c-sh: rgba(29, 95, 214, 0.34); --c-ink: #1d5fd6; }
-:is(.all-tile, .tab)[data-page="passport"] { --c1: #45c6ff; --c2: #1a86cf; --c-sh: rgba(26, 134, 207, 0.34); --c-ink: #156da8; }
-:is(.all-tile, .tab)[data-page="map"] { --c1: #5ee0c1; --c2: #1c9a86; --c-sh: rgba(28, 154, 134, 0.34); --c-ink: #0f6b5e; }
-:is(.all-tile, .tab)[data-page="practice"] { --c1: #ff8a6e; --c2: #e0443a; --c-sh: rgba(224, 68, 58, 0.34); --c-ink: #bc3931; }
-:is(.all-tile, .tab)[data-page="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; --c-sh: rgba(214, 59, 108, 0.34); --c-ink: #bc345f; }
-:is(.all-tile, .tab)[data-page="coach"] { --c1: #ffa55e; --c2: #e0622a; --c-sh: rgba(224, 98, 42, 0.34); --c-ink: #ac4b20; }
-:is(.all-tile, .tab)[data-page="home"] { --c1: #ffd166; --c2: #f0a21b; --c-sh: rgba(240, 162, 27, 0.34); --c-ink: #8b5e10; }
-:is(.all-tile, .tab)[data-page="explore"] { --c1: #7cc4ff; --c2: #3f7df0; --c-sh: rgba(63, 125, 240, 0.34); --c-ink: #1f4fb8; }
-:is(.all-tile, .tab)[data-page="trophies"] { --c1: #ffdd55; --c2: #e3a700; --c-sh: rgba(227, 167, 0, 0.34); --c-ink: #866300; }
-:is(.all-tile, .tab)[data-page="friends"] { --c1: #ffb766; --c2: #eb7f1c; --c-sh: rgba(235, 127, 28, 0.34); --c-ink: #9d5513; }
-:is(.all-tile, .tab)[data-page="club"] { --c1: #f6c56d; --c2: #d68f2b; --c-sh: rgba(214, 143, 43, 0.34); --c-ink: #8d5e1c; }
-:is(.all-tile, .tab)[data-page="account"] { --c1: #55d6a8; --c2: #1c9e72; --c-sh: rgba(28, 158, 114, 0.34); --c-ink: #157656; }
-:is(.all-tile, .tab)[data-page="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; --c-sh: rgba(29, 143, 153, 0.34); --c-ink: #17727a; }
-:is(.all-tile, .tab)[data-page="skates"] { --c1: #9ab7e0; --c2: #4f72ad; --c-sh: rgba(79, 114, 173, 0.34); --c-ink: #3f5f94; }
-:is(.all-tile, .tab)[data-page="music"] { --c1: #b693ff; --c2: #7a4fd6; --c-sh: rgba(122, 79, 214, 0.34); --c-ink: #6a42bf; }
-/* Sessions in cyan, apart from Practice's red (the owner, 2026-12-13, option C of design/sessions-icon.html); Warm-up in
-   Training's warm colours; Programs and Journal for Practice's row of tiles (2026-12-13). */
-:is(.all-tile, .tab)[data-page="sessions"] { --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba(22, 137, 168, 0.34); --c-ink: #146f88; }
-:is(.all-tile, .tab)[data-page="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; --c-sh: rgba(236, 127, 31, 0.34); --c-ink: #9f5410; }
-:is(.all-tile, .tab)[data-page="programs"] { --c1: #ff8cc4; --c2: #d4478f; --c-sh: rgba(212, 71, 143, 0.34); --c-ink: #ad3473; }
-:is(.all-tile, .tab)[data-page="journal"] { --c1: #c4a3ff; --c2: #8050d8; --c-sh: rgba(128, 80, 216, 0.34); --c-ink: #6a42bf; }
-:is(.all-tile, .tab)[data-page="messages"] { --c1: #4fd3e6; --c2: #1689a8; --c-sh: rgba(22, 137, 168, 0.34); --c-ink: #146f88; }
-:is(.all-tile, .tab)[data-page="pond"] { --c1: #8fdcff; --c2: #2f9be0; --c-sh: rgba(47, 155, 224, 0.34); --c-ink: #156da8; }
-:is(.all-tile, .tab)[data-page="shops"] { --c1: #ffa55e; --c2: #e0622a; --c-sh: rgba(224, 98, 42, 0.34); --c-ink: #ac4b20; }
+/* The page you're on. */
+.all-tile[aria-current="page"] .all-ic { outline: 2.5px solid var(--blue); outline-offset: 2px; }
 
 
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
@@ -486,8 +444,6 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .look-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .look-opt:has(input:checked) { background: var(--blue-soft); box-shadow: inset 0 0 0 3px var(--blue); }
 .look-opt:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
-.look-sw { width: 64px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-  background: linear-gradient(var(--a), var(--a)) 8px 9px / 26px 8px no-repeat, linear-gradient(var(--b), var(--b)) 8px 25px / 48px 8px no-repeat, var(--f); }
 /* The app icon picker (the owner, 2026-12-11): each icon drawn with an iPhone's rounded corners, as on a Home Screen. */
 .icon-opt img, .install-icon img { width: 56px; height: 56px; border-radius: 23%; box-shadow: 0 3px 8px rgba(20, 36, 61, 0.25); }
 .icon-opt small { font-weight: 600; color: var(--mute); }
@@ -538,37 +494,12 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .lk-switch::after { content: ""; position: absolute; left: 2.5px; top: 2.5px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(14, 22, 60, 0.32); transition: transform 0.2s; }
 .lk-switch:checked { background: #14896a; } .lk-switch:checked::after { transform: translateX(20px); } .lk-switch:disabled { opacity: 0.5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .lk-switch, .lk-switch::after { transition: none; } }
-/* The candy icon beside a line or under a heading, in the color of the page it opens (the same as in the All sheet). */
+/* The same square beside a line. */
 .jelly--s { width: 42px; height: 42px; border-radius: 14px; }
 .jelly--s .ic { width: 21px; height: 21px; }
-.jelly[data-c="ice"] { --c1: #4c9bff; --c2: #1d5fd6; }
-.jelly[data-c="passport"] { --c1: #45c6ff; --c2: #1a86cf; }
-.jelly[data-c="map"] { --c1: #5ee0c1; --c2: #1c9a86; }
-.jelly[data-c="practice"] { --c1: #ff8a6e; --c2: #e0443a; }
-.jelly[data-c="jumplab"] { --c1: #ff7aa0; --c2: #d63b6c; }
-.jelly[data-c="coach"] { --c1: #ffa55e; --c2: #e0622a; }
-.jelly[data-c="home"] { --c1: #ffd166; --c2: #f0a21b; }
-.jelly[data-c="explore"] { --c1: #7cc4ff; --c2: #3f7df0; }
-.jelly[data-c="trophies"] { --c1: #ffdd55; --c2: #e3a700; }
-.jelly[data-c="friends"] { --c1: #ffb766; --c2: #eb7f1c; }
-.jelly[data-c="club"] { --c1: #f6c56d; --c2: #d68f2b; }
-.jelly[data-c="account"] { --c1: #55d6a8; --c2: #1c9e72; }
-.jelly[data-c="privacy"] { --c1: #5fcfc9; --c2: #1d8f99; }
-.jelly[data-c="skates"] { --c1: #9ab7e0; --c2: #4f72ad; }
-.jelly[data-c="music"] { --c1: #b693ff; --c2: #7a4fd6; }
-.jelly[data-c="sessions"] { --c1: #4fd3e6; --c2: #1689a8; }
-.jelly[data-c="warmup"] { --c1: #ffb15e; --c2: #ec7f1f; }
-.jelly[data-c="programs"] { --c1: #ff8cc4; --c2: #d4478f; }
-.jelly[data-c="journal"] { --c1: #c4a3ff; --c2: #8050d8; }
-.jelly[data-c="messages"] { --c1: #4fd3e6; --c2: #1689a8; }
-.jelly[data-c="pond"] { --c1: #8fdcff; --c2: #2f9be0; }
-.jelly[data-c="shops"] { --c1: #ffa55e; --c2: #e0622a; }
-.jelly[data-c="skill"], .jelly[data-c="learn"] { --c1: #8f9bff; --c2: #4a48d8; }
-.jelly[data-c="wardrobe"] { --c1: #f6c56d; --c2: #d68f2b; }
-.jelly[data-c="quiet"] { --c1: #9fb0cf; --c2: #66789b; }
-.jelly[data-c="warm"] { --c1: #ffb15e; --c2: #ec7f1f; }
-/* Tools: four across, a jelly icon and a name. */
-.lk-tools { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 0; padding: 18px 8px 15px; }
+/* Tools: four across, a square and a name. */
+.lk-tools { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 0; padding: 16px 6px 13px; }
+.lk-tools .jelly { width: 60px; height: 60px; border-radius: 20px; } .lk-tools .jelly .ic { width: 28px; height: 28px; }
 .lk-tools :is(a, button) { display: grid; justify-self: stretch; width: 100%; padding: 0; border: 0; background: none; font-family: inherit; line-height: inherit; cursor: pointer; justify-items: center; gap: 6px; color: inherit; font-size: 0.85rem; font-weight: 650; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
 .lk-tools .ic { stroke-width: 2.2; }
 .lk-tools :is(a, button):active .jelly { transform: scale(0.95); }

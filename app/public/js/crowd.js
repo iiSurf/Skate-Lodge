@@ -7,8 +7,8 @@ import { addDays } from "./util.js";
 
 export const BANDS = [null,
   { name: "Under 10", say: "under 10 skaters", short: "under 10", feel: "lots of room", dots: 2 },
-  { name: "10 to 20", say: "10 to 20 skaters", short: "10–20", feel: "comfortable", dots: 4 },
-  { name: "20 to 35", say: "20 to 35 skaters", short: "20–35", feel: "getting full", dots: 7 },
+  { name: "10 to 20", say: "10 to 20 skaters", short: "10 to 20", feel: "comfortable", dots: 4 },
+  { name: "20 to 35", say: "20 to 35 skaters", short: "20 to 35", feel: "getting full", dots: 7 },
   { name: "Over 35", say: "over 35 skaters", short: "over 35", feel: "crowded", dots: 10 }];
 export const LIVE_MIN = 90;
 const DAYS = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];

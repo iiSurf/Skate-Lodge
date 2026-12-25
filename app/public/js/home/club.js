@@ -3,7 +3,7 @@
    the account once Home itself is drawn, at most once a minute, and only what the Club page and Messages ask too: nothing
    here is new to the server, and "on now" says who, never where. Built with text, never HTML. */
 
-import { icon } from "../frame/icons.js";
+import { icon, thing } from "../frame/icons.js";
 import { askOnce, newMessages } from "../frame/side.js";
 import { storedSession } from "../frame/cloud.js";
 import { gameCall, myProgress } from "../account/auto.js";
@@ -49,12 +49,7 @@ const list = (rows) => {
   ul.append(...rows);
   return ul;
 };
-const jelly = (name, c) => {
-  const j = el("span", "jelly jelly--s");
-  j.dataset.c = c;
-  j.append(icon(name));
-  return j;
-};
+const small = { small: true };
 
 /* ---------- coming up ---------- */
 
@@ -116,20 +111,20 @@ function drawMessages({ chat, unread }, last = null) {
   if (!chat) return;
   const w = last ? words(last.text, `${chat.name}, ${agoWords(last.at)}`) : words("Messages", unread ? many(unread, "new message") : "Say hello");
   if (last) w.prepend(el("span", "sr", "Messages: "));
-  box.replaceChildren(jelly("bubble", "messages"), w, ...(n ? [n] : []), icon("go"));
+  box.replaceChildren(thing("messages", small), w, ...(n ? [n] : []), icon("go"));
 }
 
 function drawClub(c, life) {
   const box = $("hm-club"), rows = [];
-  if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, jelly("shirt", "club"), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
-  if (life?.to_approve > 0) rows.push(line(`/team${placeOf({ club: c.id, view: "approve" })}`, jelly("sessions", "sessions"), words("Club hours", `${life.to_approve} to approve`), el("span", "lk-pill", "Look")));
-  if (!rows.length) rows.push(line("/club", jelly("flag", "club"), words(c.name, "Calendar, fundraisers, orders")));
+  if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, thing("wardrobe", small), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
+  if (life?.to_approve > 0) rows.push(line(`/team${placeOf({ club: c.id, view: "approve" })}`, thing("sessions", small), words("Club hours", `${life.to_approve} to approve`), el("span", "lk-pill", "Look")));
+  if (!rows.length) rows.push(line("/club", thing("club", small), words(c.name, "Calendar, fundraisers, orders")));
   box.replaceChildren(head(c.name, "Club", "/club"), list(rows));
   box.hidden = false;
 }
 function noClub() {
   const box = $("hm-club");
-  box.replaceChildren(head("Your club"), list([line("/club", jelly("flag", "club"), words("Join or start a club", "Channels, a calendar, who's skating"), el("span", "lk-pill lk-pill--soft", "Open"))]));
+  box.replaceChildren(head("Your club"), list([line("/club", thing("club", small), words("Join or start a club", "Channels, a calendar, who's skating"), el("span", "lk-pill lk-pill--soft", "Open"))]));
   box.hidden = false;
 }
 

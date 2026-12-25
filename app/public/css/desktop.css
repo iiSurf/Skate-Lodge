@@ -83,7 +83,7 @@ body:has(main.home) { position: relative; --hero: clamp(336px, 25vw, 440px); }
 html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); right: 0; height: var(--hero); padding: 20px 30px 0 34px; background: none; overflow: hidden; }
 /* Over the pond the bell and the search sit on dark glass: some themes' skies are pale. */
 :is(.hm-top, .fr-page .rk-top) :is(.top-btn:not(.wait-btn), .bell-btn) { background: rgba(12, 16, 44, 0.42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
-.hm-pond::before { background: linear-gradient(90deg, rgba(7, 9, 32, 0.88), rgba(7, 9, 32, 0.66) 30%, transparent 58%); } .hm-pond::after { content: none; }
+.hm-pond::before { background: linear-gradient(90deg, rgb(var(--sh) / 0.88), rgb(var(--sh) / 0.7) 32%, transparent 60%); } .hm-pond::after { content: none; }
 .hm-top .hm-floor { height: 104px; } .hm-top .hm-edge { height: 54px; } .hm-top .hm-rink::before { inset: 0 0 78px; } .hm-top .hm-beam:nth-child(1) { left: 12%; } .hm-top .hm-beam:nth-child(2) { left: 74%; } .hm-top .hm-beam:nth-child(3) { left: 44%; }
 :root[data-top="rink"] #hm-you { left: 73%; bottom: 20px; height: calc((var(--hero) - 44px) / 1.94 * var(--tall, 1.94)); }
 .hm-top > .hm-flip { left: auto; right: 30px; bottom: 18px; }
@@ -100,6 +100,7 @@ html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); r
 .hm-pill { margin-top: 14px; }
 .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-acts { display: flex; max-width: none; }
 .hm-acts.is-wide { gap: 10px; }
+html:root .hm-top .hm-acts .btn--plain { background: rgb(var(--sh) / 0.66); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
 .hm-acts .btn { min-height: 48px; padding-inline: 20px 22px; font-size: 1.05rem; }
 .hm-now .sk-saved { max-width: 26rem; margin-top: 12px; }
 
@@ -157,7 +158,7 @@ body.is-welcome { padding: 0; }
 body.is-welcome :is(.top, .tabbar), body.is-welcome main > :not(.wel) { display: none; }
 body.is-welcome main.home { display: block; max-width: none; padding: 0; }
 .wel { position: relative; min-height: 100vh; padding: 26px max(40px, calc((100% - 1320px) / 2)) 40px; display: flex; flex-direction: column; background: var(--ice-c); color: #fff; overflow: hidden; isolation: isolate; }
-.wel > .pn { z-index: -2; inset: 0 0 118px; } .wel > .pn::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgba(7, 9, 32, 0.88), rgba(7, 9, 32, 0.6) 36%, transparent 62%); } .wel > .pn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, transparent, var(--ice-c)); }
+.wel > .pn { z-index: -2; inset: 0 0 118px; } .wel > .pn::before { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgb(var(--sh) / 0.88), rgb(var(--sh) / 0.6) 36%, transparent 62%); } .wel > .pn::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, transparent, var(--ice-c)); }
 .wel-nav { display: flex; align-items: center; gap: 8px; }
 .wel-nav a:not(.wel-btn) { padding: 10px 14px; border-radius: 12px; color: inherit; font-weight: 700; text-decoration: none; }
 .wel-nav a:not(.wel-btn):hover { text-decoration: underline; }
@@ -167,7 +168,7 @@ body.is-welcome main.home { display: block; max-width: none; padding: 0; }
 .wel-words { max-width: 600px; margin: clamp(24px, 6vh, 60px) 0; }
 .wel-words h1 { margin: 0; font-size: clamp(3.4rem, 5.6vw, 5rem); font-weight: 760; line-height: 0.96; letter-spacing: -0.06em; }
 .wel-words p { margin: 16px 0 22px; max-width: 540px; font-size: 1.25rem; font-weight: 600; }
-.wel :is(h1, .wel-words p) { text-shadow: 0 2px 18px rgba(7, 9, 32, 0.7); }
+.wel :is(h1, .wel-words p) { text-shadow: 0 2px 18px rgb(var(--sh) / 0.7); }
 .wel-acts { display: flex; gap: 10px; }
 .wel-acts .wel-btn { padding: 14px 24px; font-size: 1.15rem; }
 .wel-btn--go { background: var(--solid); color: var(--on-solid); }

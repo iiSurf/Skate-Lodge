@@ -1,10 +1,10 @@
 /* The "All" sheet (design/all-menu.jpg and design/all-glass.jpg, the owner's yes 2026-12-24): you at the top, with Learn the
    app and Privacy beside your name, then every page in three groups, four across, with nothing to scroll for. Frosted
-   glass and candy icons (css/frame.css). Built from the fixed list in pages.js as plain text, never as HTML. Your name and
+   glass, and each page's own small object (css/frame.css). Built from the fixed list in pages.js as plain text, never as HTML. Your name and
    level are the ones the side menu keeps for this tab (side.js), asked for the first time the sheet opens. */
 
 import { sheetGroups, sheetPage } from "./pages.js";
-import { icon } from "./icons.js";
+import { icon, thing } from "./icons.js";
 import { keptFace } from "./face.js";
 import { keptSide, whoAmI } from "./side.js";
 import { storedSession } from "./cloud.js";
@@ -60,10 +60,9 @@ function build() {
     const sec = el("section", "all-group"), h = el("h2", null, g.name), list = el("ul", "all-list");
     sec.dataset.group = g.id;
     for (const p of g.pages) {
-      const li = el("li"), a = link(p.path, "all-tile"), ic = el("span", "all-ic");
+      const li = el("li"), a = link(p.path, "all-tile"), ic = thing(p.id, { cls: "all-ic" });
       a.dataset.page = p.id;
       if (p.id === on) a.setAttribute("aria-current", "page");
-      ic.append(icon(p.icon));
       a.append(ic, el("span", "all-name", p.name));
       if (p.id === "messages") {
         count = el("span", "all-n");

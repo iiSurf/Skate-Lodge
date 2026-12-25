@@ -190,9 +190,47 @@ def pond():
     for s in (-1, 1): ball(.034, INK, (.4+s*.09, -.12, .28))
     cyl(.24, .05, INK, (.4, .1, .4), (0, 0, 0), b=.02); cyl(.16, .24, INK, (.4, .1, .52), (0, 0, 0), b=.03)
     tube([(-.42, -.52, -.465), (-.1, -.68, -.465), (.3, -.5, -.465)], .022, WHITE)
+def learn():
+    box(.98, .98, .5, "#2f3f8f", (0, .02, -.22), (0, 0, 45), r=.2); box(1.5, 1.5, .13, BLUE, (0, 0, .12), (0, 0, 45), r=.06); ball(.09, GOLD, (0, 0, .22), (1, 1, .6))
+    tube([(0, 0, .2), (.42, -.4, .22), (.62, -.6, .12), (.64, -.66, -.42)], .038, GOLD); cyl(.05, .4, GOLD, (.64, -.66, -.6), (0, 0, 0), r2=.13, b=.02); ball(.09, GOLD, (.64, -.66, -.4))
+def privacy():
+    p = lambda k: [(0, .98*k), (.38*k, .8*k), (.8*k, .72*k), (.76*k, 0), (.44*k, -.62*k), (0, -.98*k), (-.44*k, -.62*k), (-.76*k, 0), (-.8*k, .72*k), (-.38*k, .8*k)]
+    shape(p(1), .42, BLUE, b=.12); shape(p(.76), .14, SKY, (0, -.2, .02), b=.05); tube([(-.27, -.33, .02), (-.07, -.33, -.2), (.3, -.33, .27)], .08, WHITE)
+def account():
+    person(0, 0, -.12, 1.5, PURPLE, "#e8b48f", "#4a2c1d")
+def skill():
+    for s in (-1, 1): box(.42, .1, .95, PINK if s < 0 else "#ff8fb4", (s*.3, .16, .56), (0, s*-22, 0), r=.045)
+    cyl(.7, .24, GOLD, (0, 0, -.3), b=.08, metal=False); cyl(.54, .1, "#ffdb7a", (0, -.12, -.3), b=.03); shape(star(.4), .16, WHITE, (0, -.2, -.3), b=.05)
+def bake():
+    cyl(.5, .78, PINK, (0, 0, -.55), (0, 0, 0), r2=.72, b=.06)
+    for i in range(14): x = i/14*2*math.pi; box(.075, .05, .74, "#ffb3cb", (.615*math.cos(x), .615*math.sin(x), -.55), (15.5, 0, math.degrees(x)+90), r=.02)
+    for R, r, z in ((.52, .27, -.06), (.36, .25, .24), (.18, .22, .5)): ring(R, r, CREAM, (0, 0, z), (0, 0, 0)); ball(R, CREAM, (0, 0, z), (1, 1, .5))
+    ball(.2, RED, (0, 0, .82)); tube([(0, 0, .96), (.05, 0, 1.08), (.16, 0, 1.16)], .025, "#1f9a7a")
+    for a, R, r, z, c, t in ((-100, .52, .27, -.06, BLUE, 30), (-62, .52, .27, -.02, GOLD, -40), (-128, .52, .27, -.02, TEAL, 70), (-84, .36, .25, .28, GOLD, 60), (-52, .36, .25, .26, BLUE, 10), (-118, .36, .25, .26, PINK, -30)):
+        x = math.radians(a); box(.15, .07, .07, c, ((R+r)*math.cos(x), (R+r)*math.sin(x), z), (0, t, a+90), r=.03)
+def cool():
+    for a in (0, 60, 120): box(1.9, .24, .2, SKY, (0, 0, 0), (0, a+30, 0), r=.09)
+    for a in range(0, 360, 60):
+        t = math.radians(a+30); c, d = math.cos(t), math.sin(t)
+        for s in (-1, 1): box(.42, .22, .15, "#5a9cff", (.68*c+.13*math.cos(t+s*1.05), 0, .68*d+.13*math.sin(t+s*1.05)), (0, -(a+30)-s*60, 0), r=.07)
+    ball(.2, WHITE, (0, -.06, 0))
+def soft_star(R, r=.56):
+    p = []
+    for i in range(5):
+        a = i*2*math.pi/5
+        for d, k in ((-.085, .955), (.085, .955)): p.append((R*k*math.sin(a+d), R*k*math.cos(a+d)))
+        p.append((R*r*math.sin(a+math.pi/5), R*r*math.cos(a+math.pi/5), 0))
+    return p
+def medal_star(): shape(soft_star(1.05), .46, GOLD, b=.13); shape(soft_star(.66), .1, "#ffe08a", (0, -.22, 0), b=.04)
+def bell():
+    p = [(0, .74), (.2, .72), (.4, .52), (.5, .1), (.58, -.3), (.82, -.56), (.8, -.68), (0, -.68)]
+    bm = bmesh.new(); vs = [bm.verts.new((x, 0, z)) for x, z in p]; es = [bm.edges.new((vs[i], vs[i+1])) for i in range(len(vs)-1)]
+    bmesh.ops.spin(bm, geom=vs+es, axis=(0, 0, 1), cent=(0, 0, 0), dvec=(0, 0, 0), angle=2*math.pi, steps=72); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0005); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); put(bm, GOLD, smooth=2)
+    ring(.17, .07, "#f0ae22", (0, 0, .86)); ball(.21, "#f0ae22", (0, -.04, -.78)); ring(.74, .055, "#ffdb7a", (0, 0, -.54), (0, 0, 0))
+def heart(): shape([(0, .5, 0), (.34, .84), (.8, .74), (.94, .3), (.62, -.3), (.1, -.8), (-.1, -.8), (-.62, -.3), (-.94, .3), (-.8, .74), (-.34, .84)], .56, "#ff5f86", b=.2); ball(.15, "#ffc2d2", (-.5, -.27, .46), (1.2, .35, .8), (0, 35, 0))
 
-ALL = {k: globals()[k] for k in "ice pond rinkmap passport skates practice sessions warmup jumplab music coach home messages friends club trophies explore journal programs wardrobe shops".split()}
-TILT = {"skates": -16, "home": 30, "coach": -14, "jumplab": 16, "music": 10, "friends": 0, "trophies": 8, "rinkmap": 0, "warmup": 10, "club": 8}
+ALL = {k: globals()[k] for k in "ice pond rinkmap passport skates practice sessions warmup jumplab music coach home messages friends club trophies explore journal programs wardrobe shops learn privacy account skill bake cool bell heart".split()} | {"star": medal_star}
+TILT = {"skates": -16, "home": 30, "coach": -14, "jumplab": 16, "music": 10, "friends": 0, "trophies": 8, "rinkmap": 0, "warmup": 10, "club": 8, "account": 0, "learn": 0, "skill": 12, "bake": 0, "cool": 14, "star": 14, "bell": -10, "heart": 14, "privacy": 16}
 
 def stage():
     s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = 40; s.cycles.use_denoising = True; s.render.film_transparent = True

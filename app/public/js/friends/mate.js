@@ -10,7 +10,7 @@ import { dressedAs, DEFAULT } from "../skill/outfit.js";
 import { picturesIn } from "../skill/pictures.js";
 import { badgeArt } from "../game/badges.js";
 import { artNode } from "../profile/art.js";
-import { icon } from "../frame/icons.js";
+import { icon, thing } from "../frame/icons.js";
 import { SHELF, JUMPS, cardFor } from "../jump/tiles.js";
 import { moving } from "../skill/moving.js";
 import { cardHref } from "../skill/link.js";
@@ -30,13 +30,11 @@ const act = (kind, words, to, cls = "btn") => {
   a.append(icon(kind), el("span", null, words));
   return a;
 };
-const row = (kind, colour, words, sub, tag = "div") => {
-  const r = el(tag, "lk-ln"), j = el("span", "jelly jelly--s"), w = el("span", "lk-words");
-  j.dataset.c = colour;
-  j.append(icon(kind));
+const row = (what, words, sub, tag = "div") => {
+  const r = el(tag, "lk-ln"), w = el("span", "lk-words");
   w.append(el("b", null, words));
   if (sub) w.append(el("small", null, sub));
-  r.append(j, w);
+  r.append(thing(what, { small: true, color: what === "heart" ? "friends" : what }), w);
   return r;
 };
 
@@ -123,7 +121,7 @@ export function drawMate({ c, whole }, { still, gone }) {
   $("mate-cups").hidden = true;
   drawJumps([]);
 
-  const since = friend ? row("heart", "jumplab", `Friends since ${new Date(c.since).toLocaleDateString(undefined, { month: "long", day: "numeric" })}`) : null;
+  const since = friend ? row("heart", `Friends since ${new Date(c.since).toLocaleDateString(undefined, { month: "long", day: "numeric" })}`) : null;
   $("mate-more").replaceChildren(...(since ? [since] : []));
   $("mate-more").hidden = !since;
   if (friend) drawShare(name, { still, say });
@@ -173,7 +171,7 @@ async function drawShare(name, { still, say }) {
   if (!sh || sh.error || sh.on !== true || !still()) return;
   const has = (k) => (sh[k] || []).some((p) => p.username === name);
   const at = has("sharing") ? "yes" : has("asked_me") ? "asked" : has("i_asked") ? "waiting" : "no";
-  const r = row("rinkmap", "map", "Share rinks", { yes: "You both said yes", asked: "They asked you. You'd see each other on the rink map", waiting: "Waiting for them to say yes", no: "On the rink map, only if you both say yes" }[at], "label");
+  const r = row("map", "Share rinks", { yes: "You both said yes", asked: "They asked you. You'd see each other on the rink map", waiting: "Waiting for them to say yes", no: "On the rink map, only if you both say yes" }[at], "label");
   const s = el("input", "lk-switch");
   s.type = "checkbox";
   s.setAttribute("role", "switch");

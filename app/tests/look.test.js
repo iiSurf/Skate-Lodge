@@ -1,7 +1,7 @@
 /* The themes (the owner, 2026-12-05): six more, Aurora the default, picked on You and kept on this phone only. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { pickLook } from "../public/js/account/look.js";
 
 const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), "utf8");
@@ -18,16 +18,18 @@ test("every theme has its colours, a picker tile and a browser-bar colour", () =
   for (const t of list) {
     assert.match(frame, new RegExp(`:root\\[data-theme="${t}"\\] \\{\\s*(color-scheme: only dark;\\s*)?--navy:`), `${t}: colours`);
     assert.ok(you.includes(`name="look" value="${t}"`), `${t}: a tile on You`);
-    const tile = read("css/you.css").match(new RegExp(`input\\[value="${t}"\\]\\), \\[data-look="${t}"\\]\\) \\.look-sw \\{([^}]*)\\}`))?.[1];
-    assert.ok(tile, `${t}: a tiny app`);
-    /* The tiny app wears the theme's own colours, so a theme that changes changes its tile too. */
-    const own = frame.match(new RegExp(`:root\\[data-theme="${t}"\\] \\{([^}]*)\\}`))[1];
-    for (const [short, long] of [["f", "floor"], ["k", "card"], ["s", "solid"]]) {
-      const real = own.match(new RegExp(`--${long}: ([^;]+);`))?.[1];
-      if (real && !real.startsWith("var(")) assert.equal(tile.match(new RegExp(`--${short}: ([^;]+);`))[1], real, `${t}: ${long}`);
-    }
-    assert.match(look, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in look.js`);
-    assert.match(picker, new RegExp(`${t}: "#[0-9a-f]{6}"`), `${t}: bar colour in the picker`);
+    /* Its own place: the pond's pictures, all of them there, the shade behind white words, and its spot on the picker's sheet. */
+    const place = frame.match(new RegExp(`${t === "aurora" ? ":root" : `:root\\[data-theme="${t}"\\]`} \\{ --sh: (\\d+) (\\d+) (\\d+); --page-bg: ([^;]+); ([^}]*)\\}`));
+    assert.ok(place, `${t}: its place`);
+    const pics = [...place[5].matchAll(/--pond-(\w+): url\("([^"]+)"\);/g)];
+    assert.deepEqual(pics.map((m) => m[1]), ["home", "page", "tile", "wide", "head"], t);
+    for (const [, k, src] of pics) assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)) && src === (t === "aurora" ? `/img/pond/${k}.webp` : `/img/ponds/${t}-${k}.webp`), src);
+    const n = list.indexOf(t), ice = read("css/rink.css").match(new RegExp(`${t === "aurora" ? "\\n:root" : `:root\\[data-theme="${t}"\\]`} \\{ --ice-a: #\\w+; --ice-b: #\\w+; --ice-c: (#\\w+); \\}`))[1];
+    assert.ok(place[4].startsWith(`linear-gradient(180deg, ${ice}, `), `${t}: the pond fades into the page's own top`);
+    assert.ok(read("css/you.css").includes(`[data-look="${t}"]) .look-sw { --at: ${(n % 5) * 25}% ${Math.floor(n / 5) * 50}%; }`), `${t}: its picture in the picker`);
+    /* The browser's own bar is that shade, so the sky goes on behind the clock. */
+    const bar = `#${place.slice(1, 4).map((x) => Number(x).toString(16).padStart(2, "0")).join("")}`;
+    for (const f of [look, picker]) assert.ok(f.includes(`${t}: "${bar}"`), `${t}: the browser's bar`);
   }
 });
 
@@ -61,7 +63,7 @@ test("the picker stores and shows only a known theme", () => {
   assert.equal(pickLook("sunrise", doc, store), true);
   assert.equal(kept["skatelodge.look.v1"], "sunrise");
   assert.equal(attrs["data-theme"], "sunrise");
-  assert.equal(meta.content, "#fff3ec");
+  assert.equal(meta.content, "#481552");
   assert.equal(scheme.content, "only light");
   pickLook("nightice", doc, store);
   assert.equal(scheme.content, "only dark");

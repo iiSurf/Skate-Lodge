@@ -2,7 +2,7 @@
    visitor who is signed out and has nothing set up yet. A phone goes to the first-day setup as before, and so does
    "Look around without an account" here. It is words and links: it asks nothing and shows nobody's data. */
 
-import { icon } from "../frame/icons.js";
+import { thing } from "../frame/icons.js";
 import { WIDE } from "../frame/side.js";
 
 export const SEEN = "skatelodge.welcomed"; // this tab has shown it, so Ice doesn't bring you back (week.js)
@@ -18,10 +18,10 @@ const link = (text, href, cls) => {
   return a;
 };
 const FEATURES = [
-  ["ice", "cal", "Every rink, one week", "See your rinks side by side, and hear when your ice time changes.", "/"],
-  ["practice", "book", "A plan for tonight", "Pick your skills, log them after, and watch them add up.", "/practice"],
-  ["jumplab", "clip", "Measure a jump", "Count your turns from a video that stays on your device.", "/jumplab"],
-  ["club", "flag", "Your club's home", "Channels, members and one link that invites everyone.", "/club"],
+  ["ice", "Every rink, one week", "See your rinks side by side, and hear when your ice time changes.", "/"],
+  ["practice", "A plan for tonight", "Pick your skills, log them after, and watch them add up.", "/practice"],
+  ["jumplab", "Measure a jump", "Count your turns from a video that stays on your device.", "/jumplab"],
+  ["club", "Your club's home", "Channels, members and one link that invites everyone.", "/club"],
 ];
 const picture = (file, w, h, cls) => {
   const i = el("img", cls);
@@ -46,11 +46,9 @@ export function showWelcome() {
   own.append(link("Look around without an account", "/first-day"));
   words.append(h1, el("p", null, "Ice times, practice, jumps and your club, on your phone and your computer. Free."), acts, own);
   const cards = el("div", "wel-cards");
-  cards.append(...FEATURES.map(([id, ic, name, text, href]) => {
-    const a = link("", href, "wel-card"), i = el("span", "jelly");
-    i.dataset.c = id;
-    i.append(icon(ic));
-    a.append(i, el("h2", null, name), el("p", null, text));
+  cards.append(...FEATURES.map(([id, name, text, href]) => {
+    const a = link("", href, "wel-card");
+    a.append(thing(id), el("h2", null, name), el("p", null, text));
     return a;
   }));
   /* The pond at night, as at the top of Home (css/rink.css, .pn), with two of our skaters on it. */

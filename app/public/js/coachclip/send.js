@@ -18,7 +18,7 @@ import { openLog } from "../practice/log.js";
 import { skillForJump } from "../celebrate/stamps.js";
 import { syncSoon } from "../account/auto.js";
 import { stamp } from "../account/stamps.js";
-import { icon } from "../frame/icons.js";
+import { thing } from "../frame/icons.js";
 
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
@@ -98,10 +98,7 @@ export function sentWords(j) {
 export function coachLines() {
   const notes = sent.clips.filter((c) => c.note).sort((a, b) => (a.note.at < b.note.at ? 1 : -1)), one = new Set(notes.map((c) => c.coach)).size === 1;
   return notes.map((c) => {
-    const b = button("", "lk-ln", () => openClip(c.id)), words = el("span", "lk-words"), who = el("b"), end = el("span", "lk-end"), mark = el("span", "jelly jelly--s");
-    mark.dataset.c = "coach";
-    mark.setAttribute("aria-hidden", "true");
-    mark.append(icon("whistle"));
+    const b = button("", "lk-ln", () => openClip(c.id)), words = el("span", "lk-words"), who = el("b"), end = el("span", "lk-end"), mark = thing("coach", { small: true });
     who.append(el("span", "jl-narrow", one ? "From your coach" : `From ${c.coach}`), el("span", "jl-wide", c.coach));
     words.append(who, el("small", null, c.note.cues?.length ? `“${c.note.cues[0]}”` : jumpName(c)));
     if (c.note.answer) end.append("›");

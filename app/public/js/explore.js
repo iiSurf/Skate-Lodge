@@ -6,7 +6,7 @@ import { OPENED, OPENED_KEY, cleanOpened } from "./frame/opened.js";
 import { storedSession } from "./frame/cloud.js";
 import { dayHere } from "./frame/visits.js";
 import { WIDE, isWide } from "./frame/side.js";
-import { icon } from "./frame/icons.js";
+import { thing } from "./frame/icons.js";
 import { rings } from "./frame/ring.js";
 import { yourPictures } from "./skill/pictures.js";
 import { startTour } from "./tour/plan.js";
@@ -18,11 +18,8 @@ const el = (tag, cls, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
-/* Each page's icon, and a shorter name where one is needed. The icon's color is the page's own (css/frame.css). */
-const LOOK = {
-  home: ["home"], ice: ["cal"], practice: ["book"], messages: ["bubble"], club: ["flag"], trophies: ["trophy"], jumplab: ["clip"], skill: ["star"], warmup: ["warm"], sessions: ["sessions"], friends: ["people"], passport: ["pass"], map: ["rinkmap"],
-  music: ["note", "Music"], programs: ["path"], journal: ["page"], coach: ["whistle"], skates: ["skate"], shops: ["shop"], pond: ["flake", "Your pond"], wardrobe: ["shirt"], account: ["user"], privacy: ["shield"],
-};
+/* A shorter name where one is needed. */
+const SHORT = { music: "Music", pond: "Your pond" };
 const WIDE_GROUPS = [["At the rink", ["ice", "map", "passport", "skates", "shops"]], ["Your team", ["messages", "club", "friends", "coach", "home"]], ["Training", ["practice", "skill", "jumplab", "warmup", "sessions", "music", "programs", "journal"]], ["You", ["account", "trophies", "wardrobe", "pond", "privacy"]]];
 const BY = new Map(OPENED.map((p) => [p[0], p]));
 
@@ -40,11 +37,9 @@ function known() {
 }
 
 function tile(id) {
-  const [, name, path] = BY.get(id), [ic, short] = LOOK[id], on = !been || been.has(id), li = el("li"), a = el("a", `ex-tile${on ? "" : " is-new"}`), j = el("span", "jelly");
+  const [, name, path] = BY.get(id), short = SHORT[id], on = !been || been.has(id), li = el("li"), a = el("a", `ex-tile${on ? "" : " is-new"}`);
   a.href = path;
-  j.dataset.c = id;
-  j.append(icon(ic));
-  a.append(j, el("span", null, short || name));
+  a.append(thing(id), el("span", null, short || name));
   if (!on) {
     a.append(el("span", "ex-ten", "+10"));
     a.setAttribute("aria-label", `${short || name}: not opened yet, 10 XP`);

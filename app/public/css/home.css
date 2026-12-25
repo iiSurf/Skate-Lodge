@@ -17,7 +17,7 @@ main.home > [hidden] { display: none; }
 
 /* The top this skater picked (room.js): the pond, or the night rink. The words sit on the darker side. */
 .hm-top > .hm-pond { position: absolute; z-index: 0; color: inherit; text-decoration: none; }
-.hm-pond::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(84% 46% at 4% 36%, rgba(7, 9, 32, 0.86), rgba(7, 9, 32, 0.62) 52%, transparent), linear-gradient(180deg, rgba(7, 9, 32, 0.7), transparent 52%); }
+.hm-pond::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(84% 46% at 4% 36%, rgb(var(--sh) / 0.88), rgb(var(--sh) / 0.68) 52%, transparent), linear-gradient(180deg, rgb(var(--sh) / 0.7), transparent 52%); }
 .hm-pond::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 44px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--ice-c)); }
 .hm-pond .pn-sk { z-index: 2; } .hm-pond:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 .hm-now, .hm-top .top-in { pointer-events: none; } .hm-top :is(a, button) { pointer-events: auto; }
@@ -44,9 +44,9 @@ main.home > [hidden] { display: none; }
 .hm-tap:active .hm-big { opacity: 0.86; }
 .hm-big { display: block; font-size: clamp(5rem, 31.4vw, 8.2rem); font-weight: 720; line-height: 0.86; letter-spacing: -0.065em; white-space: nowrap; margin-left: -0.03em; font-variant-numeric: lining-nums; }
 .hm-big[data-long="5"] { font-size: clamp(4.4rem, 27vw, 7.2rem); }
-.hm-big small { margin-left: 0.36em; font-size: 1.6rem; font-weight: 650; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.72); }
+.hm-big small { margin-left: 0.36em; font-size: 1.6rem; font-weight: 650; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.92); }
 .hm-big--words.hm-big { font-size: clamp(3.3rem, 18.6vw, 4.7rem); line-height: 0.96; letter-spacing: -0.06em; } .hm-big--words > span { display: block; }
-.hm-sub { display: block; max-width: 58%; margin-top: 15px; font-size: 1.02rem; line-height: 1.34; color: rgba(255, 255, 255, 0.8); }
+.hm-sub { display: block; max-width: 58%; margin-top: 15px; font-size: 1.02rem; line-height: 1.34; color: rgba(255, 255, 255, 0.94); }
 .hm-sub b { display: block; font-size: 1.08rem; font-weight: 660; letter-spacing: -0.015em; color: #fff; }
 .hm-pill { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 18px; padding: 8px 22px 8px 18px; border-radius: 99px; background: #fff; font-size: 1.05rem; font-weight: 690; letter-spacing: -0.015em; text-decoration: none; }
 .hm-pill .ic { width: 23px; height: 23px; }

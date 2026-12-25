@@ -7622,3 +7622,28 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. All 477 skill pictures were drawn and looked at. Home, the pond and the program chooser were looked at with the new pose and pictures. No database script changed.
 
 **Not checked:** a real iPhone, for the skater or for dark mode. The skill card page with the new shoulder and hands in motion, Jump Lab's lines over the skater, and the tour's and warm-up's pictures. In the drawings, how well white words read on the daytime skies was judged by eye and not measured; it will be measured if they are built.
+
+## 2026-12-24: Fifteen themes as places, and one set of 3-D icons (branch `club-members`)
+
+**Asked for by the owner:** "Yes, build both", to the fifteen themes in `design/themes-places.jpg` and `design/themes-computer.jpg` and to the icons marked D in `design/icons-new.jpg`.
+
+**What could a stranger do with this?** Nothing new. It is pictures and colors. No permission, address or stored thing changes. The pictures are ours and come from our own site.
+
+**Built**
+
+- Each theme has its own pond: five pictures (Home, the pond's page, the small tile, the computer's wide one, and the strip behind a page's name). `node design/themes/draw.mjs` draws them all. They take the place of the wallpapers, the notebook paper and doodles behind Journal, and the borders some themes put round cards. Names, and everyone's chosen theme, stay.
+- The theme picker shows each theme's pond.
+- 30 small 3-D things in one picture (`app/public/img/things.webp`, 143 KB), made by `design/icons3d/icons.py` and `design/icons3d/sheet.mjs`. The same thing stands for a page everywhere: Home, Practice, All, Explore, Club, Learn, Profile, the skate button's sheet. The candy squares are gone. The menu bar, and rows of settings or actions, keep line icons, the rows on the same soft squares.
+- A phone downloads only the pond it uses, the first time it uses it. The other 14 themes together are 3.7 MB, so they are not in the list kept from the start.
+
+**Not in the drawing, so the owner should look:** the picker's pond pictures, and nine more things drawn in the same style (cap, shield, skater, medal, cupcake, snowflake, star, bell and heart).
+
+**Fixed while checking**
+
+- White words over the pale daytime skies were too faint in places (Kent Valley and "pm" on Home, names under the faces on Messages, Sessions on a computer, the count on Explore on a computer). The shade behind them is deeper.
+- A hairline of the sky's color ran down both edges of Home's pond on some phone widths.
+- The rink map and the week's crowd list said 10–20 and 20–35. They say 10 to 20 and 20 to 35.
+
+**Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. All fifteen themes on Home and Practice next to the approved drawing. Contrast of the words over the pictures measured in all fifteen themes, on Home, Practice, Messages, Club, Explore, the pond, Trophies and My skates on a phone, and on Home, Practice, Messages and Explore on a computer: at least 4.5 to 1, or 3 to 1 for large words. Other pages looked at in a few themes each, at 320, 375 and 1280 wide. With a theme's pond picture blocked, as if there were no signal, Home and Practice show the theme's plain color and every word stays readable. No database script changed.
+
+**Not checked:** a real iPhone or Safari.

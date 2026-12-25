@@ -143,7 +143,7 @@ test("Sessions and Warm-up are menu pages of their own, with icons from the set 
   const icons = readFileSync(new URL("js/frame/icons.js", PUBLIC), "utf8"), css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
   for (const p of PAGES) {
     assert.match(icons, new RegExp(`\\n  ${p.icon}: \\[`), `${p.id}: its icon "${p.icon}" is drawn`);
-    assert.ok(css.includes(`:is(.all-tile, .tab)[data-page="${p.id}"]`), `${p.id}: its colour`);
+    assert.ok(css.includes(`[data-c="${p.id}"]`) && css.includes(`[data-pic="${p.id}"]`), `${p.id}: its square and its object`);
   }
   /* They can be one of the three in the bar too, like any page. */
   assert.deepEqual(readFavs(JSON.stringify(["home", "sessions", "warmup"])), ["home", "sessions", "warmup"]);
@@ -161,21 +161,32 @@ test("a list of four kept from before the new look gives the default three, and 
   assert.deepEqual(DEFAULT_FAVS, ["home", "ice", "practice"], "the bar's default");
 });
 
-test("every page has its candy colours and every group its glass tint", () => {
-  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
-  for (const p of PAGES) assert.match(css, new RegExp(`:is\\(\\.all-tile, \\.tab\\)\\[data-page="${p.id}"\\] \\{ --c1: #[0-9a-f]{6}; --c2: #[0-9a-f]{6}; --c-sh: rgba\\([^)]*\\); --c-ink: #[0-9a-f]{6}; \\}`), p.id);
-  for (const { id } of sheetGroups()) assert.match(css, new RegExp(`\\.all-group\\[data-group="${id}"\\] \\{ --g-a:`), id);
+test("every page has its square and its small object, the same all over the app, and every group its glass tint (the owner, 2026-12-24, icons D)", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8"), spots = [...css.matchAll(/\[data-pic="(\w+)"\] \{ --at: ([\d.]+% [\d.]+%); \}/g)];
+  assert.equal(new Set(spots.map((m) => m[2])).size, spots.length, "no two objects share a place in things.webp");
+  const pics = new Set(spots.map((m) => m[1]));
+  for (const { id, pages } of sheetGroups()) {
+    assert.match(css, new RegExp(`\\.all-group\\[data-group="${id}"\\] \\{ --g-a:`), id);
+    for (const p of pages) {
+      assert.equal(css.split(`[data-c="${p.id}"]`).length, 2, `${p.id}: one square, said once`);
+      assert.ok(pics.has(p.id), `${p.id}: its object`);
+    }
+  }
+  /* What's written into a page or asked for by a script is there to be drawn. */
+  const files = readdirSync(PUBLIC, { recursive: true }).filter((f) => /\.(html|js)$/.test(f) && !/^(vendor|sw\.js)/.test(f));
+  for (const f of files) {
+    const text = readFileSync(new URL(f, PUBLIC), "utf8");
+    for (const m of text.matchAll(/data-pic="(\w+)"|\bthing\("(\w+)"/g)) assert.ok(pics.has(m[1] || m[2]), `${f}: ${m[1] || m[2]}`);
+    for (const m of text.matchAll(/class="jelly[^"]*" data-c="(\w+)"|color: "(\w+)"[^}]*\}\)/g)) assert.ok(css.includes(`[data-c="${m[1] || m[2]}"]`), `${f}: the square ${m[1] || m[2]}`);
+  }
 });
 
-test("one page, one candy icon: the All sheet's color is the color everywhere (the owner, 2026-12-24)", () => {
-  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
-  const colors = (re) => { const m = css.match(re); return m && m[1].match(/#[0-9a-f]{6}/g).slice(0, 2); };
-  for (const { pages } of sheetGroups()) for (const p of pages) {
-    const jelly = colors(new RegExp(`\\.jelly\\[data-c="${p.id}"\\] \\{([^}]*)\\}`));
-    assert.ok(jelly, `${p.id}: has an icon color`);
-    const tile = colors(new RegExp(`\\[data-page="${p.id}"\\] \\{([^}]*)\\}`));
-    assert.deepEqual(jelly, tile, p.id);
-  }
+/* The line icon on each square, 4.5 to 1. */
+test("a line icon is easy to see on its square", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8"), lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const squares = [...css.matchAll(/--sq: (#[0-9a-f]{6}); --ik: (#[0-9a-f]{6});/g)];
+  assert.ok(squares.length >= 7);
+  for (const [, sq, ik] of squares) assert.ok((lum(sq) + 0.05) / (lum(ik) + 0.05) >= 4.5, `${ik} on ${sq}`);
 });
 
 test("the glass sheet turns solid when the phone can't blur, or the skater asks for less see-through", () => {
@@ -185,23 +196,8 @@ test("the glass sheet turns solid when the phone can't blur, or the skater asks 
   assert.match(css, /prefers-reduced-transparency: reduce\) \{ \.all-in \{ background: var\(--card\);/);
 });
 
-/* The contrast of a colour against the bar's light glass, by the usual formula. */
-function contrast(hex, bg = "#eaf0f6") {
-  const lum = (h) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const [a, b] = [lum(hex), lum(bg)].sort((x, y) => y - x);
-  return (a + 0.05) / (b + 0.05);
-}
-
-test("the page you're on is named in its own colour, dark enough to read on the bar", () => {
+test("the page you're on is named in the theme's strong color on the bar", () => {
   const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8");
-  for (const p of PAGES) {
-    const ink = css.match(new RegExp(`\\[data-page="${p.id}"\\] \\{[^}]*--c-ink: (#[0-9a-f]{6})`))[1];
-    assert.ok(contrast(ink) >= 4.5, `${p.id}: ${ink} is ${contrast(ink).toFixed(2)} to 1`);
-    assert.ok(contrast(ink, "#f3e9dc") >= 4.5, `${p.id}: ${ink} on Cabin's cream`);
-  }
   /* On the glass bar the page you're on is in the theme's one strong colour, over a lens of light (the new look, 2026-12-23). */
   assert.match(css, /\.tab:is\(\[aria-current="page"\], \.is-on\) \{ color: var\(--bar-on\); \}/);
 });

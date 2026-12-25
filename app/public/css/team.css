@@ -188,7 +188,7 @@ body[data-scene="finish"] main { position: relative; z-index: 1; padding-top: 0;
 .hr-confetti i { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); border-radius: 2px; background: #ffd166; opacity: 0.92; transform: rotate(var(--r)); animation: hr-fall 1.9s var(--d) cubic-bezier(0.2, 0.6, 0.4, 1) backwards; }
 .hr-confetti i[data-c="1"] { background: #fff; } .hr-confetti i[data-c="2"] { background: #8fa6ff; } .hr-confetti i[data-c="3"] { background: #ff7aa0; } .hr-confetti i[data-c="4"] { background: #5ee0c1; }
 @keyframes hr-fall { from { transform: translateY(-460px) rotate(calc(var(--r) - 420deg)); opacity: 0; } 30% { opacity: 0.92; } }
-.jelly.hr-cup { --c1: #ffe08a; --c2: #e3a100; border-radius: 50%; color: #5c3d00; }
+.jelly.hr-cup { border-radius: 50%; }
 .hr-xp { flex: none; color: var(--ring-b); font-size: 1.55rem; font-weight: 740; letter-spacing: -0.04em; } .hr-xp small { font-size: 0.88rem; letter-spacing: 0; }
 .hr-pill--wide { min-height: 56px; font-size: 1.08rem; }
 @media (prefers-reduced-motion: reduce) { .hr-bar i, .hr-slide, .hr-confetti i { animation: none; } }

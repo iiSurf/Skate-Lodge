@@ -10,8 +10,8 @@
 .ms-page .ms-back { width: 40px; height: 44px; background: none; }
 .ms-jewel:empty, .ms-faces:empty { display: none; }
 .ms-jewel .pd-head { --hs: 48px; }
-.ms-jewel .pd-dot, .ms-on1 .pd-dot { border-color: var(--night-b); }
-.ms-faces .pd-head { box-shadow: 0 0 0 2.5px var(--night-b); }
+.ms-jewel .pd-dot, .ms-on1 .pd-dot { border-color: rgb(var(--sh)); }
+.ms-faces .pd-head { box-shadow: 0 0 0 2.5px rgb(var(--sh)); }
 /* Signed in, the foot comes with the list, so it isn't pushed down by it (js/home/room.js). */
 :root[data-room~="in"] #main:has(> #loading:not([hidden])) ~ #ms-foot { display: none; }
 #ms-foot summary { min-height: 44px; display: grid; place-items: center; cursor: pointer; font-weight: 620; list-style: none; } #ms-foot summary::-webkit-details-marker { display: none; }
@@ -21,6 +21,8 @@
 /* The faces at the top of the list: a new message, then your friends, whoever is on first. */
 .ms-ons { display: flex; gap: 13px; max-width: 1120px; margin: 20px auto -2px; padding: 2px 0 3px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(22px, env(safe-area-inset-left))) calc(-1 * max(20px, env(safe-area-inset-right))); padding-inline: 20px; }
 .ms-ons::-webkit-scrollbar { display: none; }
+/* The names under the faces are small, so the picture is dimmer there. */
+.ms-page .top { background: linear-gradient(180deg, transparent 34%, rgb(var(--sh) / 0.56) 78%), var(--night); }
 .ms-on1 { flex: none; display: grid; justify-items: center; gap: 7px; width: 66px; padding: 0; border: 0; background: none; color: #fff; font: 620 0.84rem/1.25 var(--font); text-decoration: none; cursor: pointer; }
 .ms-on1 .pd-head { --hs: 70px; } .ms-new { width: 70px; height: 70px; }
 .ms-on1 .pd-dot { width: 20px; height: 20px; }
@@ -71,7 +73,7 @@ body.ms-in .top-eyebrow { display: flex; align-items: center; gap: 6px; font-siz
 /* Safari paints its edges from these two: the night above the band, the page's floor below the box you type in. */
 @media (max-width: 759px) {
   body.ms-in { background-color: var(--floor); }
-  body.ms-in .top { background-color: var(--night-a); }
+  body.ms-in .top { background-color: rgb(var(--sh)); }
 }
 body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 74px - env(safe-area-inset-top) - var(--keys, 0px)); }
 #chat { flex: 1; display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 680px; margin: 0 auto; }

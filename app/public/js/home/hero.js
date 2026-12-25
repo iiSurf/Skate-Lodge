@@ -9,7 +9,7 @@ import { whenWord, dayWord, lasts, greeting, keyOf } from "./logic.js";
 import { readClock } from "../skates/store.js";
 import { elapsedMin, sinceWords } from "../skates/clock.js";
 import { sheet } from "../skates/ui.js";
-import { icon } from "../frame/icons.js";
+import { icon, thing } from "../frame/icons.js";
 import { gameCall, syncSoon } from "../account/auto.js";
 import { stamp } from "../account/stamps.js";
 import { signedIn } from "./firstday.js";
@@ -101,14 +101,12 @@ async function star(k, on) {
     return false;
   }
 }
-function row(name, c, words, small, act) {
-  const x = el(typeof act === "string" ? "a" : "button", "go-row"), pic = el("span", "jelly"), w = el("span", "go-words");
+function row(what, words, small, act) {
+  const x = el(typeof act === "string" ? "a" : "button", "go-row"), w = el("span", "go-words");
   if (typeof act === "string") x.href = act;
   else (x.type = "button"), x.addEventListener("click", act);
-  pic.dataset.c = c;
-  pic.append(icon(name));
   w.append(el("b", null, words), ...(small ? [el("small", null, small)] : []));
-  x.append(pic, w);
+  x.append(thing(what), w);
   return x;
 }
 function openNext(d, opener) {
@@ -117,7 +115,7 @@ function openNext(d, opener) {
   s.d.classList.add("go-dlg");
   note.setAttribute("role", "status");
   let on = d.picked, changed = false;
-  const going = row("star", "club", "", "", async () => {
+  const going = row("star", "", "", async () => {
     going.disabled = true;
     const ok = await star(k, !on);
     if (ok) (on = !on), (changed = true);
@@ -133,12 +131,12 @@ function openNext(d, opener) {
   say();
   list.append(going);
   if (rink.address) {
-    const a = row("rinkmap", "map", "Directions", "In Maps", "https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address));
+    const a = row("map", "Directions", "In Maps", "https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address));
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     list.append(a);
   }
-  list.append(row("cal", "ice", "See it in Ice", usual ? `Last time: ${usual.say}` : null, "/"));
+  list.append(row("ice", "See it in Ice", usual ? `Last time: ${usual.say}` : null, "/"));
   s.in_.append(list, note);
   s.d.addEventListener("close", () => {
     if (changed) onPick(k, on);

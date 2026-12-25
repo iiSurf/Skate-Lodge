@@ -79,7 +79,7 @@
   .fr-page .rk-top, .fr-page.is-quiet:not([data-mate]) .rk-top { --rk: 388px; padding: 20px max(32px, calc((100% - 1320px) / 2 + 32px)) 0; }
   .fr-page:not([data-mate]) .hm-rink { display: none; }
   .fr-page:not([data-mate]) .rk-top > .fr-vil { display: block; position: absolute; inset: 0; z-index: 0; }
-  .fr-vil::after { content: ""; position: absolute; inset: 0 40% 0 0; background: linear-gradient(90deg, rgba(7, 9, 32, 0.9), rgba(7, 9, 32, 0.66) 46%, transparent); }
+  .fr-vil::after { content: ""; position: absolute; inset: 0 40% 0 0; background: linear-gradient(90deg, rgb(var(--sh) / 0.9), rgb(var(--sh) / 0.66) 46%, transparent); }
   .fr-page:not([data-mate]) h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; }
   .fr-count { max-width: none; margin: 14px 0 0; padding: 0; } .fr-count .rk-n { font-size: 9.4rem; } .fr-count span { font-size: 1.6rem; }
   .fr-page .rk-top > .fr-ice { inset: 0 26px 0 36%; }

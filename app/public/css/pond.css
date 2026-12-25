@@ -23,8 +23,8 @@
    .pn, css/rink.css. */
 .pd-body { --rk: clamp(430px, calc(100svh - 250px), 620px); }
 .pd-top { color: #fff; } .rk-top.pd-top > .pn { position: absolute; z-index: 0; }
-.pd-top .pn-in { --h: 1300; --pic: url("/img/pond/page.webp"); }
-.pd-top .pn::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 190px; pointer-events: none; background: linear-gradient(180deg, rgba(7, 9, 32, 0.66), transparent); }
+.pd-top .pn-in { --h: 1300; --pic: var(--pond-page); }
+.pd-top .pn::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 190px; pointer-events: none; background: linear-gradient(180deg, rgb(var(--sh) / 0.66), transparent); }
 .pd-top .pn::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 64px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--ice-c)); }
 .pd-top .pd-figs { z-index: 1; } .pd-top h1 { overflow-wrap: anywhere; } @media (max-width: 999px) { [data-at="friend"] .pd-top h1 { font-size: 1.45rem; } }
 .pd-sub { margin: 1px 0 0; font-size: 1.06rem; font-weight: 640; letter-spacing: -0.015em; color: rgba(255, 255, 255, 0.94); }
@@ -42,7 +42,7 @@ main.pd-page { position: relative; z-index: 2; max-width: 560px; display: grid; 
 /* Friends' ponds, and the poses: a small lake with a skater on it. */
 .pd-ponds { position: relative; list-style: none; margin: 0 -16px; padding: 2px 16px 4px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; } .pd-ponds::-webkit-scrollbar { display: none; } .pd-ponds li { flex: 0 0 106px; min-width: 0; }
 .pd-pond { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; } .pd-pond b { display: block; margin: 8px 3px 0; font-size: 0.98rem; font-weight: 680; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
-.pd-pic { position: relative; display: block; aspect-ratio: 104 / 118; border-radius: 24px; overflow: hidden; background: #1a2170 url("/img/pond/tile.webp") 50% 100% / cover no-repeat; }
+.pd-pic { position: relative; display: block; aspect-ratio: 104 / 118; border-radius: 24px; overflow: hidden; background: rgb(var(--sh)) var(--pond-tile) 50% 100% / cover no-repeat; }
 .pd-pic img { position: absolute; left: 50%; bottom: 6%; height: 80%; width: auto; max-width: none; translate: -50% 0; opacity: 0; } .pd-pic img.is-in { opacity: 1; } .pd-pic[data-stand="spiral"] img { height: 58%; } .pd-pic[data-stand="layback"] img { height: 74%; } .pd-pic[data-stand="land"] img { height: 76%; } .pd-pic[data-stand="star"] img { height: 66%; bottom: 10%; } .pd-pic[data-stand="glide"] img { height: 72%; }
 .pd-on { position: absolute; right: 9px; top: 9px; width: 15px; height: 15px; border-radius: 50%; background: #2fd18a; box-shadow: 0 0 0 2.5px rgba(8, 12, 48, 0.5); }
 .pd-add { display: grid; place-items: center; background: var(--chip); color: var(--blue-deep); } .pd-add .ic { width: 34px; height: 34px; }
@@ -60,12 +60,12 @@ main.pd-page { position: relative; z-index: 2; max-width: 560px; display: grid; 
 [data-at="friend"] .pn .pd-st1 { left: 50%; bottom: 14%; } [data-at="friend"] .pn .pd-st2 { left: 52%; bottom: 23%; font-size: 1.6rem; } [data-at="friend"] .pn .pd-st3 { left: 8%; bottom: 13%; } [data-at="friend"] .pn .pd-st4 { left: 94%; bottom: 14%; } [data-at="friend"] .pn .pd-st5 { left: 45%; bottom: 29%; font-size: 1.4rem; } [data-at="friend"] .pn .pd-st6 { left: 57%; bottom: 30%; font-size: 1.4rem; }
 [data-at="friend"] .pn .pd-st7 { left: 7%; bottom: 23%; } [data-at="friend"] .pn .pd-st8 { left: 95%; bottom: 24%; } [data-at="friend"] .pn .pd-st9 { left: 44%; bottom: 19%; } [data-at="friend"] .pn .pd-st10 { left: 58%; bottom: 18.5%; } [data-at="friend"] .pn .pd-st11 { left: 12%; bottom: 30%; font-size: 1.35rem; } [data-at="friend"] .pn .pd-st12 { left: 90%; bottom: 31%; font-size: 1.35rem; }
 @media (min-width: 600px) {
-  .pn .pd-st.pd-st { font-size: 1.8rem; } .pd-top .pn-in { --h: 800; --pic: url("/img/pond/wide.webp"); } .pd-top .pd-figs { left: 45%; width: 55%; }
+  .pn .pd-st.pd-st { font-size: 1.8rem; } .pd-top .pn-in { --h: 800; --pic: var(--pond-wide); } .pd-top .pd-figs { left: 45%; width: 55%; }
   .pn .pd-st1.pd-st { left: 78.8%; bottom: 7%; } .pn .pd-st2.pd-st { left: 68%; bottom: 5.5%; } .pn .pd-st3.pd-st { left: 79.5%; bottom: 17%; } .pn .pd-st4.pd-st { left: 66%; bottom: 17%; } .pn .pd-st5.pd-st { left: 91%; bottom: 20%; } .pn .pd-st6.pd-st { left: 60%; bottom: 20%; }
   .pn .pd-st7.pd-st { left: 95%; bottom: 24%; } .pn .pd-st8.pd-st { left: 76%; bottom: 23%; } .pn .pd-st9.pd-st { left: 55%; bottom: 18%; } .pn .pd-st10.pd-st { left: 86%; bottom: 25%; } .pn .pd-st11.pd-st { left: 69%; bottom: 26%; } .pn .pd-st12.pd-st { left: 90%; bottom: 27%; }
 }
 @media (min-width: 1000px) {
-  .pd-body { --rk: clamp(440px, 58vh, 600px); } .pd-top .pn::before { inset: 0; height: auto; background: linear-gradient(90deg, rgba(7, 9, 32, 0.88), rgba(7, 9, 32, 0.62) 30%, transparent 58%); } .pd-top .pn::after { content: none; }
+  .pd-body { --rk: clamp(440px, 58vh, 600px); } .pd-top .pn::before { inset: 0; height: auto; background: linear-gradient(90deg, rgb(var(--sh) / 0.88), rgb(var(--sh) / 0.62) 30%, transparent 58%); } .pd-top .pn::after { content: none; }
   .pd-top > .top-in { align-items: start; } .rk-top.pd-top h1 { max-width: 5em; margin: 10px 0 0 -4px; font-size: clamp(4.4rem, 6.4vw, 6rem); font-weight: 760; letter-spacing: -0.07em; line-height: 0.92; } [data-at="friend"] .rk-top.pd-top h1 { font-size: clamp(3rem, 4.4vw, 4.2rem); } .pd-sub { margin-top: 14px; font-size: 1.25rem; }
   main.pd-page { max-width: 1320px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; } .pd-page > .card { grid-column: 1 / -1; }
   #go, .pd-page > .pd-tray { position: absolute; left: 32px; bottom: calc(100% + 56px); margin: 0 !important; } #go { display: flex; gap: 10px; } #go[hidden] { display: none; } #go .pd-btn { padding: 0 24px; background: #fff; color: #12162b; } #go .pd-btn--card { background: rgba(255, 255, 255, 0.16); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.26); }
