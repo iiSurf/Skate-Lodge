@@ -5,6 +5,7 @@ import { gameCall } from "../account/auto.js";
 import { meter } from "../frame/meter.js";
 import { el } from "../messages/el.js";
 import { placeOf, placeInTime, dayNear, dayShort, clock, hm, hoursShort, termWord, daysTo, weekday, many } from "./model.js";
+import { thing } from "../frame/icons.js";
 import { jelly, words, ends, solid, part, list, dayRow, row } from "./parts.js";
 
 const $ = (id) => document.getElementById(id);
@@ -16,10 +17,10 @@ export function clearLife() {
   }
 }
 const at = (club, view, id = null) => `/team${placeOf({ club, view, id })}`;
-const tile = ([icon, c, name, one, two, href]) => {
+const tile = ([what, color, name, one, two, href]) => {
   const a = el("a", "lk-card tm-door");
   a.href = href;
-  a.append(jelly(icon, c), el("b", null, name), el("small", null, one), ...(two ? [el("small", null, two)] : []));
+  a.append(thing(what, { color }), el("b", null, name), el("small", null, one), ...(two ? [el("small", null, two)] : []));
   return a;
 };
 /* "Closes today", "Closes Friday", "Closes Jan 9". */
@@ -27,16 +28,16 @@ export function closes(moment, today) {
   const day = placeInTime(moment).day, n = daysTo(today, day);
   return `Closes ${n <= 0 ? "today" : n === 1 ? "tomorrow" : n < 7 ? weekday(day) : dayShort(day)}`;
 }
-/* The four tiles as words: [icon, colour, name, first line, second, where]. people: how many are in the club. */
+/* The four tiles as words: [object, its square, name, first line, second, where]. people: how many are in the club. */
 export function tiles(r, club, people) {
-  const team = ["people", "music", "Team", many(people, "member"), r?.on_board ? `${r.on_board} on the board` : null, "#roster"];
+  const team = ["friends", "music", "Team", many(people, "member"), r?.on_board ? `${r.on_board} on the board` : null, "#roster"];
   if (!r) return [team];
   const when = (day, time) => [dayNear(day < r.today ? r.today : day, r.today), time && clock(time)].filter(Boolean).join(" "), next = r.coming.find((d) => d.what === "date") || r.coming[0], f = r.next;
   return [
-    ["cal", "ice", "Calendar", next ? next.title : "Nothing yet", next ? when(next.day, next.what === "order" ? null : next.at) : null, at(club, "calendar")],
+    ["ice", "ice", "Calendar", next ? next.title : "Nothing yet", next ? when(next.day, next.what === "order" ? null : next.at) : null, at(club, "calendar")],
     /* Before script 0068 the next one isn't said, only how many places are open. */
-    ["heart", "jumplab", "Fundraisers", f ? f.name : r.fundraisers ? many(r.fundraisers, "coming up", "coming up") : "None coming up", f ? when(f.day, f.at) : r.open ? many(r.open, "open spot") : null, at(club, "fundraisers")],
-    ["shirt", "club", "Orders", r.order ? r.order.name : "None open", r.order ? closes(r.order.closes, r.today) : null, at(club, "orders")],
+    ["bake", "friends", "Fundraisers", f ? f.name : r.fundraisers ? many(r.fundraisers, "coming up", "coming up") : "None coming up", f ? when(f.day, f.at) : r.open ? many(r.open, "open spot") : null, at(club, "fundraisers")],
+    ["wardrobe", "map", "Orders", r.order ? r.order.name : "None open", r.order ? closes(r.order.closes, r.today) : null, at(club, "orders")],
     team,
   ];
 }
@@ -46,7 +47,7 @@ function hoursCard(club, r) {
   a.href = at(club, "hours");
   if (!h || !r.on_team || !h.needed) {
     a.className = "lk-card lk-ln";
-    a.append(jelly("sessions", "sessions"), words("Volunteer hours", h?.served ? `${hoursShort(h.served)} this ${h.term}` : "Add yours"));
+    a.append(thing("sessions", { small: true }), words("Volunteer hours", h?.served ? `${hoursShort(h.served)} this ${h.term}` : "Add yours"));
     return a;
   }
   const left = Math.max(0, h.needed - h.served), big = el("b", null, left ? hoursShort(left) : "All done");

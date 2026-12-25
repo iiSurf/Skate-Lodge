@@ -476,7 +476,7 @@ function headChoose() {
   b.type = "button";
   b.className = "btn btn--small iw-choose";
   b.dataset.act = "choose";
-  b.textContent = "Choose my ice";
+  b.textContent = "Choose My Ice";
   acts.prepend(b);
 }
 
@@ -633,14 +633,14 @@ function renderMine(d, today, now) {
     ${state.chosen.size ? wideTools({ rinks: d.rinks.filter((r) => [...state.chosen].some((k) => k.startsWith(`${r.id}|`))), kinds: KINDS.filter((k) => [...state.chosen].some((c) => c.endsWith(`|${k.id}`))), plus: true }) : ""}
     ${week && state.chosen.size ? weekGrid(strip.map((x) => x.date), strip.flatMap((x) => iceOn(all, state.chosen, x.date)).filter(inFilters), { ...ctx, keyOf, isPick }) : strip7(strip)}
     ${week && state.chosen.size ? "" : state.chosen.size ? html`
-      <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose my ice</button></div>
+      <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose My Ice</button></div>
       ${list.length ? html`<div class="sessions">${list.map((s) => (s.shared ? sharedCard(s, cardCtx(s)) : sessionCard(s, cardCtx(s))))}</div>`
-        : html`<section class="card empty"><p class="dim">Nothing in My ice ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All ice</button></p></section>`}`
+        : html`<section class="card empty"><p class="dim">Nothing in My Ice ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All Ice</button></p></section>`}`
     : html`<section class="card mi-first">
       <h2>Which ice do you skate?</h2>
       <p>Choose the rinks and kinds of ice you'd go to, and each day shows just those.</p>
-      <button class="btn" type="button" data-act="choose">Choose my ice</button>
-      <button class="linkish" type="button" data-view="all">Or see All ice</button>
+      <button class="btn" type="button" data-act="choose">Choose My Ice</button>
+      <button class="linkish" type="button" data-view="all">Or see All Ice</button>
     </section>`}
     <section class="stack" aria-labelledby="mi-rinks-h">
       <h2 class="mi-rinks-h" id="mi-rinks-h">${anyCal ? "Rinks · with calendars first" : "Rinks"}</h2>
@@ -714,14 +714,14 @@ function renderPhone(d, today, nowMin) {
     ${d.demo ? html`<p class="banner">Made up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     ${showNext ? nextCard(next, keyOf(next), ctx) : ""}
-    ${started ? html`<section class="lk-card ic-first"><h2>Which ice do you skate?</h2><p>Choose your rinks and kinds of ice, and each day shows just those.</p><button class="btn" type="button" data-act="choose">Choose my ice</button></section>` : html`<section class="ir-sec" aria-labelledby="ir-h">
-      <div class="lk-h"><h2 id="ir-h">${title}</h2><button type="button" data-act="${mine ? "choose" : "filters"}" ${mine ? "" : html`aria-expanded="${state.filtersOpen}" aria-controls="filter-panel"`} aria-label="${says}. ${mine ? "Choose my ice" : "Filter"}">${says}${!mine && active ? " · filtered" : ""}</button></div>
+    ${started ? html`<section class="lk-card ic-first"><h2>Which ice do you skate?</h2><p>Choose your rinks and kinds of ice, and each day shows just those.</p><button class="btn" type="button" data-act="choose">Choose My Ice</button></section>` : html`<section class="ir-sec" aria-labelledby="ir-h">
+      <div class="lk-h"><h2 id="ir-h">${title}</h2><button type="button" data-act="${mine ? "choose" : "filters"}" ${mine ? "" : html`aria-expanded="${state.filtersOpen}" aria-controls="filter-panel"`} aria-label="${says}. ${mine ? "Choose My Ice" : "Filter"}">${says}${!mine && active ? " · filtered" : ""}</button></div>
       ${!mine && state.filtersOpen ? html`<div class="lk-card ir-filters stack" id="filter-panel">
         <div class="cluster"><button class="chip" type="button" data-act="${state.picksOnly ? "all" : "mine"}" data-id="picks" aria-pressed="${state.picksOnly}">★ My picks · ${all.filter((s) => isPick(keyOf(s))).length}</button>${active ? html`<button class="chip" type="button" data-act="clear">Clear</button>` : ""}</div>
         ${kindsHere.length > 1 ? html`<span class="label" id="f-kind">Type</span><div class="cluster" role="group" aria-labelledby="f-kind">${kindsHere.map((k) => html`<button class="chip" type="button" data-act="kind" data-id="${k.id}" aria-pressed="${state.kinds.has(k.id)}">${k.name}</button>`)}</div>` : ""}
         ${rinksHere.length > 1 ? html`<span class="label" id="f-rink">Rink</span><div class="cluster" role="group" aria-labelledby="f-rink">${rinksHere.map((r) => html`<button class="chip" type="button" data-act="rink" data-id="${r.id}" aria-pressed="${state.rinks.has(r.id)}"><i class="dot" data-rk="${r.color || ""}"></i>${r.name}</button>`)}</div>` : ""}
       </div>` : ""}
-      ${list.length ? html`<ul class="lk-card ir">${list.map(row)}</ul>` : html`<div class="lk-card ir-none"><p>${done.length ? `No more ice ${where}` : `No ice ${where}`}</p>${later ? html`<button class="btn btn--plain btn--small" type="button" data-act="day" data-id="${later.date}">See ${fmtDate(later.date, { weekday: "long" })}</button>` : active ? html`<button class="btn btn--plain btn--small" type="button" data-act="clear">Clear filters</button>` : mine ? html`<button class="btn btn--plain btn--small" type="button" data-view="all">See All ice</button>` : ""}</div>`}
+      ${list.length ? html`<ul class="lk-card ir">${list.map(row)}</ul>` : html`<div class="lk-card ir-none"><p>${done.length ? `No more ice ${where}` : `No ice ${where}`}</p>${later ? html`<button class="btn btn--plain btn--small" type="button" data-act="day" data-id="${later.date}">See ${fmtDate(later.date, { weekday: "long" })}</button>` : active ? html`<button class="btn btn--plain btn--small" type="button" data-act="clear">Clear filters</button>` : mine ? html`<button class="btn btn--plain btn--small" type="button" data-view="all">See All Ice</button>` : ""}</div>`}
       ${done.length && !state.past ? html`<button class="ir-past" type="button" data-act="past">${done.length} earlier today</button>` : ""}
       ${addRinks.length && !mine && !state.picksOnly ? html`<div class="cluster"><button class="btn btn--plain" type="button" data-act="add">+ Add a session${addRinks.length === 1 ? ` at ${addRinks[0].name}` : ""}</button></div>` : ""}
       ${soon.length && !mine && !state.picksOnly ? html`<p class="note">You can suggest schedule changes at ${soon.map((r) => r.name).join(", ")} once your stamp there is a week old and you've checked in on two different days.</p>` : ""}
@@ -771,8 +771,8 @@ function renderChooser() {
   const n = state.chosen.size;
   const dl = chooserEl();
   dl.innerHTML = String(html`<div class="sg">
-    <h2 id="mi-h">Choose my ice</h2>
-    <p class="sg-sub">Tap the kinds of ice you'd go to. Only these show in My ice. If you're signed in, they're kept in your account. If not, on this device.</p>
+    <h2 id="mi-h">Choose My Ice</h2>
+    <p class="sg-sub">Tap the kinds of ice you'd go to. Only these show in My Ice. If you're signed in, they're kept in your account. If not, on this device.</p>
     ${cal.length ? html`<h3 class="label">Read from the rink's calendar</h3>${cal.map(row)}` : ""}
     ${rest.length ? html`<h3 class="label">Updated by skaters</h3>${rest.map(row)}` : ""}
     <button class="btn" type="button" data-act="mi-done">${doneWords(n)}</button>

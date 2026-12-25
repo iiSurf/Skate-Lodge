@@ -31,7 +31,7 @@
     var log = read("practice") || {}, skates = read("skates") || {}, first = read("firstday") || {};
     var plan = list(log.plan && log.plan.items).length, pairs = list(skates.pairs);
     var done = [list(read("myice")).length > 0, pairs.length > 0, plan > 0 || list(log.sessions).length > 0].filter(Boolean).length;
-    if (signedIn) room.push("in", "bell", "level", "club", "friends");
+    if (signedIn) room.push("in", "bell", "level", "msgs", "club", "friends");
     else if (first.seen === true || done) room.push("join");
     if (first.seen === true && first.notNow !== true && done < 3) room.push("left");
     if (plan || !(first.seen === true && first.notNow !== true && done < 3)) room.push("plan");

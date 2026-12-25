@@ -39,12 +39,12 @@ test("the tour goes on at the next page, follows Back, and ends when the skater 
 });
 
 test("ten things to try, each with a preview, and the account keeps the same ten (0076)", () => {
-  const ids = T.LESSONS.map((l) => l.id), tries = read("js/tour/tries.js"), css = read("css/frame.css"), icons = read("js/frame/icons.js");
+  const ids = T.LESSONS.map((l) => l.id), tries = read("js/tour/tries.js"), css = read("css/frame.css");
   assert.equal(new Set(ids).size, 10);
   for (const l of T.LESSONS) {
     assert.match(tries, new RegExp(`\\n  ${l.id}: \\{`), `${l.id}: its preview`);
-    assert.ok(css.includes(`.jelly[data-c="${l.color}"]`), `${l.id}: its color`);
-    assert.match(icons, new RegExp(`\\n  ${l.icon}: \\[`), `${l.id}: its icon`);
+    assert.ok(css.includes(`[data-c="${l.color}"]`), `${l.id}: its color`);
+    assert.ok(css.includes(`[data-pic="${l.color}"]`), `${l.id}: its object`);
   }
   const sql = readFileSync(new URL("../supabase/migrations/0076_pond_and_home.sql", import.meta.url), "utf8");
   assert.deepEqual([...sql.match(/learned <@ array\[([^\]]+)\]/)[1].matchAll(/'([a-z]+)'/g)].map((m) => m[1]), ids);
@@ -96,10 +96,9 @@ test("nothing behind the tour can be pressed or saved, Skip is on every stop, an
 });
 
 test("Explore has every page that counts, in its icon and its group", () => {
-  const js = read("js/explore.js"), look = js.slice(js.indexOf("const LOOK"), js.indexOf("const WIDE_GROUPS")), groups = js.slice(js.indexOf("const WIDE_GROUPS"), js.indexOf("const BY")), icons = read("js/frame/icons.js");
+  const js = read("js/explore.js"), groups = js.slice(js.indexOf("const WIDE_GROUPS"), js.indexOf("const BY")), css = read("css/frame.css");
   for (const [id] of OPENED) {
-    const ic = look.match(new RegExp(`\\b${id}: \\["(\\w+)"`))?.[1];
-    assert.ok(ic && new RegExp(`\\n  ${ic}: \\[`).test(icons), `${id}: its icon`);
+    assert.ok(css.includes(`[data-pic="${id}"]`) && css.includes(`[data-c="${id}"]`), `${id}: its object on its square`);
     assert.equal(groups.split(`"${id}"`).length, 2, `${id}: in one group`);
   }
 });

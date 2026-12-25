@@ -179,7 +179,8 @@ select pg_temp.act_as(pg_temp.u(5));
 select public.confirm_change((select x ->> 'id' from jsonb_array_elements(public.my_ice(pg_temp.d(0),pg_temp.d(40)) -> 'waiting') x where x ->> 'kind' = 'other' and x ->> 'date' = pg_temp.d(12)::text)::bigint);
 reset role;
 do $$ begin if (select count(*) from public.fresh_ice_earned where user_id = pg_temp.u(13)) <> 3 then raise exception 'TEST FAILED: a 4th held token earned: %', (select count(*) from public.fresh_ice_earned where user_id = pg_temp.u(13)); end if; end $$;
--- weekly cap: u14 has 3 changes confirmed by 3 different skaters
+-- weekly cap (3 of any kind since 0080): u14 has one from a new rink, and 3 changes confirmed by 3 different skaters
+insert into public.double_earned (user_id, key) values (pg_temp.u(14), 'rink:kent');
 insert into public.rink_stamps (user_id, rink_id, first_visit, visits) values (pg_temp.u(14),'kent',current_date-10,2);
 insert into public.stamp_second_days (user_id, rink_id) values (pg_temp.u(14),'kent');
 select pg_temp.act_as(pg_temp.u(14));
@@ -193,7 +194,7 @@ select pg_temp.act_as(pg_temp.u(7)); select public.confirm_change((current_setti
 reset role;
 do $$ begin
   if (select count(*) from public.session_changes where by_user = pg_temp.u(14) and status = 'live') <> 3 then raise exception 'TEST FAILED: 3 confirms'; end if;
-  if (select count(*) from public.fresh_ice_earned where user_id = pg_temp.u(14)) <> 2 then raise exception 'TEST FAILED: tokens in one week should stop at 2, got %', (select count(*) from public.fresh_ice_earned where user_id = pg_temp.u(14)); end if;
+  if (select count(*) from public.fresh_ice_earned where user_id = pg_temp.u(14)) <> 2 then raise exception 'TEST FAILED: tokens in one week should stop at 3 in all, got % here', (select count(*) from public.fresh_ice_earned where user_id = pg_temp.u(14)); end if;
 end $$;
 -- XP: a Fresh Ice day counts twice and stops at 600 (300 otherwise)
 insert into public.practice_sessions (user_id, id, date, minutes, saved_at) select pg_temp.u(15), 'x' || i, pg_temp.d(-1), 60, now() from generate_series(1,12) i;

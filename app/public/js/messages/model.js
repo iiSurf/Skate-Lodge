@@ -6,13 +6,15 @@ export const LONGEST = 2000;
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
 /* Where the address points. Only exact shapes are read; anything else is the list.
-   #n=3 a new channel in that club · #u=name a friend · #c=12 a chat · &t= its thread · &f= forward this message · &r= report this message */
+   #n=3 a new channel in that club · #m=3 who's in it · #u=name a friend or a clubmate · #c=12 a chat · &t= its thread · &f= forward this message · &r= report this message */
 export function readPlace(hash) {
   const h = String(hash || "");
   const u = /^#u=([A-Za-z0-9_]{3,20})$/.exec(h);
   if (u) return { friend: u[1] };
   const n = /^#n=([1-9][0-9]{0,14})$/.exec(h);
   if (n) return { make: Number(n[1]) };
+  const p = /^#m=([1-9][0-9]{0,14})$/.exec(h);
+  if (p) return { people: Number(p[1]) };
   const m = new RegExp(`^#c=([1-9][0-9]{0,14})(?:&t=(${UUID}))?(?:&([fr])=(${UUID}))?$`).exec(h);
   if (!m) return {};
   return { chat: Number(m[1]), thread: m[2] || null, ...(m[3] === "f" ? { forward: m[4] } : m[3] === "r" ? { report: m[4] } : {}) };

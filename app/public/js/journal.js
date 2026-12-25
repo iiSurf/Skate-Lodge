@@ -259,11 +259,11 @@ function renderPick() {
     ${state.list.length ? html`<div class="lk-card jn-programs">${state.list.map((p) => {
       const n = count(p), last = J.pagesOf(state.pages, p.id)[0];
       return html`<a class="lk-ln jn-pick" href="${hashFor({ p: p.id, d: state.day, from: "practice" })}">
-        <span class="jelly" data-c="journal" aria-hidden="true">${ic("path")}</span>
+        <span class="jelly" data-c="programs" data-pic="programs" aria-hidden="true"></span>
         <span class="lk-words"><b>${p.name}</b><small>${n ? `${n} ${n === 1 ? "page" : "pages"}, last on ${J.shortDay(last.day)}` : "No pages yet"}</small></span>
         ${last?.feel ? face(last.feel) : html`<span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span>`}
       </a>`;
-    })}</div>` : html`<div class="lk-card jn-none"><span class="jelly" data-c="journal" aria-hidden="true">${ic("page")}</span><h2>Each program has a journal</h2>
+    })}</div>` : html`<div class="lk-card jn-none"><span class="jelly" data-c="journal" data-pic="journal" aria-hidden="true"></span><h2>Each program has a journal</h2>
       <a class="btn" href="/programs">Start a program</a><a class="btn btn--plain" href="/music">Music room</a></div>`}`);
 }
 
@@ -298,7 +298,7 @@ function renderHow(p) {
       ${hidden.length ? html`<button type="button" class="lk-ln jn-more" data-act="more">${hidden.length} more</button>` : ""}
       </div>
     </section>
-    ${r ? html`<div class="lk-card lk-ln jn-today"><span class="jelly jelly--s" data-c="music" aria-hidden="true">${ic("note")}</span><span class="lk-words"><b>${r.all} ${r.all === 1 ? "run" : "runs"} ${state.day === todayISO() ? "today" : "that day"}</b><small>${J.runsDetail(r)}</small></span></div>` : ""}
+    ${r ? html`<div class="lk-card lk-ln jn-today"><span class="jelly jelly--s" data-c="music" data-pic="music" aria-hidden="true"></span><span class="lk-words"><b>${r.all} ${r.all === 1 ? "run" : "runs"} ${state.day === todayISO() ? "today" : "that day"}</b><small>${J.runsDetail(r)}</small></span></div>` : ""}
     ${page.words || page.next ? html`<button type="button" class="lk-card jn-read" data-act="write">${page.words ? html`<span class="jn-says">${page.words}</span>` : ""}${page.next ? html`<span class="jn-nx">Next time: ${page.next}</span>` : ""}<span class="jn-edit">${ic("pen")}Edit</span></button>`
       : html`<button type="button" class="btn jn-go" data-act="write">${ic("pen")}Write about it</button>`}
     <p class="note jn-saved-note">Saved as you tap.${stored() ? html` <button type="button" class="jn-del" data-act="delete">Delete this page</button>` : ""}</p>`);

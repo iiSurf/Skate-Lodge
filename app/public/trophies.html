@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Skate Lodge: trophies</title>
-  <meta name="description" content="Your level, what each level gives, and your trophies.">
+  <meta name="description" content="Your level, what each level gives, your trophies and your blade buddies.">
   <meta name="theme-color" content="#f3f7fb">
-  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <meta name="color-scheme" content="only light">
+  <link rel="icon" href="/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -20,7 +21,9 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/rink.css">
+  <link rel="stylesheet" href="/css/pond.css">
   <link rel="stylesheet" href="/css/trophies.css">
+  <link rel="stylesheet" href="/css/hatch.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -33,21 +36,29 @@
   <link rel="modulepreload" href="/js/game/inboxcache.js">
   <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/game/road.js">
+  <link rel="modulepreload" href="/js/game/gifts.js">
   <link rel="modulepreload" href="/js/game/rewards.js">
+  <link rel="modulepreload" href="/js/game/double.js">
+  <link rel="modulepreload" href="/js/game/cases.js">
   <link rel="modulepreload" href="/js/game/badges.js">
-  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/buddy/room.js">
+  <link rel="modulepreload" href="/js/buddy/list.js">
+  <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
+  <link rel="modulepreload" href="/js/pond/heads.js">
+  <link rel="modulepreload" href="/js/messages/el.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
-  <link rel="modulepreload" href="/js/skill/setlist.js">
-  <link rel="modulepreload" href="/js/messages/el.js">
+  <link rel="modulepreload" href="/js/pond/stickers.js">
+  <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/skill/heads.js">
-  <link rel="modulepreload" href="/js/skill/lookbook.js">
+  <link rel="modulepreload" href="/js/skill/covers.js">
   <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/account/records.js">
@@ -87,30 +98,39 @@
       <div class="top-acts"></div>
     </div>
     <div class="tr-lv" id="tr-lv" hidden><span class="rk-word">Level</span><b class="rk-n" id="tr-n"></b></div>
-    <div class="tr-xp" id="tr-xp" hidden><p><b id="tr-into"></b> <span id="tr-to"></span></p><span class="tr-bar" aria-hidden="true"><i id="tr-fill"></i></span></div>
-    <button type="button" class="tr-new" id="tr-new" hidden>Newest badge</button>
+    <div class="tr-xp" id="tr-xp" hidden><p><b id="tr-into"></b> <span id="tr-to"></span></p><span class="tr-bar" aria-hidden="true"><i id="tr-fill"></i></span><p class="tr-ends" id="tr-ends"></p></div>
   </header>
 
   <main id="main">
     <p class="note" id="loading">Loading…</p>
     <section class="card stack" id="need" hidden>
       <h2>Trophies need an account</h2>
-      <p>Levels, badges and the level road are worked out from your account, so they're the same on every device.</p>
+      <p>Levels, trophies and buddies are worked out from your account, so they're the same on every device.</p>
       <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
     </section>
 
     <div class="seg tr-tabs" role="tablist" aria-label="Trophies" id="tabs" hidden>
       <button type="button" class="tr-tab" role="tab" id="t-road" aria-controls="road" aria-selected="true">Level road</button>
-      <button type="button" class="tr-tab" role="tab" id="t-room" aria-controls="room" aria-selected="false" tabindex="-1">Trophy room</button>
+      <button type="button" class="tr-tab" role="tab" id="t-room" aria-controls="room" aria-selected="false" tabindex="-1">Trophies</button>
+      <button type="button" class="tr-tab" role="tab" id="t-buds" aria-controls="buds" aria-selected="false" tabindex="-1">Buddies<span class="sr" id="buds-new"></span></button>
     </div>
 
     <section class="tr-road" id="road" role="tabpanel" aria-labelledby="t-road" hidden>
+      <div class="tr-over">
+        <div id="next" hidden></div>
+        <div class="tr-side">
+          <div id="double" hidden></div>
+          <div class="tr-got-row" id="got" hidden></div>
+        </div>
+      </div>
+      <button type="button" class="tr-fold" id="fold" hidden>Levels behind you</button>
       <div class="tr-way" id="lr"></div>
-      <button type="button" class="tr-whole" id="lr-whole" aria-expanded="false">See the whole road</button>
-      <div class="lk-card tr-fresh" id="fresh" hidden></div>
+      <button type="button" class="tr-whole" id="lr-whole" aria-expanded="false">All 50 levels</button>
     </section>
 
     <section class="tr-room" id="room" role="tabpanel" aria-labelledby="t-room" hidden></section>
+
+    <section class="tr-buds" id="buds" role="tabpanel" aria-labelledby="t-buds" hidden></section>
   </main>
 
   <dialog class="tr-sheet" id="badge-sheet" aria-labelledby="bs-name">
@@ -120,15 +140,13 @@
       <p id="bs-text"></p>
       <p class="note" id="bs-when"></p>
       <a class="btn" id="bs-go" hidden></a>
+      <button type="button" class="btn" id="bs-do" hidden>Open</button>
       <button type="button" class="btn" id="bs-done">Done</button>
     </div>
   </dialog>
-  <dialog class="tr-sheet" id="fresh-sheet" aria-labelledby="fresh-h">
-    <div class="tr-sheet-in" id="fresh-in"></div>
-  </dialog>
 
   <footer>
-    <p><a href="/privacy">Privacy</a> · Levels and badges are worked out by Skate Lodge's server from your own log, never by your device.</p>
+    <p><a href="/privacy">Privacy</a> · Levels, trophies and buddies are worked out by Skate Lodge's server from your own log, never by your device.</p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

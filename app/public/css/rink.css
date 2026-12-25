@@ -2,24 +2,30 @@
    the owner's yes 2026-12-23). */
 
 /* The night rink: a dark sky with three lights, and the ice, which fades into the page. --ice-c is the page's own top. */
-:root { --ice-a: #8fb0f2; --ice-b: #bcd2f9; --ice-c: #eaf2fe; }
-:root[data-theme="cabin"] { --ice-a: #caa097; --ice-b: #e2cbc7; --ice-c: #f8f1e6; }
-:root[data-theme="sunrise"] { --ice-a: #d4a197; --ice-b: #e8ccc7; --ice-c: #fff3ec; }
-:root[data-theme="snowglobe"] { --ice-a: #a9a9e2; --ice-b: #d1d1ef; --ice-c: #eeecfa; }
-:root[data-theme="evergreen"] { --ice-a: #91b4a4; --ice-b: #c4d6ce; --ice-c: #eef4ee; }
-:root[data-theme="bold"] { --ice-a: #90a8ee; --ice-b: #c3d0f6; --ice-c: #f7f8fb; }
-:root[data-theme="iceberry"] { --ice-a: #8cb4c2; --ice-b: #c1d7de; --ice-c: #f2f6f8; }
-:root[data-theme="purplegold"] { --ice-a: #b2a0cf; --ice-b: #d5cbe5; --ice-c: #f3ecfb; }
-:root[data-theme="seattle"] { --ice-a: #8cb8b4; --ice-b: #c1d9d7; --ice-c: #eef6f3; }
-:root[data-theme="nightice"] { --ice-a: #637cae; --ice-b: #1c356b; --ice-c: #0d1530; }
-:root[data-theme="journal"] { --ice-a: #bea796; --ice-b: #dccfc6; --ice-c: #fbf6ea; }
-:root[data-theme="pixel"] { --ice-a: #6e77b6; --ice-b: #2c3577; --ice-c: #1c1f3f; }
-:root[data-theme="rinklines"] { --ice-a: #94b1dd; --ice-b: #c5d5ed; --ice-c: #f4f8fb; }
-:root[data-theme="candy"] { --ice-a: #d59fbe; --ice-b: #e8cbdc; --ice-c: #fff5fb; }
-:root[data-theme="neon"] { --ice-a: #8559ab; --ice-b: #3d1367; --ice-c: #170a2e; }
+:root { --ice-a: #8fb0f2; --ice-b: #bcd2f9; --ice-c: #d7e1fd; }
+:root[data-theme="cabin"] { --ice-a: #caa097; --ice-b: #e2cbc7; --ice-c: #f5e5d3; }
+:root[data-theme="sunrise"] { --ice-a: #d4a197; --ice-b: #e8ccc7; --ice-c: #ffe8df; }
+:root[data-theme="snowglobe"] { --ice-a: #a9a9e2; --ice-b: #d1d1ef; --ice-c: #dddbf4; }
+:root[data-theme="evergreen"] { --ice-a: #91b4a4; --ice-b: #c4d6ce; --ice-c: #d8e5dc; }
+:root[data-theme="bold"] { --ice-a: #90a8ee; --ice-b: #c3d0f6; --ice-c: #e0e7fb; }
+:root[data-theme="iceberry"] { --ice-a: #8cb4c2; --ice-b: #c1d7de; --ice-c: #daeaf0; }
+:root[data-theme="purplegold"] { --ice-a: #b2a0cf; --ice-b: #d5cbe5; --ice-c: #e6d9f6; }
+:root[data-theme="seattle"] { --ice-a: #8cb8b4; --ice-b: #c1d9d7; --ice-c: #d6e8e4; }
+:root[data-theme="nightice"] { --ice-a: #637cae; --ice-b: #1c356b; --ice-c: #10203e; }
+:root[data-theme="journal"] { --ice-a: #bea796; --ice-b: #dccfc6; --ice-c: #e9ece4; }
+:root[data-theme="pixel"] { --ice-a: #6e77b6; --ice-b: #2c3577; --ice-c: #252357; }
+:root[data-theme="rinklines"] { --ice-a: #94b1dd; --ice-b: #c5d5ed; --ice-c: #e0ecf8; }
+:root[data-theme="candy"] { --ice-a: #d59fbe; --ice-b: #e8cbdc; --ice-c: #fae6f8; }
+:root[data-theme="neon"] { --ice-a: #8559ab; --ice-b: #3d1367; --ice-c: #2e0d44; }
+/* The rink's light in the five looks with a day sky, whose nights (frame.css) are darker or another color than it. */
+:root[data-theme="snowglobe"] { --rink-b: #4144a8; --rink-c: #5f5fd0; }
+:root[data-theme="bold"] { --rink-b: #1231bd; --rink-c: #2a5cff; }
+:root[data-theme="journal"] { --rink-b: #265d78; --rink-c: #3d7a93; }
+:root[data-theme="candy"] { --rink-b: #7434b8; --rink-c: #b652c6; }
+:root[data-theme="rinklines"] { --rink-b: #154c9f; --rink-c: #2f6cc4; }
 .hm-rink { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.hm-rink::before { content: ""; position: absolute; inset: 0 0 88px; background: radial-gradient(90% 46% at 50% 100%, var(--night-c), transparent 74%), radial-gradient(70% 42% at 90% 8%, var(--night-d), transparent), linear-gradient(180deg, var(--night-a), var(--night-b) 60%, var(--night-c) 135%); }
-:root[data-theme="purplegold"] .hm-rink::before { background: radial-gradient(circle at 18% 30%, rgba(242, 207, 107, 0.75) 0 1.2px, transparent 1.8px) 0 0 / 46px 38px, radial-gradient(90% 46% at 50% 100%, var(--night-c), transparent 74%), linear-gradient(180deg, var(--night-a), var(--night-b) 60%, var(--night-c) 135%); }
+.hm-rink::before { content: ""; position: absolute; inset: 0 0 88px; background: radial-gradient(90% 46% at 50% 100%, var(--rink-c, var(--night-c)), transparent 74%), radial-gradient(70% 42% at 90% 8%, var(--night-d), transparent), linear-gradient(180deg, rgb(var(--sh)), var(--rink-b, var(--night-b)) 60%, var(--rink-c, var(--night-c)) 135%); }
+:root[data-theme="purplegold"] .hm-rink::before { background: radial-gradient(circle at 18% 30%, rgba(242, 207, 107, 0.75) 0 1.2px, transparent 1.8px) 0 0 / 46px 38px, radial-gradient(90% 46% at 50% 100%, var(--rink-c, var(--night-c)), transparent 74%), linear-gradient(180deg, rgb(var(--sh)), var(--rink-b, var(--night-b)) 60%, var(--rink-c, var(--night-c)) 135%); }
 .hm-beam { position: absolute; top: -60px; left: 50%; width: 190px; height: 560px; margin-left: -95px; opacity: 0.4; background: linear-gradient(180deg, rgba(207, 220, 255, 0.75), rgba(207, 220, 255, 0) 88%); clip-path: polygon(46% 0, 54% 0, 88% 100%, 12% 100%); -webkit-mask: linear-gradient(90deg, transparent 8%, #000 50%, transparent 92%); mask: linear-gradient(90deg, transparent 8%, #000 50%, transparent 92%); transform-origin: 50% 0; }
 .hm-beam:nth-child(1) { transform: translateX(-120px) rotate(-17deg); } .hm-beam:nth-child(2) { transform: translateX(120px) rotate(18deg); } .hm-beam:nth-child(3) { transform: translateX(10px); }
 .hm-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 114px; }
@@ -65,8 +71,8 @@
    A small frozen lake at night with the lodge lit up and patio lights in soft warm white, drawn once by
    design/new-look/pond3d.js. .pn fills its place; .pn-in is exactly the picture, sized to cover it from the bottom up, so
    anything placed in it by percent stays on its own part of the ice. --u is one metre, up from the ice. */
-.pn { position: absolute; inset: 0; overflow: hidden; background: #0b1040; container-type: size; }
-.pn-in { --w: 786; --h: 1080; --pic: url("/img/pond/home.webp"); --u: 23.65%; --x: 81.6%; --y: 4.9%; position: absolute; left: 50%; bottom: 0; height: 100%; height: max(100cqh, calc(100cqw * var(--h) / var(--w))); aspect-ratio: var(--w) / var(--h); translate: -50% 0; background: var(--pic) 50% 100% / 100% 100% no-repeat; }
+.pn { position: absolute; inset: 0; overflow: hidden; background: rgb(var(--sh)); container-type: size; }
+.pn-in { --w: 786; --h: 1080; --pic: var(--pond-home); --u: 23.65%; --x: 81.6%; --y: 4.9%; position: absolute; left: 50%; bottom: 0; height: 100%; height: max(calc(100cqh + 1px), calc((100cqw + 3px) * var(--h) / var(--w))); aspect-ratio: var(--w) / var(--h); translate: -50% 0; background: var(--pic) 50% 100% / 100% 100% no-repeat; }
 .pn-sk { position: absolute; z-index: 1; left: var(--x); bottom: var(--y); height: calc(var(--u) * var(--tall, 1.94)); translate: -50% 0; }
 .pn-sk[data-stand="spiral"] { --tall: 1.49; } .pn-sk[data-stand="layback"] { --tall: 1.81; } .pn-sk[data-stand="land"] { --tall: 1.86; }
 .pn-sk img { display: block; height: 100%; width: auto; max-width: none; opacity: 0; } .pn-sk img.is-in { opacity: 1; animation: pn-in 0.5s ease-out both; }
@@ -75,11 +81,15 @@
 .pn-sk:has(.is-in)::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -2.5%; width: 118px; height: 24px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(18, 30, 100, 0.5), transparent); }
 @keyframes pn-in { from { opacity: 0; } }
 /* Snow, falling slowly: two sheets of flakes that move down by one of their own heights. */
+/* The blade buddy beside them: --m is a metre where it stands, --k and --g how its picture is framed (buddy/list.js). */
+.pn-bud { --m: 24.84%; --h: calc(var(--m) * 0.56 * var(--k, 1.32)); position: absolute; z-index: 2; left: var(--bx, 57.8%); bottom: calc(var(--by, 3.2%) - var(--g, 0.07) * var(--h)); height: var(--h); aspect-ratio: 1; translate: -50% 0; filter: brightness(0.92); }
+.pn-bud[hidden] { display: none; } .pn-bud img { position: absolute; inset: 0; width: 100%; height: 100%; } .pn-bud .hm-under { inset: calc(100% * (1 - 2 * var(--g, 0.07))) 0 auto; opacity: 0.28; transform: scaleY(-1); -webkit-mask: linear-gradient(0deg, #000, transparent 46%); mask: linear-gradient(0deg, #000, transparent 46%); }
+.pn-bud::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: calc(100% * var(--g, 0.07) - 5%); height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(18, 30, 100, 0.45), transparent); }
 .pn-snow { position: absolute; inset: 0; pointer-events: none; }
 .pn-snow::before, .pn-snow::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: -340px; background: radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2.4px), radial-gradient(circle at 63% 8%, rgba(255, 255, 255, 0.85) 0 1.1px, transparent 2px), radial-gradient(circle at 38% 52%, #fff 0 1.8px, transparent 2.8px), radial-gradient(circle at 86% 63%, rgba(255, 255, 255, 0.9) 0 1.3px, transparent 2.2px), radial-gradient(circle at 21% 84%, rgba(255, 255, 255, 0.8) 0 1.1px, transparent 2px); background-size: 270px 340px; opacity: 0.75; animation: pn-fall 26s linear infinite; }
 .pn-snow::after { background-size: 190px 170px; opacity: 0.45; animation-duration: 21s; }
 @keyframes pn-fall { to { transform: translateY(340px); } }
 @media (prefers-reduced-motion: reduce) { .pn-snow::before, .pn-snow::after, .pn-sk img.is-in { animation: none; } }
 /* A window wider than a phone gets the wide picture; its skaters are on the right, so it's cut from the left. */
-@media (min-width: 600px) { .pn-in { --w: 2428; --h: 800; --pic: url("/img/pond/wide.webp"); --u: 27.19%; --x: 72.8%; --y: 6.2%; left: auto; right: 0; translate: none; } .pn-pal { --u: 24.98%; --x: 85%; --y: 9.5%; } }
+@media (min-width: 600px) { .pn-bud { --m: 28.14%; --bx: 65.7%; --by: 4.8%; } .pn-in { --w: 2428; --h: 800; --pic: var(--pond-wide); --u: 27.19%; --x: 72.8%; --y: 6.2%; left: auto; right: -1px; translate: none; } .pn-pal { --u: 24.98%; --x: 85%; --y: 9.5%; } }
 @media (max-width: 599.98px) { .pn-pal { display: none; } }

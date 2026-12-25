@@ -12,7 +12,7 @@ const { LOOK, HAIRS, BEARDS, MAKEUPS, MAKEUP_KEYS, cleanLook, withLook, makeupOf
 const { filesFor, unpack, looksReady, hasLook } = await import("../public/js/skill/looks.js");
 const { readModel, softSkater } = await import("../public/js/skill/soft.js");
 const { DEFAULT, clean, dressedAs } = await import("../public/js/skill/outfit.js");
-const { wornName } = await import("../public/js/skill/pictures.js");
+const { wornName, outOfDate, MOVING } = await import("../public/js/skill/pictures.js");
 
 const DIR = new URL("../public/models/looks/", import.meta.url), read = (n) => gunzipSync(readFileSync(new URL(`${n}.bin`, DIR)));
 
@@ -106,7 +106,9 @@ test("nothing a skater puts on makes the face hard", async (t) => {
   assert.ok(part(plain, "iris.l").geometry.attributes.color, "the color of the eyes is darker above and lighter below");
   const box = (n) => { const g = part(sk, n).geometry; g.computeBoundingBox(); return g.boundingBox; }, eye = box("eye.l"), tall = eye.max.y - eye.min.y, wide = eye.max.x - eye.min.x;
   assert.ok(box("look-lash.l").max.y - eye.max.y < tall * 0.25 && box("look-lash.l").max.x - eye.max.x < wide * 0.35, "short lashes");
-  assert.ok(box("look-lips").max.x - box("look-lips").min.x < wide, "a mouth narrower than an eye");
+  /* A real smile, like the owner's reference faces (2026-12-25), but never wider than from the middle of one eye to the other. */
+  const lips = box("look-lips"), other = box("eye.r"), apart = Math.abs((eye.max.x + eye.min.x) / 2 - (other.max.x + other.min.x) / 2);
+  assert.ok(lips.max.x - lips.min.x < apart * 0.8, "a smile that fits between the eyes");
   /* No eye shadow on the eye itself, and no hair hanging in front of it. */
   const mid = { x: (eye.max.x + eye.min.x) / 2, y: (eye.max.y + eye.min.y) / 2 }, over = (n, kx, ky, see = () => true) => {
     const { position: p, color: c } = part(sk, n).geometry.attributes;
@@ -115,4 +117,12 @@ test("nothing a skater puts on makes the face hard", async (t) => {
   };
   assert.equal(over("look-shadow.l", 0.9, 0.9, (c, i) => c.getW(i) > 0.05), false, "eye shadow stays on the lid");
   assert.equal(over("look-bare", 1, 1), false, "curls keep clear of the eyes");
+});
+
+test("pictures of an older skater don't stay on the phone", () => {
+  const src = readFileSync(new URL("../public/js/skill/pictures.js", import.meta.url), "utf8"), now = +src.match(/const DRAWN = (\d+)/)[1], at = "/skater-pictures/abc/basic-1.dip";
+  assert.equal(outOfDate(`${at}-${now}`), false);
+  assert.equal(outOfDate(`${at}-${now - 1}`), true);
+  assert.equal(outOfDate(`${at}~320x320-night-bones-${MOVING}`), false, "a moving one goes by its own number");
+  assert.equal(outOfDate(`${at}~320x320-night-${MOVING - 1}`), true);
 });

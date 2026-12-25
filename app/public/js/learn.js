@@ -5,21 +5,19 @@ import { LESSONS, readLearned, nextLesson, startTour } from "./tour/plan.js";
 import { openPreview } from "./tour/preview.js";
 import { el } from "./tour/bits.js";
 import { autoSync } from "./account/auto.js";
-import { icon } from "./frame/icons.js";
+import { icon, thing } from "./frame/icons.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { yourPictures } from "./skill/pictures.js";
 
 const $ = (id) => document.getElementById(id);
 
 function line(l, done) {
-  const li = el("li"), b = el("button", "lk-ln ln-one"), j = el("span", "jelly jelly--s"), w = el("span", "lk-words"), end = el("span", done ? "ln-ok" : "ln-try", done ? null : "Try");
+  const li = el("li"), b = el("button", "lk-ln ln-one"), w = el("span", "lk-words"), end = el("span", done ? "ln-ok" : "ln-try", done ? null : "Try");
   b.type = "button";
   b.dataset.try = l.id;
-  j.dataset.c = l.color;
-  j.append(icon(l.icon));
   w.append(el("b", null, l.name), el("small", null, l.page));
   if (done) end.append(icon("check"), el("span", "sr", "Tried"));
-  b.append(j, w, end);
+  b.append(thing(l.color, { small: true }), w, end);
   b.addEventListener("click", () => open(l.id));
   li.append(b);
   return li;

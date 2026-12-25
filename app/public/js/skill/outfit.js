@@ -106,13 +106,19 @@ const whose = () => {
     return null;
   }
 };
-export function localWorn() {
-  let set = null;
+const wornKept = () => {
   try {
-    const [id, owner] = (localStorage.getItem(WORN_KEY) || "").split("|");
-    if (owner && owner === whose()) set = id;
-  } catch {}
-  return dressedAs(localOutfit(), set) || { ...DEFAULT };
+    const [set, owner, gold] = (localStorage.getItem(WORN_KEY) || "").split("|");
+    return owner && owner === whose() ? { set, gold: gold === "gold" } : { set: null, gold: false };
+  } catch {
+    return { set: null, gold: false };
+  }
+};
+/* Gold blades, from level 50, which the server says. */
+const shined = (o, gold) => (gold ? { ...o, blades: "gold" } : o);
+export function localWorn() {
+  const { set, gold } = wornKept();
+  return shined(dressedAs(localOutfit(), set) || { ...DEFAULT }, gold);
 }
 /* Has this device heard what the account that's signed in wears? A new phone hasn't, until something asks (myOutfit). */
 export function knowsWorn() {
@@ -122,10 +128,10 @@ export function knowsWorn() {
     return true;
   }
 }
-export function saveWorn(id) {
+export function saveWorn(id, gold = wornKept().gold) {
   try {
-    const owner = whose();
-    if (setOf(id) && owner) localStorage.setItem(WORN_KEY, `${id}|${owner}`);
+    const owner = whose(), set = setOf(id) ? id : "";
+    if ((set || gold) && owner) localStorage.setItem(WORN_KEY, `${set}|${owner}${gold ? "|gold" : ""}`);
     else localStorage.removeItem(WORN_KEY);
   } catch {}
 }
@@ -140,7 +146,7 @@ export async function myOutfit(gameCall) {
   /* canName, canWear, canLook and canStand: false until the database knows about names (0051), sets (0053), looks (0072)
      and how they stand on the pond (0076), so the page never offers what can't be saved. */
   const canName = here && "name" in r, canWear = here && "wearing" in r, canLook = here && r.looks === true, canStand = here && r.stands === true;
-  if (canWear) saveWorn(r.wearing);
+  if (canWear) saveWorn(r.wearing, r.gold === true);
   const outfit = mine || localOutfit() || { ...DEFAULT }, wearing = canWear ? setOf(r.wearing)?.id || null : null;
-  return { outfit, worn: canWear ? dressedAs(outfit, wearing) : localWorn(), wearing, canWear, canLook, canStand, signedIn: here, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
+  return { outfit, worn: canWear ? shined(dressedAs(outfit, wearing), r.gold === true) : localWorn(), wearing, canWear, canLook, canStand, signedIn: here, setsFrom: (canWear && r.sets_from) || null, serverOutfit: mine, canName, name: canName ? tidyName(r.name) || "" : "" };
 }

@@ -2,7 +2,7 @@
    the owner's yes 2026-12-23). Who sets them is team/quarters.js. */
 import { gameCall } from "../account/auto.js";
 import { el, button } from "../messages/el.js";
-import { icon } from "../frame/icons.js";
+import { icon, thing } from "../frame/icons.js";
 import { goldLine, justYou, rink, finishScene, seenFinish, sawFinish } from "../club/rink.js";
 import { termWord, dayShort, dayMonth, clock, span, hm, hoursBig, hoursShort, typedMinutes, plusDays, many, no } from "./model.js";
 import { card, small, note, pill, line, field, input, seg, said, lengthBoxes, part, list, row, words, dayRow, jelly, ends, soft, solid } from "./parts.js";
@@ -69,7 +69,7 @@ export async function finish(t) {
   const all = r.quarters.filter((x) => x.finish), q = all.find((x) => x.term === term) || all.find((x) => x.term === r.now) || all.at(-1);
   if (!q) return t.go("hours");
   sawFinish(quarterKey(t, q));
-  const [n, w] = hoursBig(q.finish.needed || q.needed), number = el("p", "hr-big hr-big--mid"), first = Array.isArray(badges) && badges.some((b) => b.id === "finish-1" && b.earned === q.finish.day), xp = el("span", "hr-xp", `+${q.finish.xp}`), won = list(row(jelly("trophy", "club", "jelly hr-cup"), words("You crossed the finish line", first ? "New trophy" : dayMonth(q.finish.day)), xp)), go = el("a", "hr-pill hr-pill--wide", "See my trophies");
+  const [n, w] = hoursBig(q.finish.needed || q.needed), number = el("p", "hr-big hr-big--mid"), first = Array.isArray(badges) && badges.some((b) => b.id === "finish-1" && b.earned === q.finish.day), xp = el("span", "hr-xp", `+${q.finish.xp}`), won = list(row(thing("trophies", { color: "music", cls: "hr-cup" }), words("You crossed the finish line", first ? "New trophy" : dayMonth(q.finish.day)), xp)), go = el("a", "hr-pill hr-pill--wide", "See my trophies");
   number.append(el("b", null, n), " ", el("span", null, w));
   xp.append(el("small", null, " XP"));
   go.href = "/trophies#room";

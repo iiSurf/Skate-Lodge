@@ -1,273 +1,349 @@
-/* The Trophies page (design/new-look-rest-play.jpg and -desk.jpg, the owner's yes 2026-12-23): your level as one huge number
-   over the night rink, the level road (game/road.js), and the trophy room's lit shelves. A computer shows them on one page.
-   Everything here comes from the database (my_progress, my_badges); the page only draws it. The color of your ring and your
-   title are picked in Edit profile. */
+/* The Trophies page (design/level-road.jpg and trophies-buddies.jpg, the owner's yes 2026-12-24; the top is
+   design/new-look-rest-play.jpg's): your level as one huge number over the night rink, then three tabs. Level road
+   (game/road.js) with what's next, Double XP (game/double.js) and what you have so far; Trophies (game/cases.js); Buddies
+   (buddy/room.js), where a new one hatches (buddy/hatchup.js). Everything here comes from the database (my_progress, my_badges,
+   my_extras, my_friends); the page only draws it. DOM calls only. */
 
 import { myProgress, gameCall, autoSync } from "./account/auto.js";
-import { drawRoad, stops, wordsOf, artOf } from "./game/road.js";
-import { xpTo } from "./game/rewards.js";
+import { drawRoad, stops, END } from "./game/road.js";
+import { wordsOf, artOf, drawMine, trailArt, picture } from "./game/gifts.js";
+import { levelXp, xpTo, REWARDS } from "./game/rewards.js";
+import { drawDouble } from "./game/double.js";
+import { drawCases } from "./game/cases.js";
+import { trophyImg, progressText } from "./game/badges.js";
 import { askedFor } from "./game/goes.js";
-import { badgeArt, progressText } from "./game/badges.js";
-import { html, raw, todayISO, addDays, fmtDate } from "./util.js";
+import { drawBuddies, openPicks } from "./buddy/room.js";
+import { IDS, NAMES, isBuddy, levelOf, howTo, picOf, EGG_PIC } from "./buddy/list.js";
+import { SETS } from "./skill/setlist.js";
 import { explainNeed } from "./account/need.js";
-import { yourPictures, picturesIn } from "./skill/pictures.js";
+import { yourPictures } from "./skill/pictures.js";
 import { localWorn, knowsWorn, myOutfit } from "./skill/outfit.js";
+import { headOf } from "./pond/heads.js";
 import { WIDE, isWide } from "./frame/side.js";
+import { el, button } from "./messages/el.js";
 
-const $ = (id) => document.getElementById(id);
-let prog = null, whole = false;
+const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLocaleString("en-US");
+let prog = null, whole = false, extras = null, friends = [];
 
 yourPictures([{ img: $("tr-you"), id: "night-cheer" }]);
 start();
 
 async function start() {
+  /* What's yours comes with it, so nothing on the page moves when it arrives. */
+  const more = gameCall("my_extras").catch(() => null), mates = gameCall("my_friends").catch(() => null);
   prog = await myProgress();
+  if (!prog || prog.signedIn === false || prog.error) return ($("loading").hidden = true), explainNeed({ failed: Boolean(prog?.error) });
+  extras = good(await more);
   $("loading").hidden = true;
-  if (!prog || prog.signedIn === false || prog.error) return explainNeed({ failed: Boolean(prog?.error) });
   showLevel();
   $("tabs").hidden = false;
-  road();
-  drawFresh();
-  lay();
+  tab(on);
+  over();
+  drawDouble($("double"), { me: () => prog, used: again });
   follow();
   addEventListener("hashchange", follow);
   /* A jump landed on another device comes down, and joins its shelf. */
   autoSync({ onChanged: () => badges && shelf() }).catch(() => {});
-  matchMedia(WIDE).addEventListener?.("change", () => (road(), lay()));
-  /* A new phone hasn't heard what you wear yet: the sets are drawn on you, not on the lodge's colours. */
-  if (!knowsWorn()) myOutfit(gameCall).then(road).catch(() => {});
+  matchMedia(WIDE).addEventListener?.("change", () => road());
+  addEventListener("resize", () => {
+    clearTimeout(resized);
+    resized = setTimeout(() => $("lr").clientWidth !== drawnAt && road(), 200);
+  });
+  /* A new phone hasn't heard what you wear yet: the outfits are drawn on you, not on the lodge's colors. */
+  if (!knowsWorn()) myOutfit(gameCall).then(() => (over(), road(), on === "buds" && buddies())).catch(() => {});
+  const f = await mates;
+  if (Array.isArray(f?.friends)) friends = f.friends.filter((p) => Number.isInteger(p.level));
+  if (friends.length) road();
+}
+let resized = 0, drawnAt = 0;
+const good = (x) => (x?.ok && Array.isArray(x.buddies) ? { ...x, buddies: x.buddies.filter((b) => isBuddy(b.id)), buddy: isBuddy(x.buddy) ? x.buddy : null } : null);
+/* XP or a buddy may have come: the numbers are asked for again. */
+async function again() {
+  const [p, x] = await Promise.all([myProgress(), gameCall("my_extras").catch(() => null)]);
+  if (p && !p.error && p.level) prog = p;
+  extras = good(x) || extras;
+  showLevel();
+  over();
+  road();
+  if (on === "buds") buddies();
 }
 function showLevel() {
-  $("tr-n").textContent = String(prog.level);
-  $("tr-n").dataset.long = String(String(prog.level).length);
-  $("tr-into").textContent = `${(prog.need - prog.into).toLocaleString()} XP`;
-  $("tr-to").textContent = `to level ${prog.level + 1}`;
-  $("tr-fill").style.setProperty("--w", `${Math.min(100, (prog.into / prog.need) * 100)}%`);
+  const { level, total, into, need } = prog;
+  $("tr-n").textContent = String(level);
+  $("tr-n").dataset.long = String(String(level).length);
+  $("tr-into").textContent = `${num(total)} XP`;
+  $("tr-to").textContent = `${num(need - into)} to go`;
+  $("tr-to").dataset.wide = `${num(need - into)} to level ${level + 1}`;
+  $("tr-fill").style.setProperty("--w", `${Math.min(100, (into / need) * 100)}%`);
+  $("tr-ends").replaceChildren(...[level, level + 1].map((l) => el("span", null, `Level ${l}, ${num(levelXp(l))} XP`)));
   $("tr-lv").hidden = $("tr-xp").hidden = false;
 }
 
-/* ---------- the road and the trophy room: two tabs on a phone, one page on a computer ---------- */
+/* ---------- three tabs ---------- */
 
-let on = location.hash === "#room" ? "room" : "road";
-function lay() {
-  if (!isWide()) return tab(on);
-  document.body.dataset.tab = "road";
-  $("road").hidden = $("room").hidden = false;
-  drawRoom();
-  showYou();
-  if (on === "room") $("room").scrollIntoView({ block: "start" });
-}
+const TABS = [["road", "t-road"], ["room", "t-room"], ["buds", "t-buds"]];
+let on = location.hash === "#room" ? "room" : /^#(buddies|egg-)/.test(location.hash) ? "buds" : "road";
 function tab(which) {
   on = which;
   document.body.dataset.tab = which;
-  for (const [t, p] of [["t-road", "road"], ["t-room", "room"]]) {
+  for (const [p, t] of TABS) {
     const is = p === which;
     $(t).setAttribute("aria-selected", String(is));
     $(t).tabIndex = is ? 0 : -1;
     $(p).hidden = !is;
   }
   if (which === "room") drawRoom();
-  else showYou();
+  else if (which === "buds") buddies();
+  else road();
 }
-$("t-road").addEventListener("click", () => tab("road"));
-$("t-room").addEventListener("click", () => tab("room"));
-/* Left and right arrows move between the two tabs. */
+for (const [p, t] of TABS) $(t).addEventListener("click", () => tab(p));
+/* Left and right arrows move between the tabs. */
 $("tabs").addEventListener("keydown", (e) => {
-  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-  const next = $("t-road").getAttribute("aria-selected") === "true" ? "room" : "road";
-  tab(next);
-  $(next === "road" ? "t-road" : "t-room").focus();
+  const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!by) return;
+  const i = TABS.findIndex(([p]) => p === on), [p, t] = TABS[(i + by + TABS.length) % TABS.length];
+  tab(p);
+  $(t).focus();
 });
+
+/* ---------- what's next, and what you have so far ---------- */
+
+const waiting = () => extras?.buddies.filter((b) => !b.hatched) || [];
+function over() {
+  const outfit = localWorn(), mine = [], next = stops().find((s) => s.level === prog.level + 1);
+  $("next").hidden = !next;
+  if (next) {
+    const [first, ...rest] = next.gives, w = wordsOf(first), b = el("button", "tr-next"), art = el("span", "tr-next-art"), plus = el("span", "tr-plus");
+    b.type = "button";
+    art.append(artOf(first, outfit, mine));
+    plus.append(...rest.map((r) => {
+      const s = el("span", r.kind === "token" ? null : "t"), x = wordsOf(r);
+      if (r.kind === "token") s.append(picture("/img/trophies/double.webp"));
+      s.append(x.also || x.name);
+      return s;
+    }));
+    b.append(art, el("small", null, `Next, level ${next.level}`), el("b", null, w.name), el("span", "tr-next-kind", w.kind), plus);
+    b.addEventListener("click", () => openStop(next, b));
+    $("next").replaceChildren(b);
+  }
+  const eggs = waiting().length;
+  $("t-buds").classList.toggle("has-egg", eggs > 0);
+  $("buds-new").textContent = eggs ? ", a new one is waiting" : "";
+  $("got").hidden = !extras;
+  if (extras) {
+    const sets = SETS.filter((s) => s.level <= prog.level), trails = extras.trails, moves = extras.moves, tile = (art, have, all, name, go) => {
+      const t = typeof go === "string" ? el("a", "tr-tile") : button(null, "tr-tile", () => go(t)), a = el("span", "tr-tile-art");
+      if (typeof go === "string") t.href = go;
+      a.append(art);
+      if (!have) a.classList.add("is-none");
+      t.append(a, el("b", null, `${have} of ${all}`), el("small", null, name));
+      return t;
+    };
+    const buddy = eggs ? EGG_PIC : picOf(extras.buddy || extras.buddies.at(-1)?.id || "penguin"), last = (kind, list) => REWARDS.find((r) => r.kind === kind && (list.length ? r.value === list.at(-1) : true));
+    $("got").replaceChildren(
+      tile(picture(buddy), extras.buddies.length, IDS.length, "Buddies", () => (tab("buds"), $("t-buds").focus())),
+      tile(artOf({ kind: "set", value: (sets.at(-1) || SETS[0]).id }, outfit, mine), sets.length, SETS.length, "Outfits", "/wardrobe"),
+      tile(trailArt(extras.trail || trails.at(-1) || "frost"), trails.length, REWARDS.filter((r) => r.kind === "trail").length, "Trails", (t) => openPicks("trail", extras, { outfit, pick, opener: t })),
+      tile(artOf(extras.move ? { kind: "move", value: extras.move } : last("move", moves), outfit, mine), moves.length, REWARDS.filter((r) => r.kind === "move").length, "Moves", (t) => openPicks("move", extras, { outfit, pick, opener: t })));
+  }
+  drawMine(mine);
+}
+/* A buddy, a trail or a move to skate with, or none. The server checks it's yours. */
+async function pick(kind, id) {
+  const r = await gameCall("pick_extra", { p_kind: kind, p_id: id }).catch(() => null);
+  if (!r?.ok) return false;
+  extras[kind] = id;
+  over();
+  if (kind === "buddy" && on === "buds") {
+    buddies();
+    $("buds").querySelector(`[data-id="${id || ""}"]`)?.focus({ preventScroll: true });
+  }
+  return true;
+}
 
 /* ---------- the level road ---------- */
 
 let you = null;
+/* How many stand side by side on a computer: five where there's room, fewer in a narrow window. */
+const across = (w) => (isWide() ? Math.max(3, Math.min(5, Math.floor((w - 40) / 178))) : 0);
 function road() {
-  const across = isWide(), r = drawRoad($("lr"), prog, { whole, across, pick: openStop, outfit: localWorn() });
+  if ($("road").hidden) return;
+  drawnAt = $("lr").clientWidth;
+  const cols = across(drawnAt), r = drawRoad($("lr"), { xp: prog.total, level: prog.level, into: prog.into, need: prog.need }, { friends, whole, cols, width: cols ? drawnAt : Math.min(430, innerWidth), outfit: localWorn(), pick: openStop, meet, face: (f) => headOf(f) });
   you = r.you;
-  $("lr-whole").hidden = across;
-  $("lr-whole").textContent = whole ? "Just what's next" : "See the whole road";
+  $("fold").hidden = r.from < 2;
+  $("fold").replaceChildren(...foldOf(r.from - 1));
+  $("lr-whole").textContent = whole ? "Just what's next" : `All ${END} levels`;
   $("lr-whole").setAttribute("aria-expanded", String(whole));
-  /* Across a computer the whole road is here, wider than the window: a mouse, a trackpad and the arrow keys all move it. */
-  if (across) for (const [k, v] of Object.entries({ tabindex: "0", role: "region", "aria-label": "Level road" })) $("lr").firstChild.setAttribute(k, v);
-  showYou();
 }
-/* You, in sight once the road can be seen: scrolled while it was still hidden, it never moved (bug hunt, 2026-12-04). */
-function showYou() {
-  if (!you || $("road").hidden) return;
-  if (isWide()) $("lr").firstChild.scrollLeft = you.offsetLeft - 186 * 1.4;
-  else if (whole) you.scrollIntoView({ block: "center" });
+/* The levels behind you, folded into one row: the last few buddies from them. */
+function foldOf(to) {
+  const pics = el("span", "tr-fold-pics"), got = REWARDS.filter((r) => r.kind === "buddy" && r.level <= to).slice(-4);
+  pics.setAttribute("aria-hidden", "true");
+  pics.append(...got.map((r) => {
+    const s = el("span");
+    s.append(picture(picOf(r.value)));
+    return s;
+  }));
+  return [...(got.length ? [pics] : []), to > 1 ? `Levels 1 to ${to}` : "Level 1"];
 }
-$("lr-whole").addEventListener("click", () => {
-  whole = !whole;
+function open(all) {
+  whole = all;
   road();
-  if (!whole) $("tabs").scrollIntoView({ block: "center" });
+}
+$("fold").addEventListener("click", () => {
+  open(true);
+  $("lr").querySelector("[data-level='1']")?.focus({ preventScroll: true });
+  $("lr").scrollIntoView({ block: "start" });
+});
+$("lr-whole").addEventListener("click", () => {
+  open(!whole);
+  if (whole) you?.scrollIntoView({ block: "center" });
+  else $("tabs").scrollIntoView({ block: "center" });
 });
 
-/* Come from the inbox (game/goes.js): the level reached, on the road with what it unlocked open, or the badge won. A level
-   with nothing to give shows where you are. Asked once: the address is plain again after. */
+/* Friends on the ice: one opens their page, a few open a short list. */
+function meet(list, level, opener) {
+  if (list.length === 1) return void (location.href = `/friends#u=${encodeURIComponent(list[0].username)}`);
+  const d = el("dialog", "tr-sheet"), in_ = el("div", "tr-sheet-in"), h = el("h2", null, `At level ${level}`), ul = el("ul", "tr-mates");
+  d.setAttribute("aria-label", `Friends at level ${level}`);
+  h.tabIndex = -1;
+  ul.append(...list.map((f) => {
+    const li = el("li"), a = el("a", "lk-ln");
+    a.href = `/friends#u=${encodeURIComponent(f.username)}`;
+    a.append(headOf(f), el("b", null, f.username));
+    li.append(a);
+    return li;
+  }));
+  in_.append(h, ul, button("Done", "btn btn--plain", () => d.close()));
+  d.append(in_);
+  d.addEventListener("click", (e) => e.target === d && d.close());
+  d.addEventListener("close", () => (d.remove(), opener.isConnected && opener.focus({ preventScroll: true })));
+  document.body.append(d);
+  d.showModal();
+  h.focus();
+}
+
+/* Come from the inbox (game/goes.js): the level reached, on the road with what it unlocked open; the trophy won; or the egg
+   that's waiting. Asked once: the address is plain again after. */
 async function follow() {
   const want = askedFor(location.hash);
-  if (location.hash === "#room" && !isWide()) tab("room");
+  if (location.hash === "#room" && on !== "room") tab("room");
+  if (location.hash === "#buddies" && on !== "buds") tab("buds");
   if (!want) return;
   history.replaceState(history.state, "", location.pathname);
   if ($("badge-sheet").open) $("badge-sheet").close();
+  if (want.egg) {
+    tab("buds");
+    return waiting().some((b) => b.id === want.egg) ? egg(want.egg, $("t-buds")) : undefined;
+  }
   if (want.badge) {
-    if (!isWide()) tab("room");
+    tab("room");
     await drawRoom();
     const from = [...document.querySelectorAll(".tr-badge")].find((b) => b.dataset.id === want.badge);
     from?.scrollIntoView({ block: "center" });
     return badges && openBadge(want.badge, from);
   }
-  if (!isWide()) tab("road");
-  if (!whole) {
-    whole = true;
-    road();
-  }
-  const s = stops().find((x) => x.level === want.level), from = $("lr").querySelector(`[data-level="${want.level}"]`);
-  (from || you)?.scrollIntoView({ block: "center", inline: "center" });
+  tab("road");
+  const find = () => $("lr").querySelector(`[data-level="${want.level}"]`);
+  if (!find()) open(true);
+  const s = stops().find((x) => x.level === want.level), from = find();
+  (from || you)?.scrollIntoView({ block: "center" });
   if (s && from) openStop(s, from);
 }
 
-/* One level's rewards, closer. */
+/* One level's gifts, closer. */
 function openStop(s, from) {
-  const mine = s.level <= prog.level, w = s.gives.map(wordsOf), outfit = localWorn(), sets = [];
-  $("bs-art").replaceChildren(...s.gives.map((r) => artOf(r, outfit, sets)));
+  const has = s.level <= prog.level, w = s.gives.map(wordsOf), outfit = localWorn(), mine = [], kinds = s.gives.map((r) => r.kind);
+  $("bs-art").replaceChildren(...s.gives.map((r) => artOf(r, outfit, mine)));
   $("bs-art").className = "tr-sheet-art is-gift";
-  if (sets.length) picturesIn("sets-one", sets).catch(() => {});
+  drawMine(mine, "gifts-one");
   $("bs-name").textContent = w.map((x) => x.name).join(" and ");
-  $("bs-text").textContent = w.map((x) => x.what).join(". ").replace(/\.\./g, ".") + (w.at(-1).what.endsWith(".") ? "" : ".");
-  $("bs-when").textContent = mine ? `Yours since level ${s.level}` : `Level ${s.level}, ${xpTo(s.level, prog).toLocaleString()} XP to go`;
-  const kinds = s.gives.map((r) => r.kind), go = !mine ? null : kinds.includes("set") ? ["Open the wardrobe", "/wardrobe"] : kinds.some((k) => k === "colour" || k === "title") ? ["Edit profile", "/profile"] : kinds.includes("foil") ? ["Open your passport", "/passport"] : null;
+  $("bs-text").textContent = `${w.map((x) => x.what).join(". ")}.`;
+  $("bs-when").textContent = s.level === 1 ? "" : has ? `Yours since level ${s.level}` : `Level ${s.level}, ${num(xpTo(s.level, prog))} XP to go`;
+  const bud = s.gives.find((r) => r.kind === "buddy")?.value, closed = has && waiting().some((b) => b.id === bud);
+  const go = !has ? null : closed ? ["Meet your buddy", () => egg(bud, from)] : kinds.includes("buddy") ? ["Your buddies", () => (tab("buds"), $("t-buds").focus())] : kinds.includes("set") ? ["Open the wardrobe", "/wardrobe"]
+    : kinds.includes("trail") || kinds.includes("move") ? [kinds.includes("trail") ? "Ice trails" : "Moves", () => extras && openPicks(kinds.includes("trail") ? "trail" : "move", extras, { outfit, pick, opener: from })]
+    : kinds.some((k) => k === "colour" || k === "title") ? ["Edit profile", "/profile"] : kinds.includes("foil") ? ["Open your passport", "/passport"] : null;
   openSheet(go, from);
 }
+let opener = null, then = null;
 function openSheet(go, from) {
   opener = from;
-  $("bs-go").hidden = !go;
-  if (go) [$("bs-go").textContent, $("bs-go").href] = go;
+  then = typeof go?.[1] === "function" ? go[1] : null;
+  const a = $("bs-go"), b = $("bs-do");
+  a.hidden = !go || Boolean(then);
+  b.hidden = !then;
+  if (go) (then ? b : a).textContent = go[0];
+  if (go && !then) a.href = go[1];
   $("bs-done").classList.toggle("btn--plain", Boolean(go));
   $("badge-sheet").showModal();
-  (go ? $("bs-go") : $("bs-done")).focus();
-}
-
-/* ---------- Fresh Ice tokens (phase 5, design/ice-moves.html screen 4) ----------
-   Earned on the server when a change you suggested goes live through someone else's confirmation (up to 2 a week, hold 3).
-   Spent on a day you choose, today or up to a week ahead: that day's practice counts twice, up to 600 XP. */
-
-const FLAKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" fill="none" stroke="#1d659f" stroke-width="1.8" stroke-linecap="round"/></svg>';
-let fresh = null, freshDay = null, freshMsg = "";
-/* The server counts Fresh Ice days in Pacific time (use_fresh_ice takes la_today to 7 days on), so the chips do too:
-   the phone's own date would call tomorrow "Today" in the east after 9 pm Pacific, and offer an 8th day the server
-   refuses (sweep, 2026-12-13). */
-const pacificToday = () => {
-  try {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  } catch {
-    return todayISO();
-  }
-};
-
-async function drawFresh() {
-  fresh = fresh || (await gameCall("my_fresh_ice"));
-  if (!fresh || fresh.error || typeof fresh.held !== "number") return;
-  const today = pacificToday();
-  const used = new Set(fresh.days || []);
-  const days = Array.from({ length: 8 }, (_, i) => addDays(today, i)).map((d, i) => ({ d, label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : fmtDate(d, { weekday: "short", day: "numeric" }), used: used.has(d) }));
-  if (!freshDay || used.has(freshDay)) freshDay = (days.find((x) => !x.used) || {}).d || null;
-  const pick = days.find((x) => x.d === freshDay), can = fresh.held > 0 && pick;
-  const tokens = html`<span class="tr-tokens" role="img" aria-label="${fresh.held} of 3 tokens">${[0, 1, 2].map((i) => html`<span class="tr-tok${i < fresh.held ? "" : " is-out"}">${raw(FLAKE)}</span>`)}</span>`;
-  $("fresh").hidden = false;
-  $("fresh").innerHTML = String(html`<div class="lk-ln">${tokens}<span class="lk-words"><b>Fresh Ice</b><small>${prog.fresh_today ? "Double XP today" : "Double XP"}</small></span><button type="button" class="${can ? "lk-pill" : "lk-pill lk-pill--soft"}" id="fresh-open" aria-haspopup="dialog" aria-label="${can ? "Use a Fresh Ice token" : "How Fresh Ice works"}">${can ? "Use" : "How?"}</button></div>`);
-  $("fresh-in").innerHTML = String(html`<h2 id="fresh-h" tabindex="-1">Fresh Ice</h2>
-    ${tokens}
-    <p>${prog.fresh_today ? "Today counts twice, up to 600 XP." : "A token makes one day's practice count twice, up to 600 XP."}</p>
-    <p class="note">You earn one when a change you suggested in Ice is confirmed by someone else. Up to 2 a week, and you can hold 3.${fresh.kept ? ` ${fresh.kept === 1 ? "1 change" : `${fresh.kept} changes`} of yours went live.` : ""}</p>
-    ${used.size ? html`<p class="note">On: ${[...used].sort().map((d) => fmtDate(d, { weekday: "short", month: "short", day: "numeric" })).join(", ")}</p>` : ""}
-    ${can ? html`
-      <div class="tr-days" role="group" aria-label="Use one on">${days.map((x) => html`<button type="button" class="chip" data-fd="${x.d}" aria-pressed="${x.d === freshDay}" ${x.used ? "disabled" : ""}>${x.label}${x.used ? " ✓" : ""}</button>`)}</div>
-      <button type="button" class="btn" id="fresh-use">Use it ${pick.label === "Today" || pick.label === "Tomorrow" ? pick.label.toLowerCase() : `on ${pick.label}`}</button>` : ""}
-    <p class="note" aria-live="polite">${freshMsg}</p>
-    <button type="button" class="btn btn--plain" id="fresh-done">Done</button>`);
-  for (const b of $("fresh-in").querySelectorAll("[data-fd]")) b.addEventListener("click", () => ((freshDay = b.dataset.fd), (freshMsg = ""), drawFresh().then(() => $("fresh-in").querySelector(`[data-fd="${freshDay}"]`)?.focus())));
-  $("fresh-use")?.addEventListener("click", useFresh);
-  $("fresh-done").addEventListener("click", () => $("fresh-sheet").close());
-  $("fresh-open").addEventListener("click", () => {
-    freshMsg = "";
-    $("fresh-sheet").showModal();
-    $("fresh-h").focus();
-  });
-}
-$("fresh-sheet").addEventListener("close", () => $("fresh-open")?.focus({ preventScroll: true }));
-$("fresh-sheet").addEventListener("click", (e) => e.target === $("fresh-sheet") && $("fresh-sheet").close());
-
-async function useFresh() {
-  const day = freshDay;
-  $("fresh-use").disabled = true;
-  const r = await gameCall("use_fresh_ice", { p_day: day });
-  freshMsg = !r || r.error ? "That didn't go through. Check your connection and try again." : !r.ok ? r.why || "That didn't go through." : `Done. ${fmtDate(day, { weekday: "long", month: "long", day: "numeric" })} is a Fresh Ice day.`;
-  if (r && r.ok) {
-    fresh = null;
-    if (day === pacificToday()) {
-      const p = await myProgress();
-      if (p && !p.error && p.level) prog = p;
-    }
-  }
-  await drawFresh();
-  $("fresh-h")?.focus?.();
+  (then ? b : go ? a : $("bs-done")).focus();
 }
 
 /* ---------- the trophy room ---------- */
 
-let badges = null, asking = null, opener = null;
-const isNew = (day) => day && Date.now() - new Date(`${day}T12:00:00`).getTime() < 3 * 86400000;
-const monthDay = (day) => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { month: "long", day: "numeric" });
+let badges = null, asking = null;
 async function drawRoom() {
   if (badges || asking) return asking;
   $("room").textContent = "Loading…";
   asking = gameCall("my_badges");
   const b = await asking;
   asking = null;
-  if (!Array.isArray(b)) return ($("room").textContent = "Your badges couldn't be loaded right now."), shelf();
+  if (!Array.isArray(b)) {
+    const none = el("p", "note", "Your trophies couldn't be loaded right now."), jumps = el("div");
+    jumps.dataset.jumps = "";
+    return $("room").replaceChildren(none, jumps), shelf();
+  }
   badges = b;
-  drawNewest();
-  const FIRST = ["On the ice", "Jumps and skills", "Rinks and habits"], place = (g) => (FIRST.indexOf(g) + 1 || 9);
-  const groups = [...new Set(b.map((x) => x.group))].sort((x, y) => place(x) - place(y));
-  /* Four to a shelf; the ones you have stand first. */
-  const four = (list) => Array.from({ length: Math.ceil(list.length / 4) }, (_, i) => list.slice(i * 4, i * 4 + 4));
-  $("room").innerHTML = String(html`${groups.map((g) => {
-    const list = b.filter((x) => x.group === g), got = list.filter((x) => x.earned), left = list.filter((x) => !x.earned).sort((x, y) => y.progress / y.goal - x.progress / x.goal);
-    return html`<section class="tr-cab"><div class="tr-cab-h"><h2>${g}</h2><span>${got.length} of ${list.length}</span></div>
-      ${four([...got, ...left]).map((row) => html`<div class="tr-shelf">${row.map((x) => html`<button type="button" class="tr-badge${x.earned ? "" : " locked"}${isNew(x.earned) ? " fresh" : ""}" data-id="${x.id}">
-        ${badgeArt(x.id, "")}<span class="tr-nm">${x.name}</span>${x.earned ? "" : html`<span class="tr-of">${progressText(x.id, x.progress, x.goal)}</span>`}
-      </button>`)}</div>`)}</section>`;
-  })}`);
-  for (const btn of document.querySelectorAll(".tr-badge")) btn.addEventListener("click", () => openBadge(btn.dataset.id, btn));
+  drawCases($("room"), badges, openBadge);
   shelf();
 }
-/* The jumps landed on film (game/jumpshelf.js), first in the room. */
+/* The jumps landed on film (game/jumpshelf.js). */
 const shelf = () => import("./game/jumpshelf.js").then((m) => m.jumpShelf($("room"))).catch(() => {});
-/* The newest one stands lit at the top of the room; before the first, the one that's nearest. */
-function drawNewest() {
-  const got = badges.filter((x) => x.earned).sort((x, y) => (x.earned < y.earned ? 1 : x.earned > y.earned ? -1 : 0)), x = got[0] || [...badges].sort((x, y) => y.progress / y.goal - x.progress / x.goal)[0];
-  if (!x) return;
-  $("tr-new").innerHTML = String(html`${badgeArt(x.id, "")}<b>${x.name}</b><span>${x.earned ? `${isNew(x.earned) ? "New, " : ""}${monthDay(x.earned)}` : `Next: ${progressText(x.id, x.progress, x.goal)}`}</span>`);
-  $("tr-new").classList.toggle("locked", !x.earned);
-  $("tr-new").onclick = () => openBadge(x.id, $("tr-new"));
-  $("tr-new").hidden = false;
-}
 
 function openBadge(id, from) {
   const x = badges.find((b) => b.id === id);
   if (!x) return;
-  $("bs-art").innerHTML = String(badgeArt(x.id, x.name));
+  $("bs-art").replaceChildren(trophyImg(x.id, x.name));
   $("bs-art").className = `tr-sheet-art${x.earned ? "" : " locked"}`;
   $("bs-name").textContent = x.name;
   $("bs-text").textContent = x.text;
-  $("bs-when").textContent = x.earned
-    ? `Earned ${new Date(`${x.earned}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}`
-    : `So far: ${progressText(x.id, x.progress, x.goal)}`;
+  const day = x.earned && new Date(`${x.earned}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  $("bs-when").textContent = !x.earned ? (x.goal > 1 ? `So far: ${progressText(x.id, x.progress, x.goal)}` : "Not yet") : x.times > 1 ? `Earned ${num(x.times)} times, first on ${day}` : `Earned ${day}`;
   openSheet(null, from);
 }
 $("bs-done").addEventListener("click", () => $("badge-sheet").close());
+$("bs-do").addEventListener("click", () => {
+  const go = then;
+  opener = null;
+  $("badge-sheet").close();
+  go?.();
+});
 $("badge-sheet").addEventListener("close", () => opener?.focus?.());
 $("badge-sheet").addEventListener("click", (e) => { if (e.target === $("badge-sheet")) $("badge-sheet").close(); });
+
+/* ---------- the buddies ---------- */
+
+function buddies() {
+  if (!extras) return $("buds").replaceChildren(el("p", "note", "Your buddies couldn't be loaded right now."));
+  drawBuddies($("buds"), extras, { outfit: localWorn(), egg, pick, locked });
+}
+/* A new one hatches, once. */
+async function egg(id, from) {
+  const { hatchUp } = await import("./buddy/hatchup.js"), r = await hatchUp(id, from);
+  if (!r.met) return;
+  extras = good(await gameCall("my_extras").catch(() => null)) || { ...extras, buddy: r.picked ? id : extras.buddy, buddies: extras.buddies.map((b) => (b.id === id ? { ...b, hatched: true } : b)) };
+  over();
+  tab("buds");
+  $("buds").querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true });
+}
+function locked(id, from) {
+  const l = levelOf(id);
+  $("bs-art").replaceChildren(picture(picOf(id)));
+  $("bs-art").className = "tr-sheet-art is-shadow";
+  $("bs-name").textContent = NAMES[id];
+  $("bs-text").textContent = l ? `Hatches at level ${l}.` : `${howTo(id)}, and this one hatches.`;
+  $("bs-when").textContent = l ? `${num(xpTo(l, prog))} XP to go` : "";
+  openSheet(null, from);
+}

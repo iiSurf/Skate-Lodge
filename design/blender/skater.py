@@ -7,7 +7,9 @@ from rig import joints, BIND, SIDES
 GIRL = dict(kind="girl", neck=0.170, shx=0.128, shy=0.386)
 GUY = dict(kind="guy", neck=0.174, shx=0.153, shy=0.396)
 # How cute: the head's size, the eyes' size, the legs' and arms' length, and how soft the limbs are.
-CUTE = [dict(hs=1.10, eye=1.0, legs=1, arms=1, soft=1, low=0), dict(hs=1.36, eye=1.18, legs=.92, arms=.94, soft=1.07, low=.010), dict(hs=1.62, eye=1.32, legs=.82, arms=.88, soft=1.15, low=.016)]
+CUTE = [dict(hs=1.10, eye=1.0, legs=1, arms=1, soft=1, low=0), dict(hs=1.36, eye=1.18, legs=.92, arms=.94, soft=1.07, low=.010), dict(hs=1.62, eye=1.32, legs=.82, arms=.88, soft=1.15, low=.016),
+        # The app's skater since 2026-12-25 (the owner: "the shoulder and arm are unnatural and the 3-D model no longer looks cute but kind of scary").
+        dict(hs=1.56, eye=1, legs=.83, arms=.89, soft=1.07, low=0, q=1, plush=True)]
 
 
 class Skater:
@@ -15,7 +17,9 @@ class Skater:
         self.o, self.b = look, dict(GIRL if look["build"] == "girl" else GUY)
         self.girl = look["build"] == "girl"
         c = self.c = CUTE[look.get("cute", 0)]; self.hs = c["hs"]
-        if look.get("cute"): self.b.update(neck=.108*self.hs + .030, legs=c["legs"], arms=c["arms"], shx=self.b["shx"]*(1 - .04*look["cute"]))
+        self.q, self.plush = c.get("q", look.get("cute", 0)), c.get("plush", False)
+        if look.get("cute"): self.b.update(neck=.108*self.hs + .030, legs=c["legs"], arms=c["arms"], shx=self.b["shx"]*(1 - .04*self.q))
+        if self.plush: self.b.update(neck=.100*self.hs + .030, rise=(.012, .034))
         self.J = joints(self.b, dict(BIND, root={"y": .76*(1 - c["legs"])/c["legs"]}))  # sculpted with the hips always at one height
         self.parts, self.fine = [], fine
 
@@ -30,16 +34,24 @@ class Skater:
             rows = [(.84, .092, .066, .070, -.004), (.90, .126, .080, .090, -.006), (.95, .130, .082, .092, -.004), (1.01, .124, .081, .082, .0),
                     (1.07, .116, .080, .074, .002), (1.13, .113, .080, .070, .002), (1.20, .120, .084, .074, .0), (1.28, .134, .092, .082, -.004),
                     (1.35, .143, .094, .088, -.008), (1.41, .130, .080, .084, -.012), (1.46, .096, .060, .068, -.014), (1.51, .054, .046, .050, -.014)]
+        if self.plush:  # a softer middle: less of a waist, narrower hips, so the coat hangs like a coat
+            rows = [(.84, .088, .064, .070, -.004), (.90, .128, .080, .094, -.006), (.95, .129, .084, .096, -.004), (1.01, .119, .083, .087, .0),
+                    (1.07, .116, .082, .078, .003), (1.13, .113, .080, .072, .003), (1.20, .111, .081, .072, .001), (1.28, .113, .085, .074, -.002),
+                    (1.34, .114, .084, .075, -.006), (1.40, .104, .072, .073, -.010), (1.45, .080, .056, .062, -.012), (1.50, .046, .042, .046, -.012)]
         d = loft(p, rows)
         T = self.J["torso"]
         sx, sy = self.b["shx"], self.b["shy"]
         q = local(P, T)
-        for _, s in SIDES:  # from the neck out to the shoulder, one soft slope
-            d = smin(d, cone(q, (.030*s, .462, -.014), (sx*.96*s, sy - .004, -.008), .030, .036 if self.girl else .042), .055)
+        for n, s in SIDES:  # from the neck out to the shoulder, one soft slope
+            if self.plush:  # it ends where the shoulder really is, so a raised arm keeps a round shoulder
+                e = (np.linalg.inv(T) @ self.J[n+"ua"][:, 3])[:3]
+                d = smin(d, cone(q, (.026*s, .448, -.014), (e[0]*.86, e[1] - .004, -.008), .032, .039), .065)
+            else: d = smin(d, cone(q, (.030*s, .462, -.014), (sx*.96*s, sy - .004, -.008), .030, .036 if self.girl else .042), .055)
         return d
 
     def neckd(self, P):
         r = .0365 if self.girl else .046
+        if self.plush: r = .0460  # wide enough to carry the head
         q, h = local(P, self.J["torso"]), local(P, self.J["head"])
         a = (0, .43, -.014); H = self.J["head"]; e = (H @ np.array([0, -.03, -.012, 1]))[:3]
         e = (np.linalg.inv(self.J["torso"]) @ np.append(e, 1))[:3]
@@ -51,12 +63,19 @@ class Skater:
         k = (1.0 if self.girl else 1.17)*self.c["soft"]
         rows = [(-.012, .040, .040, .042, 0), (.03, .0415, .042, .044, 0), (.09, .039, .041, .041, .001), (.17, .034, .036, .035, .001), (.235, .030, .031, .031, 0), (.27, .0295, .030, .031, -.001),
                 (.32, .031, .032, .031, 0), (.38, .029, .029, .028, .001), (.45, .0225, .021, .021, .002), (.505, .0185, .0155, .0155, .003), (.53, .019, .015, .015, .003)]
-        return loft(p, [(y, x*k, f*k, b*k, c) for y, x, f, b, c in rows])
+        if self.plush:  # a soft sleeve: round at the shoulder, hardly thinner at the elbow, and a real cuff
+            rows = [(.004, .0385, .0395, .0405, 0), (.03, .0405, .0410, .0420, 0), (.09, .0385, .0400, .0400, .0005), (.17, .0355, .0370, .0365, .0008), (.25, .0335, .0350, .0345, .001), (.33, .0320, .0330, .0325, .0012),
+                    (.41, .0300, .0300, .0300, .0016), (.47, .0270, .0262, .0262, .002), (.505, .0245, .0235, .0235, .0025), (.53, .0235, .0225, .0225, .003)]
+        d = loft(p, [(y, x*k, f*k, b*k, c) for y, x, f, b, c in rows])
+        return smin(d, ell(p, (0, .004, 0), np.array([.0405, .0400, .0420])*k), .016) if self.plush else d  # a round top, never a corner
 
     def leg(self, P, s):
         n = "l" if s > 0 else "r"
         p = local(P, self.J[n+"th"]); p[:, 1] /= -self.c["legs"]
         k = 1.0 if self.girl else 1.03
+        if self.plush:  # round at the hip, then one soft line down to the boot
+            return loft(p, [(-.03, .058, .070, .080, -.004), (.03, .0700, .0755, .087, -.005), (.09, .0725, .0755, .085, -.004), (.15, .0695, .0735, .078, -.001), (.22, .0630, .0690, .069, .001), (.32, .0530, .0580, .056, .003), (.39, .0475, .0510, .049, .004),
+                (.44, .0450, .0480, .0465, .002), (.50, .0455, .0455, .0520, -.002), (.57, .0465, .0430, .0560, -.004), (.63, .0435, .0400, .0530, -.004), (.69, .0375, .0355, .0430, -.002), (.74, .0325, .0325, .0345, 0), (.78, .031, .032, .033, 0)])
         rows = [(-.03, .070, .076, .080, -.004), (.04, .076, .080, .084, -.004), (.12, .074, .079, .080, -.001), (.22, .066, .071, .069, .002), (.32, .055, .059, .056, .004), (.39, .048, .051, .047, .005),
                 (.43, .0465, .051, .044, .004), (.48, .046, .046, .049, -.002), (.55, .0485, .043, .060, -.006), (.61, .046, .040, .058, -.006), (.68, .038, .035, .043, -.003), (.74, .032, .032, .034, 0), (.78, .031, .032, .033, 0)]
         return loft(p, [(y, x*k, f*k, b*k, c) for y, x, f, b, c in rows])
@@ -83,9 +102,10 @@ class Skater:
         p = local(P, self.J["head"]) / self.hs
         g = self.girl
         d = ell(p, (0, .036, -.006), (.117, .121, .121))
+        if self.plush: return self.softhead(p, d) * self.hs
         d = smin(d, ell(p, (0, -.030, .020), (.087 if g else .092, .080, .088)), .055)
         d = smin(d, ell(p, (0, -.082, .046), (.041, .027, .034) if g else (.044, .030, .037)), .05)
-        q = self.o.get("cute", 0)
+        q = self.q
         for s in (-1, 1):  # cheeks: fuller and lower, the cuter
             d = smin(d, ell(p, ((.047 + .010*q)*s, -.036 - .004*q, .062 - .003*q), (.034 + .003*q, .032 + .002*q, .034)), .04)
             e = ell(p, (.111*s, -.010, -.006), (.012, .026, .018))
@@ -97,10 +117,13 @@ class Skater:
     def body(self, P, hands=True):
         d = self.torso(P)
         for _, s in SIDES:
-            d = smin(d, self.leg(P, s), .045)
+            d = smin(d, self.leg(P, s), .042 if self.plush else .045)
         d = smin(d, self.neckd(P), .035)
-        for _, s in SIDES:
-            d = smin(d, self.arm(P, s), .045)
+        for n, s in SIDES:
+            k = .045
+            if self.plush:  # joined softly at the shoulder; further down, an arm at the side stays its own
+                t = -local(P, self.J[n+"ua"])[:, 1]; k = .055 - .047*step(.045, .13, t)
+            d = smin(d, self.arm(P, s), k)
         if hands:
             for _, s in SIDES:
                 d = smin(d, self.hand(P, s), .012)
@@ -112,7 +135,7 @@ class Skater:
 
     def part(self, name, f, lo, hi, s, mat, rigid=None, **k):
         X, F = trace(f, lo, hi, s * self.fine)
-        self.add(name, X, F, mat, rigid, **k)
+        self.add(name, X, F, mat, rigid, f=f, **k)
 
     def alongarm(self, P):
         """How far down the nearer arm a point is, and how far from its middle line."""
@@ -131,6 +154,7 @@ class Skater:
         # Skin: what shows. The rest is under the clothes.
         def skin(P):
             d = smin(self.headd(P), self.neckd(P), .028)
+            if self.plush and o["top_style"] == "jacket": return smax(d, 1.475 - P[:, 1], .008)  # nothing under the coat that could show through it
             return smax(smin(d, self.torso(P), .035), 1.36 - P[:, 1], .01)
         self.part("face", skin, (-.17 - .15*(self.hs - 1.1), 1.34, -.17 - .15*(self.hs - 1.1)), (.17 + .15*(self.hs - 1.1), 1.92 + .5*(self.hs - 1.1), .19 + .15*(self.hs - 1.1)), .0040*max(1, self.hs/1.3), "skin")
         for n, s in SIDES:
@@ -151,6 +175,12 @@ class Skater:
     def mitten(self, P, s):
         n = "l" if s > 0 else "r"
         p = local(P, self.J[n+"fa"]) - np.array([0, -.245*self.c["arms"], .003]); p[:, 0] *= s
+        if self.plush:  # a big soft mitten with a round thumb
+            d = ell(p, (-.004, -.064, .000), (.0320, .056, .0465))
+            d = smin(d, cone(p, (0, .006, 0), (0, -.03, 0), .027, .031), .022)
+            d = smin(d, cone(p, (-.007, -.028, .028), (-.012, -.052, .057), .0190, .0175), .012)
+            cuff = ell(p, (0, .016, 0), (.0390, .0225, .0380))
+            return smin(d, cuff + .0003*np.sin(np.arctan2(p[:, 2], p[:, 0])*22), .005)
         d = ell(p, (-.004, -.062, .001), (.021, .052, .034))
         d = smin(d, cone(p, (0, .006, 0), (0, -.03, 0), .023, .024), .02)
         d = smin(d, cone(p, (-.008, -.022, .020), (-.014, -.056, .044), .014, .0125), .012)
@@ -166,7 +196,10 @@ class Skater:
             x, y, z = P.T
             t, r = self.alongarm(P)
             d = self.body(P, False) - th
-            if jacket:  # a little ease at the waist and cuffs
+            if self.plush:  # a soft coat: a little fuller above a knitted band that hugs the hips
+                m = np.abs(x) < .2; band = 1 - step(1.012, 1.024, y)
+                d -= m*(.0065*np.exp(-((y - 1.052)/.034)**2)*(1 - band) - band*(.0030 + .0009*np.sin(np.arctan2(x, z)*46)))
+            elif jacket:  # a little ease at the waist and cuffs
                 d -= .008 * np.exp(-((y - 1.10) / .07) ** 2) * (np.abs(x) < .2)
                 d += .0016 * np.sin(z*60 + y*150) * np.exp(-((t - .27) / .05) ** 2) * (r < .08)
             # A dress goes on under its skirt, cut high at the leg; anything else ends at a hem.
@@ -222,13 +255,13 @@ class Skater:
             d = self.torso(P)
             for n, s in SIDES:
                 l = self.leg(P, s)
-                p = local(P, self.J[n+"th"]); t = -p[:, 1]/self.c["legs"]
+                p = local(P, self.J[n+"th"]); t = -p[:, 1]/self.c["legs"]  # how far down the leg
                 if o["leg_style"] == "pants":
                     l = l - .011 * step(.40, .74, t)            # straighter from the knee, over the boot's top
                     l = l + .0022 * np.sin(t*95 + p[:, 2]*30) * np.exp(-((t - .70) / .045) ** 2)
                 else: l = l + .0060 * step(.655, .700, t)       # slimmer inside the boot, so a bent ankle never shows through
-                d = smin(d, smax(l, t - .725, .005), .045)
-            top = 1.052 if g else 1.02
+                d = smin(d, smax(l, t - .725, .005), .042 if self.plush else .045)
+            top = 1.004 if self.plush else 1.052 if g else 1.02  # just inside the coat's band, so it never shows through
             return smax(d - th, y - top, .004)
         self.part("legs", f, (-.24, .16, -.16), (.24, 1.07, .16), .0044, "legs")
 
@@ -266,10 +299,76 @@ class Skater:
         F = [[a*k+i, a*k+i+1, (a+1)*k+i+1, (a+1)*k+i] for a in range(4) for i in range(k-1)]
         return X, F
 
+    def softhead(self, p, d):
+        """A soft cartoon head (the owner's reference faces, 2026-12-25): full cheeks, a small chin, a button nose, round ears,
+        and eyes that are round under the skin, each with a real lid over it."""
+        d = smin(d, ell(p, (0, -.032, .012), (.094, .078, .091)), .055)
+        d = smin(d, ell(p, (0, -.078, .040), (.043, .026, .037)), .05)
+        d = smin(d, ell(p, (0, -.0380, .1095), np.array([.0130, .0102, .0115])), .014)
+        ex, ey, rx, ry = self.eyes()
+        for s in (-1, 1):
+            d = smin(d, ell(p, (.058*s, -.043, .053), (.040, .034, .038)), .045)
+            e = ell(p, (.119*s, -.014, -.006), (.0150, .0285, .0210))
+            d = smin(d, smax(e, -ell(p, (.1330*s, -.012, .003), (.0100, .0185, .0125)), .006), .012)
+            q = p - np.array([ex*s, ey, .0830]); w = .40*s; q = np.stack([q[:, 0]*np.cos(w) - q[:, 2]*np.sin(w), q[:, 1], q[:, 0]*np.sin(w) + q[:, 2]*np.cos(w)], 1)
+            d = smin(d, ell(q, (0, 0, 0), (rx*1.10, ry*1.08, .0240)), .008)
+            a = np.linspace(2.95, .20, 9); P = np.stack([np.cos(a)*rx*1.12*s, np.sin(a)*ry*np.where(np.sin(a) > 0, .97, 1.08)], 1)
+            z = .0240*np.sqrt(np.clip(1 - (P[:, 0]/(rx*1.28))**2 - (P[:, 1]/(ry*1.26))**2, 0, 1)); near = np.abs(q[:, 0]) + np.abs(q[:, 1]) < .09
+            if near.any():
+                r = q[near]; l = np.full(len(r), 9.)
+                for i in range(8): l = np.minimum(l, cone(r, (*P[i], z[i]), (*P[i+1], z[i+1]), .0034, .0034))
+                d[near] = smin(d[near], l, .005)
+        return d
+
+    def eyes(self):
+        """Where an eye is on the face, and half its width and height (hair.py draws lashes and makeup round it)."""
+        q, e, g = self.q, self.c["eye"], self.girl
+        if self.plush: return .0470, -.0095, .0232, .0246
+        return .0445 + .0025*q, -.0070 - self.c["low"], (.0182 if g else .0162 + .0008*q)*e, (.0250 if g else .0212 + .0012*q)*e
+
+    def softface(self):
+        """Whites, a round iris that sits under the lid (white all round it would stare), a light, soft thick brows, a wide smile."""
+        ex, ey, rx, ry = self.eyes()
+        for n, s in SIDES:
+            c = np.array([ex*s, ey])
+            def put(name, d, r, mat, off, alpha=None, power=2.0, c=c, n=n):
+                X, F, k = self.disc(c + np.array(d), r, power=power, n=40, m=7)
+                y = (X - c)/(rx, ry); y[:, 1] /= np.where(y[:, 1] > 0, .88, 1); far = np.hypot(*y.T); X = c + (X - c)/np.maximum(far, 1)[:, None]  # nothing leaves the eye, and the lid rests on it
+                self.decal(name + "." + n, X, F, mat, off, alpha=None if alpha is None else alpha(k))
+            ix, iy = -.0014*s, .0004
+            put("ball", (0, 0), (rx*1.02, ry*1.02), "sclera", .0007)
+            put("eye", (ix, iy), (.0196, .0206), "eye", .0011)
+            put("iris", (ix, iy), (.0179, .0189), "iris", .0015)
+            put("pupil", (ix, iy), (.0104, .0110), "eye", .0019)
+            put("glow", (ix, iy - .0098), (.0100, .0050), "glow", .0021, alpha=lambda r: 1 - r**2)
+            put("glint", (ix + .0054, iy + .0068), (.0050, .0054), "white", .0026)
+            put("glint2", (ix - .0056, iy - .0070), (.0023, .0025), "white", .0026)
+            a = np.linspace(2.92, .22, 30); u = np.linspace(0, 1, 30)
+            P = np.stack([np.cos(a)*rx*1.03*s, np.sin(a)*ry*np.where(np.sin(a) > 0, .90, 1)], 1) + c
+            X, F = self.stroke(P, .0011 + .0013*np.sin(np.pi*np.clip(u*1.05, 0, 1))**.7 + .0006*u); self.decal("lid."+n, X, F, "eye", .0016)
+            t = np.linspace(-1, 1, 26)  # the same eye closed, for a blink (the app hides it otherwise)
+            P = np.stack([(ex + t*rx*1.02)*s, ey - .0030 - .0066*(1 - t**2) + .0012*t], 1)
+            X, F = self.stroke(P, .0010 + .0017*np.clip(1 - t**2, 0, 1)**.5 + .0004*t); self.decal("shut."+n, X, F, "eye", .0020)
+            t = np.linspace(-1, 1, 24)
+            P = np.stack([(ex + .0005 + t*.0185)*s, ey + ry + .0105 + .0068*(1 - (t - .12)**2) - .0010*t], 1)
+            X, F = self.stroke(P, .0043*np.clip(1 - np.abs(t)**3.2, .06, 1)**.6 * (1 - .28*t)); self.decal("brow."+n, X, F, "brow", .0018)
+            X, F, r = self.disc((.0690*s, -.0545), (.0250, .0180)); self.decal("blush."+n, X, F, "blush", .0008, alpha=(1 - r**1.3) * .66)
+        X, F, r = self.disc((0, -.0380), (.0125, .0095)); self.decal("nose", X, F, "blush", .0007, alpha=(1 - r**2) * .38)
+        t = np.linspace(-1, 1, 40)
+        X, F = self.stroke(np.stack([t*.0265, -.0755 + .0125*np.abs(t)**2.0], 1), .0012 + .0015*np.sqrt(np.clip(1 - t**2, 0, 1))); self.decal("mouth", X, F, "mouth", .0014)
+        # A laugh, for the happiest poses: the app shows this or the smile, never both.
+        top = lambda t: -.0700 + .0072*t**2; low = lambda t: top(t) - .0225*(1 - np.abs(t)**2.8)**.50; K = np.linspace(0, 1, 9)
+        def fill(name, mat, w, up, down, off):
+            X = np.concatenate([np.stack([t*w, down(t) + (up(t) - down(t))*k], 1) for k in K]); F = [[i*40 + j, i*40 + j + 1, (i+1)*40 + j + 1, (i+1)*40 + j] for i in range(8) for j in range(39)]; self.decal(name, X, F, mat, off)
+        fill("laugh", "laugh", .0265, top, low, .0012); fill("teeth", "teeth", .0232, lambda t: top(t*.876) - .0012, lambda t: top(t*.876) - .0012 - .0068*(1 - np.abs(t)**3.2), .0018)
+        fill("tongue", "tongue", .0150, lambda t: low(t*.566) + .0012 + .0072*(1 - np.abs(t)**2.4), lambda t: low(t*.566) + .0012, .0016)
+        X, F, r = self.disc((0, -.0828), (.0110, .0036)); self.decal("lip", X, F, "blush", .0008, alpha=(1 - r**2) * .45)
+
     def face(self):
+        if self.plush: return self.softface()
         g = self.girl
-        q = self.o.get("cute", 0); e = self.c["eye"]
-        ex, ey, rx, ry = .0445 + .0025*q, -.0070 - self.c["low"], (.0182 if g else .0162 + .0008*q)*e, (.0250 if g else .0212 + .0012*q)*e
+        q = self.q; e = self.c["eye"]
+        ex, ey, rx, ry = self.eyes()
         for n, s in SIDES:
             c = np.array([ex*s, ey])
             X, F, r = self.disc(c, (rx, ry), power=2.15); self.decal("eye."+n, X, F, "eye", .0010)
@@ -304,7 +403,7 @@ class Skater:
     def headspace(self, name, f, lo, hi, s, mat):
         """A part shaped in the head's own space."""
         X, F = trace(f, lo, hi, s * self.fine)
-        self.add(name, X * self.hs @ self.J["head"][:3, :3].T + self.J["head"][:3, 3], F, mat, "head")
+        H = self.J["head"]; self.add(name, X * self.hs @ H[:3, :3].T + H[:3, 3], F, mat, "head", f=lambda P: f((P - H[:3, 3]) @ H[:3, :3] / self.hs) * self.hs)
 
     def scalp(self, p, up):
         d = ell(p, (0, .036, -.006), (.117 + up, .121 + up, .121 + up))

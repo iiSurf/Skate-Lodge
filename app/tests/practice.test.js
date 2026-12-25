@@ -262,12 +262,10 @@ test("Practice is three views (the owner, 2026-12-23, the new look): tonight and
   assert.deepEqual(["h-plan", "h-from-coach", "h-progress"].map(viewOf), ["tonight", "tonight", "tonight"]);
   assert.deepEqual(["h-log", "h-office", "h-aches", "h-punch"].map(viewOf), ["log", "log", "log", "log"]);
   assert.deepEqual(["add-list", "h-skills", "h-data"].map(viewOf), ["skills", "skills", "skills"]);
-  const row = [...html.matchAll(/<li><a href="([^"]+)"><span class="jelly" data-c="[^"]+"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">(.*?)<\/svg><\/span>([^<]+)<\/a><\/li>/g)].map((m) => [m[0], m[1], "", m[2], m[3]]);
-  assert.deepEqual(row.map((m) => m[1]), ["/sessions", "/journal", "/music", "/jumplab", "/warmup", "/programs", "/coach", "/skates"]);
-  /* Each tile's icon is the same drawing as in the icon set (frame/icons.js), written out as SVG. */
-  const { ICONS } = await import("../public/js/frame/icons.js");
-  const svg = (parts) => parts.map((p) => (typeof p === "string" ? `<path d="${p}"/>` : p.r ? `<rect x="${p.r[0]}" y="${p.r[1]}" width="${p.r[2]}" height="${p.r[3]}" rx="${p.r[4]}"/>` : `<circle cx="${p.c[0]}" cy="${p.c[1]}" r="${p.c[2]}"/>`)).join("");
-  assert.deepEqual(row.map((m) => m[3]), ["sessions", "page", "note", "clip", "warm", "path", "whistle", "skate"].map((k) => svg(ICONS[k])));
+  /* Each tile shows its own page's object (css/frame.css). */
+  const row = [...html.matchAll(/<li><a href="\/([^"]+)"><span class="jelly" data-c="([^"]+)" data-pic="([^"]+)" aria-hidden="true"><\/span>([^<]+)<\/a><\/li>/g)];
+  assert.deepEqual(row.map((m) => m[1]), ["sessions", "journal", "music", "jumplab", "warmup", "programs", "coach", "skates"]);
+  for (const m of row) assert.deepEqual([m[2], m[3]], [m[1], m[1]], m[4]);
   assert.ok(!html.includes('id="sessions"') && !html.includes("pg-link"), "the long list and the big link cards are gone");
   assert.doesNotMatch(html, /\sstyle="/, "no style written into the page (style-src 'self')");
 });

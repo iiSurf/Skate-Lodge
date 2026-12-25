@@ -125,6 +125,7 @@ export function putLook(root, skeleton, outfit) {
   if (k.lips) {
     hide("mouth", "lip");
     wear("lips", () => M(mix(skin, k.lips, 0.8), 0.5), 2);
+    wear("laughlips", () => M(mix(skin, k.lips, 0.8), 0.5), 3);
     wear("smile", () => M(mix(k.lips, "#2a0d10", 0.45)), 3);
   }
   if (k.freckles) wear("freckles", () => thin(mix(skin, "#7a3a1c", 0.62)), 1);

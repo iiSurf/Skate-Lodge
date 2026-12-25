@@ -4,7 +4,9 @@
 import { stamp } from "./stamps.js";
 
 const KEY = "skatelodge.look.v1";
-const BAR = { aurora: "#12736e", cabin: "#f8f1e6", sunrise: "#fff3ec", snowglobe: "#eeecfa", evergreen: "#eef4ee", bold: "#f7f8fb", iceberry: "#0f3b57", purplegold: "#f5f1fb", seattle: "#eef6f3", nightice: "#0d1530", journal: "#fbf6ea", pixel: "#1c1f3f", rinklines: "#f4f8fb", candy: "#fff5fb", neon: "#170a2e" };
+const BAR = { aurora: "#070920", cabin: "#2a0d08", sunrise: "#481552", snowglobe: "#34379e", evergreen: "#04180f", bold: "#0a1f9c", iceberry: "#063a5a", purplegold: "#160538", seattle: "#0a2b2d", nightice: "#020614", journal: "#1b4f6c", pixel: "#0b0d2a", rinklines: "#0b3f92", candy: "#5a24a4", neon: "#0a0222" };
+/* The looks that are dark already (js/look.js has the same three). */
+const DARK = ["nightice", "pixel", "neon"];
 
 export function pickLook(name, doc = document, store = localStorage) {
   if (!Object.hasOwn(BAR, name)) return false;
@@ -14,6 +16,7 @@ export function pickLook(name, doc = document, store = localStorage) {
   } catch { /* a private window may refuse; the page still changes */ }
   doc.documentElement.setAttribute("data-theme", name);
   doc.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR[name]);
+  doc.querySelector('meta[name="color-scheme"]')?.setAttribute("content", DARK.includes(name) ? "only dark" : "only light");
   return true;
 }
 

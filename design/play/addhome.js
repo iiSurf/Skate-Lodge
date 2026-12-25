@@ -1,0 +1,6 @@
+/* "Skate Lodge isn't on your phone yet", at the top of Home until it is: drawn into the real Home. */
+export async function draw() {
+  document.querySelector("dialog[open]")?.close(); const c = document.createElement("div"); c.style.cssText = "display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:14px 16px 14px 14px;border-radius:30px;background:linear-gradient(100deg,#1f45ff,#6a3df0);color:#fff;box-shadow:0 12px 28px rgba(50,50,220,.3)";
+  const i = new Image(); i.src = "/icons/uwfs.svg"; i.style.cssText = "width:64px;height:64px;border-radius:23%;box-shadow:0 0 0 3px rgba(255,255,255,.9)"; const w = document.createElement("div"), h = document.createElement("b"), p = document.createElement("span"); h.textContent = "Put it on your phone"; h.style.cssText = "display:block;font-size:1.28rem;font-weight:740;letter-spacing:-.035em;line-height:1.1"; p.textContent = "Takes a moment"; p.style.cssText = "font-size:1rem;font-weight:570;opacity:.92"; w.append(h, p);
+  const b = document.createElement("b"); b.textContent = "Show me"; b.style.cssText = "padding:0 18px;height:46px;display:grid;place-items:center;border-radius:99px;background:#fff;color:#1f3fe0;font-weight:720"; c.append(i, w, b); document.getElementById("main").prepend(c); await i.decode().catch(() => {});
+}

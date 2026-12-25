@@ -43,7 +43,7 @@ test("the outfit that is saved never carries the set, and an old database offers
 test("the level road shows every set and every other reward, in order", () => {
   assert.equal(ROAD.length, REWARDS.length + SETS.length);
   assert.ok(ROAD.every((r, i) => !i || ROAD[i - 1].level <= r.level));
-  assert.equal(LAST_REWARD, 25);
+  assert.equal(LAST_REWARD, 50);
 });
 
 test("a set kept on the phone shows only for the account that wears it (separate review, 2026-12-22)", async () => {

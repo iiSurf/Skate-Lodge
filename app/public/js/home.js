@@ -14,13 +14,14 @@ import { gameCall, autoSync } from "./account/auto.js";
 import { WORDS } from "./words.js";
 import { loadSkills } from "./practice/skills.js";
 import { refresh as showSkates, iceIs, endNow } from "./home/skates.js";
-import { maybeGuide } from "./home/hsguide.js";
+import { firstTime, drawCard } from "./addhome.js";
 import { showFirstDay, setupIfNew, signedIn, placed, tonightNow, doneNow, clubIs } from "./home/firstday.js";
-import { heroIs, drawHero, showSkater, drawFace, flips } from "./home/hero.js";
+import { heroIs, drawHero, showSkater, drawFace, flips, glide } from "./home/hero.js";
 import { showRings } from "./home/rings.js";
 import { MY_ICE } from "./myice.js";
 import { isWide } from "./frame/side.js";
 import { localWorn } from "./skill/outfit.js";
+import { onlyFor } from "./friends/same.js";
 import { weekTarget, noteOfDay, notesForToday, nextPicked, laterIce, keyOf } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
@@ -228,7 +229,7 @@ function askClub(fresh = false) {
     if ("club" in t) clubIs(t.club);
     Object.assign(facts, "hours" in t ? { hours: t.hours } : { week: t.week, goal: t.goal });
     rings();
-  }, { fresh })).catch(() => placed("club"));
+  }, { fresh })).catch(() => placed("club", "msgs"));
 }
 
 /* Your skater on the pond, friends who are on now, and what you wear by the account: after everything the page is for, so
@@ -243,22 +244,20 @@ import("./home/pond.js").then((m) => {
   skater();
   if (!toSetup) lastJump();
   return drawFace(worn);
-}).catch(() => {});
+}).catch(() => {}).then(() => new Promise((r) => setTimeout(r, 900))).then(() => !toSetup && glide()).catch(() => {}); // last of all, they skate a little
 
 /* A new skater with nothing set up gets the first-day setup once instead (home/firstday.js); signed in, only after the
    account's records have come down below. */
 /* A wide window shows the welcome page first; its "Look around" goes to the same setup. */
-const toSetup = !signedIn() && setupIfNew(isWide() ? () => import("./home/welcome.js").then((m) => m.showWelcome()).catch(() => location.replace("/first-day")) : undefined);
+/* On a phone, "Make it your app" comes before anything is set up or signed up for: the copy on the Home Screen keeps its own
+   things, so what's set up here would have to be set up again there (js/addhome.js). */
+const toFirstDay = () => location.replace("/first-day"), yours = firstTime(), then = (go) => () => (yours ? yours.finally(go) : go());
+const toSetup = !signedIn() && setupIfNew(then(isWide() ? () => import("./home/welcome.js").then((m) => m.showWelcome()).catch(toFirstDay) : toFirstDay));
 $("hm-join").hidden = toSetup || signedIn();
 placed("join");
 if (!toSetup) {
   start();
-  /* On an iPhone in Safari: how to add Skate Lodge to the Home Screen, on first use and once after the first sign-in. */
-  try {
-    maybeGuide();
-  } catch {
-    /* The page works without it; the You page has the same steps. */
-  }
+  drawCard();
 }
 /* What this browser keeps has changed: everything that shows it follows (sweep 3, 2026-12-23). */
 function follow(fresh) {
@@ -279,6 +278,8 @@ autoSync({ onChanged: () => follow(true) }).then((r) => {
 /* Back from a page where a session was saved brought Home back from the browser's cache with the old counts and next ice
    (bug hunt, 2026-12-04). */
 addEventListener("pageshow", (e) => e.persisted && start());
+/* The newest message is here now, a friend's words too: signed out or someone else, in another tab, and it's gone (review, 2026-12-24). */
+onlyFor("Home", () => {});
 /* Skates, the clock, the log or a pick changed in another tab (or brought down from the account): the card follows. */
 addEventListener("storage", (e) => {
   if (e.key === null || e.key === "skatelodge.hometop.v1") asPicked();

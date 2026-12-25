@@ -22,16 +22,16 @@ export const END = "/learn";
    each. The tour offers five of them on the way; all ten are on the Learn page, from Profile and the All menu. What happens
    in one is in tour/tries.js. */
 export const LESSONS = [
-  { id: "landed", name: "Log a waltz jump", page: "Practice", color: "practice", icon: "book" },
-  { id: "star", name: "Star tonight's ice", page: "Ice", color: "ice", icon: "cal" },
-  { id: "takeoff", name: "Find the takeoff", page: "Jump Lab", color: "jumplab", icon: "clip" },
-  { id: "friend", name: "Answer a friend", page: "Messages", color: "messages", icon: "bubble" },
-  { id: "bake", name: "Take a bake sale spot", page: "Club", color: "club", icon: "flag" },
-  { id: "dress", name: "Dress your skater", page: "Wardrobe", color: "wardrobe", icon: "shirt" },
-  { id: "session", name: "Run a session", page: "Sessions", color: "sessions", icon: "sessions" },
-  { id: "move", name: "Follow one move", page: "Warm up", color: "warmup", icon: "warm" },
-  { id: "stamp", name: "Stamp a page", page: "Passport", color: "passport", icon: "pass" },
-  { id: "here", name: "Say you're here", page: "Rink map", color: "map", icon: "rinkmap" },
+  { id: "landed", name: "Log a waltz jump", page: "Practice", color: "practice" },
+  { id: "star", name: "Star tonight's ice", page: "Ice", color: "ice" },
+  { id: "takeoff", name: "Find the takeoff", page: "Jump Lab", color: "jumplab" },
+  { id: "friend", name: "Answer a friend", page: "Messages", color: "messages" },
+  { id: "bake", name: "Take a bake sale spot", page: "Club", color: "club" },
+  { id: "dress", name: "Dress your skater", page: "Wardrobe", color: "wardrobe" },
+  { id: "session", name: "Run a session", page: "Sessions", color: "sessions" },
+  { id: "move", name: "Follow one move", page: "Warm up", color: "warmup" },
+  { id: "stamp", name: "Stamp a page", page: "Passport", color: "passport" },
+  { id: "here", name: "Say you're here", page: "Rink map", color: "map" },
 ];
 export const lesson = (id) => LESSONS.find((l) => l.id === id) || null;
 /* Which of the ten you've tried: kept here and with your settings in the account (records.js, 0076), so a new phone knows. */

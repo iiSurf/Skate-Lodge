@@ -4,7 +4,7 @@
 
 import { storedSession } from "./cloud.js";
 
-export const FACE_KEY = "skatelodge.face.v2";
+export const FACE_KEY = "skatelodge.face.v3";
 const PICTURE = /^data:image\/(?:png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export const wornNow = (store = globalThis.localStorage) => {

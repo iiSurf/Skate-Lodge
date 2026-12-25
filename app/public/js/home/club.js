@@ -1,10 +1,10 @@
 /* Further down Home (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): what's coming up (your ice and your club's
-   calendar together), your club in three lines (the newest message, an open order, who's on now), and your level. Asked of
+   calendar together), the newest message (right under your level, and it opens Messages), your club's open order and hours, and your level. Asked of
    the account once Home itself is drawn, at most once a minute, and only what the Club page and Messages ask too: nothing
    here is new to the server, and "on now" says who, never where. Built with text, never HTML. */
 
-import { icon } from "../frame/icons.js";
-import { askOnce } from "../frame/side.js";
+import { icon, thing } from "../frame/icons.js";
+import { askOnce, newMessages } from "../frame/side.js";
 import { storedSession } from "../frame/cloud.js";
 import { gameCall, myProgress } from "../account/auto.js";
 import { fmtTime, kindName, toMin } from "../ice.js";
@@ -49,12 +49,7 @@ const list = (rows) => {
   ul.append(...rows);
   return ul;
 };
-const jelly = (name, c) => {
-  const j = el("span", "jelly jelly--s");
-  j.dataset.c = c;
-  j.append(icon(name));
-  return j;
-};
+const small = { small: true };
 
 /* ---------- coming up ---------- */
 
@@ -96,29 +91,40 @@ export function agoWords(iso, now = Date.now()) {
   if (min < 24 * 60) return `${Math.floor(min / 60)} h ago`;
   return min < 48 * 60 ? "Yesterday" : new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
-/* The channel to show: the one with the most new, else the club's main one. */
-export const channelToShow = (channels) => [...(channels || [])].sort((a, b) => (b.new || 0) - (a.new || 0) || Number(b.main || 0) - Number(a.main || 0))[0] || null;
+/* The chat Home shows: whichever has the most new, else the first club's main channel, else the friend who wrote last. */
+export function chatToShow(chats) {
+  if (!chats || chats.on === false) return null;
+  const all = [...(chats.clubs || []).flatMap((c) => (c.channels || []).map((x) => ({ id: x.id, name: `# ${x.name}`, new: x.new || 0, main: Boolean(x.main) }))),
+    ...(chats.friends || []).filter((f) => f.chat).map((f) => ({ id: f.chat, name: f.username, new: f.new || 0, main: false }))];
+  return all.sort((a, b) => b.new - a.new || Number(b.main) - Number(a.main))[0] || null;
+}
 export function closesIn(moment, now = Date.now()) {
   const to = placeInTime(moment).day, n = daysTo(placeInTime(now).day, to);
   return `Closes ${n <= 0 ? "today" : n === 1 ? "tomorrow" : n < 7 ? weekday(to) : dayBrief(to)}`;
 }
 
-function drawClub(c, life, chats, last) {
-  const box = $("hm-club"), rows = [], channel = channelToShow(chats?.on === false ? [] : c.channels);
-  if (channel) {
-    const n = channel.new ? el("span", "lk-n", channel.new > 99 ? "99+" : String(channel.new)) : null;
-    n?.append(el("span", "sr", " new"));
-    rows.push(line(`/messages#c=${channel.id}`, jelly(channel.locked ? "bubble" : "horn", "music"), last ? words(last.text, `# ${channel.name}, ${agoWords(last.at)}`) : words(`# ${channel.name}`, channel.new ? many(channel.new, "new message") : "Say hello"), n));
-  }
-  if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, jelly("shirt", "club"), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
-  if (life?.to_approve > 0) rows.push(line(`/team${placeOf({ club: c.id, view: "approve" })}`, jelly("sessions", "sessions"), words("Club hours", `${life.to_approve} to approve`), el("span", "lk-pill", "Look")));
-  if (!rows.length) rows.push(line("/club", jelly("flag", "club"), words(c.name, "Calendar, fundraisers, orders")));
+/* One line: the newest words, where they are and when, and how many are new in all your chats. */
+function drawMessages({ chat, unread }, last = null) {
+  const box = $("hm-msgs"), n = unread ? el("span", "lk-n", unread > 99 ? "99+" : String(unread)) : null;
+  n?.append(el("span", "sr", " new"));
+  box.hidden = !chat;
+  if (!chat) return;
+  const w = last ? words(last.text, `${chat.name}, ${agoWords(last.at)}`) : words("Messages", unread ? many(unread, "new message") : "Say hello");
+  if (last) w.prepend(el("span", "sr", "Messages: "));
+  box.replaceChildren(thing("messages", small), w, ...(n ? [n] : []), icon("go"));
+}
+
+function drawClub(c, life) {
+  const box = $("hm-club"), rows = [];
+  if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, thing("wardrobe", small), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
+  if (life?.to_approve > 0) rows.push(line(`/team${placeOf({ club: c.id, view: "approve" })}`, thing("sessions", small), words("Club hours", `${life.to_approve} to approve`), el("span", "lk-pill", "Look")));
+  if (!rows.length) rows.push(line("/club", thing("club", small), words(c.name, "Calendar, fundraisers, orders")));
   box.replaceChildren(head(c.name, "Club", "/club"), list(rows));
   box.hidden = false;
 }
 function noClub() {
   const box = $("hm-club");
-  box.replaceChildren(head("Your club"), list([line("/club", jelly("flag", "club"), words("Join or start a club", "Channels, a calendar, who's skating"), el("span", "lk-pill lk-pill--soft", "Open"))]));
+  box.replaceChildren(head("Your club"), list([line("/club", thing("club", small), words("Join or start a club", "Channels, a calendar, who's skating"), el("span", "lk-pill lk-pill--soft", "Open"))]));
   box.hidden = false;
 }
 
@@ -152,38 +158,50 @@ function kept() {
 }
 const life = (id, ms) => askOnce(`life${id}`, () => gameCall("club_life", { p_club: id }), ms).catch(() => null);
 
+/* Signed out, or someone else signed in: nothing of the last account stays on the page (review, 2026-12-24). */
+function clear() {
+  club = null;
+  for (const id of ["hm-msgs", "hm-club", "hm-level"]) $(id).replaceChildren(), ($(id).hidden = true);
+  if (day) drawComing();
+}
 /* told({ club, hours, week, goal }): what the rings and "Start here" need, said once it's known. fresh: something new came
    down from the account, so your week is asked for again. */
+let drawnFor = null; // whose club, level and newest words are on the page
 export async function start(told, { fresh = false } = {}) {
   const me = user();
-  if (!me) return placed("club"), void placed("level");
-  const show = (c, l, chats, last) => {
+  if (drawnFor && drawnFor !== me) clear();
+  drawnFor = me || null;
+  if (!me) return placed("club", "msgs"), void placed("level");
+  const show = (c, l) => {
     club = c && { id: c.id, coming: l?.ok ? l.coming : [] };
     if (day) drawComing();
-    c ? drawClub(c, l, chats, last) : noClub();
+    c ? drawClub(c, l) : noClub();
     placed("club");
     told({ club: c || null, hours: l?.ok && l.hours ? { club: c.id, ...l.hours } : null });
   };
   const old = kept();
-  if (old) show(old.c, old.l, old.chats, null);
+  if (old) {
+    show(old.c, old.l);
+    if (old.m) drawMessages(old.m), placed("msgs");
+  }
   askOnce("progress", myProgress, fresh ? { ms: 0 } : {}).then((p) => {
     if (!p || p.error || p.signedIn === false || user() !== me) return;
     drawLevel(p);
     told({ week: p.week, goal: p.goal });
   }).catch(() => {}).finally(() => placed("level"));
   const chats = await askOnce("chats", () => gameCall("my_chats")).catch(() => null);
-  if (!chats || chats.error || user() !== me) return void placed("club");
-  const c = chats.clubs?.[0] || null;
+  if (!chats || chats.error || user() !== me) return void placed("club", "msgs");
+  const c = chats.clubs?.[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
+  drawMessages(m);
+  placed("msgs");
+  if (m.chat) newestIn(m.chat.id).then((last) => last && user() === me && drawMessages(m, last)).catch(() => {});
   if (!c) return show(null);
-  const channel = channelToShow(chats.on === false ? [] : c.channels), l = await life(c.id, fresh ? { ms: 0 } : {});
+  const l = await life(c.id, fresh ? { ms: 0 } : {});
   if (user() !== me) return;
-  show(c, l, { on: chats.on }, null);
+  show(c, l);
   try {
-    sessionStorage.setItem(KEPT, JSON.stringify({ user: me, at: Date.now(), c: { id: c.id, name: c.name, channels: c.channels }, l, chats: { on: chats.on } }));
+    sessionStorage.setItem(KEPT, JSON.stringify({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m }));
   } catch {
     /* asked for again next time */
   }
-  if (!channel) return;
-  const last = await newestIn(channel.id);
-  if (last && user() === me) drawClub(c, l, { on: chats.on }, last);
 }

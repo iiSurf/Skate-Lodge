@@ -35,6 +35,8 @@ const THROUGH = {
   fundraiser_places: "my_club_life", club_hours: "my_club_life", orders_sent: "my_club_life", order_choices: "my_club_life", club_reminders: "my_club_life", club_feeds: "my_club_life",
   /* Club rewards (0061). */
   club_visits: "my_club_life", order_payments: "my_club_life",
+  /* The level road (0080): minutes in the app and the Double XPs earned. */
+  app_time: "my_extras_kept", double_earned: "my_extras_kept",
   /* The finish line (0068). */
   hour_finishes: "my_club_life",
 };

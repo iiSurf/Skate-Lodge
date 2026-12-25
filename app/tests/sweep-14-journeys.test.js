@@ -259,7 +259,7 @@ test("a link's words name the page it goes to", () => {
 
 test("the Practice tiles are the pages they say: name, address and data-page agree with the menu list", async () => {
   const { PAGES: MENU, pageForPath } = await import(join(PUB, "js/frame/pages.js"));
-  const tiles = [...HTML["practice.html"].matchAll(/<li><a href="([^"]+)"><span class="jelly" data-c="([^"]+)">[\s\S]*?<\/span>([^<]+)<\/a>/g)];
+  const tiles = [...HTML["practice.html"].matchAll(/<li><a href="([^"]+)"><span class="jelly" data-c="([^"]+)"[^>]*><\/span>([^<]+)<\/a>/g)];
   assert.deepEqual(tiles.map((t) => t[3]), ["Sessions", "Journal", "Music", "Jump Lab", "Warm up", "Programs", "Coach", "My skates"]);
   for (const [, href, id, name] of tiles) {
     assert.equal(href, `/${id}`, `${name}: data-page ${id} but href ${href}`);

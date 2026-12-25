@@ -1,0 +1,16 @@
+/* A new blade buddy hatches (buddy/hatchup.js, design/hatching-eggs.jpg, the owner's "white eggs" 2026-12-24): the whole screen,
+   the pond at night behind it. It's always night here, so its colors are its own. */
+dialog.eg { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #fff; text-align: center; background: linear-gradient(rgba(8, 11, 48, 0.5), rgba(8, 11, 48, 0.1) 46%, rgba(8, 11, 48, 0.72)), #0a0d32 url("/img/pond/page.webp") 50% 100% / cover; }
+dialog.eg::backdrop { background: #0a0d32; }
+.eg canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eg-pic { position: absolute; left: 50%; bottom: 26%; width: min(300px, 74vw); translate: -50% 0; }
+.eg-tap { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.eg-word { position: absolute; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom)); font: 700 1.4rem/1.2 var(--font); letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(8, 11, 48, 0.7); animation: eg-in 0.5s 0.7s ease-out both; } .eg-word.is-new { animation: eg-in 0.35s ease-out both; }
+.eg-tap.is-done { pointer-events: none; } .eg-tap:focus-visible { outline: none; } .eg-tap:focus-visible .eg-word { text-decoration: underline; text-underline-offset: 6px; }
+.eg-top, .eg-acts { position: absolute; z-index: 3; left: 0; right: 0; opacity: 0; transition: opacity 0.5s ease-out, transform 0.5s ease-out; } .eg-top { top: calc(64px + env(safe-area-inset-top)); padding: 0 20px; transform: translateY(22px); } .eg-acts { bottom: calc(22px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 4px; width: min(100% - 40px, 380px); margin-inline: auto; transform: translateY(30px); transition-delay: 0.35s; }
+.eg.is-met :is(.eg-top, .eg-acts) { opacity: 1; transform: none; } :is(.eg-top, .eg-acts)[hidden] { display: none; }
+.eg-top h2 { margin: 0; font-size: clamp(3rem, 15vw, 4.4rem); font-weight: 780; letter-spacing: -0.06em; line-height: 0.95; } .eg-top h2:focus { outline: none; } .eg-top p { margin: 10px 0 0; font-size: 1.2rem; font-weight: 600; }
+.eg-acts .btn { width: 100%; min-height: 60px; font-size: 1.22rem; } .eg-later { min-height: 48px; padding: 0 24px; border: 0; background: none; color: #fff; font: 640 1.08rem var(--font); cursor: pointer; } .eg-later:focus-visible { outline: 3px solid #fff; border-radius: 99px; } .eg-said { min-height: 1.4em; margin: 0; font-size: 0.98rem; }
+@keyframes eg-in { from { opacity: 0; transform: translateY(8px); } }
+@media (min-width: 1000px) { dialog.eg { background: linear-gradient(rgba(8, 11, 48, 0.45), rgba(8, 11, 48, 0.1) 46%, rgba(8, 11, 48, 0.6)), #0a0d32 url("/img/pond/wide.webp") 50% 100% / cover; } }
+@media (prefers-reduced-motion: reduce) { .eg-word, .eg-word.is-new { animation: none; } .eg-top, .eg-acts { transform: none; transition: none; } }

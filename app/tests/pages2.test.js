@@ -115,9 +115,9 @@ test("a cue card report at the day's limit says so", () => {
   assert.match(js("from-coach.js"), /r\?\.why === "limit" \? "That's the most reports for today\. Try again tomorrow\."/);
 });
 
-test("Trophies: You are here scrolls once the road shows; past level 20 nothing is promised", () => {
+test("Trophies: the page moves only when the whole road is opened or closed; past level 50 nothing is promised", () => {
   const t = js("trophies.js");
-  assert.match(t, /else if \(whole\) you\.scrollIntoView\(\{ block: "center" \}\);/, "only once the whole road is open");
+  assert.match(t, /if \(whole\) you\?\.scrollIntoView\(\{ block: "center" \}\);/, "only once the whole road is open");
   assert.doesNotMatch(t, /Every level from here unlocks something too/);
 });
 

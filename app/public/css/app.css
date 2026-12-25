@@ -35,7 +35,8 @@
   --lift: var(--card);
   --r: 26px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  color-scheme: light;
+  /* "only": a phone in dark mode may not darken the page by itself (a skater's phone did, 2026-12-24). The dark looks say so in frame.css. */
+  color-scheme: only light;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

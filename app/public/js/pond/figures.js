@@ -49,9 +49,9 @@ export const PLATES = {
 };
 const LIGHT = [["#ffeedd", 1.05, [5, 7, 10]], ["#6fa8ff", 1.5, [-9, 7, -7]], ["#a26bff", 1.4, [10, 5, -8]]];
 
-/* people: [{ outfit, at: [x, z], stand }]: where each stands, and how (heads.js, STAND). They breathe, turn a little and wave, with a
+/* people: [{ outfit, at: [x, z], stand, buddy }]: where each stands, the blade buddy beside them (buddy/models.js), and how (heads.js, STAND). They breathe, turn a little and wave, with a
    faint reflection in the ice; with Reduce Motion they hold still. The canvas can be any part of the picture (.pn-in, css/rink.css):
-   it shows that part. Gives { dress(i, outfit), stand(i, id) }. */
+   it shows that part. Gives { dress(i, outfit), stand(i, id), pet(i, id) }. */
 export function pondView(canvas, people, plate = PLATES.page) {
   const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -80,11 +80,45 @@ export function pondView(canvas, people, plate = PLATES.page) {
     const sh = shadow();
     sh.visible = false;
     s.add(sh);
-    return { ...p, sk: null, sh };
+    return { ...p, sk: null, sh, pet: null, psh: null };
   });
+  /* A blade buddy: beside them, a little nearer you, on the side with room. */
+  const pet = async (i, id) => {
+    const p = on[i];
+    if (!p || (p.buddy === id && p.pet) || (!id && !p.pet)) return void (p && (p.buddy = id));
+    p.buddy = id;
+    const m = id ? await import("../buddy/models.js").catch(() => null) : null;
+    if (p.buddy !== id) return; // another one since
+    if (p.pet) all.remove(p.pet);
+    if (p.psh) s.remove(p.psh);
+    p.pet = p.psh = null;
+    if (m && Object.hasOwn(m.BUDDIES, id)) {
+      const g = m.buddy(id), box = new THREE.Group(), two = on.length > 1, side = two ? (i ? 1 : -1) : -1, near = two && plate === PLATES.page; // on a phone, in front of the two of you
+      g.scale.setScalar(0.62);
+      box.add(g);
+      box.position.set(near ? side * 0.22 : p.at[0] + side * 0.62, 0, near ? 6.3 : p.at[1] + 0.42);
+      box.rotation.y = -box.position.x * 0.09;
+      p.pet = box;
+      p.psh = shadow();
+      p.psh.scale.multiplyScalar(0.62);
+      p.psh.position.x = box.position.x;
+      p.psh.position.z = box.position.z;
+      all.add(box);
+      s.add(p.psh);
+    }
+    if (model !== undefined) draw();
+  };
   let model, seen = true, running = false, last = 0, clock = 0;
 
   const place = (p, i) => {
+    /* Buddies glide about softly on their one blade. */
+    if (p.pet && !reduce.matches) {
+      const t = clock + i * 2.3, g = p.pet.children[0];
+      p.pet.rotation.z = Math.sin(t * 0.9) * 0.035;
+      g.position.set(Math.sin(t * 0.45) * 0.05, 0, Math.cos(t * 0.45) * 0.04);
+      g.rotation.y = Math.sin(t * 0.45) * 0.16;
+      p.psh.position.x = p.pet.position.x + g.position.x;
+    }
     if (!p.sk) return;
     const st = STAND[p.stand] || STAND.wave, t = reduce.matches ? 0 : clock + i * 1.7, q = { ...(st.card ? poseOn(CARDS[st.card], st.t).q : poseOf(st.pose)) };
     if (!reduce.matches) {
@@ -92,7 +126,11 @@ export function pondView(canvas, people, plate = PLATES.page) {
       bend("torso", 0, Math.sin(t * 1.5) * 0.012);
       bend("head", 1, Math.sin(t * 0.55) * 0.09);
       /* The wave: a few beats, then a rest. */
-      if ((p.stand || "wave") === "wave" && t % 7 < 2.6) bend("rfa", 2, Math.sin((t % 7) * 7.2) * 0.3 * Math.sin(((t % 7) / 2.6) * Math.PI));
+      if ((p.stand || "wave") === "wave" && t % 7 < 2.8) {
+        const u = t % 7, much = Math.sin((u / 2.8) * Math.PI);
+        bend("lfa", 2, Math.sin(u * 6.6) * 0.26 * much);
+        bend("lhand", 2, Math.sin(u * 6.6 - 0.7) * 0.22 * much); // the hand a little behind the arm
+      }
       if (p.stand === "cheer") for (const k of ["lua", "rua"]) bend(k, 2, Math.sin(t * 2.2) * 0.07 * (k === "lua" ? 1 : -1));
     }
     put(model, p.sk, q);
@@ -104,7 +142,10 @@ export function pondView(canvas, people, plate = PLATES.page) {
   };
   const show = (mirror) => {
     all.scale.y = mirror ? -1 : 1;
-    for (const p of on) p.sh.visible = !mirror && Boolean(p.sk);
+    for (const p of on) {
+      p.sh.visible = !mirror && Boolean(p.sk);
+      if (p.psh) p.psh.visible = !mirror;
+    }
     r.render(s, camera);
   };
   const draw = () => {
@@ -179,7 +220,8 @@ export function pondView(canvas, people, plate = PLATES.page) {
     if (on[i]) on[i].stand = id;
     if (model !== undefined) draw();
   };
-  return { dress, stand };
+  on.forEach((p, i) => p.buddy && pet(i, p.buddy));
+  return { dress, stand, pet };
 }
 
 /* Pictures of many skaters, drawn one after another by one surface (a phone allows only a few 3-D surfaces at once): head

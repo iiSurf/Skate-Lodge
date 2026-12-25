@@ -7,21 +7,18 @@ import * as C from "../skates/clock.js";
 import { readClock, readSkates, writeClock, clearClock } from "../skates/store.js";
 import { hm } from "../skates/model.js";
 import { el, btn, sheet } from "../skates/ui.js";
-import { icon } from "./icons.js";
+import { thing } from "./icons.js";
 
 const onHome = () => /^\/home(\.html)?\/?$/.test(location.pathname);
 const tell = (name) => window.dispatchEvent(new Event(name));
 
-function tile(name, words, small, c, act) {
+function tile(what, words, small, act) {
   const x = typeof act === "string" ? el("a", "go-row") : btn("", "go-row", act);
   if (typeof act === "string") x.href = act;
-  const pic = el("span", "jelly");
-  pic.dataset.c = c;
-  pic.append(icon(name));
   const w = el("span", "go-words");
   w.append(el("b", null, words));
   if (small) w.append(el("small", null, small));
-  x.append(pic, w);
+  x.append(thing(what), w);
   return x;
 }
 
@@ -58,9 +55,9 @@ export function openGo(opener) {
     const list = el("div", "go-list"), note = el("p", "sg-sub");
     note.setAttribute("role", "status");
     list.append(
-      tile("skate", "New ice session", "The clock runs while you skate", "ice", () => startIce((t) => (note.textContent = t)) && d.close()),
-      tile("warm", "Warm up", "Before you step on the ice", "warmup", "/warmup"),
-      tile("sessions", "Past sessions", null, "sessions", "/sessions"),
+      tile("skates", "New ice session", "The clock runs while you skate", () => startIce((t) => (note.textContent = t)) && d.close()),
+      tile("warmup", "Warm up", "Before you step on the ice", "/warmup"),
+      tile("sessions", "Past sessions", null, "/sessions"),
     );
     in_.append(list, note);
   }

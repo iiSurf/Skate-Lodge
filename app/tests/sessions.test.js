@@ -240,7 +240,7 @@ test("the Sessions page: its own look, as text only, nothing moving, reached fro
   assert.doesNotMatch(html, /\sstyle="/, "no style written into the page (style-src 'self')");
   assert.doesNotMatch(css, /animation|transition/, "nothing moves");
   assert.match(js, /Only you see these times\./);
-  assert.match(read("public/practice.html"), /<a href="\/sessions"><span class="jelly" data-c="sessions">/);
+  assert.match(read("public/practice.html"), /<a href="\/sessions"><span class="jelly" data-c="sessions" data-pic="sessions" aria-hidden="true">/);
   assert.match(read("public/js/frame/pages.js"), /\{ id: "sessions", name: "Sessions", path: "\/sessions", icon: "sessions", group: "training" \}/);
   assert.match(read("public/privacy.html"), /when it started and ended, which only you see/);
 });

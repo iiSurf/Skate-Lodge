@@ -9,7 +9,7 @@ import { el, btn, sheet, choices } from "./skates/ui.js";
 import { readSkates, readLog } from "./skates/store.js";
 import { getClient } from "./account/client.js";
 import { gameCall, signedInAs } from "./account/auto.js";
-import { icon } from "./frame/icons.js";
+import { icon, thing } from "./frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
 const read = (key) => {
@@ -150,12 +150,9 @@ function does(shop) {
   if (shop.site) row.append(siteLink(shop));
   return row;
 }
-const HUES = ["ice", "map", "music", "warmup", "passport"];
+const HUES = ["ice", "map", "music", "passport", "coach"];
 function head(shop, i, more) {
-  const top = el("div", "sh-top"), j = el("span", "jelly"), words = el("div");
-  j.dataset.c = HUES[i % HUES.length];
-  j.setAttribute("aria-hidden", "true");
-  j.append(icon("skate"));
+  const top = el("div", "sh-top"), j = thing("skates", { color: HUES[i % HUES.length] }), words = el("div");
   words.append(el("h3", null, shop.name), el("p", "sh-where", whereWords(shop)), ...more.map((t) => el("p", "sh-where", t)));
   top.append(j, words);
   return top;

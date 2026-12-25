@@ -91,6 +91,16 @@ export const ICONS = {
   ],
 };
 
+/* A page's own small object on its soft square (css/frame.css): what names the object, color the square when it isn't the
+   object's own page. A picture beside words, so a screen reader skips it. */
+export function thing(what, { small = false, color = what, cls = "" } = {}) {
+  const s = document.createElement("span");
+  s.className = `jelly${small ? " jelly--s" : ""}${cls ? ` ${cls}` : ""}`;
+  s.dataset.c = color;
+  s.dataset.pic = what;
+  s.setAttribute("aria-hidden", "true");
+  return s;
+}
 /* The same line icon as markup, for the pages that are written with the html tag (programs, the journal): our own fixed
    drawing, nothing typed. */
 export const iconText = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="ic">${(ICONS[name] || []).map((x) => (typeof x === "string" || x.p ? `<path d="${x.p || x}"${x.fine ? ' class="ic-fine"' : ""}/>`

@@ -8,9 +8,11 @@ import { localWorn, knowsWorn, myOutfit } from "./outfit.js";
 import { moveScene } from "./moves.js";
 import { keptFace, keepFace } from "../frame/face.js";
 import { STAND } from "./heads.js";
+import { COVERS } from "./covers.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
-const DRAWN = 3; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+const DRAWN = 5; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+export const MOVING = 2; // the same for the moving ones (moving.js), whose names have a ~
 
 /* The moment that shows a skill best, where it isn't the usual one, and the side it's seen from. */
 const H = Math.PI / 2;
@@ -55,8 +57,14 @@ const SCENES = {
 const OUT = [{ pose: "layback", ry: H * 0.7 }, { card: "pre-free-skate.waltz-jump", t: 0.5, ry: 0.5 }, { pose: "glideL", ry: 0.3 }, { pose: "glideL", ry: -0.5 }, { card: "basic-6.fwd-spiral", t: 0.55, ry: H * 0.8 }];
 for (const [i, o] of OUT.entries()) (SCENES[`out-${i}`] = { ...o, light: "night", max: 520 }), (SCENES[`tile-${i}`] = { ...o, max: 340 });
 export const OUTS = OUT.length;
+const MOVES = {
+  spiral: { card: "basic-6.fwd-spiral", t: 0.55, ry: 1.25 }, "waltz-jump": { card: "pre-free-skate.waltz-jump", t: 0.5, ry: 0.5 }, "layback-spin": { pose: "layback", ry: 1.1 }, "sit-spin": { card: "free-skate-4.sit-spin", t: 0.55, ry: 1.2 },
+  "camel-spin": { card: "free-skate-5.camel-spin", t: 0.55, ry: 1.4 }, "loop-jump": { card: "free-skate-3.loop-jump", t: 0.55, ry: 0.6 }, axel: { card: "free-skate-6.beginning-axel", t: 0.5, ry: 0.5 },
+};
 export const sceneOf = (id) => {
   if (SCENES[id]) return SCENES[id];
+  /* "cover-pairs": a program's cover (covers.js). */
+  if (id.startsWith("cover-") && Object.hasOwn(COVERS, id.slice(6))) return { max: 520, ...COVERS[id.slice(6)] };
   /* "head-wave": your headshot in a pose from the profile pictures (heads.js), on a clear background: the tour's guide. */
   if (/^head-[a-z]+$/.test(id)) return { head: id.slice(5) };
   /* "pond-wave", "rink-hips": the whole skater on the pond or the night rink, in one of the stands (heads.js). */
@@ -65,6 +73,8 @@ export const sceneOf = (id) => {
   /* "jump-36": the waltz jump 36 hundredths of the way through, from the side: the frames of the tour's takeoff. */
   const cut = /^jump-(\d\d)$/.exec(id);
   if (cut) return { card: "pre-free-skate.waltz-jump", t: Number(cut[1]) / 100, ry: H * 0.9, box: [120, 20, 860, 940], max: 520 };
+  /* "move-spiral": the moves from the level road (home/lap.js does them on Home). */
+  if (id.startsWith("move-") && Object.hasOwn(MOVES, id.slice(5))) return { max: 420, ...MOVES[id.slice(5)] };
   const m = moveScene(id);
   if (m) return m;
   const s = stillOf(id);
@@ -106,7 +116,8 @@ async function keep(id, outfit, blob) {
   await store?.put(key, new Response(blob, { headers: { "content-type": blob.type } })).catch(() => {});
   return url;
 }
-/* Other clothes' pictures go once this skater's are being drawn. */
+/* Other clothes' pictures go once this skater's are being drawn, and so do the ones drawn the old way. */
+export const outOfDate = (at) => !at.endsWith(`-${at.includes("~") ? MOVING : DRAWN}`);
 let swept = null;
 async function sweep(outfit) {
   const mine = `/skater-pictures/${wornName(outfit)}/`;
@@ -115,7 +126,7 @@ async function sweep(outfit) {
   const store = await open();
   for (const r of (await store?.keys().catch(() => [])) || []) {
     const at = new URL(r.url).pathname;
-    if (at.startsWith("/skater-pictures/") && !at.startsWith(mine)) await store.delete(r);
+    if (at.startsWith("/skater-pictures/") && (!at.startsWith(mine) || outOfDate(at))) await store.delete(r);
   }
 }
 

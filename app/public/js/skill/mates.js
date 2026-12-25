@@ -9,8 +9,8 @@
 import { poseOn, mirror } from "./poses.js";
 import { DEFAULT, SKIN, HAIR } from "./outfit.js";
 
-/* In the same jacket and pants as the skater, like a team, each with their own face and hair. */
-export const mateOutfit = (i, mine) => ({ ...DEFAULT, jacket: mine?.jacket || DEFAULT.jacket, pants: mine?.pants || DEFAULT.pants, toque: mine?.toque || DEFAULT.toque, skin: SKIN[(i * 3 + 1) % SKIN.length], hair: HAIR[(i * 5 + 2) % HAIR.length] });
+/* In the same clothes as the skater, like a team, each with their own face and hair. */
+export const mateOutfit = (i, mine) => ({ ...DEFAULT, jacket: mine?.jacket || DEFAULT.jacket, pants: mine?.pants || DEFAULT.pants, toque: mine?.toque || DEFAULT.toque, gloves: mine?.gloves || DEFAULT.gloves, skates: mine?.skates || DEFAULT.skates, ...(mine?.set ? { set: mine.set } : {}), skin: SKIN[(i * 3 + 1) % SKIN.length], hair: HAIR[(i * 5 + 2) % HAIR.length] });
 
 const mix = (list, t) => {
   let i = 0;

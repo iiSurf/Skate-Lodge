@@ -6,6 +6,7 @@
 import { levelFrom, breakdown, afterBonus } from "./xp.js";
 import { ROAD } from "./rewards.js";
 import { inkFor } from "./rewards.js";
+import { wordsOf } from "./gifts.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -197,8 +198,8 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       /* Homework from a coach this session met: 15 each, in "added" (bug hunt PR-3). */
       const hw = Math.max(0, Number(s.homework) || 0);
       if (hw) parts.append(el("span", null, hw === 1 ? "Coach homework done" : `${hw} homework skills done`), el("b", null, String(15 * hw)));
-      /* The limit of the session's own day, which a Fresh Ice token doubles (bug hunt GAME-2). */
-      const limit = `${s.today === false ? "That day's" : "Today's"} limit is ${s.cap || p.cap} XP${s.fresh ? " (Fresh Ice)" : ""}`;
+      /* The limit of the session's own day, which Double XP doubles (bug hunt GAME-2). */
+      const limit = `${s.today === false ? "That day's" : "Today's"} limit is ${s.cap || p.cap} XP${s.fresh ? " (Double XP)" : ""}`;
       why.textContent = !s.eligible
         ? "This session is older than your account, or reached your account more than 2 days later, so it earns no XP."
         : s.capped ? `${limit}, so this session added ${xpTarget}.`
@@ -231,7 +232,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       next.id = "kc-next";
       /* What the new level (or levels) unlocked, from the same list as the level road. */
       const got = ROAD.filter((r) => r.level > before.level && r.level <= after.level);
-      const gift = got.length ? el("p", "kc-gift", `Unlocked: ${got.map((r) => r.name).join(", ")}.${got.some((r) => r.kind === "colour" || r.kind === "title") ? " Choose it in Edit profile." : ""}${got.some((r) => r.kind === "set") ? " Wear it from your Wardrobe." : ""}`) : null;
+      const gift = got.length ? el("p", "kc-gift", `Unlocked: ${got.map((r) => { const w = wordsOf(r); return w.also || w.name; }).join(", ")}.${got.some((r) => r.kind === "buddy") ? " A new buddy is waiting to hatch in Trophies." : got.some((r) => r.kind === "set") ? " Wear it from your Wardrobe." : got.some((r) => r.kind === "colour" || r.kind === "title") ? " Choose it in Edit profile." : ""}`) : null;
       const keep = el("button", "btn kc-done", "Keep going");
       keep.type = "button";
       keep.addEventListener("click", () => dialog.close());

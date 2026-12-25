@@ -91,7 +91,7 @@ test("the list is our own pages, styles, code, fonts and icons, and nothing else
     assert.ok(!/^\/vendor\/(mediapipe|three)-/.test(f), `${f}: a big library is kept only when first used`);
     assert.ok(!f.endsWith(".html"), `${f}: pages by their clean address`);
   }
-  assert.deepEqual(LIST.libDirs, ["/models/", "/vendor/mediapipe-1.2.3/", "/vendor/three-0.160.0/"]);
+  assert.deepEqual(LIST.libDirs, ["/img/buddies/", "/img/ponds/", "/img/trophies/", "/models/", "/vendor/mediapipe-1.2.3/", "/vendor/three-0.160.0/"]);
   assert.ok(!LIST.files.some((f) => f.startsWith("/models/")), "the 3D skater is fetched the first time a card needs it");
   assert.match(LIST.libsVersion, /^[0-9a-f]{12}$/);
 });

@@ -925,7 +925,7 @@ test("review 1: in the list, only the club's own post is marked Official, whatev
     S.account.api.lines = () => ({ ok: true, lines: [{ ...line, official, from: official ? "Alpha" : "rowan" }] });
     const p = await openPage("messages.html", "js/messages.js", { account: S.account });
     await until(() => p.$("list").textContent.includes("cancelled"), "the line");
-    const row = p.$("list").querySelector("small");
+    const row = [...p.$("list").querySelectorAll("small")].find((n) => n.textContent.includes("cancelled"));
     assert.equal(Boolean(row.querySelector(".ms-official")), official);
     assert.match(row.textContent.trim(), official ? /^Official Ice is cancelled tonight$/ : /^(Alpha|rowan): Ice is cancelled tonight$/);
   }
@@ -1057,4 +1057,85 @@ test("review 11: signed out, friends' skaters leave this device and yours stay",
 });
 test("review 12: Profile draws your skater again when the account's clothes aren't this device's", () => {
   assert.match(readFileSync(new URL("js/account/home.js", PUBLIC), "utf8"), /if \(worn && JSON\.stringify\(localWorn\(\)\) !== before\) yourPictures\(/);
+});
+
+/* ---------- messages between clubmates (0079) ---------- */
+const { forgetNames: noNames } = await import("../public/js/club/names.js");
+const clubPeople = (S, open = true) => {
+  const ask = [], who = (username, role, o = {}) => ({ username, role, friend: false, can_message: open, ...o });
+  noNames(); // names an earlier test's club had
+  Object.assign(S.account.rpc, {
+    club_people: ({ p_club }) => ({ ok: true, name: "Alpha Club", open, people: [who("me_skater", "skater", { me: true, can_message: false }), who("rowan", "admin"), who("wren", "skater"), who("ash", "skater", { friend: true, can_message: true })] }),
+    club_names: () => ({ ok: true, mine: null, names: { rowan: "Rowan Hill" }, asks: {} }),
+    ask_friend: ({ p_username }) => (ask.push(p_username), { ok: true }),
+    chat_with: ({ p_username }) => (p_username === "rowan" ? { ok: true, chat: 31 } : { ok: false }),
+    set_club_messages: ({ p_on }) => ((open = p_on), { ok: true, open: p_on }),
+  });
+  return ask;
+};
+const rowsIn = (p) => p.$("people").querySelectorAll("button").filter((b) => String(b.className).includes("ms-row"));
+const cardOf = (p, name) => {
+  rowsIn(p).find((b) => b.textContent.includes(name)).click();
+  const d = p.one("dialog");
+  return { d, button: (t) => d.querySelectorAll("button").find((b) => b.textContent.includes(t)) };
+};
+test("0079: Messages opens on its list, never in a channel; a wide window has the club's members beside it", async () => {
+  for (const wide of [false, true]) {
+    const S = chatAccount();
+    clubPeople(S);
+    const p = await openPage("messages.html", "js/messages.js", { account: S.account, wide });
+    await until(() => (wide ? p.$("people") : p.$("list")).textContent.includes(wide ? "Rowan Hill" : "Club members"), "the first screen");
+    assert.equal(location.hash, wide ? "#m=1" : "");
+    assert.equal(p.$("ms-write").hidden || p.$("chat").hidden, true, "no channel was opened");
+  }
+});
+test("0079: every clubmate has the same card, so nothing points out who is under 18; a refusal says one thing and offers friends", async () => {
+  const S = chatAccount(), ask = clubPeople(S), p = await openPage("messages.html", "js/messages.js", { account: S.account, hash: "#m=1" });
+  await until(() => p.$("people").textContent.includes("Rowan Hill"), "the members");
+  assert.deepEqual(rowsIn(p).map((b) => b.querySelector("b").textContent), ["Rowan Hill", "ash", "wren"], "the president first, then by name; you're there without a button");
+  const w = cardOf(p, "wren");
+  w.button("Direct message").click();
+  await until(() => /isn't taking messages from clubmates/.test(w.d.textContent), "the one answer");
+  assert.equal(w.button("Direct message"), undefined);
+  w.button("Add as a friend").click();
+  await until(() => /they'll see yours/.test(w.d.textContent), "the words");
+  assert.deepEqual(ask, ["wren"]);
+  w.d.close();
+  await tick(5);
+  const r = cardOf(p, "Rowan Hill");
+  assert.equal(r.d.querySelector(".ms-card-pic").href, "/friends#u=rowan", "their picture goes to their profile");
+  r.button("Direct message").click();
+  await until(() => location.hash === "#c=31", "the chat");
+});
+test("0079: the switch changes the rows where they are, and what's typed in the search stays", async () => {
+  const S = chatAccount();
+  clubPeople(S);
+  const p = await openPage("messages.html", "js/messages.js", { account: S.account, hash: "#m=1" });
+  await until(() => p.$("people").textContent.includes("Rowan Hill"), "the members");
+  const first = rowsIn(p), shows = () => rowsIn(p).map((b) => !b.querySelector(".ms-can").hidden), sw = p.$("people").querySelector(".lk-switch");
+  assert.deepEqual(shows(), [true, true, true]);
+  sw.checked = false;
+  sw.dispatchEvent(new Ev("change"));
+  await until(() => !shows()[0], "off");
+  assert.deepEqual(shows(), [false, true, false], "a friend can still be written to");
+  assert.ok(rowsIn(p).every((b, i) => b === first[i]), "the same rows, not drawn again");
+});
+test("0079: another club's people never stand under this club's name", async () => {
+  const S = chatAccount(), more = S.account.rpc.my_chats;
+  clubPeople(S);
+  const people = S.account.rpc.club_people;
+  S.account.rpc.my_chats = () => { const r = more(); return { ...r, clubs: [...r.clubs, { id: 2, name: "Beta Club", channels: [] }] }; };
+  S.account.rpc.club_people = (a) => { if (a.p_club === 2) throw new Error("no signal"); return people(a); };
+  const p = await openPage("messages.html", "js/messages.js", { account: S.account, hash: "#m=1" });
+  await until(() => p.$("people").textContent.includes("Rowan Hill"), "the first club");
+  p.go("#m=2");
+  await until(() => !p.$("people").textContent.includes("Rowan Hill"), "cleared");
+  await tick(20);
+  assert.ok(p.$("people").hidden);
+});
+test("0079: Home forgets the newest message when the account changes, and follows another tab", () => {
+  const home = readFileSync(new URL("js/home.js", PUBLIC), "utf8"), club = readFileSync(new URL("js/home/club.js", PUBLIC), "utf8");
+  assert.match(home, /onlyFor\("Home"/);
+  assert.match(club, /if \(drawnFor && drawnFor !== me\) clear\(\);/);
+  assert.match(club, /for \(const id of \["hm-msgs", "hm-club", "hm-level"\]\)/);
 });

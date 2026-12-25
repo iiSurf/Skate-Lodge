@@ -1,6 +1,6 @@
 /* The pond (the owner's approved drawings, 2026-12-22, and design/pond-new.jpg, 2026-12-24): /pond is your own, with your skater
    standing the way you picked, friends' ponds to visit and the stickers they left; /pond#u=name is a friend's, with their
-   skater, yours beside them, and six stickers to leave one of. The username goes after #, so it never reaches a server
+   skater and blade buddy, yours beside them, and the stickers you have, to leave one of. The username goes after #, so it never reaches a server
    log. The database decides who may visit (0052_friends_online.sql). They needn't be there: you see the pond as they left
    it. Names go on the page as text only. */
 import { gameCall } from "./account/auto.js";
@@ -8,8 +8,9 @@ import { explainNeed } from "./account/need.js";
 import { dressedAs, localWorn, localName, myOutfit, saveLocal, clean, DEFAULT } from "./skill/outfit.js";
 import { standOf, standFor, withLook, STANDS } from "./skill/lookbook.js";
 import { picturesIn, picturesFor, dropOthers } from "./skill/pictures.js";
-import { STICKERS, stickerOf, layStickers } from "./pond/stickers.js";
+import { yoursToLeave, stickerOf, layStickers } from "./pond/stickers.js";
 import { onRank } from "./account/online.js";
+import { isBuddy } from "./buddy/list.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { icon } from "./frame/icons.js";
 
@@ -35,6 +36,7 @@ for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.
 const friend = /^#u=([a-z0-9_]{3,20})$/.exec(location.hash)?.[1] || null;
 const figures = () => import("./pond/figures.js");
 const wearing = localWorn();
+const buddyOf = (id) => (isBuddy(id) ? id : null);
 const plate = (m) => (isWide() || innerWidth >= 600 ? m.PLATES.wide : m.PLATES.page);
 /* A window made wide or narrow has the other picture of the lake behind it. */
 if (typeof matchMedia === "function") for (const q of [WIDE, "(min-width: 600px)"]) matchMedia(q).addEventListener?.("change", () => location.reload());
@@ -42,6 +44,7 @@ if (typeof matchMedia === "function") for (const q of [WIDE, "(min-width: 600px)
 async function visit() {
   $("pd-back").href = "/pond";
   $("pd-back").querySelector(".sr").textContent = "Your pond";
+  const extras = gameCall("my_extras").catch(() => null);
   $("pd-h").textContent = "A friend's pond";
   const r = await gameCall("visit_pond", { p_username: friend });
   if (!r || r.error) return explainNeed({ failed: Boolean(r?.error) });
@@ -56,7 +59,8 @@ async function visit() {
   layStickers($("ice"), ids);
   figures().then(async (m) => {
     const at = plate(m), their = dressedAs(r.outfit, r.wearing) || { ...DEFAULT };
-    const view = m.pondView($("figs"), [{ outfit: wearing, at: at.you, stand: standOf(wearing) }, { outfit: their, at: at.friend, stand: standFor(r.username, their) }], at);
+    const view = m.pondView($("figs"), [{ outfit: wearing, at: at.you, stand: standOf(wearing) }, { outfit: their, at: at.friend, stand: standFor(r.username, their), buddy: buddyOf(r.buddy) }], at);
+    extras.then((x) => view.pet(0, buddyOf(x?.buddy)));
     const mine = await myOutfit(gameCall);
     if (JSON.stringify(mine.worn) !== JSON.stringify(wearing)) {
       view.dress(0, mine.worn);
@@ -68,7 +72,8 @@ async function visit() {
   const row = $("leave-row");
   const mark = () => row.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === today)));
   let busy = false;
-  row.replaceChildren(...STICKERS.map(([id, picture, name]) => {
+  /* The six everyone has, and the packs you've unlocked on the level road. */
+  row.replaceChildren(...yoursToLeave((await extras)?.packs).map(([id, picture, name]) => {
     const b = el("button", null, picture);
     b.type = "button";
     b.dataset.id = id;
@@ -208,6 +213,7 @@ async function own() {
     const at = plate(m);
     view = m.pondView($("figs"), [{ outfit: wearing, at: at.alone, stand: standOf(wearing) }], at);
     dressed();
+    gameCall("my_extras").then((x) => view.pet(0, buddyOf(x?.buddy))).catch(() => {});
   }).catch(() => {});
   $("sweep").addEventListener("click", async () => {
     const r = await gameCall("sweep_pond");

@@ -6,7 +6,7 @@
 import { el, button, pic, svg, stillNow } from "./bits.js";
 import { yourPictures, picturesIn, yourFace } from "../skill/pictures.js";
 import { localWorn, SET, nameOf } from "../skill/outfit.js";
-import { icon } from "../frame/icons.js";
+import { icon, thing } from "../frame/icons.js";
 
 const head = (text, small) => {
   const h = el("p", "pv-h", text);
@@ -71,10 +71,7 @@ export const TRIES = {
           b.setAttribute("aria-pressed", "true");
           tell("We'll tell you", "If it moves, you hear about it.");
           later(stage, 900, () => {
-            const bell = el("span", "jelly jelly--s");
-            bell.dataset.c = "ice";
-            bell.append(icon("bell"));
-            note.append(bell, words("Your ice moved", `${at} is now ${moved} pm`));
+            note.append(thing("bell", { small: true, color: "ice" }), words("Your ice moved", `${at} is now ${moved} pm`));
             note.classList.add("is-in");
           });
           later(stage, 3200, done);

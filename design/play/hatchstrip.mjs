@@ -1,0 +1,7 @@
+/* node design/play/hatchstrip.mjs out.jpg "id=fox&one=white" t t t … : moments of a hatch, side by side. */
+import { createRequire } from "node:module"; import { serve } from "./serve.mjs"; const { chromium } = createRequire(new URL("../../demo/package.json", import.meta.url))("playwright");
+const [out, q, ...ts] = process.argv.slice(2), s = await serve(), b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal"] }), p = await b.newPage({ viewport: { width: 390, height: 700 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => /error|THREE/i.test(m.text()) && console.log(m.text().slice(0, 700)));
+await p.goto(`${s.at}/design/play/hatch.html?${q}`); await p.waitForFunction(() => document.title === "ready", null, { timeout: 30000 }).catch(() => console.log("not ready"));
+const pics = []; for (const t of ts) { await p.evaluate((t) => H.draw(t), +t); pics.push("data:image/jpeg;base64," + (await p.screenshot({ type: "jpeg", quality: 90 })).toString("base64")); }
+const w = await b.newPage({ viewport: { width: 400 * Math.min(6, ts.length) + 10, height: 600 } }); await w.setContent(`<body style="margin:10px;display:grid;grid-template-columns:repeat(${Math.min(6, ts.length)},390px);gap:10px">${pics.map((u) => `<img src="${u}">`).join("")}`); await w.waitForTimeout(200); await w.screenshot({ path: out, type: "jpeg", quality: 84, fullPage: true });
+await Promise.race([b.close(), new Promise((d) => setTimeout(d, 1500))]); process.exit(0);

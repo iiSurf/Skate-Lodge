@@ -3,9 +3,10 @@
    own synced rows by the rules the owner approved (ROADMAP.md, Decided, 2026-11-29). */
 
 import { totalTries, targetMet } from "../practice/log.js";
+import { levelCost } from "./rewards.js";
 
-/* Level n to n + 1 costs 100 + 50 x (n - 1), the same as the database. */
-export const levelCost = (n) => 100 + 50 * (n - 1);
+/* Level n to n + 1 costs 100 + 50 x (n - 1), and 1,300 at most, the same as the database. */
+export { levelCost };
 export function levelFrom(total) {
   let level = 1, rest = Math.max(0, Math.floor(total || 0));
   while (rest >= levelCost(level)) {

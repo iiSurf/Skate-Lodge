@@ -10,8 +10,8 @@
 .ms-page .ms-back { width: 40px; height: 44px; background: none; }
 .ms-jewel:empty, .ms-faces:empty { display: none; }
 .ms-jewel .pd-head { --hs: 48px; }
-.ms-jewel .pd-dot, .ms-on1 .pd-dot { border-color: var(--night-b); }
-.ms-faces .pd-head { box-shadow: 0 0 0 2.5px var(--night-b); }
+.ms-jewel .pd-dot, .ms-on1 .pd-dot { border-color: rgb(var(--sh)); }
+.ms-faces .pd-head { box-shadow: 0 0 0 2.5px rgb(var(--sh)); }
 /* Signed in, the foot comes with the list, so it isn't pushed down by it (js/home/room.js). */
 :root[data-room~="in"] #main:has(> #loading:not([hidden])) ~ #ms-foot { display: none; }
 #ms-foot summary { min-height: 44px; display: grid; place-items: center; cursor: pointer; font-weight: 620; list-style: none; } #ms-foot summary::-webkit-details-marker { display: none; }
@@ -21,6 +21,8 @@
 /* The faces at the top of the list: a new message, then your friends, whoever is on first. */
 .ms-ons { display: flex; gap: 13px; max-width: 1120px; margin: 20px auto -2px; padding: 2px 0 3px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * max(22px, env(safe-area-inset-left))) calc(-1 * max(20px, env(safe-area-inset-right))); padding-inline: 20px; }
 .ms-ons::-webkit-scrollbar { display: none; }
+/* The names under the faces are small, so the picture is dimmer there. */
+.ms-page .top { background: linear-gradient(180deg, transparent 34%, rgb(var(--sh) / 0.56) 78%), var(--night); }
 .ms-on1 { flex: none; display: grid; justify-items: center; gap: 7px; width: 66px; padding: 0; border: 0; background: none; color: #fff; font: 620 0.84rem/1.25 var(--font); text-decoration: none; cursor: pointer; }
 .ms-on1 .pd-head { --hs: 70px; } .ms-new { width: 70px; height: 70px; }
 .ms-on1 .pd-dot { width: 20px; height: 20px; }
@@ -46,6 +48,17 @@
 .ms-closed .ms-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--line-soft); color: var(--navy); }
 .ms-closed .sf-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
+/* Club members, and the card behind each one. */
+.ms-page #people { gap: 16px; grid-template-columns: minmax(0, 1fr); width: 100%; } .ms-page #people[hidden], .ms-people > [hidden] { display: none; }
+.ms-row > .ic { flex: none; width: 18px; height: 18px; color: var(--mute); } button.ms-row { cursor: pointer; } .ms-can { flex: none; margin-right: 2px; color: var(--blue-deep); } .ms-can[hidden] { display: none; } .ms-can .ic { display: block; width: 25px; height: 25px; }
+.ms-people .lk-words .cl-role { display: inline-block; } .ms-people .lk-words small { white-space: normal; } .ms-people-none { margin: 0; padding: 22px 18px; color: var(--mute); }
+.ms-find { position: relative; display: block; } .ms-find .ic { position: absolute; left: 16px; top: 14px; width: 20px; height: 20px; color: var(--mute); pointer-events: none; }
+.ms-find input { width: 100%; min-height: 48px; padding: 8px 16px 8px 45px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; }
+.ms-open { min-height: 70px; cursor: pointer; }
+.ms-card-pic { justify-self: center; margin: 16px auto 14px; border-radius: 40px; } .ms-card-pic .pd-head { --hs: 148px; }
+.ms-card-h { margin: 0; text-align: center; font-size: 1.7rem; font-weight: 730; letter-spacing: -0.04em; line-height: 1.15; overflow-wrap: anywhere; } .ms-card-u { margin: 5px 0 0; text-align: center; color: var(--mute); overflow-wrap: anywhere; } .ms-card-u .cl-role { display: inline-block; }
+.ms-sheet a.btn, .ms-sheet button.ms-wide { display: flex; align-items: center; justify-content: center; gap: 9px; } .ms-card-h ~ .btn { margin-top: 18px; } .ms-card-h ~ .btn ~ .btn { margin-top: 10px; } .ms-card-h ~ .note { margin: 12px 0 0; text-align: center; } .ms-card-h ~ .note:empty { display: none; }
+
 /* A chat fills the screen: no bottom bar, the box you type in at the bottom. */
 /* No full-height floor here: Safari sometimes counts 100vh with its own bars in it, and the box you type in sat 120 px up. */
 body.ms-in { padding-bottom: 0; min-height: 0; }
@@ -60,7 +73,7 @@ body.ms-in .top-eyebrow { display: flex; align-items: center; gap: 6px; font-siz
 /* Safari paints its edges from these two: the night above the band, the page's floor below the box you type in. */
 @media (max-width: 759px) {
   body.ms-in { background-color: var(--floor); }
-  body.ms-in .top { background-color: var(--night-a); }
+  body.ms-in .top { background-color: rgb(var(--sh)); }
 }
 body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-height: calc(100dvh - 74px - env(safe-area-inset-top) - var(--keys, 0px)); }
 #chat { flex: 1; display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 680px; margin: 0 auto; }

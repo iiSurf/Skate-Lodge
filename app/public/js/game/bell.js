@@ -55,6 +55,9 @@ const ICONS = {
   came: { bg: "#e1effa", paths: ["M12 5.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z M6 20c0-4 2.5-6 6-6s6 2 6 6 M5 9.5a2 2 0 1 0 0 .1 M19 9.5a2 2 0 1 0 0 .1"], stroke: "#1d659f", width: 2 },
   club: { bg: "#e9f6ef", paths: ["M6 21V4M6 5h11l-2.5 3.5L17 12H6"], stroke: "#1f7a4f", width: 2.4 },
   password: { bg: "#fdeeee", paths: ["M6 11 h12 v9 h-12 z M8.5 11 V8 a3.5 3.5 0 0 1 7 0 v3"], stroke: "#c8402f", width: 2.2 },
+  /* Double XP, and an egg waiting to hatch (0080). */
+  double: { bg: "#dbe7ff", paths: ["M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19z M7 10.2a2.1 2.1 0 1 1 3.8 1.2L7 15.5h4.2 M14 11.5l3.6 4 M17.6 11.5l-3.6 4"], stroke: "#1f49d6", width: 1.9 },
+  egg: { bg: "#fbf0d6", paths: ["M12 3c3.6 0 6.5 5.4 6.5 10a6.5 6.5 0 0 1-13 0c0-4.6 2.9-10 6.5-10z M7 13l2.5-2 2.5 2.5 2.5-2.5 2.5 2"], stroke: "#8a5a00", width: 2 },
   badge: { bg: "#e9f6ef", paths: ["M12 3 l2.6 5.6 6.1.6-4.6 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.6-4.1 6.1-.6z"], fill: "#1f7a4f" },
   ring: { bg: "#fde8e4", paths: ["M12 2 C13 7 18 9 18 15 A6 6 0 0 1 6 15 C6 11 9 10 9 6 C11 8 11 10 12 11 C13 8 12 5 12 2 Z"], fill: "#c8402f" },
   challenge: { bg: "#e1effa", paths: ["M4 12 l5 5 L20 6"], stroke: "#1d659f", width: 3 },
@@ -163,7 +166,7 @@ function open(show, opener) {
       }
       li.append(row);
       return li;
-    }) : [el("li", "bell-empty", "Nothing yet. Stamps, levels and badges you earn show up here.")]));
+    }) : [el("li", "bell-empty", "Nothing yet. Stamps, levels and trophies you earn show up here.")]));
   };
   draw();
   const foot = el("div", "bell-foot");

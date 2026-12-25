@@ -55,7 +55,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 - Skill cards: 113 of 132 have no common mistakes; none has a picture on its front; a card can't add its skill to tonight's plan; no coach has checked one yet; a coach can't draw on the rink from above.
 - Block and report are missing from "In this channel", "Asked to join", and the lists of who came, hours and orders.
 - The bell is missing on Sessions, Programs, the Music room, Journal and Warm-up.
-- The level road names six sticker packs that can't be used, and some levels give nothing.
+- ~~The level road names six sticker packs that can't be used, and some levels give nothing.~~ Built 2026-12-25 on `level-road`: the packs are stickers for a friend's pond, and every level to 50 gives something.
 - The last day of "This week" sticks out of its card on Home at 1280 wide.
 
 **Decided, and not built:**
@@ -147,7 +147,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 ### The game
 
 - [x] Rink time is the game. Nobody uses a phone while skating, so everything happens before and after.
-- [ ] Sessions earn hatches: cute collectibles in the spirit of the animal and fruit soft guards skaters buy for their blades (working name: blade buddies). *(Checked 2026-12-23: not built.)*
+- [ ] Sessions earn hatches: cute collectibles in the spirit of the animal and fruit soft guards skaters buy for their blades (working name: blade buddies). *(2026-12-25: 24 blade buddies hatch from eggs, earned by levels and trophies, on `level-road`, not live yet.)*
 - [x] Buddies and stamps are enough kinds of collectible for now.
 - [x] A more sophisticated badge and XP system than MySkate has.
 - [x] Many more ways to earn XP.
@@ -303,7 +303,9 @@ All of this is the owner's (2026-11-16).
 - [x] Friends see who is online, and when each was last on (the owner, 2026-12-22). The friends list puts who is on now first, then the most recent. Tapping a friend opens their card, with their profile and a visit to their pond. "On, with a switch" (chosen from options): adults are shown to friends from the start and told so once, with a switch to hide it; under 18 it starts off. It never says where anyone is.
 - [x] The skater's own 3-D skater is on their pond on Home, in place of the drawn figure, and friends can visit (the owner, 2026-12-22).
 - [x] The look of friends online, the pond, the wardrobe and chat in `design/friends-pond-chat.jpg`, and the ten sets with their levels (2 to 25) in `design/wardrobe-sets.jpg` (the owner, 2026-12-22: "Approve both"). Built in this order: the pond, friends online, the card and visiting; then the wardrobe; then club channels and messages.
-- [x] Friends can message each other (the owner, 2026-12-22, chosen from options: "Friends only"). Both must have accepted. Adults and under-18s can't direct message each other. Block and Report on every message. This replaces "No messages between friends for now".
+- [x] Friends can message each other (the owner, 2026-12-22, chosen from options: "Friends only"). Both must have accepted. Adults and under-18s can't direct message each other. Block and Report on every message. This replaces "No messages between friends for now". *(Changed 2026-12-24: adult clubmates too, below.)*
+- [ ] Adult clubmates can message each other (the owner, 2026-12-24, chosen from options: "Adults in my club"): two people in the same club, both 18 or over, without being friends first. Under 18 stays friends only, and never with an adult. Anyone can turn it off for themselves, and a block stops it. Built on `club-members` (`0079`), not live yet.
+- [ ] Messages higher on Home, right under your level and blade time, and it opens Messages, not a channel (the owner, 2026-12-24). On Messages, a Club members button: a list, and a card for each person with their picture, name and Direct message; the picture opens their profile. Built on `club-members`, not live yet.
 - [x] Visitors to a pond leave stickers, and that is all. Keep it simple.
 - [ ] Sticker packs with different themes and colors, unlocked by reaching certain levels. *(Checked 2026-12-23: not built.)*
 - [ ] Tracings as stickers: a figure eight, a three-turn, a heart, a star, a spiral, laid on the ice like marks a blade left. They give the look of etching into the pond with nothing to check, because every tracing is one we drew. (The agent's idea; the owner left adding it to the agent, 2026-11-16.) *(Checked 2026-12-23: not built.)*
@@ -424,7 +426,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [ ] A statistics page for the owner's account only (the owner, 2026-12-23: "a complete statistical dashboard as admin", with people using it now and people who looked without an account). Drawn in `design/owner-numbers.jpg`, **waiting for the owner's yes**. Counts only, never who. Visitors without an account are counted by the site itself, with no outside service: the phone says "new" or "back again" and nothing else. *(Checked 2026-12-23: not built.)*
 - [x] Joining with a code no longer skips the first-day setup (live 2026-12-23; the owner, 2026-12-23: "Yes, those first"). It counted as shown the moment it opened, so whoever tapped "I have a code" never saw it again. The three steps (rinks, skates, tonight's skills) come right after asking to join, each with Skip.
 - [x] Visitors without an account are counted, so launch day is in the numbers (live 2026-12-23, `0064`; the owner, 2026-12-23: "Yes, those first"). Counts only: the device says "new" or "back again" and nothing about who. The page that shows them comes later (above).
-- [x] Every skill in the owner's Learn to Skate USA Skater record book, with mistakes in today's lists corrected (the owner, 2026-12-23). **The three lists we have were corrected the same day** (the owner: "Yes, both"; `0065`): Basic 46 skills, Adult 38, Free Skate 48. The other programs are still to come. The book is in the owner's `../resources` folder (21 photographed pages; they and the book stay out of this repository). Compared 2026-12-23, by reading every page: *(Checked 2026-12-23: partly built. The three lists are corrected (0065). The book's other programs (63 levels, 345 skills) are missing.)* **All of it is built 2026-12-24** (`0077`, not yet live): 14 programs, 82 levels, 477 skills, each with its own card.
+- [x] Every skill in the owner's Learn to Skate USA Skater record book, with mistakes in today's lists corrected (the owner, 2026-12-23). **The three lists we have were corrected the same day** (the owner: "Yes, both"; `0065`): Basic 46 skills, Adult 38, Free Skate 48. The other programs are still to come. The book is in the owner's `../resources` folder (21 photographed pages; they and the book stay out of this repository). Compared 2026-12-23, by reading every page: *(Checked 2026-12-23: partly built. The three lists are corrected (0065). The book's other programs (63 levels, 345 skills) are missing.)* **All of it is built 2026-12-24** (`0077`, live the same day): 14 programs, 82 levels, 477 skills, each with its own card.
   - **Basic 1 to 6 and Pre-Free Skate to Free Skate 6 were nearly right.** The forward inside open mohawk belongs in Basic 6, not Pre-Free Skate. Free Skate 1's bonus is a waltz jump, waltz jump sequence, and its first skill is perimeter stroking. Free Skate 6 calls the half loop in its combination an Euler. Small counts differ.
   - **Adult was missing eight skills:** falling and getting up, rocking horse and dip (Adult 1), two-foot turns in place (2), moving two-foot turns on a circle (3), backward half-swizzle pumps (4), forward swing rolls (5) and a beginning power pull (6). Adult 2's "Backward skating" is backward wiggles, and its first skill is stroking across the ice.
   - **Were not in the app at all until 2026-12-24:** 63 levels, 345 skills: Axel, Synchronized, Theatre on Ice, Ice Dance, Pairs, Artistry in Motion, Hockey and Power Skating, Speed, Special Olympics badges, Adaptive, and Snowplow Sam.
@@ -507,7 +509,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
     - Kept in the account with the program, waiting on the phone when there is no signal. Private to the skater. Deleting a program deletes its journal.
     - The same journal in the Journal look: pages taped in, the skater's words in handwriting, the note to next time pinned on top.
 - [x] Five more themes a skater can choose, from `design/ten-looks.html` (the owner, 2026-12-03: "we have to have them in there"): 2 the skater's journal, 4 the pixel game, 5 rink lines, 8 candy pastel and 10 neon night. The journal was built 2026-12-06; the other four (Pixel, Rink lines, Candy, Neon) on 2026-12-12 on the branch `small-fixes` (LOG.md, 2026-12-12), with `0035` so the account keeps them.
-- [x] The journal theme is the owner's favourite: a school notebook or scrapbook with goals taped in. Faint class notes and a couple of doodles sit in the background, with words of encouragement in ink pen. Built 2026-12-06 from `design/journal.html` (the owner: "The subtle little things and sketches in that is what makes those themes well loved"): lined cream paper with a red margin, handwritten page names, the village taped in like a photo, Today's note on a pinned sticky note in ink, Your next ice in a dashed box, tilted pastel doors, a dark brown bar, and faint class notes and doodles behind Home and Practice; the rink screens keep plain paper. Not yet built from that drawing: the taped goal card with tick boxes, and the taped-in note after saving.
+- [x] The journal theme is the owner's favourite: a school notebook or scrapbook with goals taped in. Faint class notes and a couple of doodles sit in the background, with words of encouragement in ink pen. Built 2026-12-06 from `design/journal.html` (the owner: "The subtle little things and sketches in that is what makes those themes well loved"): lined cream paper with a red margin, handwritten page names, the village taped in like a photo, Today's note on a pinned sticky note in ink, Your next ice in a dashed box, tilted pastel doors, a dark brown bar, and faint class notes and doodles behind Home and Practice; the rink screens keep plain paper. Not yet built from that drawing: the taped goal card with tick boxes, and the taped-in note after saving. Since 2026-12-24 its background is the pond in ink and watercolor in place of the faint notes and doodles (the owner's yes to `design/themes-places.jpg`); the handwriting, the sticky note and the taped cards stay.
 - [ ] Words of encouragement for skaters, in our own words (the owner, 2026-12-03), so skating doesn't feel like work. They appear in three places (the owner, 2026-12-03: "All three places", as drawn in `design/journal.html`): *(Checked 2026-12-23: partly built. Note on Home and line after saving are built. The reminder an hour before starred ice isn't (api/push.js).)*
   - a note of the day on the home page;
   - a short line after saving a session;
@@ -635,31 +637,73 @@ The owner looked at `design/first-*.jpg` and `design/new-look-more-*.jpg` and se
 
 ### The owner's notes after using the new look, 2026-12-24
 
-- [x] A tap on "Level 2" in the notifications opens the level road at that level, with what it unlocked. Built on `owner-notes`; not live yet.
-- [x] No XP for pages the tour opens: "XP should not be earned by visiting the pages through a tutorial but instead the users own page discovery". Built on `owner-notes`; not live yet.
-- [x] "Go through the whole app and fix awkward wording and remove hyphens", starting with the tour's "Chat, dates, and sign-ups". Built on `owner-notes`; not live yet, and script `0075` has to be run in both projects. Names of real things keep theirs: Pre-Free Skate, Sno-King, and the names coaches gave their YouTube videos.
-- [x] Home: your level and your blades' ice time sit right under the top, and the skater on top faces the viewer, so hair, makeup and clothes show. Built on `owner-notes` as in `design/home-pond.jpg`; not live yet.
-- [x] Home has both tops, and each skater picks one: "I believe both home A and home B (without the extra pond below on home B)", with "a little switch toggle" on the ice. A is your pond, B is the night rink, and the pond card under B is left out. The choice is kept in the account. Built on `owner-notes`; not live yet.
-- [x] The pond's lights are warm white patio lights, not Christmas colors, since "in two days Christmas will be over". Built on `owner-notes`; not live yet.
-- [x] "Your pond" in the new look (`design/pond-new.jpg`), and every friend's pond with it. Built on `owner-notes`; not live yet.
-- [x] The All menu: every page and its word fits on a small iPhone without scrolling, and its candy look is on every icon in the app (`design/all-menu.jpg`). Built on `owner-notes`; not live yet.
-- [x] The All menu's background is frosted glass, not white (the owner, 2026-12-24, after seeing it built: "Keep the glass"; `design/all-glass.jpg`). Built on `owner-notes`; not live yet.
-- [x] The tour asks whether you want to try a page, in a preview where nothing is saved: "users learn better by doing. Some are okay with just showing the page", and it "can't be too long". What was skipped can be opened later from Profile (`design/tour-try.jpg`). Built on `owner-notes`; not live yet.
+- [x] A tap on "Level 2" in the notifications opens the level road at that level, with what it unlocked. Built on `owner-notes`; live since 2026-12-24.
+- [x] No XP for pages the tour opens: "XP should not be earned by visiting the pages through a tutorial but instead the users own page discovery". Built on `owner-notes`; live since 2026-12-24.
+- [x] "Go through the whole app and fix awkward wording and remove hyphens", starting with the tour's "Chat, dates, and sign-ups". Built on `owner-notes`; live since 2026-12-24. Names of real things keep theirs: Pre-Free Skate, Sno-King, and the names coaches gave their YouTube videos.
+- [x] Home: your level and your blades' ice time sit right under the top, and the skater on top faces the viewer, so hair, makeup and clothes show. Built on `owner-notes` as in `design/home-pond.jpg`; live since 2026-12-24.
+- [x] Home has both tops, and each skater picks one: "I believe both home A and home B (without the extra pond below on home B)", with "a little switch toggle" on the ice. A is your pond, B is the night rink, and the pond card under B is left out. The choice is kept in the account. Built on `owner-notes`; live since 2026-12-24.
+- [x] The pond's lights are warm white patio lights, not Christmas colors, since "in two days Christmas will be over". Built on `owner-notes`; live since 2026-12-24.
+- [x] "Your pond" in the new look (`design/pond-new.jpg`), and every friend's pond with it. Built on `owner-notes`; live since 2026-12-24.
+- [x] The All menu: every page and its word fits on a small iPhone without scrolling, and its candy look is on every icon in the app (`design/all-menu.jpg`). Built on `owner-notes`; live since 2026-12-24.
+- [x] The All menu's background is frosted glass, not white (the owner, 2026-12-24, after seeing it built: "Keep the glass"; `design/all-glass.jpg`). Built on `owner-notes`; live since 2026-12-24.
+- [x] The tour asks whether you want to try a page, in a preview where nothing is saved: "users learn better by doing. Some are okay with just showing the page", and it "can't be too long". What was skipped can be opened later from Profile (`design/tour-try.jpg`). Built on `owner-notes`; live since 2026-12-24.
 - [x] With those drawings the owner also took: a "Pose" button on your pond (how your skater stands there and on Home), five more pages in the All menu (Messages, Pond, Shops, Programs, Journal), and ten things to try under "Learn the app" on Profile.
 
 ### The owner's findings before the push, 2026-12-24
 
-- [x] The rest of the programs in Practice: Snowplow Sam, hockey and power, adaptive skating, speed, the Axel, synchronized, dance, pairs, theatre on ice, and artistry in motion (built 2026-12-24, `0077`, not yet live). A program is picked by its picture, then a level by its number, everywhere a level is chosen.
-- [x] Pressing the plus again takes a skill back off tonight's plan (built 2026-12-24, not yet live).
-- [x] Sharpening prices and how long it takes on Skate shops, where the shop's own site gives them, so skaters can choose (built 2026-12-24, not yet live). Kent Valley, Kraken, Sprinker, ICELINK and Northwest Skates have a price; Play It Again says while you wait; Highland gives a time and no price; Breakaway gives neither.
-- [x] Estimated travel time beside the miles (built 2026-12-24, not yet live). Our own sum from the skater's nearest rink, by road and round the Sound, with no traffic. Directions opens the skater's own map for the real time.
-- [x] Sprinker's sharpening, ICELINK (Lynnwood), Highland Skate Shop (Shoreline) and Northwest Skates (Spokane) are on Skate shops, with the prices the owner read for Sprinker and Kraken (built 2026-12-24, `0078`, not yet live).
-- [x] A shop's card has its phone and email, and who to ask for when the shop names someone. No line about where a price was seen (built 2026-12-24, not yet live). Only for shops the app lists itself: a suggestion still can't carry a phone or an email.
-- [x] A badge, Skates U.S. Shaping Certified, on shops Skates U.S. lists that way on its own dealer page (built 2026-12-24, not yet live). It is about shaping boots, not sharpening. Of the eight, ICELINK and Northwest Skates have it. Our own drawing, not their logo; it opens their page, so anyone can check.
-- [x] Hair, makeup and the other choices keep the skater cute (the owner, 2026-12-24, after trying them on: "the cuteness of the 3-D models went away"). Softer eyes, lashes, liner, shadow, lips, gems and freckles, a rounder nose and chin, kinder hair and beards, and a warm light on the face (`design/faces-softer-built.jpg`; built 2026-12-24, not yet live).
-- [x] Outfits that are still locked show in their own colors with a small lock, not gray (built 2026-12-24, not yet live).
-- [x] When the owner marks a club as checked, or approves one, the app asks right there whether to unlock every outfit for its members (built 2026-12-24, not yet live). The app never goes by a club's name, because anyone could type one.
+- [x] The rest of the programs in Practice: Snowplow Sam, hockey and power, adaptive skating, speed, the Axel, synchronized, dance, pairs, theatre on ice, and artistry in motion (built 2026-12-24, `0077`, live the same day). A program is picked by its picture, then a level by its number, everywhere a level is chosen.
+- [x] Pressing the plus again takes a skill back off tonight's plan (built 2026-12-24, live the same day).
+- [x] Sharpening prices and how long it takes on Skate shops, where the shop's own site gives them, so skaters can choose (built 2026-12-24, live the same day). Kent Valley, Kraken, Sprinker, ICELINK and Northwest Skates have a price; Play It Again says while you wait; Highland gives a time and no price; Breakaway gives neither.
+- [x] Estimated travel time beside the miles (built 2026-12-24, live the same day). Our own sum from the skater's nearest rink, by road and round the Sound, with no traffic. Directions opens the skater's own map for the real time.
+- [x] Sprinker's sharpening, ICELINK (Lynnwood), Highland Skate Shop (Shoreline) and Northwest Skates (Spokane) are on Skate shops, with the prices the owner read for Sprinker and Kraken (built 2026-12-24, `0078`, live the same day).
+- [x] A shop's card has its phone and email, and who to ask for when the shop names someone. No line about where a price was seen (built 2026-12-24, live the same day). Only for shops the app lists itself: a suggestion still can't carry a phone or an email.
+- [x] A badge, Skates U.S. Shaping Certified, on shops Skates U.S. lists that way on its own dealer page (built 2026-12-24, live the same day). It is about shaping boots, not sharpening. Of the eight, ICELINK and Northwest Skates have it. Our own drawing, not their logo; it opens their page, so anyone can check.
+- [x] Hair, makeup and the other choices keep the skater cute (the owner, 2026-12-24, after trying them on: "the cuteness of the 3-D models went away"). Softer eyes, lashes, liner, shadow, lips, gems and freckles, a rounder nose and chin, kinder hair and beards, and a warm light on the face (`design/faces-softer-built.jpg`; built 2026-12-24, live the same day).
+- [x] Outfits that are still locked show in their own colors with a small lock, not gray (built 2026-12-24, live the same day).
+- [x] When the owner marks a club as checked, or approves one, the app asks right there whether to unlock every outfit for its members (built 2026-12-24, live the same day). The app never goes by a club's name, because anyone could type one.
 - [x] Learn to Skate USA's name is off the app's labels and lists (the owner asked whether it can legally be used). It is named once, in a line on Practice and the skill cards that says the levels are named after its classes and that it has not approved Skate Lodge. No logos, no badge art, no Snowplow Sam bear, and every skill is in our own words.
+
+### Notes from someone the owner let try it, 2026-12-24
+
+- [ ] My Ice and All Ice, both words with a capital. Built on `club-members`, not live yet.
+- [ ] A phone in dark mode no longer darkens the app by itself. Built on `club-members`, not live yet. Tried with Chrome's own forced dark mode. Samsung's browser may still do it: its makers and its users disagree on whether it listens.
+- [ ] The All menu's icons look like the same app as Practice: the owner chose D, small 3-D things on soft squares ("Yes, build both", 2026-12-24). One set of pictures (`js/frame/icons.js`, `thing()`) on Home, Practice, All, Explore, Club, Learn and wherever else a page or a thing is pictured. Built on `club-members`, not live yet. The first three ways (`design/calmer-icons.jpg`) were turned down.
+- [ ] Nothing of Learn to Skate USA's that could be protected (the owner's worry about copyright). Built on `club-members`, not live yet: the longer skill names are in our own words, Snowplow Sam is called Little Skaters, and the note on Practice and the skill cards says exactly what is whose. LOG.md, 2026-12-24, has what the Copyright Office says.
+
+### The owner's notes on the skater and the themes, 2026-12-24
+
+- [ ] The skater's awkward movements fixed: the wave, the shoulder of a raised arm, mittens that turn, and the words printed on the sleeves and legs. Built on `club-members`, not live yet.
+- [ ] The skill levels' awkward pictures fixed: each of the 14 programs has its own composed picture, and partners and teams never hide each other. Built on `club-members`, not live yet (`design/program-covers.jpg`).
+- [ ] The setting is called Themes, not Colors ("colors sounds confusing"). Built on `club-members`, not live yet.
+- [ ] The themes fit the new look: all fifteen names stay, everyone keeps the theme they picked, and each is its own place ("Yes, build both", 2026-12-24). The same pond at another time of day or in other weather, at the top of Home, on the pond's page and behind each page's name, in place of the old wallpaper patterns (`design/themes-places.jpg`, `design/themes-computer.jpg`; as built, `design/themes-built.jpg`). Built on `club-members`, not live yet.
+- [ ] Icons the owner likes, after "im still not loving the options yet" about A, B and C: D from `design/icons-new.jpg` (as built, `design/icons-built.jpg`). Built on `club-members`, not live yet. The menu bar and the settings rows keep line icons, the rows on the same soft squares, so a list is all one kind.
+
+### The owner's notes on levels, trophies and the Home Screen, 2026-12-24
+
+Drawn on 2026-12-24. The owner's answer the same day: "all looks great except the hero image on home page". So the double XP words and ways, the trophies with counts, the 24 buddies and the Home Screen steps are to be built as drawn. Two things are drawn again first:
+
+- The skater on Home: "more relaxing and flowing motion thats more peaceful. The kind of movement a skater may have while talking to someone on ice, and that someone is the user, who the 3-D model is looking towards." No jump, no quick turns. The buddy too: "more relaxed and cute."
+- The level road keeps all it says now and gets back the winding path the old one had ("made it fun, just needed to be updated"), with your friends standing on it at their levels ("The idea of seeing where your friends levels are by viewing the level road is brilliant").
+
+- [ ] The words about double XP make sense. "You earn one when a change you suggested in Ice is confirmed by someone else" was awkward. Drawn: `design/level-road.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] More ways to earn double XP. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] More things to unlock on the level road. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] The level road redesigned so it is clearer. Each level shows how much XP it takes to reach it and how much the skater has now. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] Trophies for time spent in the app, about 5, 10 and 25 minutes, with a small count such as ×23 beside a trophy earned more than once. Drawn: `design/trophies-buddies.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] Many more unlockables like blade buddies, in 3-D, that can be on the ice with your skater on Home. Drawn: `design/buddies.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] Your skater on Home skates around a little, comes up to the camera, poses and stands again, if it doesn't slow the page down. Measured, and it doesn't on this computer (LOG.md, 2026-12-24). Drawn: `design/skating-home.mp4`, drawn again the same day as a slow glide while talking to you. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [x] Choosing an app icon and adding Skate Lodge to the Home Screen is obvious, since that is the preferred way to use it on a phone. A friend of the owner's was never told. Drawn: `design/add-to-home.jpg`. Built 2026-12-24 (`js/addhome.js`, pictures in `design/add-to-home-built.jpg`), on the branch `level-road`, not live yet.
+
+The redrawn skater and road: "Okay and two final things," (the owner, 2026-12-24, on seeing both). Taken as a yes to build them as drawn.
+
+- [ ] The first time a skating buddy is unlocked, it comes out of an egg that cracks open, with light in the cracks as the shell opens. White eggs, each buddy with its own color of light (the owner, 2026-12-24: "White eggs"). Drawn both ways: `design/hatching-eggs.mp4` (kept on the owner's computer) and all 24 in `design/hatching-eggs.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
+- [ ] New app icons: "the app icons are all from the previous UI design, I believe we should redesign these app icons, but the only one we keep is the UWFS app icon, or if we need to update that to look cleaner in some way, but for it to have that logo." Drawn: `design/app-icons.jpg`. Five of them (the owner, 2026-12-24: "I like the white skate, black skate, lodge, and UWFS app icons", then "I like the figure 8 icon now too, so 5 app icons"). White skate is the one everybody starts with. Built 2026-12-24 on the branch `level-road`, not live yet.
+
+### The owner's notes on the 3-D skater, 2026-12-25
+
+- [ ] The shoulders and arms look natural in every pose ("the shoulder and arm are unnatural", "missing a left shoulder and an arm is coming out"). Built on the branch `level-road`, not live yet (`design/skater-before-after.jpg`).
+- [ ] The hips are round and line up with the coat, not "squared off ... like a lego piece". Built on `level-road`, not live yet.
+- [ ] A cute face again, not "scary" or "almost alien like": in the spirit of the owner's reference faces, and simpler than they are. Built on `level-road`, not live yet (`design/skater-new-face.jpg`). Waits for the owner's yes on the look.
 
 ### From the sweep, 2026-12-13 (the owner)
 
@@ -683,6 +727,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - Two distances (the agent, 2026-12-23): each page is the view from arm's length, and tapping one thing on it opens B's close-up of just that thing, such as one skill filling the screen while you practice. On a phone the menu shrinks to two circles while scrolling down, the page you're on and the skate button. A brand new skater sees "Find your ice" and three pictures to start from, in place of explaining sentences.
 - The edge drawn on the ice for each turn (the agent, 2026-12-23, from a teaching reel the owner saved): the line a mohawk, choctaw, three-turn, bracket, rocker or counter leaves, seen from above, drawn as the 3-D skater does it. Three-turns and mohawks have cards; the others don't yet.
 
+- "Clubmates can message me" off to start, and each adult asked once (the separate review, 2026-12-24): then a refusal says nothing about anyone's age. The owner chose it on to start, so this needs their word.
 - "I'm 18 now" on the Profile of a skater of 13 to 17 (the agent, 2026-12-23): once, with a fresh authenticator code, and it can't be changed back. Nobody turns 18 by themselves any more, since the month isn't kept. Built (`0063_turned_18.sql`, commit `e6c5cc9` on `claude/vigorous-mcclintock-1de80a`) and **left out of the Christmas Day version with the owner's yes**, because an adult could talk a teen into tapping it. Until there is a way, the owner changes the age group in Supabase for someone who asks.
 - "Under 13" wearing off on a shared family device (the separate review, 2026-12-23): the answer is remembered for good, so a brother or sister of 13 can't make an account on the same tablet. It could wear off after some weeks, or the page could say a grown-up can use another device.
 
@@ -750,6 +795,23 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 
 
+- (the agent, 2026-12-24, all in the drawings `design/level-road.jpg`, `design/trophies-buddies.jpg` and `design/buddies.jpg`; the list itself is `design/play/levels.js`)
+  - Double XP tokens come from: finishing your week, every 5th level, a first check in at a new rink, finishing a coach's homework, and a wrong ice time you fixed, as now. On the first Saturday of each month everyone gets one. At most 3 a week, and you can hold 3, as now.
+  - The road goes to level 50 and no level is empty. Levels 2 to 25 cost what they cost now and keep what they give now. After 25 each level costs the same 1,300 XP, so level 50 is 48,700 XP in place of 63,700.
+  - 24 blade buddies: 20 from levels, 4 from trophies (Reindeer for skating in December, Axolotl for 10 warm ups, Mushroom for 5 rinks, Snowman for the 25 minute trophy 10 times). One at a time skates with you on Home.
+  - 8 trails your skater's blade leaves on the ice, and 7 moves they do on their lap.
+  - The six sticker packs become real stickers for a friend's pond.
+  - Time trophies count once each a day, on the server, while the app is open and being used, and never while an ice session is running, because the game is for before and after the ice.
+  - Counts on more trophies: a finished week, a warm up first, a 90 minute session, a personal best, helping the club.
+  - The trophies themselves in 3-D.
+- (the agent, 2026-12-24, in the drawings `design/hatching-eggs.jpg` and `design/app-icons.jpg`)
+  - Three taps open an egg, and it plays once for each buddy. With Reduce Motion on: a still picture of the buddy in its open shell. (The colored eggs weren't chosen, nor five of the icons: The S, Spiral, Penguin, Fox and Skater.)
+  - Somebody who had picked an old app icon gets White skate until they pick again.
+- (the agent, 2026-12-25, small choices made while building the level road; none was in a drawing)
+  - Gold blades come with level 50.
+  - The skater glides once each time Home opens, then rests on the still picture. It doesn't start while an ice session is running.
+  - The Axolotl asks for warm ups on 10 different days, so ten in one evening isn't enough.
+  - Friends and clubmates don't see the time trophies, or a count that includes them: how long someone spends in the app is for them alone.
 - Hatches are earned only, never bought. No paid mystery packs: they work the way gambling does, at any age.
 - A buddy arrives frozen in an ice cube that thaws with minutes on the ice, so it is not a copy of an egg.
 - An album with empty outlines for the buddies not yet found.
@@ -846,7 +908,8 @@ The scoring approach behind ideas 2, 3, and 8: keep "measured" (what the camera 
 
 ### Skate shops and names (the agent, 2026-12-24)
 
-- Ask Learn to Skate USA and U.S. Figure Skating for written permission to name the levels. The owner would send it.
+- Ask Learn to Skate USA and U.S. Figure Skating for written permission to name the levels. The owner would send it. Asking is still the surest answer to the copyright worry too, since the levels follow its order.
+- The app's own Night ice look for a phone that is in dark mode, unless the skater picked a look (the agent, 2026-12-24).
 - Show shops waiting for a second skater on the owner's Reports page. Today nobody is told: a suggestion waits on the Skate shops page for skaters of that rink.
 - Ask Skates U.S. whether it minds the badge. Its terms keep its marks and its dealer list to itself; the badge says one fact in plain text and copies neither. The owner would send it.
 

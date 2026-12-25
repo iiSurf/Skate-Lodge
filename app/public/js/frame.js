@@ -223,10 +223,13 @@ function renewAlertsWhenNoted() {
   navigator.serviceWorker.startMessages?.();
 }
 
-/* Friends see when you're on (account/online.js): only signed in, after the page has loaded. */
+/* Friends see when you're on (account/online.js), and the time trophies count (game/minutes.js): only signed in, after the page
+   has loaded. */
 function sayImOn() {
   const go = () => {
-    if (storedSession()?.ready) import("./account/online.js").then((m) => m.keepOn()).catch(() => {});
+    if (!storedSession()?.ready) return;
+    import("./account/online.js").then((m) => m.keepOn()).catch(() => {});
+    import("./game/minutes.js").then((m) => m.countMinutes()).catch(() => {});
   };
   if (document.readyState === "complete") go();
   else window.addEventListener("load", go, { once: true });
@@ -237,6 +240,17 @@ function countThis() {
   const go = () => import("./frame/visits.js").then((m) => m.countThisPage()).catch(() => {});
   if (document.readyState === "complete") go();
   else window.addEventListener("load", go, { once: true });
+}
+
+/* "Make it your app", once, on a phone's way in (js/addhome.js). Home opens it itself, before its setup. Read first here, so
+   nobody else downloads it. */
+function makeItYours() {
+  try {
+    if (document.getElementById("hm-join") || localStorage.getItem("skatelodge.hsguide.v1") !== null || !/iPhone|iPad|iPod|Android|Macintosh/.test(navigator.userAgent)) return;
+  } catch {
+    return;
+  }
+  import("./addhome.js").then((m) => m.firstTime()).catch(() => {});
 }
 
 /* 10 XP the first time a signed-in skater opens this page (frame/opened.js). */
@@ -458,6 +472,7 @@ function start() {
   renewAlertsWhenNoted();
   countThis();
   thankThem();
+  makeItYours();
   keepTouring();
   if (!document.querySelector("header.top")) return;
   const current = pageForPath(location.pathname + location.hash);

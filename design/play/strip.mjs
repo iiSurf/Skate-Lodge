@@ -1,0 +1,7 @@
+/* node design/play/strip.mjs out.jpg t t t … : moments of the lap, side by side. */
+import { createRequire } from "node:module"; import { serve } from "./serve.mjs"; const { chromium } = createRequire(new URL("../../demo/package.json", import.meta.url))("playwright");
+const [out, ...ts] = process.argv.slice(2), s = await serve(), b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal"] }), p = await b.newPage({ viewport: { width: 393, height: 540 } }); p.on("pageerror", (e) => console.log("ERR", e.message)); p.on("console", (m) => m.type() === "error" && !/404/.test(m.text()) && console.log(m.text().slice(0, 600)));
+await p.goto(`${s.at}/design/play/lap.html`); await p.waitForFunction(() => document.title === "ready", null, { timeout: 30000 }).catch(() => console.log("not ready")); console.log("lap", await p.evaluate(() => [L.END, L.L]));
+const pics = []; for (const t of ts) { await p.evaluate((t) => L.draw(t), +t); pics.push("data:image/jpeg;base64," + (await p.screenshot({ type: "jpeg", quality: 88 })).toString("base64")); }
+const q = await b.newPage({ viewport: { width: 393 * 6 + 70, height: 600 } }); await q.setContent(`<body style="margin:10px;display:grid;grid-template-columns:repeat(6,393px);gap:10px">${pics.map((u) => `<img src="${u}">`).join("")}`); await q.screenshot({ path: out, type: "jpeg", quality: 84, fullPage: true });
+await Promise.race([b.close(), new Promise((d) => setTimeout(d, 1500))]); process.exit(0);

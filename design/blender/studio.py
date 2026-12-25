@@ -184,7 +184,8 @@ class Model:
                     A = A*(1 - h[:, None]) + H*h[:, None]
                 if p["name"] in ("top", "zip") and sk.o["top_style"] != "dress":  # a hem hangs from the hips and is only nudged by the legs
                     for b in ("lth", "rth"):
-                        k = BONES.index(b); A[:, 0] += A[:, k]*.7; A[:, k] *= .3
+                        k = BONES.index(b); much = .0 if sk.plush else .7  # a knitted band hugs the hips and goes with them
+                        A[:, 0] += A[:, k]*much; A[:, k] *= 1 - much
                 if p.get("skirt") is not None:  # the skirt hangs from the hips and is lifted by each thigh
                     t = p["skirt"]; A0, A = A, np.zeros_like(A)
                     side = np.tanh(X[:, 0]/.05); w = .80*t**.7

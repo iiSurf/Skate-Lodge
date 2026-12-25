@@ -16,7 +16,7 @@ import { starRow } from "../practice/stars.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche } from "../practice/aches.js";
 import { punchChoice } from "../practice/punchcard.js";
 import { stamp } from "../account/stamps.js";
-import { icon } from "../frame/icons.js";
+import { thing } from "../frame/icons.js";
 
 const clockTime = (iso) => new Date(Date.parse(iso)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
@@ -218,11 +218,9 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const jn = link("", "af-journal", end.day === today ? "/journal" : `/journal#d=${end.day}`);
-  const ic = el("span", "all-ic af-ic");
-  ic.append(icon("page"));
   const words = el("span");
   words.append(el("b", null, "Write in your journal"), el("span", null, "How your program went. Only you read it."));
-  jn.append(ic, words);
+  jn.append(thing("journal", { small: true }), words);
   goAfterSave(jn);
   in_.append(jn);
 

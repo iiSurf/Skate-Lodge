@@ -1,4 +1,4 @@
-/* A friend's own page, drawn into Friends: their skater out on the ice, their numbers and badges, and the two of you (sharing
+/* A friend's own page, drawn into Friends: their skater out on the ice, their numbers and trophies, and the two of you (sharing
    rinks, since when). Their card and their profile in one (design/new-look-rest-talk.jpg, the owner's yes 2026-12-23). A clubmate
    who isn't a friend has one too, with less on it. The database decides who may look and what they see (friend_card,
    friend_profile); names go on the page as text only. Nothing here is kept once the page is closed but the drawing of a skater in those
@@ -8,9 +8,8 @@ import { openPersonMenu } from "../safety/menu.js";
 import { onWords } from "../account/online.js";
 import { dressedAs, DEFAULT } from "../skill/outfit.js";
 import { picturesIn } from "../skill/pictures.js";
-import { badgeArt } from "../game/badges.js";
-import { artNode } from "../profile/art.js";
-import { icon } from "../frame/icons.js";
+import { trophyImg } from "../game/badges.js";
+import { icon, thing } from "../frame/icons.js";
 import { SHELF, JUMPS, cardFor } from "../jump/tiles.js";
 import { moving } from "../skill/moving.js";
 import { cardHref } from "../skill/link.js";
@@ -30,13 +29,11 @@ const act = (kind, words, to, cls = "btn") => {
   a.append(icon(kind), el("span", null, words));
   return a;
 };
-const row = (kind, colour, words, sub, tag = "div") => {
-  const r = el(tag, "lk-ln"), j = el("span", "jelly jelly--s"), w = el("span", "lk-words");
-  j.dataset.c = colour;
-  j.append(icon(kind));
+const row = (what, words, sub, tag = "div") => {
+  const r = el(tag, "lk-ln"), w = el("span", "lk-words");
   w.append(el("b", null, words));
   if (sub) w.append(el("small", null, sub));
-  r.append(j, w);
+  r.append(thing(what, { small: true, color: what === "heart" ? "friends" : what }), w);
   return r;
 };
 
@@ -58,7 +55,7 @@ export async function lookUp(name) {
      review, 2026-12-24). */
   if (kept && p?.since && c?.ok === false) p = await look();
   /* A clubmate, or a friend whose card didn't come: what their profile gives. */
-  if (p?.ok) return { ok: true, c: { username: p.username, outfit: p.outfit, wearing: p.wearing, level: p.level, since: p.since, skater_name: p.skater_name }, whole: Promise.resolve(p) };
+  if (p?.ok) return { ok: true, c: { username: p.username, outfit: p.outfit, wearing: p.wearing, level: p.level, since: p.since, skater_name: p.skater_name, can_message: p.can_message }, whole: Promise.resolve(p) };
   return { ok: false, gone: c?.ok === false && p?.ok === false && p.why !== "limit", limit: p?.why === "limit" };
 }
 export const forget = () => seen.clear();
@@ -99,7 +96,7 @@ export function drawMate({ c, whole }, { still, gone }) {
   if (friend) {
     $("mate-acts").replaceChildren(act("bubble", "Message", `/messages#u=${encodeURIComponent(name)}`), act("skate", "Visit pond", `/pond#u=${encodeURIComponent(name)}`, "btn btn--card"));
   } else {
-    const b = act("plus", "Add as a friend");
+    const b = act("plus", c.can_message ? "Add friend" : "Add as a friend"); // two buttons side by side: one line each
     b.addEventListener("click", async () => {
       b.disabled = true;
       const r = await gameCall("ask_friend", { p_username: name }).catch(() => null);
@@ -107,7 +104,8 @@ export function drawMate({ c, whole }, { still, gone }) {
       b.disabled = false;
       say(r?.why === "limit" ? "That's the most requests for today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
     });
-    $("mate-acts").replaceChildren(b);
+    if (c.can_message) b.classList.add("btn--card");
+    $("mate-acts").replaceChildren(...(c.can_message ? [act("bubble", "Message", `/messages#u=${encodeURIComponent(name)}`)] : []), b);
   }
 
   const nums = (list) => {
@@ -122,7 +120,7 @@ export function drawMate({ c, whole }, { still, gone }) {
   $("mate-cups").hidden = true;
   drawJumps([]);
 
-  const since = friend ? row("heart", "jumplab", `Friends since ${new Date(c.since).toLocaleDateString(undefined, { month: "long", day: "numeric" })}`) : null;
+  const since = friend ? row("heart", `Friends since ${new Date(c.since).toLocaleDateString(undefined, { month: "long", day: "numeric" })}`) : null;
   $("mate-more").replaceChildren(...(since ? [since] : []));
   $("mate-more").hidden = !since;
   if (friend) drawShare(name, { still, say });
@@ -130,10 +128,10 @@ export function drawMate({ c, whole }, { still, gone }) {
   whole.then((p) => {
     if (!p?.ok || !still()) return;
     sub(p.title);
-    nums([[p.level ?? c.level, "level"], [p.badge_count ?? 0, p.badge_count === 1 ? "badge" : "badges"], [p.stamps ?? 0, p.stamps === 1 ? "rink" : "rinks"]]);
+    nums([[p.level ?? c.level, "level"], [p.badge_count ?? 0, p.badge_count === 1 ? "trophy" : "trophies"], [p.stamps ?? 0, p.stamps === 1 ? "rink" : "rinks"]]);
     const cups = (p.badges || []).slice(0, 4);
-    $("mate-cups").replaceChildren(...cups.map((id) => artNode(String(badgeArt(id, "")), "")));
-    $("mate-cups").setAttribute("aria-label", `${cups.length} of ${name}'s badges`);
+    $("mate-cups").replaceChildren(...cups.map((id) => trophyImg(id, "")));
+    $("mate-cups").setAttribute("aria-label", `${cups.length} of ${name}'s trophies`);
     $("mate-cups").hidden = !cups.length;
     const jumps = SHELF.filter((k) => Array.isArray(p.jumps) && p.jumps.includes(k));
     drawJumps(jumps, dressedAs(p.outfit, p.wearing) || { ...DEFAULT });
@@ -172,7 +170,7 @@ async function drawShare(name, { still, say }) {
   if (!sh || sh.error || sh.on !== true || !still()) return;
   const has = (k) => (sh[k] || []).some((p) => p.username === name);
   const at = has("sharing") ? "yes" : has("asked_me") ? "asked" : has("i_asked") ? "waiting" : "no";
-  const r = row("rinkmap", "map", "Share rinks", { yes: "You both said yes", asked: "They asked you. You'd see each other on the rink map", waiting: "Waiting for them to say yes", no: "On the rink map, only if you both say yes" }[at], "label");
+  const r = row("map", "Share rinks", { yes: "You both said yes", asked: "They asked you. You'd see each other on the rink map", waiting: "Waiting for them to say yes", no: "On the rink map, only if you both say yes" }[at], "label");
   const s = el("input", "lk-switch");
   s.type = "checkbox";
   s.setAttribute("role", "switch");

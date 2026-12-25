@@ -4,6 +4,7 @@
 
 import { skillPic } from "../home/tiles.js";
 import { yourPictures } from "../skill/pictures.js";
+import { COVERS } from "../skill/covers.js";
 import { icon } from "../frame/icons.js";
 import { choices } from "../skates/ui.js";
 
@@ -20,12 +21,6 @@ const button = (cls, onClick) => {
   return b;
 };
 
-/* The skill each program's picture shows; the program's first skill if it isn't named here. */
-const FACE = {
-  "snowplow-sam": "sam-1.march-in-place", "lts-basic": "basic-3.fwd-stroking", hockey: "hockey-1.stance", "lts-adult": "adult-5.fwd-swing-rolls",
-  adaptive: "adaptive-7.fwd-swizzles", "adaptive-badges": "badge-9.bunny-hop", "lts-freeskate": "pre-free-skate.waltz-jump", speed: "speed-1.basic-position",
-  axel: "axel-on.standstill", synchro: "synchro-1.circle", dance: "dance-1.kilian", pairs: "pairs-3.spirals", theatre: "theatre-2.canon", artistry: "artistry-1.levels",
-};
 /* A level on its button: its number, or the words that tell it from the others. */
 export const levelShort = (name) => /(\d+)$/.exec(name)?.[1] || (name.includes(", ") ? name.split(", ")[1].replace(/^./, (c) => c.toUpperCase()) : name.replace(/ Skating$/, ""));
 
@@ -45,7 +40,7 @@ export function levelPicker(levels, key, onPick) {
   const programs = programsOf(levels), last = new Map();
   let level = levels.find((l) => l.key === key) || levels[0];
   const mine = () => programs.find((p) => p.levels.includes(level));
-  const faceOf = (p) => (p.levels.some((l) => l.skillIds.includes(FACE[p.id])) ? FACE[p.id] : p.levels[0].skillIds[0]);
+  const faceOf = (p) => (Object.hasOwn(COVERS, p.id) ? `cover-${p.id}` : p.levels[0].skillIds[0]);
   const at = (p) => programs.indexOf(p);
 
   const box = el("div", "lp"), open = button("lp-prog", () => sheet());

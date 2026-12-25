@@ -87,8 +87,6 @@
 .af-journal > span:last-child { display: grid; gap: 1px; }
 .af-journal > span:last-child > span { color: var(--navy-2); font-size: 0.92rem; }
 .af-journal:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.af-ic { flex: none; width: 46px; height: 46px; border-radius: 15px; --c1: #ff8cc4; --c2: #d4478f; }
-.af-ic .ic { width: 22px; height: 22px; }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-go, .sk-round, .sk-warm { transition: none; }

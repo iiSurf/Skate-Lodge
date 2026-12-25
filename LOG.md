@@ -7532,3 +7532,279 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,521 JavaScript tests: 1,511 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order. Three new tests: one on the face shapes, which fails on yesterday's files; one on locked outfits; one on the new question. All 18 hairstyles were looked at from the front and back, bare and in a hat, with all 5 beards, 5 makeups and 5 skin colors. In the running app: the wardrobe, Your look, Your picture, Home, the pond, a skill card, Trophies and Friends; the wardrobe at 320, 375 and 1280 wide with no contrast, name or width problems. With the app's real database code and a made-up club called something else entirely: before the tick a member at a low level was refused the level 25 set; the owner pressed Checked and said yes; the same member could wear it, and so could someone who joined afterwards.
 
 **Not checked:** a real iPhone. The owner hasn't seen the new faces yet. Messages and the coach pages use the same skater but were not looked at again. `0078` has not been run in the testing and real projects, like `0075` to `0077`. Nobody has called Highland, and its place on the map was worked out from street numbers.
+
+## 2026-12-24: the owner's notes are live (`owner-notes` merged into `main`)
+
+**The owner's words:** "Yes, push it", then "Both in, merge it", after running `0075` to `0078` and `ready.sql` in the testing project and then the real one.
+
+**Live at skate-lodge.vercel.app** since the merge `1a91bd3`: both tops of Home with the switch, your pond in the new look, the All menu in frosted glass, the tour you can try, plain words with no hyphens, all 477 skills, the plus as a switch, eight skate shops with prices, times, phones and the badge, softer faces and kinder hair, locked outfits in color, and the question that unlocks a club's outfits.
+
+**Checked:** GitHub's tests passed on the branch (database, app and access) before the merge. The site served the new version 18 seconds after the push. All 381 files a page can load were compared with this computer's and are the same. In a browser on the live site, not signed in: the wardrobe draws the new faces, and Skate shops shows eight cards. In real Chrome: the phone's file of the app (`sw.js`) keeps the new version, and Practice opens with no internet.
+
+**Not checked:** the live site signed in, on an iPhone, or in Safari today. The app's built-in browser pane can't run `sw.js`, so its console shows an error there that real Chrome doesn't. I didn't see the results of `ready.sql`; the owner ran it.
+
+## 2026-12-24: messages higher on Home, and messaging someone in your club (branch `club-members`)
+
+**Asked for by the owner:** on Home, "move the chat messages up … just below the level and blade hour tracker"; a tap on it opens Messages "rather than the message channel first"; and on that page "a club members button" with a list, where choosing someone "pulls up the user name, profile photo, direct message button and it is the users card so you can click the picture and go to that users profile". Asked who the button should work for, since direct messages were "Friends only" (2026-12-22), the owner chose **adults in my club**: two clubmates who are both 18 or over, without being friends first. Under 18 stays friends only, and never with an adult. Anyone can turn it off for themselves.
+
+**What could a stranger do with this?** (written before the code)
+- Join a club to reach people in it. They have to be let in, or have the club's code, and be 18 or over. The database checks the shared club, both ages and both switches at every message, not the page. Someone new can start at most 20 chats a day with people who aren't friends. A block ends the chat both ways, and the switch stops clubmates who aren't friends.
+- Reach someone under 18, or find out who is. An adult never gets a chat with them this way. Their card has no message button, the same as an adult's who turned theirs off, and the same answer comes back for both.
+- Keep writing after someone has moved on. Removing a friend closes the chat, as today. Leaving the club closes it too.
+- Read a list of people they shouldn't. `club_people` answers only for a member, with what the club's own page already shows, and leaves out anyone on either side of a block.
+
+**Built:**
+- **Home:** a messages card right under your level and blade time, on a phone and a computer: the newest line, where it's from, how long ago, and how many are new in all your chats. It opens Messages. The channel line is gone from your club's card, which keeps its order and hours.
+- **Messages:** opens on its list. On a computer, the club's members stand beside the list instead of the first channel. Each club has a **Club members** row on top: everyone with their picture, name and role, a search, and a switch, "Clubmates can message me".
+- **Their card:** a big picture that opens their profile, their name and username, **Direct message**, See profile, and Block or Report behind the dots. The "New" button offers "Someone in the club" too, and a clubmate's profile has Message beside Add friend.
+- **The database (`0079`):** who can write to whom is decided there at every message. "Friends" in the list is now "Direct messages".
+
+**What the separate review found, and what changed:** it found no way to read or write a message you shouldn't, and none for an adult to reach someone under 18 (about 25,000 random steps compared with a separate model of the rules, no differences). Fixed from it:
+- The list marked who could be written to, so an adult could see at a glance who was probably under 18. Now every clubmate has the same button. Trying gives one answer for every reason, and refused tries count toward 20 a day.
+- Someone you removed as a friend could open your old chat again at once. Now only the one who removed or blocked can, while the chat is kept (60 days). Friendships that ended before this stay closed to both. The reviewer looked at the fixes again and found this missing where there had been no chat yet; it's kept there too now, for adults. After that, about 59,000 more random steps found no differences.
+- Another club's members could stand under this club's name when the signal dropped. A friend's closed chat could have been deleted, or one nobody can read kept for good. Two things deleted at the same moment could have waited on each other. A president could tell from the list who had blocked them. Home could keep a friend's words on the screen after signing out in another tab. The search emptied itself when the switch was used.
+
+**Known, and the owner's to decide:** most adults will leave the switch on, so someone who tries to write to a clubmate and is refused can still guess they may be under 18. If the switch were off to start, and each adult turned it on, a refusal would say nothing. The owner chose on.
+- Clubmates can write to each other in a club nobody has checked yet, unlike locked channels and photos. That follows "I should not need to approve this".
+
+**Checked:** 1,528 JavaScript tests: 1,518 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order (61), with a new one that tries to get around every rule above. `ready.sql` was run on this computer's copy: all 98 rows are true except the nine timers that only the real projects have. With the app's real pages and real database code, two made-up clubmates who aren't friends found each other, wrote, answered, switched it off and on, and blocked; one removed as a friend couldn't open the chat again, and the one who removed them could; an adult and someone under 18 never got a chat. That was done at a phone's size and a computer's. The new screens were looked at 320, 375, 1000 and 1280 wide and in the night look, with no contrast, name or width problems on the ones measured. A clash with an older style had set the whole Messages list in from the edges; it was found by looking, fixed, and has a test.
+
+**Not checked:** a real iPhone, Safari, VoiceOver, or two real accounts. `0079` has not been run in the testing and real projects.
+
+## 2026-12-24: Notes from someone who tried it (branch `club-members`)
+
+**Asked for by the owner,** passing on what a person they let try the app said: My ice and All ice need capitals; the icons in the All menu are so unlike Practice's that they wondered if it was the same app; their phone was trying to put it in dark mode. The owner also asked whether Learn to Skate USA could claim copyright on the skills.
+
+**What could a stranger do with this?** Nothing new. It changes words, colors and one line in each page's head. No permission, address or stored thing changes. Skills keep their ids, so nobody's log is touched.
+
+**Built**
+
+- My Ice and All Ice everywhere they are read, and Choose My Ice.
+- Dark mode: some phones darken any page that doesn't say otherwise. Chrome's forced dark mode was switched on here and gave black cards and muddy pictures. Each page now says "only light", and the three dark looks say "only dark". The same phone then shows the app as drawn, in both.
+- The icons: three calmer styles drawn on the real pages (`design/calmer-icons.jpg`). Nothing is changed until the owner picks one, because the glossy ones were the owner's choice.
+
+**Copyright.** General information from the U.S. Copyright Office, not legal advice.
+
+- Circular 33: names, titles and short phrases can't be copyrighted, and neither can a method or a system. The words, photos and drawings that explain one can.
+- Circular 52: feats of physical skill and athletic moves can't be registered as choreography, nor can a list made of them. Its examples are a golf swing and snowboarding tricks.
+- A 2015 appeals court decision about yoga (Bikram's Yoga against Evolation Yoga) said the same of a set order of 26 poses: the book is protected, the poses and their order are not.
+- What is left: the levels follow Learn to Skate USA's order. Its choice of what goes where is the part someone could argue about, though the yoga decision went the other way. Its name is a trademark, which is a separate matter. Written permission would settle both.
+
+**What the check found.** The book's 21 pages were read as text on this computer, in a folder outside the repository, and a script looked for shared runs of words. None of our tips, steps or mistakes share more than 7 words in a row with the book, and those are names of moves. The names were closer than this log and the pages had said: several longer ones matched word for word, up to 13 words. 103 of the 477 are now in our own words, and what still matches is plain names such as "Forward swizzles (3 in a row)". "Every skill is in our own words" wasn't quite true, so the note now says skills go by their usual names and the pictures and tips are ours. Snowplow Sam is their bear, and a search summary of U.S. Figure Skating's brand rules lists it among what needs permission (the page itself wouldn't open), so those four levels are Little Skaters.
+
+**Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. Practice and Home in Chrome's forced dark mode before and after, and the Night ice look in it. The Ice page 320, 375 and 1280 wide. The skill list at 320. No database script changed.
+
+**Not checked:** the phone of the person who said it (which phone and browser isn't known), Samsung's browser, a real iPhone in dark mode. No lawyer has looked at any of this.
+
+## 2026-12-24: The skater's moves, the level pictures, Themes, and new icons drawn (branch `club-members`)
+
+**Asked for by the owner,** with three screenshots: did the skater model change, because the movements look awkward; the skill levels' pictures are awkward; are the dark icons on a friend's phone fixed; the setting should be called Themes, not Colors; the themes were designed before the new look and some don't suit it; and none of the icon options A, B or C is right yet.
+
+**What could a stranger do with this?** Nothing new. It changes how the skater is posed and printed, words, and pictures. No permission, address or stored thing changes.
+
+**Did the model change?** No. The body's file is the same, byte for byte, from 2026-12-22 to now, and the same poses drawn by each version match. What had changed was on top of it: the club clothes' prints, the faces and hair, and the pose on Home's pond.
+
+**Built**
+
+- The wave: elbow at shoulder height and the hand by the head, in place of a straight arm up. The shoulder lifts with a raised arm instead of folding. Mittens now follow the wrist; before, a pose that turned a hand did nothing.
+- The prints: a dotted outline ran round the sleeves and legs because the picture was read only inside its own box. It is read everywhere and masked after. The sleeve words sit where they can be read from the front, on both arms.
+- The 14 program pictures: composed for each, in `js/skill/covers.js`. Partners and teams stand apart, dressed as you are.
+- In Pairs' spirals the two heads met, in the moving card too. They now skate further apart.
+- Themes is the name everywhere it is read. The Wardrobe's Colors, for clothes, stays.
+
+**Dark mode, on an iPhone at last.** Safari in iOS 27.3 has Adaptive Dark Mode, off until someone turns it on. In the iPhone simulator with it on, the pages as they are live today went dark and muddy just as in the friend's screenshot, and the pages on this branch stayed as drawn, Night ice too. WebKit's post says a page that declares "only light" is left alone. It isn't live yet.
+
+**Drawn, not built**
+
+- Themes. All fifteen were looked at on Home and Practice. On Home every one had the same top half, and the old wallpapers showed through behind the new cards. In the drawings each theme lights the same 3-D pond its own way (`design/themes/ponds.js`): dusk at the cabin, rain in Seattle, a striped sun over Neon, ink and watercolor for Journal.
+- Icons. Twenty small 3-D things made here in Blender (`design/icons3d/icons.py`), shown on the real pages three ways: on soft squares, on their own, and as picture cards.
+
+**Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. All 477 skill pictures were drawn and looked at. Home, the pond and the program chooser were looked at with the new pose and pictures. No database script changed.
+
+**Not checked:** a real iPhone, for the skater or for dark mode. The skill card page with the new shoulder and hands in motion, Jump Lab's lines over the skater, and the tour's and warm-up's pictures. In the drawings, how well white words read on the daytime skies was judged by eye and not measured; it will be measured if they are built.
+
+## 2026-12-24: Fifteen themes as places, and one set of 3-D icons (branch `club-members`)
+
+**Asked for by the owner:** "Yes, build both", to the fifteen themes in `design/themes-places.jpg` and `design/themes-computer.jpg` and to the icons marked D in `design/icons-new.jpg`.
+
+**What could a stranger do with this?** Nothing new. It is pictures and colors. No permission, address or stored thing changes. The pictures are ours and come from our own site.
+
+**Built**
+
+- Each theme has its own pond: five pictures (Home, the pond's page, the small tile, the computer's wide one, and the strip behind a page's name). `node design/themes/draw.mjs` draws them all. They take the place of the wallpapers, the notebook paper and doodles behind Journal, and the borders some themes put round cards. Names, and everyone's chosen theme, stay.
+- The theme picker shows each theme's pond.
+- 30 small 3-D things in one picture (`app/public/img/things.webp`, 143 KB), made by `design/icons3d/icons.py` and `design/icons3d/sheet.mjs`. The same thing stands for a page everywhere: Home, Practice, All, Explore, Club, Learn, Profile, the skate button's sheet. The candy squares are gone. The menu bar, and rows of settings or actions, keep line icons, the rows on the same soft squares.
+- A phone downloads only the pond it uses, the first time it uses it. The other 14 themes together are 3.7 MB, so they are not in the list kept from the start.
+
+**Not in the drawing, so the owner should look:** the picker's pond pictures, and nine more things drawn in the same style (cap, shield, skater, medal, cupcake, snowflake, star, bell and heart).
+
+**Fixed while checking**
+
+- White words over the pale daytime skies were too faint in places (Kent Valley and "pm" on Home, names under the faces on Messages, Sessions on a computer, the count on Explore on a computer). The shade behind them is deeper.
+- A hairline of the sky's color ran down both edges of Home's pond on some phone widths.
+- The rink map and the week's crowd list said 10–20 and 20–35. They say 10 to 20 and 20 to 35.
+
+**Checked:** 1,531 JavaScript tests: 1,521 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. All fifteen themes on Home and Practice next to the approved drawing. Contrast of the words over the pictures measured in all fifteen themes, on Home, Practice, Messages, Club, Explore, the pond, Trophies and My skates on a phone, and on Home, Practice, Messages and Explore on a computer: at least 4.5 to 1, or 3 to 1 for large words. Other pages looked at in a few themes each, at 320, 375 and 1280 wide. With a theme's pond picture blocked, as if there were no signal, Home and Practice show the theme's plain color and every word stays readable. No database script changed.
+
+**Not checked:** a real iPhone or Safari.
+
+## 2026-12-24: Drawn: the level road, trophies with counts, blade buddies, a skating skater, and the Home Screen steps (branch `level-road`)
+
+**Asked for by the owner**, before the database steps for `0079`: clearer words about double XP and more ways to get it; more to unlock; a clearer level road that shows each level's XP and yours; trophies for time in the app with a count; many more unlockables like blade buddies on Home in 3-D; the skater on Home moving, if it doesn't slow the page; and the Home Screen steps made obvious, because a friend was never told about them.
+
+Nothing in the app changed. These are drawings, made on the real pages.
+
+**What could a stranger do with this?** To be settled before it is built:
+
+- Claim time, tokens or buddies they didn't earn. The page would say only "still here". The database counts the minutes from its own clock, once each a day, and works out every trophy, token and buddy itself, as it does levels now.
+- Learn when someone uses the app. Only a day's total would be kept, not the times, and only its owner could read it.
+- Trade tokens with a friend, for example by agreeing to each other's made up ice changes, or a coach giving easy homework. The weekly limit and the limit on how many can be held cover every way of getting one.
+
+**Drawn**
+
+- `design/level-road.jpg`: the road on a phone and a computer, and the double XP sheet.
+- `design/trophies-buddies.jpg` and `design/buddies.jpg`: trophies with counts, and 24 buddies, all our own shapes, made in code (`design/play/buddies.js`).
+- `design/skating-home.mp4`: a lap of the pond with a small jump, a stop at the camera, a pose, and back. It runs on the real Home page (`design/play/lap.js`). The clip stays on the owner's computer, since Git leaves videos out.
+- `design/add-to-home.jpg`: pick an icon first, then an arrow to Safari's own button, then a card on Home that stays until it's done. One tap on Android.
+
+**Measured, on this computer with its processor slowed 6 times:** Home already loads the 3-D files for its still picture, so nothing more is downloaded. Drawing took 1 to 2 thousandths of a second for each of 30 pictures a second. Scrolling stayed at 60 pictures a second with no long stall. Getting ready took about 0.09 seconds, once. A plain calculation in the same page took 6 times as long, so the slowing was real, but it does not slow the graphics chip.
+
+**Found: why the friend was never told.** The app was run as an iPhone in Safari that had never been there.
+
+- The steps do open by themselves once, on Home. They are a page of text called "Get alerts on your lock screen", and never say you can choose an icon. After one tap they are gone, until a later sign in.
+- While that sheet is open the tour can't offer itself, and it didn't on the next visit either. On a phone that isn't an iPhone the same newcomer was offered the tour. So iPhone newcomers miss the tour. Not fixed yet: it goes away with the new steps.
+
+**Not checked:** a real iPhone, for the skating skater's speed and battery. Safari's buttons were not looked at again: the steps follow what was seen on iOS 27.2 (2026-12-11 entry) and the friend's own screenshot. Android's one tap is from memory. How the pictures look in the other fourteen themes.
+
+## 2026-12-24: The skater glides and talks to you, the level road winds again, and the Home Screen steps are built (branch `level-road`)
+
+**The owner's answer to the drawings:** "all looks great except the hero image on home page the skater moves not natural and quick turns and a really fast jump. It should be more relaxing and flowing motion thats more peaceful. The kind of movement a skater may have while talking to someone on ice, and that someone is the user, who the 3-D model is looking towards." The same for the buddy: "more relaxed and cute." And the level road's old path "made it fun, just needed to be updated"; friends on it at their levels is "brilliant". Recorded in ROADMAP.md.
+
+**Drawn again, not built**
+
+- `design/skating-home.mp4` (`design/play/lap.js`): the first lap was 24 meters in under 8 seconds with a stop, a jump and a spin. The new one has none of those. The skater drifts back, glides up close, chats with their hands, nods, blinks, and drifts back to the wave the page starts with, facing you all the way. The buddy follows a little late, swaying and blinking.
+- `design/level-road.jpg` (`design/play/way.js`): a frozen stream winding down the phone, and back and forth across a computer, gold as far as you've come. Every level keeps its prize, its XP and yours. You and your friends stand on it. In the first drawing the prize rings were shown around your own skater's face, which looked like other skaters, so ring prizes are now plain rings and a face on the road is always a person. The friends drawn are made up.
+
+**Built: Make it your app** (`js/addhome.js`, `js/addhome/model.js`, `css/addhome.css`), as drawn
+
+- On a phone's browser, the first thing a new skater sees: pick an icon, then "Follow the arrow" with that browser's own button, then "Open it from its icon". It comes before the setup and the sign up, because the Home Screen copy keeps its own things and would ask for them again. It opens on Home, Ice and Profile, once, and never over a link that carries something, such as a club's invitation.
+- After that a card stays at the top of Home until "It's on my phone" is tapped. People who saw the old guide get the card too.
+- The steps differ for Safari on iOS 27, on 26, and on 18 and older; an iPad; other browsers on an iPhone; Chrome and Samsung's browser on Android; and an app's own browser, such as Instagram's, which has to be left first.
+- On Android, "Put it on my phone" uses Chrome's own install question if Chrome has offered it. Chrome only offers it after the page has been tapped and open for 30 seconds (web.dev, read today), so a brand new visitor will often see the steps instead.
+- The tour now waits for this screen and opens after it, so new skaters on an iPhone get the tour.
+- The old guide (`js/home/hsguide.js`) is gone. Profile's page about adding it has a "Show me where to tap" button.
+
+**What could a stranger do with this?** Nothing new. It sends nothing and asks the server for nothing. It keeps one word on the phone: shown, or added.
+
+**Found and fixed by walking through it in Safari on a simulated iPhone (iOS 27.3)**
+
+- Safari's three lines are not at the edge of the screen but after its Back button. The arrow now points at them.
+- Its Share sheet hides Add to Home Screen until View More is tapped. The drawing had that as a small hint, which the sheet covers. It is now a step of its own.
+- On a very small phone the arrow covered the fourth step. Short screens now have a tighter layout.
+- An icon choice was lost when my two taps were 23 thousandths of a second apart. My first explanation (Safari waiting for a double tap) was wrong and that change was taken out again. No person taps that fast, so nothing was changed for it.
+
+**Checked:** in that simulator, from the first screen to the icon on the Home Screen: the UW Figure Skating icon arrived as picked, and the copy opened from it did not ask again. In Chrome made to look like each phone: iOS 27, 26 and 18, Android, and Instagram's browser, plus screens from 320 wide. A new account got the steps, then the tour.
+
+**Not checked:** a real iPhone or Android phone. Safari 26 and 18, an iPad, Samsung's browser and apps' own browsers: their steps are from guides and memory. The install question on Android with a real Chrome: a pretend one was asked and answered both ways, and worked. The skater's new motion on a real phone, for speed and battery.
+
+## 2026-12-24: Drawn: a buddy hatching from its egg, and new app icons (branch `level-road`)
+
+**Asked:** "when unlocking a skating buddy for the first time, can we have a fun animation like the animal coming out of an egg that cracks open? Not sure if all of the eggs should be white with a different color of cracks in the egg lit up as the egg shell is opening or to have different colored eggs." And new app icons, since today's are from the look before this one, keeping only the UWFS logo. Only drawings today. Nothing in the app changed.
+
+**Drawn**
+
+- The hatch (`design/play/hatch.js`), in real 3-D with the buddies already drawn. The egg glides in, three taps crack it, light pours out, the top lifts off, the buddy looks around with a bit of shell on its head, hops onto the ice and glides up to you. Ten seconds. Both ideas side by side in `design/hatching-eggs.mp4`, and all 24 eggs both ways in `design/hatching-eggs.jpg`.
+- Nine new icons (`design/appicons/icons.py` in Blender, put together by `icons.js`), in `design/app-icons.jpg`, large and at the size a phone shows them.
+- The UWFS icon, cleaner (`design/appicons/uwfs.mjs`). Today's borrowed a phone font for the ring of letters. The real letters are square with a foot and a cap on the I, so they were drawn again from the team's own picture and laid over it to compare: they line up. The logo is larger, in the middle, and the purple has a little light in it.
+
+**What could a stranger do with this?** Nothing: these are drawings. When it is built, the hatch may only play for a buddy the server says was earned, and which buddies have hatched is kept in the account.
+
+**Not checked:** the hatch on a real phone, for speed and battery. The still picture for Reduce Motion is not drawn yet. The icons in Android's round shape.
+
+## 2026-12-25: Built: the level road, Double XP, trophies with counts, 24 buddies that hatch, and your skater gliding on Home (branch `level-road`)
+
+**Asked:** "White eggs", and "I like the figure 8 icon now too, so 5 app icons" (the owner, 2026-12-24). With that every drawing of 2026-12-24 was chosen, so all of it was built. The app icons went in first, on their own.
+
+**Built, as drawn** (pictures of the real pages: `design/level-road-built.jpg`)
+
+- **The level road** (`js/game/road.js`): the frozen stream winds down a phone and back and forth on a computer, gold as far as you've come. Levels to 50, each with its prize, the XP it takes and the XP you have. You and your friends stand on it at your levels.
+- **Double XP** (`js/game/double.js`): "Use one, and that day's practice earns twice the XP." Six ways to get one, with a check on the ones that gave one this week.
+- **Trophies** (`js/game/cases.js`): 42 of them, in 3-D. Nine count up (×23), the 5, 10 and 25 minutes among them (`js/game/minutes.js`).
+- **24 blade buddies** (`js/buddy/`): 20 from levels, 4 from what you do. Each comes as a white egg with its own color of light. Three taps open it, once (`hatchup.js`). With Reduce Motion it's a still picture.
+- **8 ice trails, 7 moves and 6 sticker packs.** The packs are stickers you can leave on a friend's pond now.
+- **Your skater on Home** (`js/home/lap.js`): glides back, comes up to you, talks with their hands and drifts back, facing you all the way. The buddy drifts along behind. A picked trail glows behind the blades, and a picked move is done once, slowly. It works on both tops, the pond and the night rink.
+- The database: `0080_level_road.sql`, to run after `0079`.
+
+**What the glide costs:** it is the last thing Home does, plays once (37 seconds, or up to 45 with a move) and rests on the still picture. One picture takes about 4 thousandths of a second here, and it held 60 a second. It never starts with Reduce Motion, data saving, little memory or a running ice session. It waits when the page is hidden or scrolled away, and gives up if a device can't draw 18 pictures a second.
+
+**What could a stranger do with this?**
+
+- Nothing without an account. The new functions refuse visitors, paused accounts and a sign in without the code. The two new tables can't be read or written from a page.
+- Claim something they haven't earned: no. The server works out every level, trophy, Double XP and buddy from what it already has, and refuses a pick, a hatch or a sticker that isn't theirs.
+- Learn when somebody uses the app: that was the risk to get right. The page tells the server once a minute that it's open. What's kept is today's minutes (25 at most), when the last one was counted, and a count for each of the three trophies. Never which page, and no list of days. Only the skater sees any of it.
+- See a stranger's level: no. Friends see each other's level and buddy, clubmates the level they already saw. A block or an ended friendship takes both off the road.
+
+**Reviewed separately, and fixed** (the reviewer found no way in for a stranger, a blocked person or an ended friend)
+
+1. Friends and clubmates could have seen the time trophies on someone's page, though the privacy page says nobody else does. An adult could have seen that about a clubmate of 13 to 17. They are out of everyone else's view now, and out of the count.
+2. The level kept for the road could be compared with a freshly worked out one to tell whether somebody had been back. Both are the kept one now, and everyone has one from the start.
+3. A Double XP for an ice time later marked wrong could be kept in one case. It goes back now.
+4. Ten warm ups written in one go hatched the Axolotl. It takes ten different days now, today at the latest.
+5. Three things missing from the privacy page were added.
+
+**Found while looking at every page, and fixed:** friends standing at a bend were cut off on a computer. "Your pond" on a small laptop covered the skater. The black outfit vanished on a dark tile. Trophies were huge on a friend's page. The skater's face drifted behind the words "Find your ice". The minutes counted for one person were kept on a shared phone for the next.
+
+**Checked**
+
+- 1,534 of the app's tests pass and none fail (1 waits for a drawing, 9 are skipped as before). 9 of them are new (`tests/level-road.test.js`).
+- Every database test passes, on all 80 scripts, except the known gap about guessing invites (`sweep_18_anon_invite`).
+- Trophies, Home, a friend's page, a friend's pond and the hatch, run against the real scripts, on a phone and a computer: at levels 3, 10, 13 and 49, at 1024, 1280, 1440 and 1920 wide, with all 50 levels open, and in the three dark themes and Purple & Gold.
+- The glide in Safari on a simulated iPhone (iOS 27.3), signed out.
+
+**Not checked**
+
+- A real iPhone or Android phone: how smooth the glide and the hatch are, and what they take from the battery.
+- `0079` and `0080` in either real project. Two requests at the very same moment in a real database.
+- The new Trophies page in the other eleven themes, by keyboard alone, or with a screen reader.
+- The saved session's screen with the new prize words.
+
+## 2026-12-25: The skater sculpted again, shoulders, hips and face
+
+**Asked** (the owner, 2026-12-25): "We still need to fix the 3-D model, the shoulder and arm are unnatural and the 3-D model no longer looks cute but kind of scary." Then, with a folder of reference faces and a screenshot of Home: the skater "looks almost alien like", "the character is missing a left shoulder and an arm is coming out", and the hips are "squared off and looks like a lego piece that is not aligned." The references are more detailed than we need. They were used for the feeling only and stay out of the repository.
+
+**What was wrong**
+
+- One coat was bent into every pose, so a raised arm pulled the shoulder flat and the sleeve came out of the chest.
+- The coat ended in a straight cut over straight hips.
+- The eyes were large and dark with no white in them, the mouth was tiny, and there was hardly a nose or an ear.
+
+**Changed** (`design/blender/`, `js/skill/soft.js`, the files in `models/`)
+
+- **Shoulders and arms:** the shoulder rises with the arm, as a real one does. The coat is sculpted again for nine positions of each arm (`shoulders.py`), and the app mixes them for any pose. Arms are a little shorter and softer, and the mittens bigger.
+- **Hips:** round, with a soft taper down the leg. The coat ends in a knitted band that follows the hip when a leg lifts.
+- **Face:** eyes with whites, a lid resting on them and lit from inside, thicker brows, a button nose, round ears, warm cheeks and a real smile. The skater laughs when they wave or cheer, and closes their eyes softly when they blink on Home. The head is a little bigger, on a neck that carries it.
+- **Skin** is warmer in the pond's and the arena's light. Dark skin looked gray there.
+- All 18 hairstyles, with and without the hat, and the beards, makeup, glasses and hoops were fitted to the new head.
+- The printed words on the club sets stay straight when an arm goes up.
+- The welcome page's two skaters are the new one, turned so their faces show (`look/welcome.mjs`).
+- Phones that already have the app draw their kept pictures again: the skill tiles, the moving jump clips and the small face at the top of each page. The old ones are cleared. The small face was the one that would have stayed old, found on the simulated iPhone.
+- A new viewer to look at any pose, light and outfit up close: `design/blender/look/look.mjs`.
+
+**What could a stranger do with this?** Nothing new. It is shapes and drawing code: no new request, no new permission, nothing kept about anybody.
+
+**What it costs:** the skater's file is 664 KB to fetch, up from 373 KB. It is fetched once and kept. The glide on Home held 60 pictures a second on this computer, slowed down six times too, the same as the old skater.
+
+**A test's rule changed on purpose:** the smile could not be wider than an eye. That kept the tiny mouth. It must now fit between the middles of the two eyes.
+
+**Checked**
+
+- 1,535 of the app's tests pass and none fail (1 waits for a drawing, 9 are skipped as before). One is new: pictures of an older skater don't stay on the phone.
+- Pictures of the skater up close: every hairstyle both ways, every beard, three skin tones, day, pond and arena light, and the hardest poses (spiral, sit spin, layback, lunge, arms up).
+- The real pages with the new skater: Home (still and moving), Wardrobe, Profile, Practice, Friends, a skill card, the pond, Club, Warm up, Jump Lab, Rink map, Trophies, Messages, Learn, Sessions and the welcome page on a phone or a computer.
+- Safari on a simulated iPhone (iOS 27.3), signed out: Home gliding and the skill cards.
+
+**Not checked**
+
+- A real iPhone or Android phone: the look, the speed and the battery.
+
+**A correction to the entry before this one:** it says Trophies wasn't looked at in "the other eleven themes" or by keyboard. It is ten themes, and since then all ten were looked at and read well, and the keyboard works. A screen reader is still not tried.

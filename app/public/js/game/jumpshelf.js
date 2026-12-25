@@ -35,7 +35,7 @@ function tile({ jump, id, at }, i, stills, moves) {
   return li;
 }
 
-/* Puts the shelf first in the trophy room, or draws it again when a jump has come from the account since. */
+/* Puts the shelf in its place among the cases (cases.js), or draws it again when a jump has come from the account since. */
 export async function jumpShelf(room) {
   const jumps = await listJumpHeads().catch(() => null);
   if (!jumps) return;
@@ -48,7 +48,7 @@ export async function jumpShelf(room) {
   h.append(h2, el("span", null, `${shelf.filter((x) => x.at).length} of ${shelf.length}`));
   ul.append(...shelf.map((x, i) => tile(x, i, stills, moves)));
   s.append(h, ul);
-  old ? old.replaceWith(s) : room.prepend(s);
+  (old || room.querySelector("[data-jumps]"))?.replaceWith(s);
   if (!globalThis.caches) return;
   yourPictures(stills).catch(() => {});
   const outfit = await wornNow();
