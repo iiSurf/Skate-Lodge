@@ -192,7 +192,7 @@ test("C1, C2: Home and Ice say what's coming before the first drawing, and every
     assert.ok(at > 0 && at < html.indexOf('type="module"') && at < html.indexOf('rel="stylesheet"'), f);
   }
   const code = ["js/home.js", "js/home/firstday.js", "js/home/pond.js", "js/home/club.js"].map(read).join("\n");
-  for (const part of ["join", "left", "phone", "plan", "club", "friends"]) assert.match(code, new RegExp(`placed\\((?:"[a-z]+", )*"${part}"`), part);
+  for (const part of ["join", "left", "phone", "plan", "club", "msgs", "friends"]) assert.match(code, new RegExp(`placed\\((?:"[a-z]+", )*"${part}"`), part);
   assert.match(read("index.html"), /<main id="main" class="is-waiting"/);
   assert.match(read("css/app.css"), /#main\.is-waiting \{ min-height: 100vh;/);
   assert.match(read("js/week.js"), /classList\?\.remove\("is-waiting"\)/);

@@ -21,6 +21,7 @@ import { showRings } from "./home/rings.js";
 import { MY_ICE } from "./myice.js";
 import { isWide } from "./frame/side.js";
 import { localWorn } from "./skill/outfit.js";
+import { onlyFor } from "./friends/same.js";
 import { weekTarget, noteOfDay, notesForToday, nextPicked, laterIce, keyOf } from "./home/logic.js";
 
 const el = (tag, cls, text) => {
@@ -228,7 +229,7 @@ function askClub(fresh = false) {
     if ("club" in t) clubIs(t.club);
     Object.assign(facts, "hours" in t ? { hours: t.hours } : { week: t.week, goal: t.goal });
     rings();
-  }, { fresh })).catch(() => placed("club"));
+  }, { fresh })).catch(() => placed("club", "msgs"));
 }
 
 /* Your skater on the pond, friends who are on now, and what you wear by the account: after everything the page is for, so
@@ -279,6 +280,8 @@ autoSync({ onChanged: () => follow(true) }).then((r) => {
 /* Back from a page where a session was saved brought Home back from the browser's cache with the old counts and next ice
    (bug hunt, 2026-12-04). */
 addEventListener("pageshow", (e) => e.persisted && start());
+/* The newest message is here now, a friend's words too: signed out or someone else, in another tab, and it's gone (review, 2026-12-24). */
+onlyFor("Home", () => {});
 /* Skates, the clock, the log or a pick changed in another tab (or brought down from the account): the card follows. */
 addEventListener("storage", (e) => {
   if (e.key === null || e.key === "skatelodge.hometop.v1") asPicked();

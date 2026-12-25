@@ -108,7 +108,7 @@ main.home { max-width: 1320px; padding-top: calc(var(--hero) + 20px); display: g
    club and who's on. */
 main.home > .hm-join { order: -2; grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; padding: 18px 24px; text-align: left; } .hm-join-acts { display: flex; } .hm-join .btn { width: auto; }
 main.home > .hm-two { display: contents; } #hm-level { order: 1; } #hm-blade { order: 2; } main.home > .hm-rings { order: 3; } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) > #hm-blade { grid-column: span 2; }
-main.home > :is(.hm-skills, .hm-start) { order: 4; grid-column: span 2; }
+main.home > .hm-msgs { order: 4; grid-column: 1 / -1; margin: 0; padding-inline: 22px; } main.home > :is(.hm-skills, .hm-start) { order: 4; grid-column: span 2; }
 main.home > .hm-skills:not([hidden]) ~ .hm-start { order: 6; grid-column: span 2; }
 main.home > .hm-coming { order: 5; } main.home > .hm-club { order: 7; grid-column: span 2; }
 main.home > .hm-on { order: 8; }
@@ -128,7 +128,7 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 .hm-card .blade { width: 100%; max-width: 236px !important; } .hm-card-words :is(b, small) { font-size: 1.02rem; }
 .hm-lv { width: 112px; height: 112px; } .hm-lv b { font-size: 2.9rem; } .hm-lv b[data-long="2"] { font-size: 2.5rem; } .hm-lw b { font-size: 1.9rem; } .hm-lw small { font-size: 1.05rem; }
 .hm-note blockquote { min-height: 0; }
-:root[data-room~="club"] .hm-club[hidden] { min-height: 266px; }
+:root[data-room~="club"] .hm-club[hidden] { min-height: 196px; }
 :root[data-room~="friends"] .hm-on[hidden] { display: block !important; min-height: 126px; }
 
 .hw-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
@@ -247,6 +247,7 @@ body.ms-cols #ms-back { display: none; }
 body.ms-cols:is(.ms-alone, :has(#make:not([hidden]), #forward:not([hidden]), #report:not([hidden]))) #ms-back:not([hidden]) { display: grid; }
 body.ms-cols #need { max-width: 620px; }
 body.ms-cols #chat { max-width: 900px; }
+body.ms-cols #people { max-width: 980px; margin: 0 auto; padding-bottom: 30px; } .ms-cols .ms-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 2px 8px; padding: 8px; } .ms-cols .ms-people .ms-row { border-radius: 20px; } .ms-cols .ms-people .ms-row::before { content: none; } .ms-cols .ms-people button.ms-row:hover { background: var(--floor); }
 body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; margin: 0 auto; padding-bottom: 30px; }
 .ms-cols #ms-write .ms-tools, .ms-cols #ms-write .ms-as { width: fit-content; }
 .ms-cols #chat .ms-bub { max-width: 430px; } .ms-cols #chat .ms-photo { width: 320px; height: 200px; }
@@ -341,7 +342,7 @@ body { overflow-x: clip; }
   :is([data-cols], .is-cols):not([hidden]) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .bars { gap: 6px; } .bars small { white-space: normal; line-height: 1.15; }
   main.home { grid-template-columns: repeat(2, minmax(0, 1fr)); } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) > #hm-blade { grid-column: auto; }
-  main.home > .hm-coming { order: 3; } main.home:not(:has(> .hm-coming:not([hidden]))) > .hm-rings { grid-column: 1 / -1; }
+  main.home > .hm-msgs { order: 2; } main.home > .hm-coming { order: 3; } main.home:not(:has(> .hm-coming:not([hidden]))) > .hm-rings { grid-column: 1 / -1; }
   :root:not([data-top="rink"]) .hm-tag { left: auto; right: 134px; padding: 7px 12px; font-size: 0.85rem; }
   #plan-list .planrow-head { flex-wrap: wrap; }
   .hw-days { gap: 3px; } .hw-days span { width: 21px; } .hw-week-row { gap: 10px; }

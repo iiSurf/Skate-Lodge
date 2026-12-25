@@ -1,4 +1,4 @@
-/* Friends and Club: signed out, or signed in as someone else, in another tab. Nothing of the last skater stays on the
+/* Friends, Club and Home: signed out, or signed in as someone else, in another tab. Nothing of the last skater stays on the
    screen, and the page starts again (sweep, 2026-12-23). Read on this device alone, so losing the signal clears nothing. */
 import { storedSession } from "../frame/cloud.js";
 

@@ -609,6 +609,13 @@ select what, coalesce(ok, false) as ok from (values
       and public.is_jump_skill('axel-on.standstill') and not public.is_jump_skill('dance-1.kilian') and public.jump_of('pairs-4.toe-loops') = 'toe-loop'$q$) = 1),
   -- Sprinker's sharpening, ICELINK, Northwest Skates and Highland (0078).
   (99, 'Skate shops: Sprinker''s sharpening, ICELINK, Northwest Skates and Highland can be reported by skaters of their rinks (0078)',
-    pg_temp.n($q$select count(*) from public.listed_shops l where (l.id, l.rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'), ('l-highland', 'olympicview'))$q$) = 4)
+    pg_temp.n($q$select count(*) from public.listed_shops l where (l.id, l.rink_id) in (('l-sprinker-sharpening', 'sprinker'), ('l-icelink', 'lynnwood'), ('l-northwest-skates', 'snoking-snoqualmie'), ('l-highland', 'olympicview'))$q$) = 4),
+  -- Messaging someone in your club (0079).
+  (100, 'Messages: clubmates who are both 18 or over can write to each other, it can be turned off, and a block or leaving the club ends it (0079)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'can_dm' and p.prosrc like '%club_messages%' and p.prosrc like '%is_blocked_between%' and not has_function_privilege('authenticated', p.oid, 'execute'))
+      or (p.proname = 'club_pair' and p.prosrc like '%is_adult(x) and public.is_adult(y)%' and not has_function_privilege('authenticated', p.oid, 'execute'))
+      or (p.proname = 'can_write_chat' and p.prosrc like '%can_dm(c.a, c.b)%') or (p.proname = 'club_people' and p.prosrc like '%my_role(p_club)%' and p.prosrc like '%if mine is null%' and p.prosrc like '%else coalesce(may, false) end%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 4
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname in ('on_block_dm', 'on_member_chats', 'on_friends_chat') and t.tgenabled = 'O'$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('chat_with', 'on_friends_chat', 'on_block_dm', 'remove_friend') and p.prosrc like '%closed_to%'$q$) = 4)
 ) as t(n, what, ok)
 order by n;

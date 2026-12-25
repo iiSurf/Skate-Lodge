@@ -210,3 +210,19 @@ test("what the keyboard sets has a name no color uses", () => {
 test("posting as the club always shows, with the plus open or not", () => {
   assert.match(file("public/js/messages.js"), /as\.hidden = !\(channel && chat\.as_club && \(toolsOn \|\| draft\.club\)\)/);
 });
+
+test("club members (0079): an address of their own, in the club's order, and nothing kept", async () => {
+  assert.deepEqual(readPlace("#m=3"), { people: 3 });
+  for (const bad of ["#m=0", "#m=x", "#m=3&x=1", "#m=1234567890123456"]) assert.deepEqual(readPlace(bad), {}, bad);
+  const js = readFileSync(new URL("../public/js/messages/person.js", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(js, /innerHTML|insertAdjacentHTML|localStorage|sessionStorage/);
+  assert.match(js, /const main = p\.can_message \? big\("bubble", "Direct message"/, "the button follows the database's answer, never a guess about someone");
+  assert.doesNotMatch(js, /under 18|age_band|turned (it )?off/i, "never says why someone can't be written to");
+});
+
+test("a class the Messages page puts on its body is never also a part's own style (seen 2026-12-24: the whole list was set in)", () => {
+  const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), "utf8"), js = read("js/messages.js"), css = `${read("css/messages.css")}\n${read("css/desktop.css")}`;
+  const names = [...js.matchAll(/document\.body\.classList\.(?:add|toggle)\("([a-z-]+)"/g)].map((m) => m[1]);
+  assert.ok(names.includes("ms-none"));
+  for (const n of names) assert.doesNotMatch(css, new RegExp(`(^|[},]\\s*)\\.${n}\\s*[{,]`, "m"), n);
+});

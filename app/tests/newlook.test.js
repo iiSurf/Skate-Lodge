@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { tonight, tonightWords } from "../public/js/practice/tonight.js";
 import { laterIce, lasts, hoursNice, keyOf } from "../public/js/home/logic.js";
 import { ringLines } from "../public/js/home/rings.js";
-import { comingUp, agoWords, channelToShow } from "../public/js/home/club.js";
+import { comingUp, agoWords, chatToShow } from "../public/js/home/club.js";
 import { newest } from "../public/js/messages/newest.js";
 import { cleanLog, OUTCOMES } from "../public/js/practice/log.js";
 
@@ -77,8 +77,12 @@ test("the club's newest line: words you can still read, and never kept in the br
   assert.equal(newest({ messages: [{ photo: true }] }).text, "A photo");
   assert.equal(newest({ messages: [{ broken: true }] }), null);
   assert.equal(newest(null), null);
-  assert.equal(channelToShow([{ id: 1, main: true }, { id: 2, new: 3 }]).id, 2);
-  assert.equal(channelToShow([{ id: 1 }, { id: 2, main: true }]).id, 2);
+  const club = (...channels) => ({ clubs: [{ id: 1, channels }] });
+  assert.equal(chatToShow(club({ id: 1, name: "a", main: true }, { id: 2, name: "b", new: 3 })).id, 2);
+  assert.equal(chatToShow(club({ id: 1, name: "a" }, { id: 2, name: "b", main: true })).name, "# b");
+  assert.deepEqual(chatToShow({ ...club({ id: 1, name: "a", main: true, new: 1 }), friends: [{ username: "fern", chat: 9, new: 2 }, { username: "kite", chat: null }] }), { id: 9, name: "fern", new: 2, main: false });
+  assert.equal(chatToShow({ on: false, ...club({ id: 1, name: "a" }) }), null);
+  assert.equal(chatToShow({ clubs: [], friends: [] }), null);
   const now = Date.parse(at(DAY));
   assert.deepEqual([0, 5, 180, 1500].map((m) => agoWords(new Date(now - m * 60000).toISOString(), now)), ["Just now", "5 min ago", "3 h ago", "Yesterday"]);
   const js = read("js/home/club.js"), kept = js.slice(js.indexOf("sessionStorage.setItem"), js.indexOf("sessionStorage.setItem") + 170);

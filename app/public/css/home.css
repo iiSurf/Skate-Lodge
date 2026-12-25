@@ -142,6 +142,10 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hsg-n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--on-solid); font-weight: 800; }
 .hsg-words { display: grid; gap: 2px; min-width: 0; }
 .hsg-sub { color: var(--mute); font-size: 0.88rem; }
+/* The newest message, right under them. */
+.hm-msgs { min-height: 76px; margin-bottom: -10px; border-radius: 28px; box-shadow: var(--shadow); } .hm-msgs[hidden] { display: none; }
+.hm-msgs .lk-words b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-msgs .lk-words { min-width: 0; } .hm-msgs > .ic { flex: none; width: 18px; height: 18px; color: var(--mute); }
+
 .hsg-ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--card); color: var(--blue); }
 .hsg-app { width: 40px; height: 40px; border-radius: 23%; box-shadow: 0 2px 6px rgba(20, 36, 61, 0.25); }
 .hsg-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -152,7 +156,7 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 :root[data-room~="join"] .hm-join[hidden] { display: grid !important; }
 :root[data-room~="phone"] .hm-phone[hidden] { display: flex !important; }
 :root[data-room~="left"] .hm-start[hidden], :root[data-room~="plan"] .hm-skills[hidden] { display: block !important; min-height: 218px; }
-:root[data-room~="club"] .hm-club[hidden] { display: block !important; min-height: 176px; }
+:root[data-room~="club"] .hm-club[hidden] { display: block !important; min-height: 106px; } :root[data-room~="msgs"] .hm-msgs[hidden] { display: flex !important; }
 :root[data-room~="level"] #hm-level[hidden] { display: grid !important; } #hm-blade:empty { min-height: 104px; }
 
 @media (max-width: 999.98px) { .hm-on.is-none { display: none; } }

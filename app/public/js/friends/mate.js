@@ -58,7 +58,7 @@ export async function lookUp(name) {
      review, 2026-12-24). */
   if (kept && p?.since && c?.ok === false) p = await look();
   /* A clubmate, or a friend whose card didn't come: what their profile gives. */
-  if (p?.ok) return { ok: true, c: { username: p.username, outfit: p.outfit, wearing: p.wearing, level: p.level, since: p.since, skater_name: p.skater_name }, whole: Promise.resolve(p) };
+  if (p?.ok) return { ok: true, c: { username: p.username, outfit: p.outfit, wearing: p.wearing, level: p.level, since: p.since, skater_name: p.skater_name, can_message: p.can_message }, whole: Promise.resolve(p) };
   return { ok: false, gone: c?.ok === false && p?.ok === false && p.why !== "limit", limit: p?.why === "limit" };
 }
 export const forget = () => seen.clear();
@@ -99,7 +99,7 @@ export function drawMate({ c, whole }, { still, gone }) {
   if (friend) {
     $("mate-acts").replaceChildren(act("bubble", "Message", `/messages#u=${encodeURIComponent(name)}`), act("skate", "Visit pond", `/pond#u=${encodeURIComponent(name)}`, "btn btn--card"));
   } else {
-    const b = act("plus", "Add as a friend");
+    const b = act("plus", c.can_message ? "Add friend" : "Add as a friend"); // two buttons side by side: one line each
     b.addEventListener("click", async () => {
       b.disabled = true;
       const r = await gameCall("ask_friend", { p_username: name }).catch(() => null);
@@ -107,7 +107,8 @@ export function drawMate({ c, whole }, { still, gone }) {
       b.disabled = false;
       say(r?.why === "limit" ? "That's the most requests for today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
     });
-    $("mate-acts").replaceChildren(b);
+    if (c.can_message) b.classList.add("btn--card");
+    $("mate-acts").replaceChildren(...(c.can_message ? [act("bubble", "Message", `/messages#u=${encodeURIComponent(name)}`)] : []), b);
   }
 
   const nums = (list) => {

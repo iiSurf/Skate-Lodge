@@ -15,6 +15,7 @@ import { el, button, hidden, jewel, act, clockOf, sheetOf } from "./messages/el.
 import { wordsOf as drawWords, photoOf, forgetPhotos } from "./messages/words.js";
 import { shrink, logoOf } from "./messages/pictures.js";
 import { drawMake, peopleSheet, roleWords, pill } from "./messages/channel.js";
+import { drawPeople } from "./messages/person.js";
 import { besideThread } from "./messages/thread.js";
 import { clubNames, forgetNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
 import { isWide, WIDE, sayUnread, resetSide } from "./frame/side.js";
@@ -22,7 +23,7 @@ import { storedSession } from "./frame/cloud.js";
 import { icon } from "./frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
-const VIEWS = ["list", "chat", "make", "forward", "report"];
+const VIEWS = ["list", "chat", "people", "make", "forward", "report"];
 const EMOJI = Object.fromEntries(REACTIONS.map(([k, e]) => [k, e])), NAMES = Object.fromEntries(REACTIONS.map(([k, , n]) => [k, n]));
 const CLOSED = "You can't open this chat. You may have left the club, or you aren't friends any more.";
 const OFF = "Messages are switched off for now. Nothing is lost.";
@@ -32,6 +33,7 @@ const TROUBLE = "Can't reach your account. This is how it looked a moment ago.";
 let chats = null; // my_chats, the newest answer
 let lines = new Map(), listNames = new Map(); // each chat's newest message, and the names in each club, for the list
 let held = NO_NAMES; // the names in the open channel's club (0064); a chat between friends has none
+let mate = NO_NAMES; // and in the club shared with the clubmate whose chat is open (0079)
 let now = {}; // where the page is: readPlace's answer
 let chat = null; // the open chat: { id, name, with, can_write, … }
 let shown = [], root = null, people = {}, more = false, stamp = null, last = 0, read = 0, newIn = []; // what's on the page
@@ -119,7 +121,7 @@ const head = (over, title, back = null) => {
 };
 const show = (view) => {
   /* Nothing of a chat stays on the page once it's left. */
-  if (view === "list" || view === "make") {
+  if (view === "list" || view === "make" || view === "people") {
     closeSide();
     forgetPhotos();
     $("ms-log").replaceChildren();
@@ -162,7 +164,7 @@ function stillMe() {
   const had = owner;
   owner = is;
   forgetNames();
-  held = NO_NAMES;
+  held = mate = NO_NAMES;
   if (!had) return true; // signed in since: nothing was here
   turn++;
   line = Promise.resolve();
@@ -182,7 +184,7 @@ function stillMe() {
   fillBox();
   $("ms-ons").hidden = true;
   toolsOpen(false);
-  for (const id of ["ms-ons", "list", "make", "forward", "report", "ms-unseen", "ms-lock", "ms-hint", "ms-shut", "ms-said", "ms-msg", "ms-names", "ms-names-said", "ms-as"]) $(id).replaceChildren();
+  for (const id of ["ms-ons", "list", "people", "make", "forward", "report", "ms-unseen", "ms-lock", "ms-hint", "ms-shut", "ms-said", "ms-msg", "ms-names", "ms-names-said", "ms-as"]) $(id).replaceChildren();
   $("ms-as").sign = null;
   $("ms-words").placeholder = "";
   $("ms-words").setAttribute("aria-label", plainBox);
@@ -299,7 +301,7 @@ function fillList() {
     if (l) end.append(clockOf(l.at, listWhen(l.at), shortWhen(l.at)));
     if (n) end.append(badge(n));
     a.append(picture, who, end);
-    if (left && now.chat && href === placeOf({ chat: now.chat })) a.setAttribute("aria-current", "page");
+    if (left && ((now.chat && href === placeOf({ chat: now.chat })) || (now.people && href === `#m=${now.people}`))) a.setAttribute("aria-current", "page");
     return a;
   };
   const group = (title, link, ...rows) => {
@@ -312,20 +314,22 @@ function fillList() {
     const make = el("a", null, left ? "New" : "New channel");
     make.href = `#n=${c.id}`;
     if (left) make.setAttribute("aria-label", `New channel in ${c.name}`);
-    out.push(group(c.name, make, ...c.channels.map((x) => row(placeOf({ chat: x.id }), x.name, x.new, jewel(...lookOf(x)), x.id, { said: x.locked ? "Only people invited" : x.main ? "Everyone in the club" : null, club: c.id }))));
+    const all = row(`#m=${c.id}`, "Club members", 0, jewel("people", "friends"), null, { said: c.people ? peopleWords(c.people) : "Write to someone" });
+    all.append(icon("go"));
+    out.push(group(c.name, make, all, ...c.channels.map((x) => row(placeOf({ chat: x.id }), x.name, x.new, jewel(...lookOf(x)), x.id, { said: x.locked ? "Only people invited" : x.main ? "Everyone in the club" : null, club: c.id }))));
   }
   const friends = (chats.friends || []).filter((f) => f.can_write || f.chat);
   const dms = friends.map((f) => {
     const on = f.on?.step === "now";
-    return row(friendPlace(f), f.username, f.new, headOf(f, on), f.chat, { said: onWords(f.on) || "Say hi", on });
+    return row(friendPlace(f), f.username, f.new, headOf(f, on), f.chat, { said: f.club ? "In your club" : onWords(f.on) || "Say hi", on });
   });
   if (!friends.length) {
-    const p = el("p", "ms-nobody", "Friends can message each other if both are 18 or over, or both are under 18."), a = el("a", "btn", "Your friends");
+    const p = el("p", "ms-nobody", chats.clubs?.length ? "Pick someone in Club members, or add a friend." : "Friends can message each other if both are 18 or over, or both are under 18."), a = el("a", "btn", "Your friends");
     a.href = "/friends";
     p.append(a);
     dms.push(p);
   }
-  out.push(group("Friends", null, ...dms));
+  out.push(group("Direct messages", null, ...dms));
   if (chats.closed?.length || chats.closed_channels?.length) {
     const c = el("details", "ms-closed");
     c.open = Boolean($("list").querySelector(".ms-closed[open]"));
@@ -375,7 +379,8 @@ function newSheet(opener) {
     b.append(headOf(f, f.on?.step === "now"), el("span", null, f.username));
     return b;
   });
-  s.fill(el("h2", "ms-more", "New message"), ...(chats?.clubs || []).map((c) => act("hash", "ice", chats.clubs.length > 1 ? `New channel in ${c.name}` : "New channel", () => go(`#n=${c.id}`))), ...people);
+  const clubs = (chats?.clubs || []).map((c) => act("people", "friends", chats.clubs.length > 1 ? `Someone in ${c.name}` : "Someone in the club", () => go(`#m=${c.id}`)));
+  s.fill(el("h2", "ms-more", "New message"), ...clubs, ...(chats?.clubs || []).map((c) => act("hash", "ice", chats.clubs.length > 1 ? `New channel in ${c.name}` : "New channel", () => go(`#n=${c.id}`))), ...people);
 }
 
 /* Reporting someone whose chat with you has closed. */
@@ -432,6 +437,33 @@ async function openMake() {
   $("make").querySelector("input")?.focus();
 }
 
+/* Everyone in a club, each with a card to write to them from (messages/person.js). */
+async function openPeople() {
+  const mine = turn, club = now.people, here = () => mine === turn && stillMe();
+  const name = () => chats?.clubs?.find((c) => c.id === club)?.name || "";
+  $("ms-said").textContent = "";
+  if (left && chats) head(name(), "Club members", "/messages"), show("people");
+  else show(null), head(name(), "Club members", "/messages");
+  window.scrollTo(0, 0);
+  const asked = chats ? null : loadChats();
+  /* Another club's people never wait under this one's name (review, 2026-12-24). */
+  if ($("people").club !== club) $("people").replaceChildren();
+  const r = await drawPeople($("people"), club, { here, changed: () => here() && loadChats(), open: (id) => here() && (location.hash = placeOf({ chat: id })) });
+  if (here() && r === true) $("people").club = club;
+  await asked;
+  if (!here()) return;
+  if (r === false && !$("people").children.length) return cantOpen();
+  if (typeof r === "string") {
+    history.replaceState(null, "", "/messages");
+    turn++;
+    now = {};
+    return openList(r === "off" ? OFF : "You aren't in that club any more.");
+  }
+  head(name(), "Club members", "/messages");
+  show("people");
+  if (left && chats) fillList();
+}
+
 /* ---------- a chat, or one of its threads ---------- */
 
 let finding = -1; // the turn that is already asking
@@ -446,7 +478,7 @@ async function openFriend(name) {
   if (!r.ok) {
     history.replaceState(null, "", "/messages");
     now = {};
-    return openList(r.why === "off" ? OFF : r.why === "ages" ? "Messages are only between friends who are both 18 or over, or both under 18." : "You can only message your friends.");
+    return openList(r.why === "off" ? OFF : r.why === "ages" ? "Messages are only between friends who are both 18 or over, or both under 18." : r.why ? say(r.why) : "You can message your friends, and clubmates who take messages.");
   }
   history.replaceState(null, "", `/messages${placeOf({ chat: r.chat })}`);
   now = placeHere();
@@ -457,7 +489,7 @@ async function openFriend(name) {
 function known(id) {
   for (const c of chats?.clubs || []) for (const x of c.channels) if (x.id === id) return { ...x, club: c.name, club_id: c.id };
   const f = chats?.friends?.find((x) => x.chat === id);
-  return f ? { id, with: f.username } : null;
+  return f ? { id, with: f.username, can_write: f.can_write } : null;
 }
 
 async function openChat() {
@@ -466,7 +498,7 @@ async function openChat() {
   shown = [];
   root = null;
   people = {};
-  held = NO_NAMES;
+  held = mate = NO_NAMES;
   stamp = null;
   last = read = 0;
   $("ms-log").replaceChildren();
@@ -553,6 +585,7 @@ async function load({ first = !chat } = {}) {
   if (club) clubNames(club); // asked for beside the messages, not after them
   const mine = turn, r = await readBack({ chat: now.chat, thread: now.thread || null }, shown);
   const names = r.ok && r.chat.club_id ? await clubNames(r.chat.club_id, { wanted: Object.keys(r.people || {}) }) : NO_NAMES;
+  const theirs = r.ok && r.chat.mate ? await clubNames(r.chat.mate, { wanted: [r.chat.with] }) : NO_NAMES;
   if (!stillMe() || mine !== turn) return false;
   if (!r.ok) {
     /* No signal while a chat is open: it stays as it was, and the next look tries again. */
@@ -570,6 +603,7 @@ async function load({ first = !chat } = {}) {
   const end = first || nearEnd();
   chat = r.chat;
   held = names;
+  mate = theirs;
   stamp = r.stamp;
   root = r.root;
   shown = r.messages;
@@ -608,7 +642,7 @@ function dress() {
   const sign = JSON.stringify([chat.id, chat.with, chat.name, chat.locked, n, f, all.length, Object.keys(people)]);
   /* The faces are drawn again only when they change, so they don't blink. */
   const same = $("ms-jewel").sign === sign && $("ms-jewel").children.length, pic = [...$("ms-jewel").children], faces = [...$("ms-faces").children];
-  head(chat.with ? onWords(f?.on) || "Friend" : n ? peopleWords(n) : chat.club, chat.with || chat.name, "/messages");
+  head(chat.mate ? [mate.names.get(chat.with), chats?.clubs?.find((c) => c.id === chat.mate)?.name || "In your club"].filter(Boolean).join(" · ") : chat.with ? onWords(f?.on) || "Friend" : n ? peopleWords(n) : chat.club, chat.with || chat.name, "/messages");
   if (same) {
     $("ms-jewel").replaceChildren(...pic);
     $("ms-faces").replaceChildren(...faces);
@@ -644,7 +678,8 @@ function draw() {
   $("ms-hint").textContent = shown.length ? `${isWide() && matchMedia("(hover: hover)").matches ? "Point at" : "Hold"} a message to react or reply.` : chat.can_write ? "No messages yet. Say hello!" : "Nothing yet.";
   $("ms-write").hidden = !chat.can_write;
   tools();
-  const shut = chat.with && !chat.can_write ? "One of you is 18 or over and the other is under 18, so this chat is closed to new messages. You can still read it."
+  const shut = chat.mate && !chat.can_write ? "One of you has turned off messages from clubmates. You can still read this."
+    : chat.with && !chat.can_write ? "One of you is 18 or over and the other is under 18, so this chat is closed to new messages. You can still read it."
     : chat.unchecked && !chat.can_write ? "Nobody can write here until Skate Lodge has checked the club again." // from 0059 on
     : chat.small ? (chat.locked ? "This channel opens for messages once four people are in it." : "A club's channels take new messages once it has four members.") : "";
   $("ms-shut").hidden = !shut;
@@ -1347,9 +1382,9 @@ async function move() {
     show(null);
     return openFriend(now.friend);
   }
-  if (now.make) {
+  if (now.make || now.people) {
     chat = null;
-    return openMake();
+    return now.make ? openMake() : openPeople();
   }
   if (!now.chat) {
     chat = null;
@@ -1380,8 +1415,9 @@ async function move() {
   $("ms-msg").textContent = sessionNote;
   sessionNote = "";
 }
-/* A wide window has room for a chat beside the list, so the page starts in one: the club's first channel, or the first
-   friend you've written with. Only as the page opens, and never over something the list has to say. */
+/* The page opens on its list, never in a channel (the owner, 2026-12-24). A wide window has room beside the list, so there it's
+   the club's members, or without a club the friend you wrote with last. Only as the page opens, and never over something
+   the list has to say. */
 let started = false;
 /* A window made wider or narrower, or a tablet turned: only the columns change, and a thread moves between its pane and
    its own page. A form half filled in, an open sheet and where you'd scrolled to all stay (review, 2026-12-23). */
@@ -1400,9 +1436,9 @@ function resized() {
 function first() {
   const go = !started && left && chats && chats.on !== false && !$("ms-said").textContent && !location.hash;
   started = true;
-  const c = go && (chats.clubs?.[0]?.channels[0]?.id ?? chats.friends?.find((f) => f.chat)?.chat);
-  if (!c) return;
-  history.replaceState(history.state, "", placeOf({ chat: c }));
+  const club = go && chats.clubs?.[0]?.id, c = go && chats.friends?.find((f) => f.chat)?.chat;
+  if (!club && !c) return;
+  history.replaceState(history.state, "", club ? `#m=${club}` : placeOf({ chat: c }));
   move();
 }
 window.addEventListener("hashchange", move);
@@ -1448,6 +1484,10 @@ async function look(force = false) {
   const mine = turn;
   try {
     if (now.make) return;
+    if (now.people) {
+      if (Date.now() - listed > 30000) (listed = Date.now()), await loadChats();
+      return;
+    }
     if (now.friend) await openFriend(now.friend);
     else if (now.chat && !chat) {
       await refresh(); // it didn't open: try again
@@ -1458,8 +1498,9 @@ async function look(force = false) {
         listed = Date.now();
         await loadChats();
         if (mine === turn && chat && !$("chat").hidden) dress();
-        /* A fourth member opens a channel without a word in it, so its number doesn't change. */
-        const k = mine === turn && chat && !chat.with && known(chat.id);
+        /* A fourth member opens a channel without a word in it, and a clubmate can switch messages off or on, so its number
+           doesn't change. */
+        const k = mine === turn && chat && known(chat.id);
         if (k && Boolean(k.can_write) !== Boolean(chat.can_write)) await refresh();
         if (mine !== turn) return;
       }
