@@ -699,6 +699,12 @@ The redrawn skater and road: "Okay and two final things," (the owner, 2026-12-24
 - [ ] The first time a skating buddy is unlocked, it comes out of an egg that cracks open, with light in the cracks as the shell opens. White eggs, each buddy with its own color of light (the owner, 2026-12-24: "White eggs"). Drawn both ways: `design/hatching-eggs.mp4` (kept on the owner's computer) and all 24 in `design/hatching-eggs.jpg`. Built 2026-12-25 on the branch `level-road`, not live yet (`design/level-road-built.jpg`).
 - [ ] New app icons: "the app icons are all from the previous UI design, I believe we should redesign these app icons, but the only one we keep is the UWFS app icon, or if we need to update that to look cleaner in some way, but for it to have that logo." Drawn: `design/app-icons.jpg`. Five of them (the owner, 2026-12-24: "I like the white skate, black skate, lodge, and UWFS app icons", then "I like the figure 8 icon now too, so 5 app icons"). White skate is the one everybody starts with. Built 2026-12-24 on the branch `level-road`, not live yet.
 
+### The owner's notes on the 3-D skater, 2026-12-25
+
+- [ ] The shoulders and arms look natural in every pose ("the shoulder and arm are unnatural", "missing a left shoulder and an arm is coming out"). Built on the branch `level-road`, not live yet (`design/skater-before-after.jpg`).
+- [ ] The hips are round and line up with the coat, not "squared off ... like a lego piece". Built on `level-road`, not live yet.
+- [ ] A cute face again, not "scary" or "almost alien like": in the spirit of the owner's reference faces, and simpler than they are. Built on `level-road`, not live yet (`design/skater-new-face.jpg`). Waits for the owner's yes on the look.
+
 ### From the sweep, 2026-12-13 (the owner)
 
 The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left questions only the owner could answer.

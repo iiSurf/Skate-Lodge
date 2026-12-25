@@ -18,7 +18,7 @@ const LIGHTS = {
   night: [["#9fb0ff", "#2a2360", 0.9], ["#fff3e4", 2.2, [2.4, 3.6, 3.4]], ["#58d5ff", 4, [-3, 2.6, -3]], ["#a26bff", 4, [3.4, 1.2, -2.6]]],
 };
 /* Both arms up, over the finish line (design/new-look-mix-hours.jpg). */
-const CHEER = { from: "stand", lua: [0, 0, 2.45], lfa: [-0.35], rua: [0, 0, -2.45], rfa: [-0.35], ...PALMS, head: [-0.22, 0], torso: [-0.08, 0], root: { y: 0 } };
+const CHEER = { from: "stand", laugh: [1], lua: [0, 0, 2.45], lfa: [-0.35], rua: [0, 0, -2.45], rfa: [-0.35], ...PALMS, head: [-0.22, 0], torso: [-0.08, 0], root: { y: 0 } };
 const BIG = 1100, WHOLE = { fov: 27, cam: [0, 0.9, 6.4], look: [0, 1, 0] };
 
 /* The skeleton's lines over a moving skater, joint to joint, as Jump Lab draws them over you. */

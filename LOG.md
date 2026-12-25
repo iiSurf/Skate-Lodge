@@ -7768,3 +7768,43 @@ Nothing in the app changed. These are drawings, made on the real pages.
 - The new Trophies page in the other eleven themes, by keyboard alone, or with a screen reader.
 - The saved session's screen with the new prize words.
 
+## 2026-12-25: The skater sculpted again, shoulders, hips and face
+
+**Asked** (the owner, 2026-12-25): "We still need to fix the 3-D model, the shoulder and arm are unnatural and the 3-D model no longer looks cute but kind of scary." Then, with a folder of reference faces and a screenshot of Home: the skater "looks almost alien like", "the character is missing a left shoulder and an arm is coming out", and the hips are "squared off and looks like a lego piece that is not aligned." The references are more detailed than we need. They were used for the feeling only and stay out of the repository.
+
+**What was wrong**
+
+- One coat was bent into every pose, so a raised arm pulled the shoulder flat and the sleeve came out of the chest.
+- The coat ended in a straight cut over straight hips.
+- The eyes were large and dark with no white in them, the mouth was tiny, and there was hardly a nose or an ear.
+
+**Changed** (`design/blender/`, `js/skill/soft.js`, the files in `models/`)
+
+- **Shoulders and arms:** the shoulder rises with the arm, as a real one does. The coat is sculpted again for nine positions of each arm (`shoulders.py`), and the app mixes them for any pose. Arms are a little shorter and softer, and the mittens bigger.
+- **Hips:** round, with a soft taper down the leg. The coat ends in a knitted band that follows the hip when a leg lifts.
+- **Face:** eyes with whites, a lid resting on them and lit from inside, thicker brows, a button nose, round ears, warm cheeks and a real smile. The skater laughs when they wave or cheer, and closes their eyes softly when they blink on Home. The head is a little bigger, on a neck that carries it.
+- **Skin** is warmer in the pond's and the arena's light. Dark skin looked gray there.
+- All 18 hairstyles, with and without the hat, and the beards, makeup, glasses and hoops were fitted to the new head.
+- The printed words on the club sets stay straight when an arm goes up.
+- The welcome page's two skaters are the new one, turned so their faces show (`look/welcome.mjs`).
+- Phones that already have the app draw their kept pictures again: the skill tiles, the moving jump clips and the small face at the top of each page. The old ones are cleared. The small face was the one that would have stayed old, found on the simulated iPhone.
+- A new viewer to look at any pose, light and outfit up close: `design/blender/look/look.mjs`.
+
+**What could a stranger do with this?** Nothing new. It is shapes and drawing code: no new request, no new permission, nothing kept about anybody.
+
+**What it costs:** the skater's file is 664 KB to fetch, up from 373 KB. It is fetched once and kept. The glide on Home held 60 pictures a second on this computer, slowed down six times too, the same as the old skater.
+
+**A test's rule changed on purpose:** the smile could not be wider than an eye. That kept the tiny mouth. It must now fit between the middles of the two eyes.
+
+**Checked**
+
+- 1,535 of the app's tests pass and none fail (1 waits for a drawing, 9 are skipped as before). One is new: pictures of an older skater don't stay on the phone.
+- Pictures of the skater up close: every hairstyle both ways, every beard, three skin tones, day, pond and arena light, and the hardest poses (spiral, sit spin, layback, lunge, arms up).
+- The real pages with the new skater: Home (still and moving), Wardrobe, Profile, Practice, Friends, a skill card, the pond, Club, Warm up, Jump Lab, Rink map, Trophies, Messages, Learn, Sessions and the welcome page on a phone or a computer.
+- Safari on a simulated iPhone (iOS 27.3), signed out: Home gliding and the skill cards.
+
+**Not checked**
+
+- A real iPhone or Android phone: the look, the speed and the battery.
+
+**A correction to the entry before this one:** it says Trophies wasn't looked at in "the other eleven themes" or by keyboard. It is ten themes, and since then all ten were looked at and read well, and the keyboard works. A screen reader is still not tried.

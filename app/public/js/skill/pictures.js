@@ -11,7 +11,8 @@ import { STAND } from "./heads.js";
 import { COVERS } from "./covers.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
-const DRAWN = 4; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+const DRAWN = 5; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+export const MOVING = 2; // the same for the moving ones (moving.js), whose names have a ~
 
 /* The moment that shows a skill best, where it isn't the usual one, and the side it's seen from. */
 const H = Math.PI / 2;
@@ -115,7 +116,8 @@ async function keep(id, outfit, blob) {
   await store?.put(key, new Response(blob, { headers: { "content-type": blob.type } })).catch(() => {});
   return url;
 }
-/* Other clothes' pictures go once this skater's are being drawn. */
+/* Other clothes' pictures go once this skater's are being drawn, and so do the ones drawn the old way. */
+export const outOfDate = (at) => !at.endsWith(`-${at.includes("~") ? MOVING : DRAWN}`);
 let swept = null;
 async function sweep(outfit) {
   const mine = `/skater-pictures/${wornName(outfit)}/`;
@@ -124,7 +126,7 @@ async function sweep(outfit) {
   const store = await open();
   for (const r of (await store?.keys().catch(() => [])) || []) {
     const at = new URL(r.url).pathname;
-    if (at.startsWith("/skater-pictures/") && !at.startsWith(mine)) await store.delete(r);
+    if (at.startsWith("/skater-pictures/") && (!at.startsWith(mine) || outOfDate(at))) await store.delete(r);
   }
 }
 

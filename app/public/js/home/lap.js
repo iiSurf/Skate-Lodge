@@ -59,7 +59,7 @@ const TELL = { rua: [-0.5, 0, -0.42], rfa: [-1.05, 0, -0.42], rhand: [-0.25, -1.
 const BOTH = { lua: [-0.42, 0, 0.5], lfa: [-0.95, 0, 0.34], lhand: [-0.2, 1.2, 0], rua: [-0.42, 0, -0.5], rfa: [-0.95, 0, -0.34], rhand: [-0.2, -1.2, 0] };
 const COME = { lua: [-0.62, 0, 0.72], lfa: [-0.5, 0, 0.42], lhand: [-0.2, 1.3, 0] };
 const BACK = { lua: [0.62, 0, 0.2], lfa: [-0.1, 0, -1.05], lhand: [0, 0, -0.2], rua: [0.62, 0, -0.2], rfa: [-0.1, 0, 1.05], rhand: [0, 0, 0.2] };
-const LAUGH = { lua: [-0.62, 0, 0.16], lfa: [-1.72, 0, -0.5], lhand: [0, 0.4, 0] };
+const LAUGH = { laugh: [1], lua: [-0.62, 0, 0.16], lfa: [-1.72, 0, -0.5], lhand: [0, 0.4, 0] };
 const LEGS = ["lth", "lshn", "lft", "rth", "rshn", "rft"];
 function over(q, part, w) {
   if (w > 0) for (const [k, v] of Object.entries(part)) q[k] = [0, 1, 2].map((j) => mix(q[k]?.[j] || 0, v[j] || 0, w));
@@ -84,14 +84,27 @@ const blinkAt = (t, seed) => {
   for (let i = 0, at = 1.3 + seed; at < 60; i++, at += 2.3 + 1.9 * Math.abs(Math.sin(i * 2.4 + seed * 5))) b = Math.max(b, 1 - Math.abs(t - at) / 0.1);
   return Math.max(0, b);
 };
-function lids(mesh, u) {
-  mesh.geometry.computeBoundingBox();
-  const { min, max } = mesh.geometry.boundingBox, c = (min.y + max.y) / 2, m = mesh.material;
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.lid = u;
-    sh.vertexShader = `uniform float lid;\n${sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>\ntransformed.y = mix(transformed.y, ${c.toFixed(5)} - .006, lid * .92);`)}`;
+/* A blink: the eye and its lid come down to a line, and the closed eye in the shapes' file shows at the bottom of it.
+   Gives what sets how closed they are, 0 to 1. */
+export function lids(root) {
+  const box = (m) => (m.geometry.computeBoundingBox(), m.geometry.boundingBox), white = box(root.children.find((m) => m.name === "ball.l"));
+  const lid = { value: 0 }, lidAt = { value: white.min.y + 0.34 * (white.max.y - white.min.y) }, open = [], shut = root.children.filter((m) => /^shut\./.test(m.name));
+  for (const mesh of root.children) {
+    const over = /^(look-)?(lid|lash|liner)\./.test(mesh.name);
+    if (!mesh.visible || (!over && !/^(ball|eye|iris|pupil|glow|glint2?)\./.test(mesh.name))) continue;
+    const m = (mesh.material = mesh.material.clone());
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { lid, lidAt, lidOut: { value: over ? 0.016 : 0 } }); // the eye is round, so its lid comes forward on the way
+      sh.vertexShader = `uniform float lid, lidAt, lidOut;\n${sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y = mix(transformed.y, lidAt, lid); transformed.z += lidOut * lid;")}`;
+    };
+    m.customProgramCacheKey = () => "blink";
+    open.push(mesh);
+  }
+  return (v) => {
+    lid.value = v;
+    for (const m of open) m.visible = v < 0.7;
+    for (const m of shut) m.visible = v >= 0.7;
   };
-  m.needsUpdate = true;
 }
 
 /* Where they are, the way they face and what their body does, at any moment. */
@@ -310,7 +323,7 @@ export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", 
   cam.position.set(...plate.eye);
   cam.lookAt(...plate.look);
   cam.updateMatrixWorld();
-  const sk = softSkater(model, outfit), pet = pal && Object.hasOwn(BUDDIES, pal) ? buddy(pal) : null, sh = shadow(0.95), sh2 = pet && shadow(0.55), line = trailOf(way, trail), lid = { value: 0 }, eyes = [];
+  const sk = softSkater(model, outfit), pet = pal && Object.hasOwn(BUDDIES, pal) ? buddy(pal) : null, sh = shadow(0.95), sh2 = pet && shadow(0.55), line = trailOf(way, trail), eyes = [];
   all.add(sk.root);
   s.add(sh, line.mesh);
   if (pet) {
@@ -318,7 +331,7 @@ export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", 
     s.add(sh2);
     pet.traverse((m) => m.isMesh && m.userData.eye && eyes.push([m, m.scale.y]));
   }
-  sk.root.traverse((m) => ["eye", "iris", "white"].includes(m.userData.mat) && lids(m, lid));
+  const blink = lids(sk.root);
   /* What fades the reflection with depth (as in pond/figures.js). */
   const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: { top: { value: 0 }, low: { value: -1 } }, depthTest: false, depthWrite: false, transparent: true,
@@ -334,7 +347,7 @@ export async function lap(canvas, { outfit, plate = PLATE.home, stand = "wave", 
     poseSoft(sk, a.q);
     sk.root.position.x = sh.position.x = a.x;
     sk.root.position.z = sh.position.z = a.z;
-    lid.value = blinkAt(t, 0.4);
+    blink(blinkAt(t, 0.4));
     if (pet) {
       const [x, z] = way.after(t), side = (way.after(t + 0.2)[0] - way.after(t - 0.2)[0]) / 0.4, w = ease(t / 3) * ease((way.END - t) / 3), look = w * Math.max(hold(t, 4.6, 8.4, 1.4), hold(t, way.END - 15.1, way.END - 11.1, 1.5), way.move ? hold(t, way.move[0] - 0.4, way.move[0] + way.move[1], 1.4) : 0), to = Math.atan2(a.x - x, a.z + 0.5 - z);
       pet.position.set(x, 0, z);

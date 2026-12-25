@@ -66,6 +66,12 @@ def plant(b, q):
     return q
 
 
+def lift(a):
+    """How far an arm is up, 0 to 1: it takes its shoulder with it, in and up (poseSoft in soft.js does the same)."""
+    t = np.clip(((rot(a) @ np.array([0, -1., 0]))[1] + .1) / 1.05, 0, 1)
+    return t*t*(3 - 2*t)
+
+
 def bare(b, q):
     r, k, a = q.get("root", {}), b.get("legs", 1), b.get("arms", 1)  # shorter legs drop the hips by as much, so the skates stay on the ice
     J = {"root": mat((r.get("x", 0), r.get("y", 0)*k, r.get("z", 0)), (0, r.get("ry", 0), -r.get("lean", 0)))}
@@ -74,7 +80,8 @@ def bare(b, q):
     J["neck"] = J["torso"] @ mat((0, 0.50, -0.008), q.get("neck", ()))
     J["head"] = J["neck"] @ mat((0, b["neck"], 0.012), q.get("head", ()))
     for n, s in SIDES:
-        J[n+"ua"] = J["torso"] @ mat((b["shx"] * s, b["shy"], -0.006), q.get(n+"ua", ()))
+        up = lift(q.get(n+"ua", ())) if b.get("rise") else 0
+        J[n+"ua"] = J["torso"] @ mat(((b["shx"] - b.get("rise", (0, 0))[0]*up) * s, b["shy"] + b.get("rise", (0, 0))[1]*up, -0.006), q.get(n+"ua", ()))
         J[n+"fa"] = J[n+"ua"] @ mat((0, -0.27*a, 0), q.get(n+"fa", ()))
         J[n+"hand"] = J[n+"fa"] @ mat((0, -0.245*a, 0), q.get(n+"hand", ()))
         J[n+"th"] = J["hips"] @ mat((0.075 * s, -0.04, 0), q.get(n+"th", ()))

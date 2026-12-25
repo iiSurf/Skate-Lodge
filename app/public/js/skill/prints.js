@@ -99,7 +99,9 @@ function patch(m, uniforms, code, puff) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vB; varying vec3 vBN;")
-      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvB = position; vBN = normal; transformed += normal * float(${puff});`);
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\nvBN = normal; transformed += normal * float(${puff});`)
+      // Where the point is once the shoulder has its shape (soft.js), so letters stay straight however an arm is held.
+      .replace("#include <morphtarget_vertex>", `#include <morphtarget_vertex>\nvB = transformed - normal * float(${puff});`);
     s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
 varying vec3 vB; varying vec3 vBN; uniform sampler2D uF, uK, uS, uL;
 void lay(inout vec4 d, vec4 t, float on){ d.rgb = mix(d.rgb, pow(clamp(t.rgb / max(t.a, .001), 0., 1.), vec3(2.2)), t.a * clamp(on, 0., 1.)); }
@@ -118,11 +120,11 @@ const TOP = `float side = vB.x < 0. ? -1. : 1., ax = abs(vB.x);
   lay(diffuseColor, pF, body * smoothstep(.04, .16, vBN.z));
   lay(diffuseColor, pK, body * smoothstep(.04, .16, -vBN.z));
   vec2 r = vec2(ax - .1229, vB.y - 1.426), z = vec2(dot(r, vec2(.5, .866)), vB.z + .006);
-  float along = (dot(r, vec2(.866, -.5)) / .484 - .07) / .87;
+  float along = (dot(r, vec2(.866, -.5)) / .458 - .07) / .87;
   vec2 sv = vec2(side > 0. ? along : 1. - along, .5 + (atan(z.x, z.y) - .8) * length(z) / .0526);
   lay(diffuseColor, texture2D(uS, sv), within(sv) * (1. - smoothstep(.07, .09, length(z))));`;
 const LEGS = `float side = vB.x < 0. ? -1. : 1.; vec2 z = vec2(abs(vB.x) - .075 - (.96 - vB.y) * .07, vB.z);
-  vec2 lv = vec2(.5 + side * (atan(z.x, z.y) - 1.) * length(z) / .0775, (vB.y - .33) / .62);
+  vec2 lv = vec2(.5 + side * (atan(z.x, z.y) - 1.) * length(z) / .0775, (vB.y - .39) / .56);
   lay(diffuseColor, texture2D(uL, lv), within(lv.yx));`;
 
 /* The set's prints on a skater's two cloths. The sweatshirt has no zip, and both fit looser than the plain clothes. */
@@ -130,5 +132,5 @@ export function printOn(id, top, legs) {
   if (!PRINTS[id]) return;
   const s = sheets(id);
   patch(top, s, TOP, ".013");
-  patch(legs, s, LEGS, ".011 * smoothstep(.36, .46, position.y)");
+  patch(legs, s, LEGS, ".011 * smoothstep(.43, .53, position.y)");
 }

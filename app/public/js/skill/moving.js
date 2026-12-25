@@ -5,9 +5,9 @@
    up in the air. Nothing is sent anywhere. */
 
 import { CARDS } from "./cards.js";
-import { openStore, inLine, wornName } from "./pictures.js";
+import { openStore, inLine, wornName, MOVING } from "./pictures.js";
 
-const DRAWN = 1, N = 48, ACROSS = 8, SECONDS = 2.5, REST = 0.14; // the last part of the loop rests on the landing
+const N = 48, ACROSS = 8, SECONDS = 2.5, REST = 0.14; // the last part of the loop rests on the landing
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sheets = new Map(); // key -> Promise of an <img>
 
@@ -19,7 +19,7 @@ export function shown(part) {
 
 async function sheetFor({ card, size, light, bones, outfit, shelf }) {
   const [w, h] = size, at = shelf ? `/skater-pictures-${shelf}/` : "/skater-pictures/";
-  const key = `${at}${wornName(outfit)}/${encodeURIComponent(card)}~${w}x${h}-${light}${bones ? "-bones" : ""}-${DRAWN}`;
+  const key = `${at}${wornName(outfit)}/${encodeURIComponent(card)}~${w}x${h}-${light}${bones ? "-bones" : ""}-${MOVING}`;
   if (!sheets.has(key)) {
     sheets.set(key, (async () => {
       const store = await openStore(), was = await store?.match(key).catch(() => null);

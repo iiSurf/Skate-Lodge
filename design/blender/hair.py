@@ -8,7 +8,7 @@ from shapes import *
 from skater import Skater
 import looks
 
-SK = Skater(dict(looks.NIA, cute=1)); HS, H = SK.hs, SK.J["head"]
+SK = Skater(dict(looks.NIA, cute=3)); HS, H = SK.hs, SK.J["head"]
 C, R0 = np.array([0, .036, -.006]), np.array([.117, .121, .121])
 rng = np.random.default_rng(11)
 FAR = 9.
@@ -392,63 +392,67 @@ def patch(x0, x1, y0, y1, nx, ny, alpha):
     x, y = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y0, y1, ny), indexing="ij"); uv = np.stack([x.ravel(), y.ravel()], 1); i, j = np.meshgrid(np.arange(nx-1), np.arange(ny-1), indexing="ij"); a = (i*ny + j).ravel()
     al = alpha(uv[:, 0], uv[:, 1]); F = np.stack([a, a + ny, a + ny + 1, a + 1], 1); return uv, F[(al[F] > .004).any(1)], al
 def faces():
-    e = SK.c["eye"]; low = SK.c["low"]; ex, ey, rx, ry = .0470, -.0070 - low, .0182*e, .0250*e; out = []
+    ex, ey, rx, ry = SK.eyes(); out = []
     for n, s in (("l", 1), ("r", -1)):
-        c = np.array([ex*s, ey]); arc = lambda a, kx, ky: c + np.stack([np.cos(a)*rx*kx*s, np.sin(a)*ry*ky], 1)
-        a = np.linspace(2.72, .45, 26); w = .0009 + .0012*np.linspace(0, 1, 26)
-        X, F = SK.stroke(arc(a, 1.06, 1.05), w); out.append(decal(X, F, .0021, name="lid." + n, mat="eye"))
+        c = np.array([ex*s, ey]); arc = lambda a, kx, ky: c + np.stack([np.cos(a)*rx*kx*s, np.sin(a)*ry*ky*np.where(np.sin(a) > 0, .90, 1)], 1)  # under the lid, as in softface()
+        a = np.linspace(2.92, .22, 30); u_ = np.linspace(0, 1, 30); w = .0011 + .0013*np.sin(np.pi*np.clip(u_*1.05, 0, 1))**.7 + .0006*u_
+        X, F = SK.stroke(arc(a, 1.03, 1.00), w); out.append(decal(X, F, .0021, name="lid." + n, mat="eye"))
         # Eyeliner: the lid's line, a little thicker outward, with a small wing (softer since 2026-12-24: "the cuteness went away").
-        a = np.linspace(2.60, .34, 30); P = arc(a, 1.07, 1.055); tip = P[-1]; P = np.concatenate([P, [tip + (.0034*s, .0022), tip + (.0080*s, .0066)]]); w = np.concatenate([.0007 + .0017*np.linspace(0, 1, 30)**1.2, [.0019, .0003]])
+        a = np.linspace(2.70, .24, 30); P = arc(a, 1.05, 1.02); tip = P[-1]; P = np.concatenate([P, [tip + (.0032*s, .0024), tip + (.0074*s, .0068)]]); w = np.concatenate([.0014 + .0016*np.linspace(0, 1, 30)**1.2, [.0022, .0004]])
         X, F = SK.stroke(P, w); out.append(decal(X, F, .0024, name="liner." + n, mat="liner"))
         # Lashes: three short, round-tipped curls that grow out of the lid at the outer corner.
         for t, l in ((1.00, .0054), (.68, .0068), (.38, .0066)):
-            b = arc(np.array([t]), 1.04, 1.03)[0]; d = np.array([np.cos(t*.80)*s, np.sin(t*.80)*.85]); d /= np.linalg.norm(d); k = np.linspace(0, 1, 9)[:, None]; P = b + d*l*k + np.array([-.0004*s, .0030])*k**2
+            b = arc(np.array([t]), 1.04, 1.01)[0]; d = np.array([np.cos(t*.80)*s, np.sin(t*.80)*.85]); d /= np.linalg.norm(d); k = np.linspace(0, 1, 9)[:, None]; P = b + d*l*k + np.array([-.0004*s, .0030])*k**2
             X, F = SK.stroke(P, .00165*(1 - .72*k[:, 0]**1.4)); out.append(decal(X, F, .0026, name="lash." + n, mat="eye"))
         # Eye shadow: only on the lid, from the lash line up, gone before the brow. Never over the eye itself.
         def lidded(x, y, s=s):
-            X_, Y_ = (x - ex*s)*s, y - ey; r = np.hypot(X_/rx, Y_/ry); q = np.hypot((X_ - .0010)/(rx*1.30), (Y_ - .0030)/(ry*1.34))
+            X_, Y_ = (x - ex*s)*s, y - ey; Y_ = np.where(Y_ > 0, Y_/.88, Y_); r = np.hypot(X_/rx, Y_/ry); q = np.hypot((X_ - .0010)/(rx*1.30), (Y_ - .0030)/(ry*1.34))
             return np.clip(1 - step(.74, 1.02, q), 0, 1)*step(1.00, 1.06, r)*step(-.004, .010, Y_)
         x0, x1 = sorted((ex*s - .034*s, ex*s + .038*s)); X, F, al = patch(x0, x1, ey - .006, ey + .048, 44, 34, lidded); out.append(decal(X, F, .0008, al*.80, "shadow." + n, "shadow", True))
-        t = np.linspace(-1, 1, 20); by = .0320 + (ry - .0250) - low*.75; P = np.stack([(ex + .001 + t*.0150)*s, by + .0062*(1 - (t - .15)**2) - .0012*t], 1)
-        X, F = SK.stroke(P, .0033*np.sqrt(np.clip(1 - t**4, .02, 1))*(1 - .32*t)); out.append(decal(X, F, .0017, name="brow." + n, mat="brow"))
-        for x_, y_, r_ in ((.0085, -.0405, .8), (.0325, -.0530, 1.0), (.0400, -.0575, .85), (.0475, -.0530, 1.1), (.0550, -.0585, .9), (.0620, -.0530, 1.0), (.0480, -.0635, .75)):  # over the cheeks, below the eyes
+        t = np.linspace(-1, 1, 20); by = ey + ry + .0105; P = np.stack([(ex + .0005 + t*.0195)*s, by + .0070*(1 - (t - .12)**2) - .0010*t], 1)
+        X, F = SK.stroke(P, .0058*np.clip(1 - np.abs(t)**3.2, .06, 1)**.6*(1 - .26*t)); out.append(decal(X, F, .0017, name="brow." + n, mat="brow"))
+        for x_, y_, r_ in ((.0190, -.0465, .8), (.0380, -.0555, 1.0), (.0460, -.0600, .85), (.0540, -.0550, 1.1), (.0620, -.0605, .9), (.0695, -.0545, 1.0), (.0545, -.0660, .75)):  # over the cheeks, below the eyes
             j = .0012*np.sin(x_*900 + s); q = np.array([s*(x_ + j), y_ + j*.6]); X, F, r = SK.disc(q, (.00125*r_,)*2, 10, 2); out.append(decal(X, F, .0011, (1 - r**3)*.72, "freckles." + n, "freckles", True))
         for i, t in enumerate((.02, -.36, -.72)):  # three little stones round the outer corner, as skaters wear to compete
             q = c + np.array([np.cos(t)*rx*1.34*s, np.sin(t)*ry*1.27]); X, F, r = SK.disc(q, ((.0021, .0017, .0013)[i],)*2, 10, 2); d = decal(X, F, .0016, name="gems." + n, mat="gems"); d["X"] = d["X"] + np.stack([0*r, 0*r, (1 - r)*.0014], 1); out.append(d)
     # Lips: the skater's own small smile, with color on it. The corners stay up.
-    t = np.linspace(-1, 1, 34); my = lambda t: -.0655 + .0066*t**2; W_ = .0128
-    top = my(t) + .0030*(1 - np.abs(t)**1.8)*(1 - .30*np.exp(-(t/.20)**2)); bot = my(t) - .0050*(1 - t**2)**.8; K = np.linspace(0, 1, 7)
+    t = np.linspace(-1, 1, 34); my = lambda t: -.0755 + .0125*t**2; W_ = .0250
+    top = my(t) + .0036*(1 - np.abs(t)**1.8)*(1 - .30*np.exp(-(t/.16)**2)); bot = my(t) - .0062*(1 - t**2)**.8; K = np.linspace(0, 1, 7)
     X = np.concatenate([np.stack([t*W_, bot + (top - bot)*k], 1) for k in K]); F = [[i*34 + j, i*34 + j + 1, (i+1)*34 + j + 1, (i+1)*34 + j] for i in range(6) for j in range(33)]; out.append(decal(X, F, .0013, .90 + .10*np.abs(np.repeat(K, 34) - .5)*2, "lips", "lips"))
     X, F = SK.stroke(np.stack([t*(W_ + .0012), my(t) + .0001], 1), .0003 + .0008*(1 - t**2)); out.append(decal(X, F, .0018, name="smile", mat="smile"))
+    # The same color round a laugh (softface() in skater.py draws the laugh itself).
+    up = lambda t: -.0700 + .0072*t**2; dn = lambda t: up(t) - .0225*(1 - np.abs(t)**2.8)**.50; a = np.sin(np.linspace(-1, 1, 40)*np.pi/2)
+    for f, w in ((up, .0015), (dn, .0021)):
+        X, F = SK.stroke(np.stack([a*.0272, f(a)], 1), np.full(40, w)); out.append(decal(X, F, .0022, name="laughlips", mat="lips"))
     # Beards. Where hair grows on a jaw: below a line from the ear to the corner of the mouth, not on the lips.
     def grows(x, y, soft=.012, up=0.):
-        ax = np.abs(x); line = -.058 + up + .040*step(.050, .098, ax) + .014*np.exp(-(ax/.020)**2)*0
-        chin = step(0, soft, line - y); must = 1 - step(-.0012, .0042, np.abs(y + .0518 + 5.0*ax**2 + .0010*np.exp(-(ax/.0035)**2)) - .0050*(1 - np.minimum(ax/.0290, 1)**2.6))*1.0; must = must*(1 - step(.0255, .0300, ax)); side = step(.0, .010, ax - .020)
-        lips = np.hypot(x/.0205, (y + .0672)/.0098); m = np.maximum(chin, must); return m*step(.86, 1.10, lips), must, chin, lips
+        ax = np.abs(x); line = -.063 + up + .040*step(.050, .098, ax) + .014*np.exp(-(ax/.020)**2)*0
+        chin = step(0, soft, line - y); must = 1 - step(-.0012, .0042, np.abs(y + .0605 + 5.0*ax**2 + .0010*np.exp(-(ax/.0035)**2)) - .0050*(1 - np.minimum(ax/.0290, 1)**2.6))*1.0; must = must*(1 - step(.0255, .0300, ax)); side = step(.0, .010, ax - .020)
+        lips = np.hypot(x/.0320, (y + .0800)/.0150); m = np.maximum(chin, must); return m*step(.86, 1.10, lips), must, chin, lips
     X, F, al = patch(-.104, .104, -.118, -.012, 90, 56, lambda x, y: grows(x, y)[0]*(1 - step(-.108, -.117, y)*0)); out.append(decal(X, F, .0009, al*.50, "beard-stubble", "beard", True))
     hd = lambda p: SK.headd(p*HS @ H[:3, :3].T + H[:3, 3])/HS
     def grown_beard(thick, low_, tex, jaw=True, must=True, chinonly=False):
         def f(p):
             x, y, z = p.T; ax = np.abs(x); m, mu, ch, lips = grows(x, y, .016, .002)
             front = step(-.030, .020, z); q = (ch if jaw else 0*ch)
-            if chinonly: q = ch*(1 - step(.020, .032, ax))
+            if chinonly: q = ch*(1 - step(.030, .042, ax))
             grow = np.maximum(q*(1 + low_*np.exp(-(ax/.045)**2)*step(-.075, -.105, y)), (mu*.72 if must else 0*mu))*step(.84, 1.14, lips)*front
             a = np.arctan2(x, z - .02); return hd(p) - (thick*grow - .0016) - tex*np.sin(a*46 + 6*np.sin(y*90))*grow
         return f
     for n, k in (("short", dict(thick=.0062, low_=.35, tex=.0005)), ("full", dict(thick=.0108, low_=.85, tex=.0010)), ("goatee", dict(thick=.0072, low_=.9, tex=.0006, chinonly=True)), ("mustache", dict(thick=.0100, low_=0, tex=.0006, jaw=False))):
-        f = grown_beard(**k); g = lambda p, f=f: smax(f(p), -(p[:, 2] + .020), .004); X, F, N = traced(g, ((-.12, -.17, -.03), (.12, .012, .16)), .0024)
-        keep = hd(X) > .0004; F = F[keep[F].all(1)]; used = np.unique(F); re = np.full(len(X), -1); re[used] = np.arange(len(used)); Y, T = fewer(X[used], re[F], 3600); out.append(dict(name="beard-" + n, mat="beard", X=Y, T=T, shade=np.clip(.72 + .28*step(.0, thick_of(k), hd(Y)), 0, 1)))
+        f = grown_beard(**k); g = lambda p, f=f: smax(f(p), -(p[:, 2] + .020), .004); X, F, N = traced(g, ((-.13, -.17, -.03), (.13, .012, .16)), .0021)
+        keep = hd(X) > -.0011; F = F[keep[F].all(1)]; used = np.unique(F); re = np.full(len(X), -1); re[used] = np.arange(len(used)); Y, T = fewer(X[used], re[F], min(4000, max(900, len(F)//5))); out.append(dict(name="beard-" + n, mat="beard", X=Y, T=T, shade=np.clip(.72 + .28*step(.0, thick_of(k), hd(Y)), 0, 1)))
     # Glasses: two soft round rims, a bridge, and arms to the ears. And small hoops.
     def rims(p):
         d = np.full(len(p), FAR)
         for s in (-1, 1):
-            q = p - np.array([.0485*s, ey + .002, .1235]); yaw = .30*s; X_ = q[:, 0]*np.cos(yaw) - q[:, 2]*np.sin(yaw); Z = q[:, 0]*np.sin(yaw) + q[:, 2]*np.cos(yaw)
+            q = p - np.array([.0480*s, ey - .001, .1245]); yaw = .30*s; X_ = q[:, 0]*np.cos(yaw) - q[:, 2]*np.sin(yaw); Z = q[:, 0]*np.sin(yaw) + q[:, 2]*np.cos(yaw)
             rr = (np.abs(X_/.0385)**2.6 + np.abs(q[:, 1]/.0365)**2.6)**(1/2.6); d = np.minimum(d, np.sqrt(((rr - 1)*.037)**2 + Z**2) - .0027)
             d = smin(d, tube(p, [(.0835*s, ey + .010, .1110), (.1050*s, ey + .011, .072), (.1160*s, ey + .010, .010)], [.0023, .0023, .0021]), .003)
         return smin(d, tube(p, [(-.0115, ey + .006, .1355), (0, ey + .010, .1390), (.0115, ey + .006, .1355)], [.0024]*3), .003)
     X, F, N = traced(rims, ((-.14, -.075, -.01), (.14, .06, .155)), .0019); Y, T = fewer(X, F, 3200); out.append(dict(name="glasses", mat="glasses", X=Y, T=T, shade=np.ones(len(Y))))
     for n, s in (("l", 1), ("r", -1)):
-        t = np.linspace(0, 2*np.pi, 25); X, T, sh = ropes([np.array([.1165*s, -.052, .000]) + np.stack([0*t, np.sin(t)*.0145, np.cos(t)*.0145], 1)], [.0021], None, 6, .004); out.append(dict(name="hoops." + n, mat="hoops", X=X, T=T, shade=sh*0 + 1))
+        t = np.linspace(0, 2*np.pi, 25); X, T, sh = ropes([np.array([.1215*s, -.0560, -.002]) + np.stack([0*t, np.sin(t)*.0145, np.cos(t)*.0145], 1)], [.0021], None, 6, .004); out.append(dict(name="hoops." + n, mat="hoops", X=X, T=T, shade=sh*0 + 1))
     # one part for each name
     by = {}
     for q in out:
