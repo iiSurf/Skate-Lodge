@@ -92,13 +92,22 @@ function sayOn() {
 /* ---------- the stuffed animals ---------- */
 
 /* Theirs, newest first, and each animal once however often it was won: [{ week }]. */
-let toys = [];
+let toys = [], toysFailed = false;
 const hold = (week) => {
-  now = { ...now, toy: week };
+  /* A set still locked, only being tried on, goes back: it has nothing to do with the animal. */
+  now = { ...now, toy: week, set: locked(now.set) ? saved.set : now.set };
   onToys = true;
   shown();
 };
 const isHeld = (week) => (toyOf(week) || null) === (toyOf(now.toy) || null);
+async function loadToys() {
+  const theirs = await gameCall("my_toys").catch(() => null);
+  toysFailed = !theirs?.ok;
+  toys = oneEach(theirs?.toys);
+  const same = toys.find((t) => toyOf(t.week) === toyOf(saved.toy))?.week || saved.toy; // an older one of the same animal
+  if (now.toy === saved.toy) now.toy = same;
+  saved.toy = same;
+}
 function drawToys() {
   const pic = (id) => {
     const i = el("img");
@@ -107,6 +116,18 @@ function drawToys() {
     i.width = i.height = 420;
     return i;
   };
+  if (toysFailed) {
+    const box = el("div", "lk-card wd-notoy"), again = el("button", "btn", "Try again");
+    again.type = "button";
+    again.addEventListener("click", async () => {
+      again.disabled = true;
+      await loadToys();
+      drawToys();
+      shown();
+    });
+    box.append(el("b", null, "Your stuffed animals didn't load"), again);
+    return $("toys").replaceChildren(box);
+  }
   if (!toys.length) {
     const next = prizeOn(today()), box = el("div", "lk-card wd-notoy"), a = el("a", "btn", "Club challenge");
     a.href = "/club#challenge";
@@ -476,9 +497,7 @@ async function start() {
   saved = { outfit: clean(mine.outfit), set: mine.wearing, toy: mine.holding || null };
   now = { ...saved };
   $("tab-toys").hidden = $("t-toys").hidden = !mine.canHold;
-  const theirs = mine.canHold ? await gameCall("my_toys").catch(() => null) : null;
-  toys = oneEach(theirs?.toys);
-  saved.toy = now.toy = toys.find((t) => toyOf(t.week) === toyOf(saved.toy))?.week || saved.toy; // an older one of the same animal
+  if (mine.canHold) await loadToys();
   $("loading").hidden = true;
   view = skaterView($("wd-c"), worn(), { ...aimed(), stance: STANCE.clothes, spin: true, drag: true, ice: false, night: true });
   show();

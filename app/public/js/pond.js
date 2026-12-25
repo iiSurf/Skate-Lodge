@@ -120,7 +120,7 @@ async function stickers() {
   const list = (r.stickers || []).filter((s) => stickerOf(s.sticker));
   layStickers($("ice"), list.map((s) => s.sticker));
   giant = toyOf(r.giant);
-  if (giant) view?.giant(giant);
+  if (giant) document.body.dataset.giant = "on", view?.giant(giant); // friends' stickers make room (css/pond.css)
   $("mine-list").replaceChildren(...list.map((s) => {
     const li = el("li"), em = el("span", "pd-em", stickerOf(s.sticker)[1]);
     em.setAttribute("aria-hidden", "true");

@@ -14,6 +14,13 @@ dialog.tr-hi:not([open]) { display: none; }
 @keyframes tr-come { from { opacity: 0; } }
 .tr-go { position: absolute; z-index: 3; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); width: min(400px, calc(100% - 36px)); transform: translateX(-50%); display: grid; gap: 11px; }
 .tr-go .btn { min-height: 62px; border-radius: 31px; font-size: 1.16rem; } .tr-go .btn--card { background: #fff; color: #12162b; }
+/* A phone on its side: the words and the button on the left, clear of the camera, and your skater on the right. */
+@media (max-width: 999px) and (orientation: landscape) and (max-height: 500px) {
+  .tr-hi h2 { left: calc(28px + env(safe-area-inset-left)); top: calc(24px + env(safe-area-inset-top)); font-size: min(3.6rem, 17vh); }
+  .tr-hi .hm-rink::before { bottom: 30%; }
+  .tr-you { left: auto; right: calc(13% + env(safe-area-inset-right)); bottom: 13%; height: 74%; transform: none; }
+  .tr-go { left: calc(28px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(340px, 44%); transform: none; } .tr-go .btn { min-height: 52px; }
+}
 .tour:not(.tr-hi) > .tr-skip { background: rgba(8, 10, 38, 0.62); }
 .tr-skip { position: absolute; z-index: 5; right: 14px; top: calc(14px + env(safe-area-inset-top)); min-width: 64px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 24px; background: none; color: #fff; font: 680 1.08rem/1.2 var(--font); cursor: pointer; }
 .tour :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; } .tr-skip:focus-visible, .tr-hi .btn:focus-visible { outline: 3px solid #fff; }

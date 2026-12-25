@@ -15,7 +15,8 @@ const LIGHTS = {
   day: [["#ffffff", "#c3d2ea", 1.35], ["#fff6ec", 2.1, [2.6, 4, 3.4]], ["#bcd4ff", 1.5, [-3.5, 2.5, -2.5]]],
   /* The pond's own light (design/new-look/pond3d.js), so a skater belongs on it. */
   pond: [["#9fb0ff", "#3a43b0", 0.92], ["#ffeedd", 1.05, [5, 7, 10]], ["#6fa8ff", 1.5, [-9, 7, -7]], ["#a26bff", 1.4, [10, 5, -8]]],
-  night: [["#9fb0ff", "#2a2360", 0.9], ["#fff3e4", 2.2, [2.4, 3.6, 3.4]], ["#58d5ff", 4, [-3, 2.6, -3]], ["#a26bff", 4, [3.4, 1.2, -2.6]]],
+  /* The blue from behind is pale: any greener and light trousers look mint where it falls (2026-12-25). */
+  night: [["#9fb0ff", "#2a2360", 0.9], ["#fff3e4", 2.2, [2.4, 3.6, 3.4]], ["#a9c4ff", 2.8, [-3, 2.6, -3]], ["#a26bff", 4, [3.4, 1.2, -2.6]]],
 };
 /* Both arms up, over the finish line (design/new-look-mix-hours.jpg). */
 const CHEER = { from: "stand", laugh: [1], lua: [0, 0, 2.45], lfa: [-0.35], rua: [0, 0, -2.45], rfa: [-0.35], ...PALMS, head: [-0.22, 0], torso: [-0.08, 0], root: { y: 0 } };
@@ -127,6 +128,7 @@ export async function drawer() {
       c.imageSmoothingQuality = "high";
       c.drawImage(t, x, y, w, h, 0, 0, u.width, u.height);
       const blob = await blobOf(u);
+      if (blob && model && o.stand && outfit.toy && !toy) blob.plain = true; // the animal didn't load: shown now, drawn again next time
       await new Promise((done) => setTimeout(done)); // a long list never holds up a tap
       return blob;
     },

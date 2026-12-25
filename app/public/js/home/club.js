@@ -160,14 +160,43 @@ const life = (id, ms) => askOnce(`life${id}`, () => gameCall("club_life", { p_cl
 
 /* The weekly challenge's small card. Whether there was one is kept, so its place is held next time (home/room.js). */
 const CHAL = "skatelodge.chal.v1";
-const challenge = (id, ms) => askOnce(`challenge${id}`, () => gameCall("club_challenge", { p_club: id }), ms).catch(() => null);
-async function drawChallenge(c, r, { me, told, now = true }) {
+const askChallenge = (id, ms) => askOnce(`challenge${id}`, () => gameCall("club_challenge", { p_club: id }), ms).catch(() => null);
+/* In more than one club: the one with something to pick up, or else the first that has a challenge running. Gives { r, id, clubs }. */
+const waits = (r) => Boolean(r?.ok && r.open?.length);
+async function challenge(mine, ms) {
+  const clubs = mine.slice(0, 4).map(({ id }) => ({ id })), all = await Promise.all(clubs.map(async ({ id }) => ({ id, clubs, r: await askChallenge(id, ms) })));
+  return all.find((x) => waits(x.r)) || all.find((x) => x.r?.ok && !x.r.small) || all.find((x) => x.r?.ok) || all[0];
+}
+/* What this tab keeps for the next visit. */
+const keep = (k) => {
+  try {
+    sessionStorage.setItem(KEPT, JSON.stringify(k));
+  } catch {
+    /* asked for again next time */
+  }
+};
+const noChallenge = () => {
+  $("hm-chal").hidden = true;
+  try {
+    localStorage.removeItem(CHAL);
+  } catch {
+    /* nothing kept */
+  }
+};
+async function drawChallenge({ r, id, clubs }, { me, told, now = true }) {
   const m = r?.ok ? await import("../challenge/home.js").catch(() => null) : null, box = $("hm-chal");
   if (user() !== me) return;
+  box.href = `/club#challenge=${id}`;
   const redo = async (held) => {
     if (held) told({ held });
-    const again = await challenge(c.id, { ms: 0 });
-    if (again?.ok && user() === me) drawChallenge(c, again, { me, told });
+    /* What was kept still has it waiting: not for the next visit. */
+    const old = kept();
+    if (old) keep({ ...old, x: null });
+    const again = await challenge(clubs, { ms: 0 });
+    if (!again?.r?.ok || user() !== me) return;
+    const now = kept();
+    if (now) keep({ ...now, x: again });
+    drawChallenge(again, { me, told });
   };
   const is = m ? m.drawMini(box, r, redo) : ((box.hidden = true), false);
   if (m && now) m.showNow(box, redo);
@@ -205,7 +234,7 @@ export async function start(told, { fresh = false } = {}) {
   if (old) {
     show(old.c, old.l);
     if (old.m) drawMessages(old.m), placed("msgs");
-    if (old.x) drawChallenge(old.c, old.x, { me, told, now: false });
+    if (old.x?.r) drawChallenge(old.x, { me, told, now: false });
   }
   askOnce("progress", myProgress, fresh ? { ms: 0 } : {}).then((p) => {
     if (!p || p.error || p.signedIn === false || user() !== me) return;
@@ -218,15 +247,11 @@ export async function start(told, { fresh = false } = {}) {
   drawMessages(m);
   placed("msgs");
   if (m.chat) newestIn(m.chat.id).then((last) => last && user() === me && drawMessages(m, last)).catch(() => {});
-  if (!c) return $("hm-chal").hidden = true, placed("chal"), show(null);
-  const [l, x] = await Promise.all([life(c.id, fresh ? { ms: 0 } : {}), challenge(c.id, fresh ? { ms: 0 } : {})]);
+  if (!c) return noChallenge(), placed("chal"), show(null);
+  const [l, x] = await Promise.all([life(c.id, fresh ? { ms: 0 } : {}), challenge(chats.clubs, fresh ? { ms: 0 } : {})]);
   if (user() !== me) return;
   show(c, l);
-  if (!x?.error) drawChallenge(c, x, { me, told });
+  if (!x.r?.error) drawChallenge(x, { me, told });
   else placed("chal");
-  try {
-    sessionStorage.setItem(KEPT, JSON.stringify({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, ...(x?.ok && { x }) }));
-  } catch {
-    /* asked for again next time */
-  }
+  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, ...(x.r?.ok && { x }) });
 }

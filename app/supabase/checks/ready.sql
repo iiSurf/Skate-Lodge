@@ -656,6 +656,9 @@ select what, coalesce(ok, false) as ok from (values
   (106, 'Club challenge: the outfit, friends and ponds say which stuffed animal is held, and a fresh start clears them (0083)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('my_outfit', 'my_friends', 'visit_pond') and p.prosrc like '%''toy'', public.toy_held(p.id)%')
       or (p.proname = 'my_pond' and p.prosrc like '%public.giant_of(auth.uid())%') or (p.proname = 'start_fresh' and p.prosrc like '%delete from public.toys_won%'))$q$) = 5
-    and pg_temp.n($q$select count(*) from public.kill_switches where name = 'club_challenge'$q$) = 1)
+    and pg_temp.n($q$select count(*) from public.kill_switches where name = 'club_challenge'$q$) = 1),
+  (107, 'Club challenge: a finished week keeps its goal, and what you won is yours at once (0084)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'work_club_weeks' and p.prosrc like '%never make a finished week harder%')
+      or (p.proname = 'club_challenge' and p.prosrc like '%greatest(last.week, joined)%'))$q$) = 2)
 ) as t(n, what, ok)
 order by n;

@@ -16,6 +16,8 @@ import { TALL, HOLDS, holdAt, fitted, take, arms, toyFor } from "../toy/hold.js"
 const mix = (a, b, t) => a + (b - a) * t, cl = (t) => Math.min(1, Math.max(0, t)), ease = (t) => ((t = cl(t)), t * t * (3 - 2 * t)), rnd = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7 + 31.7) * 43758.5453; return x - Math.floor(x); };
 const G = 9.8;
 export const MOST = 28; // on the ice at once
+/* Where a giant one sits, and its turn, so big ears and antlers stay clear of your skater. [x, z, turn] */
+const SITS = { elephant: [0.5, 5.25, -0.3], moose: [0.45, 5.5, -0.16] }, SIT = [0.32, 5.5, -0.16];
 /* Where each one lands: in loose heaps, as thrown, never in rows (the owner, 2026-12-25: all upright they "look like minions"). They
    flop on a side, lie back looking up, roll half over or land on their tummies; one in eight happens to land sitting, leaning. Most
    faces can still be seen. x, z; heap: which heap it's in; lie: how it ends up, in radians. The skater's own spot stays clear. */
@@ -56,10 +58,10 @@ export function settle(spots, points, tall = TALL) {
 /* When each lands: a few, then many, then the last. */
 export const lands = (i, many) => 1.1 + ((i * 7) % many) / Math.max(1, many - 1) * 2.7 + 0.25 * rnd(i, 5);
 
-export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
+export async function stage(canvas, { outfit, wide = false, still }) {
   const [model] = await Promise.all([loadModel(), looksReady(outfit)]);
   if (!model) throw new Error("no model");
-  const plate = wide ? PLATES.wide : PLATES.page, n = Math.max(3, Math.min(MOST, many)), r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const plate = wide ? PLATES.wide : PLATES.page, r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   r.autoClear = false;
   r.setClearColor(0, 0);
@@ -82,7 +84,7 @@ export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
   box.add(toy3);
   toy3.scale.setScalar(TALL);
   toy3.position.y = -0.45 * TALL;
-  let name = "", id = "", t = 0, held = null, big = null, lot = null, spotted = [], running = false, last = 0, over = false, slow = 0, plainer = 0, spots = [];
+  let name = "", id = "", n = 0, t = 0, held = null, big = null, lot = null, spotted = [], running = false, last = 0, over = false, slow = 0, plainer = 0, spots = [];
 
   /* One of the many at a moment: falling and tumbling, a hop as it lands, and then where it lies. */
   const fall = (i, time) => {
@@ -150,9 +152,10 @@ export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
       /* It drops, squashes, and sits. */
       const on = name === "giant" || name === "squeeze", T = 0.75, d = name === "giant" ? T - time : -9, y = d > 0 ? 0.5 * G * d * d + d : 0, give = d <= 0 ? 0.2 * Math.exp(d * 5) * Math.cos(d * 15) : 0, lean = name === "squeeze" ? 0.05 * ease(time) : 0;
       big.g.visible = big.sh.visible = on;
-      big.g.position.set(0.32, y, 5.5);
+      const [x, z, turn] = SITS[id] || SIT;
+      big.g.position.set(x, y, z);
       big.g.scale.set(1.55 * (1 + give * 0.5), 1.55 * (1 - give), 1.55 * (1 + give * 0.5));
-      big.g.rotation.set(0, -0.16, lean + sway * 0.012);
+      big.g.rotation.set(0, turn, lean + sway * 0.012);
       big.sh.scale.setScalar(1.9 / (1 + y * 0.5));
     }
     return at[1];
@@ -214,8 +217,10 @@ export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
   return {
     step(to, e) {
       if (over || to === name) return;
-      if (e.toy !== id) {
+      const many = Math.max(3, Math.min(MOST, e.skaters || 0));
+      if (e.toy !== id || many !== n) {
         id = e.toy;
+        n = many;
         for (const g of [lot?.g, big?.g]) g && (all.remove(g), dropPlush(g));
         for (const x of [...spotted, big?.sh]) x && flat.remove(x);
         if (held) held.g.removeFromParent();
@@ -234,8 +239,7 @@ export async function stage(canvas, { outfit, wide = false, many = 9, still }) {
       }
       if ((to === "giant" || to === "squeeze") && !big) {
         big = { g: plush(id, { fine: true }), sh: shadow() };
-        big.sh.position.x = 0.32;
-        big.sh.position.z = 5.5;
+        [big.sh.position.x, big.sh.position.z] = SITS[id] || SIT;
         all.add(big.g);
         flat.add(big.sh);
       }

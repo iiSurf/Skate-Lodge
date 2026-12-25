@@ -40,9 +40,10 @@ function ensureStyles() {
 }
 
 /* season: seasonOf(); totals: seasonTotals(); best: momentWords() or null; who: a promise of { username, colour } or
-   null; xp: a promise of mySeason() (null signed out). Resolves when closed. */
-export async function showSeasonSheet({ season, totals: t, best, who, xp }) {
+   null; xp: a promise of mySeason() (null signed out). first: as in weeksheet.js. Resolves when closed. */
+export async function showSeasonSheet({ season, totals: t, best, who, xp, first = null }) {
   await ensureStyles();
+  await first?.(); // right before it opens, so nothing can come between
   return new Promise((resolve) => {
     const dialog = el("dialog", "kc");
     dialog.setAttribute("aria-labelledby", "kc-title");

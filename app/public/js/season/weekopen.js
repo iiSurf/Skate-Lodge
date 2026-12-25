@@ -8,7 +8,7 @@ import { addDays, momentWords, weekday, longDay } from "./model.js";
 import { readLog } from "../skates/store.js";
 import { readPrograms } from "../account/records.js";
 import { loadSkills } from "../practice/skills.js";
-import { todayISO } from "../util.js";
+import { todayISO, whenClear } from "../util.js";
 
 let skills = null;
 const names = async () => {
@@ -36,7 +36,8 @@ async function fromAccount(week) {
   return Promise.race([ask, new Promise((ok) => setTimeout(() => ok(null), 3000))]);
 }
 
-export async function openWeek(week, today = todayISO()) {
+/* first: run just before it shows, once nothing else is open: for the one that opens by itself. */
+export async function openWeek(week, today = todayISO(), first = null) {
   const log = readLog();
   let programs = [];
   try {
@@ -50,6 +51,7 @@ export async function openWeek(week, today = todayISO()) {
   /* The week names the weekday, as drawn; an older week, the day and month too. */
   const words = momentWords(moment, skillName, totals.thisWeek || week.start === W.weekBefore(today).start ? weekday : longDay);
   await showWeekSheet({
+    first: first && (async () => (await whenClear(), first())), // the toy toss may have opened while this was asked for
     week, totals,
     /* The kind and, for a first landing, the skill's name: the scoreboard look's stamp. */
     best: words && { ...words, kind: moment.kind, skill: moment.kind === "first" ? skillName(moment.skillId) : null },
@@ -66,8 +68,7 @@ export function maybeShowWeek(storage = globalThis.localStorage) {
     if (!week) return false;
     setTimeout(() => {
       if (document.querySelector("dialog[open]") || document.hidden) return;
-      storage.setItem(W.WEEK_SEEN_KEY, week.start);
-      openWeek(week, today).catch(() => {});
+      openWeek(week, today, () => storage.setItem(W.WEEK_SEEN_KEY, week.start)).catch(() => {});
     }, 1200);
     return true;
   } catch {

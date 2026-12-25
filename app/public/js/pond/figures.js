@@ -72,14 +72,15 @@ export function pondView(canvas, people, plate = PLATES.page) {
     if (p.psh) s.remove(p.psh);
     p.pet = p.psh = null;
     if (m && Object.hasOwn(m.BUDDIES, id)) {
-      const g = m.buddy(id), box = new THREE.Group(), two = on.length > 1, side = two ? (i ? 1 : -1) : -1, near = two && plate === PLATES.page; // on a phone, in front of the two of you
-      g.scale.setScalar(0.62);
+      const g = m.buddy(id), box = new THREE.Group(), two = on.length > 1, side = two ? (i ? 1 : -1) : -1, near = two && plate === PLATES.page; // on a phone, in front of the two of you: a little smaller, so even the widest two fit side by side
+      const size = near ? 0.52 : 0.62;
+      g.scale.setScalar(size);
       box.add(g);
-      box.position.set(near ? side * 0.22 : p.at[0] + side * 0.62, 0, near ? 6.3 : p.at[1] + 0.42);
+      box.position.set(near ? side * 0.285 : p.at[0] + side * 0.62, 0, near ? 6.3 : p.at[1] + 0.42);
       box.rotation.y = -box.position.x * 0.09;
       p.pet = box;
       p.psh = shadow();
-      p.psh.scale.multiplyScalar(0.62);
+      p.psh.scale.multiplyScalar(size);
       p.psh.position.x = box.position.x;
       p.psh.position.z = box.position.z;
       all.add(box);

@@ -42,7 +42,7 @@ export function tiles(r, club, people) {
   ];
 }
 /* Your volunteer hours in one card, saying what they are before how many (the owner, 2026-12-25: "that doesnt explain at a
-   glance"): what's left this quarter and its gold line, all done, or what you've given, for someone with none to do. */
+   glance"): what's left this winter (true in the break before it too) and its gold line, all done, or what you've given, for someone with none to do. */
 function hoursCard(club, r) {
   const h = r.hours, a = el("a", "lk-card cl-hours"), top = el("span", "cl-hours-top");
   a.href = at(club, "hours");
@@ -52,7 +52,7 @@ function hoursCard(club, r) {
     return a;
   }
   const left = Math.max(0, h.needed - h.served), big = el("b", "cl-hours-big", left ? hoursShort(left) : "All done");
-  big.append(el("small", null, left ? " left this quarter" : " this quarter"));
+  big.append(el("small", null, `${left ? " left" : ""} this ${h.term}`));
   top.append(el("b", null, "Your volunteer hours"), el("span", null, left ? `Due ${dayShort(h.ends)}` : termWord(h.term)));
   a.append(top, big, meter((h.served / h.needed) * 100, left ? "gold" : "done", `${hm(h.served)} of ${hm(h.needed)} approved`), el("span", "cl-hours-of", `${h.served < 60 ? hoursShort(h.served) : hoursBig(h.served)[0]} of ${hoursShort(h.needed)} done`));
   return a;

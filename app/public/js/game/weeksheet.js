@@ -489,9 +489,11 @@ function heading(tag, cls, text) {
 
 /* week: season/week.js's weekFrom(); totals: weekTotals(); best: momentWords() or null, with kind ("first", "rated",
    "longest") and, for a first landing, skill (its short name); ring: ringFor() or null; xp: the week's XP signed in, or
-   null; look: one of LOOKS to show another week's look (pictures), else the week's own. Resolves when closed. */
-export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look = lookFor(week.start) }) {
+   null; look: one of LOOKS to show another week's look (pictures), else the week's own. first:
+   waited for just before it opens. Resolves when closed. */
+export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look = lookFor(week.start), first = null }) {
   await ensureStyles();
+  await first?.(); // right before it opens, so nothing can come between
   const f = weekFacts(t, r);
   const letter = { podium: "a", lanterns: "b", didit: "c", scores: "d" }[look] || "a";
   return new Promise((resolve) => {
