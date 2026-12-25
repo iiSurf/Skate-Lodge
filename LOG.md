@@ -7864,3 +7864,13 @@ Nothing in the app changed. These are drawings, made on the real pages.
 - True races between two people in the real database.
 
 **Next:** run `0081_sweep_four.sql`, then `ready.sql`, in the testing project and then the real one, before this is merged.
+
+## 2026-12-25: the fourth sweep is live (`sweep4-fixes` merged into `main`)
+
+The owner ran `0081_sweep_four.sql` and `ready.sql` in the testing project and then the real one ("Done, both are in"), and said "Yes, merge it". `sweep4-fixes` is merged into `main` (`cc4e7bf`).
+
+**Checked:** GitHub's three jobs passed on the branch, and again on `main` after the merge. Every file on the live site is the same as ours. Three pages (index, programs and account) were still old copies for a few seconds while the new version went out, and matched when asked again.
+
+**Supabase's limits in the real project** (the owner's screenshot, 2026-12-25): 30 sign-ups and 150 sign-ins every 5 minutes for each internet address, 30 code or link checks every 5 minutes for each address, 2 emails an hour for the whole project. Left as they are: the team joins from different connections, and joining needs no email ("Confirm email" is off, the owner says). None of them count chat messages; our own limit is 20 a minute for each person.
+
+**Not checked:** the live site signed in, and a real iPhone. The results of `ready.sql` are the owner's word.

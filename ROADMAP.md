@@ -613,7 +613,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [x] The menu bar: lower on the screen and clear glass, not nearly solid. As the page scrolls down, whether it becomes one circle at the bottom left, or stays a full bar, is the owner's choice from the drawing. (Since 2026-12-03 it shrinks to icons.) *(Built as drawn and live 2026-12-23: clear glass, and two circles while you scroll down, the page you're on and the skate.)*
 - [ ] Jump Lab "as much as we can throughout the app", first on the skill cards: your own jump beside the 3-D skater, then your coach's video, then YouTube. *(The skill cards are live since 2026-12-23. The rest of the app still to do.)*
 - [x] The National Dynamic Warm-Up from the Learn to Skate USA record book as a warm-up session before ice time (built 2026-12-24 `0071`; live the same day). Its moves are counted or measured in yards, where ours are timed. Written in our own words, never the book's.
-- [ ] The fourth sweep for logic errors and bugs.
+- [x] The fourth sweep for logic errors and bugs (live 2026-12-25).
 - [ ] Two simulators through every tool and feature, as a user would, to catch what a sweep of the code can't.
 - [x] The rink map turned on in the real project (friends only, as decided 2026-12-12; the owner turned it on, 2026-12-24).
 - [x] The checklists gone through and ticked, with a plain answer on what is left ("Each time I have asked this, I never have gotten an answer"). See "What's still open".
