@@ -13,7 +13,7 @@ import { Readable } from "node:stream";
 import {
   SEASON, patternDay, krakenName, KRAKEN_NAMES, lineRanges, freestylePattern, readFreestyleWeek, readPublicSpecials,
   KRAKEN_SOURCES, krakenSource, readPageSource, checkCalendarRows, checkPost, saveCalendarPost, readCalendars, PROBLEMS,
-  KRAKEN_LIMITS, POST_LIMITS, MIN_GAP_MS, LATELY_MS, coveredDays, feedUrl, feedRows, readFeed, FEED_LIMITS,
+  KRAKEN_LIMITS, POST_LIMITS, MIN_GAP_MS, FRESH_MS, coveredDays, feedUrl, feedRows, readFeed, FEED_LIMITS,
 } from "../server/kraken.js";
 import { fileStore } from "../server/store.js";
 import { safeFetch } from "../server/fetcher.js";
@@ -303,7 +303,7 @@ test("the page sources fill only the days the dated calendar did not show, and s
   assert.ok(week.some((s) => s.sourceId === "kraken-freestyle-calendar"));
 
   /* The next calendar job gives the same, and a failed browser run later doesn't bring the covered days back. */
-  const later = () => new Date(NOW().getTime() + LATELY_MS + REFRESH_GAP + 1000);
+  const later = () => new Date(NOW().getTime() + FRESH_MS + REFRESH_GAP + 1000);
   await saveCalendarPost({ store, body: { calendars: [{ name: "freestyle", problem: "blocked" }] }, now: later });
   const r = await runRefresh({ store, fetch: neverFetch, pageFetch: pagesNet().fetch, now: later });
   assert.ok(r.results.find((x) => x.source === "kraken-freestyle-week").yielded > 0);
@@ -427,7 +427,7 @@ test("saving a post: the switch, the ten-minute gap, approved sources only, and 
   assert.equal(again.saved, false);
   assert.match(again.reason, /ten minutes/);
 
-  const later = () => new Date(NOW().getTime() + LATELY_MS + 1000);
+  const later = () => new Date(NOW().getTime() + FRESH_MS + 1000);
   const blocked = await saveCalendarPost({ store, body: { calendars: [{ name: "public", problem: "blocked" }, { name: "freestyle", ...WK, rows: [{ date: "2026-12-14", time: "1:00pm - 2:00pm", title: "Hockey" }] }] }, now: later });
   assert.deepEqual(blocked.results.map((x) => x.ok), [false, false]);
   week = await store.week("2026-12-13", "2026-12-19");
@@ -597,8 +597,183 @@ test("GitHub's spare run doesn't ask the rink again for what it just read, and a
   const nothing = feedNet({ public: "[]", freestyle: "[]" }).fetch;
   assert.equal((await run(20, nothing, false)).spare, false);
   assert.equal((await run(20.1, neverFetch)).spare, false);
-  assert.equal((await run(21, neverFetch)).read, false);
+  const held = await run(21, neverFetch);
+  assert.deepEqual([held.read, held.spare, held.results.map((x) => [x.ok, x.skipped === true])], [false, false, [[false, false], [false, false]]], "still said, so the workflow warns");
+  /* A good read, GitHub's own late one, then a timer read that fails: the failure counts, not the good one before it. */
+  await run(26, feedNet().fetch, false);
+  assert.equal((await run(30.2, feedNet().fetch)).read, true);
+  await run(32.4, down, false);
+  const sent = await run(33.4, down);
+  assert.deepEqual([sent.read, sent.spare], [true, true]);
   done();
+});
+
+test("one short trouble at the rink never counts as two looks, whoever looks again", async () => {
+  const full = { public: events(daily(TODAY, 35, "Public Skate")), freestyle: FEEDS.freestyle };
+  const thin = { ...full, public: events(daily(TODAY, 35, "Public Skate").filter((_, i) => i % 6 === 0)) };
+  const blank = { ...full, public: events(daily(TODAY, 35, "Public Skate").filter((e) => e.date < "2026-12-27" || e.date > "2027-01-02")) };
+  for (const trouble of [thin, blank]) {
+    const { store, done } = tempStore();
+    const run = (h, feeds, spareRun, broken) => {
+      const net = feedNet(feeds);
+      const calls = [];
+      return readCalendars({ store, now: at(h), spareRun, fetch: async (u, o) => {
+        calls.push(u);
+        if (broken && u === feedUrl("freestyle", TODAY)) throw new Error("That address took too long to answer.");
+        return net.fetch(u, o);
+      } }).then((r) => ({ ...r, calls }));
+    };
+    const count = async () => (await mine(store, "kraken-public-calendar")).length;
+    await run(0, full, false);
+    const all = await count();
+    /* The other calendar fails, so GitHub's run an hour later reads that one alone. */
+    await run(6, trouble, false, true);
+    const spare = await run(7, trouble, true, true);
+    assert.deepEqual([spare.calls, spare.spare], [[feedUrl("freestyle", TODAY)], true]);
+    assert.equal(await count(), all);
+    /* The browser it sends posts both, well over an hour after that look. */
+    await saveCalendarPost({ store, now: at(7.2), body: { calendars: [{ name: "public", ...WK, rows: ROWS.public.slice(0, 4) }, { name: "freestyle", ...WK, rows: ROWS.freestyle }] } });
+    assert.equal(await count(), all, "the browser isn't the second look");
+    done();
+
+    /* GitHub hours late, and the timer half an hour after it. */
+    const late = tempStore();
+    const again = (h, feeds, spareRun) => readCalendars({ store: late.store, now: at(h), spareRun, fetch: feedNet(feeds).fetch });
+    const left = async () => (await mine(late.store, "kraken-public-calendar")).length;
+    await again(0, full, false);
+    await again(5, trouble, true);
+    await again(5.5, trouble, false);
+    assert.equal(await left(), all, "half an hour later isn't the next look");
+    await again(8.8, trouble, false);
+    assert.equal(await left(), all, "nor nearly four hours later");
+    await again(11.3, trouble, false);
+    assert.ok((await left()) < all, "still so at the next one: believed");
+    late.done();
+  }
+});
+
+test("a lasting change is believed at the next look, though a read fails minutes before every good one", async () => {
+  const full = daily(TODAY, 35, "Public Skate");
+  const down = async () => { throw new Error("That address took too long to answer."); };
+  const lasting = { fewer: full.filter((_, i) => i % 6 === 0), "an empty week": full.filter((e) => e.date < "2026-12-27" || e.date > "2027-01-02") };
+  for (const [what, list] of Object.entries(lasting)) {
+    const { store, done } = tempStore();
+    const id = "kraken-public-calendar";
+    const count = async () => (await mine(store, id)).length;
+    const good = (h) => readCalendars({ store, now: at(h), spareRun: true, fetch: feedNet({ ...FEEDS, public: events(list) }).fetch });
+    await readCalendars({ store, now: at(0), fetch: feedNet({ ...FEEDS, public: events(full) }).fetch });
+    const all = await count();
+    /* The timer's read fails, and GitHub's an hour later works. */
+    await readCalendars({ store, now: at(6), fetch: down });
+    await good(7);
+    assert.equal(await count(), all, `${what}: the first look`);
+    const first = (await store.checkOf(id)).message;
+    /* Held, then a failed read: the site gave nothing at the last look, so GitHub asks again and would send the browser. */
+    await readCalendars({ store, now: at(8), fetch: down });
+    const sent = await readCalendars({ store, now: at(9), spareRun: true, fetch: down });
+    assert.deepEqual([sent.read, sent.spare], [true, true]);
+    await good(9.5);
+    assert.equal(await count(), all, `${what}: still the same trouble`);
+    const stamp = (m) => /[@(]([\da-z]{5})/.exec(m)[1];
+    assert.equal(stamp((await store.checkOf(id)).message), stamp(first), "when it was first seen stays with it");
+    await readCalendars({ store, now: at(12.4), fetch: down });
+    await good(13.4);
+    assert.ok((await count()) < all, `${what}: believed`);
+    assert.doesNotMatch((await store.checkOf(id)).message || "", /Far fewer|Empty weeks/);
+    done();
+  }
+});
+
+test("a week that goes blank later has its own first look, a note without a time counts as old, and the longest note fits", async () => {
+  const id = "kraken-public-calendar";
+  const full = daily(TODAY, 35, "Public Skate");
+  const without = (...weeks) => full.filter((e) => !weeks.some((w) => e.date >= w && e.date < new Date(Date.parse(w) + 7 * 864e5).toISOString().slice(0, 10)));
+  const { store, done } = tempStore();
+  const look = (h, list) => readCalendars({ store, now: at(h), fetch: feedNet({ ...FEEDS, public: events(list) }).fetch });
+  const has = async (w) => (await mine(store, id)).some((r) => r.date === w);
+  await look(0, full);
+  await look(6, without("2026-12-27"));
+  await look(9, without("2026-12-27", "2027-01-03"));
+  await look(10.1, without("2026-12-27", "2027-01-03"));
+  assert.deepEqual([await has("2026-12-27"), await has("2027-01-03")], [false, true]);
+  await look(13.1, without("2026-12-27", "2027-01-03"));
+  assert.equal(await has("2027-01-03"), false);
+
+  await look(14, full);
+  await store.recordCheck(id, { ok: false, lastTried: at(14)().toISOString(), message: "Empty weeks to look at again: 2027-01-03." });
+  await look(14.5, without("2027-01-03"));
+  assert.equal(await has("2027-01-03"), false);
+
+  /* Every note at once, then a read that shows nothing: still known as an answer, and within the column's 300. */
+  await look(20, full);
+  const weeks = ["2026-12-13", "2026-12-20", "2026-12-27", "2027-01-03", "2027-01-10", "2027-01-17"].map((w) => `${w}@hx4k2`).join(", ");
+  await store.recordCheck(id, { ok: false, message: `Far fewer sessions than last time, so the last ones are kept until the next look agrees. (hx4k2) Empty weeks to look at again: ${weeks}.` });
+  await look(26, []);
+  const { message } = await store.checkOf(id);
+  assert.ok(message.length <= 300 && message.endsWith(`${weeks}.`), message);
+  const spare = await readCalendars({ store, now: at(26.1), fetch: neverFetch, spareRun: true });
+  assert.deepEqual([spare.spare, spare.results.find((x) => x.source === id).ok], [false, false], "minutes later it's still said, and no browser goes");
+  done();
+});
+
+test("one calendar the site answered for never keeps the browser from the other", async () => {
+  const { store, done } = tempStore();
+  const net = feedNet();
+  const half = async (u, o) => {
+    if (u === feedUrl("freestyle", TODAY)) throw new Error("That address took too long to answer.");
+    return net.fetch(u, o);
+  };
+  await readCalendars({ store, now: at(0), fetch: half });
+  const soon = await readCalendars({ store, now: at(0.1), fetch: neverFetch, spareRun: true });
+  assert.deepEqual([soon.read, soon.spare], [false, true]);
+  const later = await readCalendars({ store, now: at(1), fetch: half, spareRun: true });
+  assert.deepEqual([later.spare, later.results.map((x) => [x.source, x.ok])], [true, [["kraken-public-calendar", true], ["kraken-freestyle-calendar", false]]]);
+  done();
+});
+
+test("too soon to ask again: a calendar held back minutes ago is still said, and sends no browser", async () => {
+  const { store, done } = tempStore();
+  await readCalendars({ store, now: at(0), fetch: feedNet().fetch });
+  await readCalendars({ store, now: at(6), fetch: feedNet({ freestyle: FEEDS.freestyle, public: [] }).fetch });
+  /* The other one wasn't looked at lately. */
+  await store.recordCheck("kraken-freestyle-calendar", { lastTried: at(0)().toISOString(), lastOk: at(0)().toISOString(), ok: true, message: "" });
+  const r = await readCalendars({ store, now: at(6.1), fetch: neverFetch, spareRun: true });
+  assert.deepEqual([r.read, r.spare, r.results.map((x) => [x.source, x.ok, x.skipped === true])], [false, false, [["kraken-public-calendar", false, false]]]);
+  done();
+});
+
+test("GitHub's secret asks as the spare, and the timer's ticket always reads", async () => {
+  const before = { ...process.env }, real = globalThis.fetch;
+  Object.assign(process.env, { JOB_SECRET: "made-up-test-secret-0123456789", SUPABASE_URL: "https://bxwnpefnmlmvmwglrely.supabase.co", SUPABASE_SECRET_KEY: "sb_secret_test" });
+  globalThis.fetch = async () => new Response("true");
+  mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-14T20:00:00Z") });
+  const { store, done } = tempStore();
+  let asked = 0;
+  const go = async (auth) => {
+    const { req, res } = call("POST", { body: { read: true } });
+    req.headers.authorization = auth;
+    await handler(req, res, { store, fetch: async () => { asked++; throw new Error("That address took too long to answer."); } });
+    return JSON.parse(res.body);
+  };
+  const T = `Ticket ${"ab".repeat(32)}`, G = "Bearer made-up-test-secret-0123456789";
+  try {
+    assert.deepEqual([await go(T), asked], [{ ok: true }, 2]);
+    mock.timers.tick(3 * 60000);
+    const r = await go(G);
+    assert.deepEqual([r.read, r.spare, asked], [false, true, 2], "too soon to ask again, but the browser goes");
+    for (const id of ["kraken-public-calendar", "kraken-freestyle-calendar"]) await store.recordCheck(id, { lastTried: new Date().toISOString(), lastOk: new Date().toISOString(), ok: true, message: "" });
+    mock.timers.tick(60 * 60000);
+    assert.equal((await go(G)).read, false, "GitHub leaves a good read alone");
+    assert.equal(asked, 2);
+    await go(T);
+    assert.equal(asked, 4, "the timer reads anyway");
+  } finally {
+    mock.timers.reset();
+    globalThis.fetch = real;
+    for (const k of Object.keys(process.env)) if (!(k in before)) delete process.env[k];
+    Object.assign(process.env, before);
+    done();
+  }
 });
 
 test("a calendar covers the days up to its last session, and the weekly page fills the ones not posted yet", async () => {
@@ -804,6 +979,11 @@ test("the workflow follows refresh.yml's rules", () => {
   /* Uneven minutes, never at midnight in Seattle (08:00 UTC). */
   const crons = [...WORKFLOW.matchAll(/cron: "(\d+) (\d+) \* \* \*"/g)];
   assert.equal(crons.length, 3, "after each of the timer's reads (0082)");
+  const timer = [...readFileSync(new URL("../supabase/migrations/0082_ice_timer.sql", import.meta.url), "utf8").matchAll(/'kraken-times-\d', '(\d+) (\d+) /g)].map((m) => +m[2] * 60 + +m[1]);
+  crons.forEach(([, min, hour], i) => {
+    const after = +hour * 60 + +min - timer[i];
+    assert.ok(after >= 30 && after <= 90, `${after} minutes after the timer`);
+  });
   for (const [, min, hour] of crons) {
     assert.ok(+min % 5 !== 0, "an uneven minute");
     assert.notEqual(+hour, 8);

@@ -25,7 +25,7 @@ begin
   ticket := encode(extensions.gen_random_bytes(32), 'hex');
   insert into public.job_tickets (hash, job) values (sha256(convert_to(ticket, 'UTF8')), p_job);
   -- Sent once this is saved. The address is fixed: only the job's name, one of the two above, is added. The site may work for longer
-  -- than the minute we wait for its answer; what it read is in schedule_checks either way.
+  -- than the minute we wait for its answer; what it read is in source_checks either way.
   perform net.http_post(url := 'https://skate-lodge.vercel.app/api/' || p_job, body := '{}'::jsonb,
     headers := jsonb_build_object('content-type', 'application/json', 'authorization', 'Ticket ' || ticket), timeout_milliseconds := 60000);
   return true;

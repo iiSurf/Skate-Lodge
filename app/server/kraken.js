@@ -306,10 +306,16 @@ const isCovered = (date, c) => date >= c.from && date <= c.to && !c.except?.has(
 const sundayOf = (date) => addDays(date, -new Date(date + "T12:00:00Z").getUTCDay());
 
 /* Weeks that came back empty once where sessions were known: named in the source's check until the next run agrees or shows
-   them filled in. The check's message is the only place for it (no column of its own). */
-const EMPTY_NOTE = /Empty weeks to look at again: ([\d, -]+)\./;
-const emptyNote = (weeks) => (weeks.length ? `Empty weeks to look at again: ${weeks.join(", ")}.` : "");
-const emptyWeeks = (check) => (EMPTY_NOTE.exec(check?.message || "")?.[1] || "").split(", ").filter(isRealDate);
+   them filled in. The check's message is the only place for it (no column of its own). Each doubt carries when it was first
+   seen, in minutes, short enough for the column ("2027-01-17@hx4k2"). It stays with the doubt through later runs that
+   fail, whose own times say nothing about it (sweep, 2026-12-25). A Map of Sunday to that stamp. */
+const stampOf = (at) => Math.floor(Date.parse(at) / 60000).toString(36);
+/* Two looks an hour apart see the same trouble at the rink, so a doubt is settled only by a look hours after the first. A note
+   from before the stamps counts as old. */
+const isOld = (stamp, at) => !stamp || !(Date.parse(at) - parseInt(stamp, 36) * 60000 < FRESH_MS);
+const EMPTY_NOTE = /Empty weeks to look at again: ([\da-z@, -]+)\./;
+const emptyNote = (weeks) => (weeks.size ? `Empty weeks to look at again: ${[...weeks].map(([w, s]) => (s ? `${w}@${s}` : w)).join(", ")}.` : "");
+const emptyWeeks = (check) => new Map((EMPTY_NOTE.exec(check?.message || "")?.[1] || "").split(", ").map((x) => x.split("@")).filter(([w]) => isRealDate(w)));
 
 /* The days the browser calendar's last good save showed, or null. `except` holds the Sundays of weeks it left out: empty
    when they had sessions before. One where its own older sessions were kept still counts as shown, or the page would show
@@ -318,7 +324,7 @@ async function coveredBy(store, sourceId, today) {
   if (!store.checkOf) return null;
   const c = await store.checkOf(sourceId).catch(() => null);
   if (!c || !isRealDate(c.coveredFrom) || !isRealDate(c.coveredTo) || c.coveredFrom > c.coveredTo) return null;
-  const except = new Set(emptyWeeks(c));
+  const except = new Set(emptyWeeks(c).keys());
   if (except.size && store.sessionsOf) for (const r of await store.sessionsOf(sourceId, today)) except.delete(sundayOf(r.date));
   return { from: c.coveredFrom, to: c.coveredTo, except };
 }
@@ -328,21 +334,24 @@ const pageOf = (calendarId) => Object.keys(KRAKEN_SOURCES).find((id) => KRAKEN_S
 
 /* The weeks a run showed with nothing in them though sessions are known there (the last save's, or the page source's). Its
    data may not have loaded, so the first time those sessions are kept; when the run before found the same week empty, it's
-   taken as empty. Returns { kept: the calendar's own rows to keep, weeks: the Sundays to look at again, fewer: whether the
+   taken as empty. Returns { kept: the calendar's own rows to keep, weeks: the Sundays to look at again and when each was first seen, fewer: whether the
    weeks that did show something hold under a third of the sessions known there, later: the calendar's own rows after the
    days this run showed }. Far fewer sessions happens when the rink renames them, so it's believed only when the last run
-   that got an answer saw the same (the separate review, 2026-12-23). `days`: the dates that showed anything, ours or not. */
+   that got an answer saw the same (the separate review, 2026-12-23), and first saw it hours ago. `days`: the dates that showed anything, ours or not. */
 const FEWER = "Far fewer sessions than last time, so the last ones are kept until the next look agrees.";
-async function emptiedWeeks(store, id, rows, days, covered, today) {
-  if (!store.sessionsOf) return { kept: [], weeks: [], fewer: false, later: [] };
+const FEWER_NOTE = /Far fewer sessions than last time, so the last ones are kept until the next look agrees\.(?: \(([\da-z]+)\))?/;
+async function emptiedWeeks(store, id, rows, days, covered, today, at) {
+  if (!store.sessionsOf) return { kept: [], weeks: new Map(), fewer: false, later: [] };
   const shown = new Set(days.map(sundayOf));
   const pageId = pageOf(id);
   const [mine, pages, check] = await Promise.all([store.sessionsOf(id, today), pageId ? store.sessionsOf(pageId, today) : [], store.checkOf ? store.checkOf(id) : null]);
-  const before = new Set(emptyWeeks(check));
-  const doubted = (r) => isCovered(r.date, covered) && !shown.has(sundayOf(r.date)) && !before.has(sundayOf(r.date));
+  const before = emptyWeeks(check);
+  const settled = (week) => before.has(week) && isOld(before.get(week), at);
+  const doubted = (r) => isCovered(r.date, covered) && !shown.has(sundayOf(r.date)) && !settled(sundayOf(r.date));
   const known = mine.filter((r) => isCovered(r.date, covered) && shown.has(sundayOf(r.date))).length;
-  const fewer = known >= 12 && rows.length < known / 3 && !String(check?.message || "").includes(FEWER);
-  return { fewer, later: mine.filter((r) => r.date > covered.to), kept: mine.filter(doubted), weeks: [...new Set([...mine, ...pages].filter(doubted).map((r) => sundayOf(r.date)))].sort() };
+  const noted = FEWER_NOTE.exec(check?.message || "");
+  const fewer = known >= 12 && rows.length < known / 3 && !(noted && isOld(noted[1], at));
+  return { fewer, later: mine.filter((r) => r.date > covered.to), kept: mine.filter(doubted), weeks: new Map([...new Set([...mine, ...pages].filter(doubted).map((r) => sundayOf(r.date)))].sort().map((w) => [w, before.get(w) || stampOf(at)])) };
 }
 
 /* Right after a browser calendar is saved: the page source's sessions on the days it covered go at once, not at the next
@@ -449,25 +458,28 @@ export async function readFeed(src, { store, today, at, now = new Date(), fetch 
    last session, and the page source fills the ones after. Without it (the browser's four weeks), the calendar's own later
    sessions stay as they were, or one slow answer would cost the fifth week (the separate review, 2026-12-23). */
 async function saveCalendar(store, id, { rows, days, covered, asPosted = false, today, at }) {
-  const { kept, later, weeks: emptied, fewer } = await emptiedWeeks(store, id, rows, days, covered, today);
+  const { kept, later, weeks: emptied, fewer } = await emptiedWeeks(store, id, rows, days, covered, today, at);
   if (fewer) throw new Error(FEWER);
   const all = finishRows([...rows, ...kept, ...(asPosted ? [] : later)]);
   if (asPosted || later.length) covered = { from: covered.from, to: all.at(-1).date };
-  const weeks = emptied.filter((w) => w <= covered.to);
+  const weeks = new Map([...emptied].filter(([w]) => w <= covered.to));
   await store.replaceSessions(id, today, all);
   await store.recordCheck(id, { lastTried: at, lastOk: at, ok: true, found: rows.length, message: emptyNote(weeks), coveredFrom: covered.from, coveredTo: covered.to });
   const old = new Set(kept.map((r) => sundayOf(r.date)));
-  await trimPageSource(store, id, { ...covered, except: new Set(weeks.filter((w) => !old.has(w))) }, today);
+  await trimPageSource(store, id, { ...covered, except: new Set([...weeks.keys()].filter((w) => !old.has(w))) }, today);
 }
 
-/* After a read that failed: the reason is recorded first, and what the next look must agree with stays named (the empty
-   weeks, and far fewer sessions). Cut so the whole fits the column's 300. The database may be what failed: then nothing more
+/* After a read that failed: the reason is recorded first, and what the next look must agree with stays named, with when it
+   was first seen (the empty weeks, and far fewer sessions). The reason is cut so the whole fits the column's 300. The database may be what failed: then nothing more
    can be saved. */
 export async function calendarFailed(store, id, at, message) {
   await (async () => {
     const before = store.checkOf ? await store.checkOf(id) : null;
-    const notes = [message !== FEWER && String(before?.message || "").includes(FEWER) ? FEWER : "", emptyNote(emptyWeeks(before))].filter(Boolean);
-    await store.recordCheck(id, { lastTried: at, ok: false, message: notes.length ? [message.slice(0, 100), ...notes].join(" ") : message });
+    const noted = FEWER_NOTE.exec(before?.message || "");
+    const fewer = noted?.[0] || (message === FEWER ? `${FEWER} (${stampOf(at)})` : "");
+    const notes = [fewer, emptyNote(emptyWeeks(before))].filter(Boolean).join(" ");
+    const reason = message === FEWER ? "" : message.slice(0, notes ? Math.min(100, 299 - notes.length) : 300);
+    await store.recordCheck(id, { lastTried: at, ok: false, message: [reason, notes].filter(Boolean).join(" ") });
   })().catch(() => {});
 }
 
@@ -552,10 +564,10 @@ export function coveredDays(cal, today) {
 /* Reads both calendars from the rink's site, one after the other, so it is never asked twice at once. Never throws for one
    calendar: its reason is recorded and the other is still read. Returns { read, spare, results }: spare says whether the
    browser should go, which is when the switch is on and the site gave nothing that could be read.
-   `spareRun`: asked by GitHub, about an hour after the database's timer (0082). The rink's site isn't asked again for what it
-   just answered, and a read that failed minutes ago still sends the browser (the separate review, 2026-12-25). */
+   `spareRun`: asked by GitHub, about an hour after the database's timer (0082). The rink's site isn't asked again for a
+   calendar it just answered for, whose result is given again (a held one must stay a warning in the workflow), and a read
+   that failed minutes ago still sends the browser (the separate review, 2026-12-25). */
 export const READ_JOB = "kraken_read";
-export const FRESH_MS = 4 * 60 * 60 * 1000;
 export async function readCalendars({ store, fetch, allowlist, now = () => new Date(), spareRun = false }) {
   if (!(await store.switchOn(SWITCH))) return { read: false, spare: false, reason: "The page reader is switched off.", results: [] };
   const calendars = async (test) => {
@@ -563,17 +575,26 @@ export async function readCalendars({ store, fetch, allowlist, now = () => new D
     return Promise.all(list.map(test));
   };
   if (spareRun) {
-    const fresh = await calendars((s) => readLately(store, s.id, now(), FRESH_MS));
-    if (fresh.length && fresh.every(Boolean)) return { read: false, spare: false, reason: "The rink's site answered for both a little while ago.", results: [] };
+    const fresh = await calendars((s) => answered(store, s.id, now()));
+    if (fresh.length && fresh.every(Boolean)) return { read: false, spare: false, reason: "The rink's site answered for both a little while ago.", results: fresh };
   }
   const refused = await claim(store, now(), READ_JOB);
-  if (refused) return { read: false, spare: spareRun && (await calendars((s) => gaveNothing(store, s.id, now()))).some(Boolean), reason: refused, results: [] };
+  if (refused && spareRun) {
+    const nothing = await calendars((s) => gaveNothing(store, s.id, now()));
+    return { read: false, spare: nothing.some(Boolean), reason: refused, results: (await calendars((s) => answered(store, s.id, now()))).filter(Boolean) };
+  }
+  if (refused) return { read: false, spare: false, reason: refused, results: [] };
   const results = [];
   let spare = false;
   for (const src of await store.sources()) {
     if (src.via !== "browser" || !Object.hasOwn(KRAKEN_SOURCES, src.id)) continue;
     if (!src.approved || !src.termsChecked) {
       results.push({ source: src.id, ok: false, skipped: true, message: "Not approved, or its site's terms have not been read." });
+      continue;
+    }
+    const known = spareRun && (await answered(store, src.id, now()));
+    if (known) {
+      results.push(known);
       continue;
     }
     const at = now().toISOString();
@@ -590,20 +611,23 @@ export async function readCalendars({ store, fetch, allowlist, now = () => new D
   return { read: true, spare, results };
 }
 
-/* Whether the site answered for a calendar within the last hour: it was saved, or what it showed was held back. The browser
-   starts within minutes of being asked for, sent by the other calendar's trouble, so it would only see the same again, and
-   must not count as the next look. */
-export const LATELY_MS = 60 * 60 * 1000;
-async function readLately(store, id, now, within = LATELY_MS) {
+/* The last look at a calendar, if it was within a few hours and the rink's site answered: its result, saved or held back.
+   Null when there was none, or the last one failed, however lately an earlier one worked. GitHub's spare, and the browser sent
+   for the other calendar's trouble, would only see the same again, and must not count as the next look. */
+export const FRESH_MS = 4 * 60 * 60 * 1000;
+/* The first words are enough: a long note can cut the reason short. */
+const isHeld = (c) => [FEWER, NOTHING].some((m) => c.message?.startsWith(m.slice(0, 60)));
+async function answered(store, id, now) {
   const c = store.checkOf ? await store.checkOf(id).catch(() => null) : null;
-  const lately = (at) => now - Date.parse(at || "") < within;
-  return lately(c?.lastOk) || (lately(c?.lastTried) && [FEWER, NOTHING].some((m) => c.message?.startsWith(m)));
+  if (!c || !(now - Date.parse(c.lastTried || "") < FRESH_MS)) return null;
+  if (c.ok) return { source: id, ok: true, skipped: true, message: "The rink's site answered for this one already." };
+  return isHeld(c) ? { source: id, ok: false, message: c.message } : null;
 }
 
 /* Whether the last look, within the hour, got nothing from the rink's site that could be read. */
 async function gaveNothing(store, id, now) {
   const c = store.checkOf ? await store.checkOf(id).catch(() => null) : null;
-  return c?.ok === false && now - Date.parse(c.lastTried || "") < LATELY_MS && ![FEWER, NOTHING, OFF_LIST].some((m) => c.message?.startsWith(m));
+  return c?.ok === false && now - Date.parse(c.lastTried || "") < 60 * 60 * 1000 && !isHeld(c) && !c.message?.startsWith(OFF_LIST);
 }
 
 async function claim(store, now, job = JOB) {
@@ -638,7 +662,7 @@ export async function saveCalendarPost({ store, body, allowlist = PAGE_HOSTS, no
         continue;
       }
       krakenSource(src, "browser");
-      if (await readLately(store, id, now())) {
+      if (await answered(store, id, now())) {
         results.push({ source: id, ok: true, skipped: true, message: "The rink's site answered for this one already." });
         continue;
       }
