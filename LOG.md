@@ -8023,3 +8023,11 @@ Also fixed from it: a week with under four members was counted later and shown; 
 **Checked:** every app test (1,575 run, 1,565 pass, 9 skipped, 1 still to do from before, none failing); the club challenge's database test and the list of what skaters may call. Looked at: all nine from the front, side and back, in all four holds, the toss moving with 17 and 26 on the phone and 17 on the computer, a friend's pond on both. The toss still runs at 60 pictures a second on this Mac.
 
 **Not checked:** a real iPhone; the toss with each of the other eight animals; other themes with the new animals.
+
+## 2026-12-25: the weekly club challenge is live
+
+**The owner:** ran `0083` and `ready.sql` in the testing project and the real one ("Both in"), and said "merge it". The branch `club-challenge` is merged into `main` (`bab4445`), which also brings the clearer words on volunteer hours.
+
+**Checked:** GitHub's checks on the branch passed (app, database and access tests). After the merge, all 633 files on the live site are the same as ours, and Home, Club, the challenge, Wardrobe and the pond open signed out without errors.
+
+**Not checked:** the challenge on the live site signed in; a real iPhone. The first week starts Monday, December 28, with the teddy bear. The toss shows as soon as the club reaches its goal, so the first real one can come during that week.
