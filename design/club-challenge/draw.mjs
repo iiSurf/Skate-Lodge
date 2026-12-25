@@ -1,11 +1,12 @@
-/* The weekly club challenge, drawn on the app's own pages (a drawing, 2026-12-25; nothing here is in the app). Used by the
-   agent's picture tool: it opens /club?ch=card, page, won, gold, close, /home?ch=home or /pond?ch=pond with made-up people, and this puts the
-   drawing in the page. The numbers follow the rule in ROADMAP.md: 17 usually skate, so the goal is 3,740. */
+/* The weekly club challenge, drawn on the app's own pages (a drawing, 2026-12-25; nothing here is in the app). The prize is a
+   stuffed animal your skater holds (the owner's idea). Used by the agent's picture tool: it opens /club?ch=card, page, toss, hug,
+   giant or close, /home?ch=home, /wardrobe?ch=toys or /pond?ch=pond with made-up people, and this puts the drawing in the page. The numbers
+   follow the rule in ROADMAP.md: 17 usually skate, so the goal is 3,740. */
 import { readFileSync } from "node:fs";
 const ART = new URL("./art/", import.meta.url), css = readFileSync(new URL("./challenge.css", import.meta.url), "utf8");
 export default async function draw(p) {
   const what = new URL(p.url()).searchParams.get("ch");
-  const names = "swan swan-38 swan-12 swan-gold bear orca-100 orca lodge skate skate-gold flake".split(" ");
+  const names = "teddy teddy-stand bunny lamb elephant orca puppy dino moose octopus s-home s-pond s-toss s-hug s-giant s-wardrobe s-wide".split(" ");
   const art = Object.fromEntries(names.map((n) => [n, "data:image/webp;base64," + readFileSync(new URL(n + ".webp", ART)).toString("base64")]));
   await p.evaluate(([what, art, css]) => {
     const sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
@@ -26,24 +27,33 @@ export default async function draw(p) {
     const put = (html, over) => { const d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; };
     if (what === "card") {
       const card = put(`<a class="ch-card" href="#">${lanterns(14, 17, wide ? 1068 : 358, wide ? 84 : 74, wide ? 9 : 7.4)}
-        <div class="ch-in"><div class="ch-l"><p class="ch-k">Club challenge</p><p class="ch-big">62<small>%</small></p><p class="ch-t">Win the ice swan</p>${wide ? `${bar(62)}<p class="ch-s"><b>1,424 XP</b> to go</p>` : ""}</div>${wide ? `<div class="ch-mid"><div><b>14</b>skated</div><div><b>×1.8</b>boost</div><div><b>3</b>days left</div></div>` : ""}<div class="ch-pic">${img("swan-38")}</div></div>
+        <div class="ch-in"><div class="ch-l"><p class="ch-k">Club challenge</p><p class="ch-big">62<small>%</small></p><p class="ch-t">Win the teddy bear</p>${wide ? `${bar(62)}<p class="ch-s"><b>1,424 XP</b> to go</p>` : ""}</div>${wide ? `<div class="ch-mid"><div><b>14</b>skated</div><div><b>×1.8</b>boost</div><div><b>3</b>days left</div></div>` : ""}<div class="ch-pic">${img("teddy-stand")}</div></div>
         ${wide ? "" : `<div class="ch-foot">${bar(62)}<p><span><b>14</b> skated</span><span><b>3</b> days left</span></p></div>`}</a>`);
       $(".cl-life").before(card); card.dataset.col = "full";
     }
-    const shelf = `<div class="lk-h"><h2>Our sculptures</h2><b class="ch-n">3 won</b></div><div class="ch-shelf">${wide ? `<div>${img("orca-100")}<b>Next week</b></div>` : ""}<div>${img("bear")}<b>Dec 14</b></div><div class="is-gold">${img("skate-gold")}<b>Dec 7</b></div><div>${img("lodge")}<b>Nov 30</b></div></div>`;
+    const shelf = `<div class="lk-h"><h2>Our stuffed animals</h2><b class="ch-n">3 won</b></div><div class="ch-shelf">${wide ? `<div class="is-next">${img("orca")}<b>Next week</b></div>` : ""}<div>${img("bunny")}<b>Dec 14</b></div><div class="is-gold">${img("lamb")}<b>Giant, Dec 7</b></div><div>${img("elephant")}<b>Nov 30</b></div></div>`;
     if (what === "page") {
       document.body.classList.add("ch-on"); $("#club-h").textContent = "Club challenge"; $("#club-logo").hidden = true; $("#club-faces")?.remove(); $("#club-back").hidden = false; document.querySelector(".top .pn")?.remove();
       const to = `<section class="lk-card ch-to"><div class="ch-row"><p class="ch-xp">1,424<small>XP to go</small></p><p class="ch-days"><b>3</b>days left</p></div>${bar(62)}</section>`;
       const two = `<div class="ch-two"><section class="lk-card"><p class="ch-h">${one()}<b>14</b></p><p class="ch-w">skated this week</p><p class="ch-note"><b>×1.8</b>3 more make it ×2</p></section><section class="lk-card"><p class="ch-h"><span class="ch-ring"></span><b>95</b></p><p class="ch-w">XP from you</p><p class="ch-note is-in"><b>✓</b>You're in</p></section></div>`;
-      const prize = `<section class="lk-card ch-prize">${img("swan")}<div><p class="ch-k">The prize</p><h2>Ice swan</h2><p>Yours to keep, on your pond. Everyone who skates this week gets one.</p></div></section>`;
-      main.replaceChildren(put(`<div class="ch-page"><div class="ch-stage">${flakes(26)}${lanterns(14, 17, wide ? 1128 : 390, wide ? 120 : 96, wide ? 12 : 9)}${img("swan-38", "ch-hero")}</div><div class="ch-body">${wide ? `<div class="ch-col">${to}${prize}</div><div class="ch-col">${two}</div><div class="ch-all">${shelf}</div>` : `${to}${two}${prize}${shelf}`}</div></div>`));
+      const prize = `<section class="lk-card ch-prize">${img("teddy")}<div><p class="ch-k">The prize</p><h2>Teddy bear</h2><p>Your skater holds it, hugs it and spins with it. Skate this week to get one.</p></div></section>`;
+      main.replaceChildren(put(`<div class="ch-page"><div class="ch-stage">${flakes(26)}${lanterns(14, 17, wide ? 1128 : 390, wide ? 120 : 96, wide ? 12 : 9)}${img("teddy-stand", "ch-hero")}</div><div class="ch-body">${wide ? `<div class="ch-col">${to}${prize}</div><div class="ch-col">${two}</div><div class="ch-all">${shelf}</div>` : `${to}${two}${prize}${shelf}`}</div></div>`));
     }
-    const end = (cls, lit, pic, h, sub, btn, more = "") => { document.body.append(put(`<div class="ch-end ${cls}">${flakes(cls === "is-close" ? 18 : 60, cls === "is-gold")}${lanterns(lit, Math.max(17, lit), wide ? 1360 : 390, 100, 9)}<div class="ch-ray"></div>${img(pic, "ch-hero")}<div class="ch-say"><h1>${h}</h1><p>${sub}</p>${more}<button type="button" class="btn">${btn}</button></div></div>`)); };
-    if (what === "won") end("is-won", 21, "swan", "We did it!", "21 of us skated. The ice swan is yours.", "Put it on my pond");
-    if (what === "gold") end("is-gold", 26, "swan-gold", "Gold!", "26 of us skated. The golden swan is yours.", "Put it on my pond");
-    if (what === "close") end("is-close", 13, "swan-12", "So close", "88% there. Your XP is still yours.", "Let's go", `<div class="ch-next">${img("orca-100")}<b>This week: an ice orca</b></div>`);
-    if (what === "home") $("#hm-msgs").before(put(`<a class="ch-mini" href="#">${img("swan-38")}<span><small>Club challenge</small><b>62%</b>${bar(62)}</span><i><b>14</b>skated</i></a>`));
-    if (what === "pond") $(".pd-figs")?.parentElement.append(put(img("swan", "ch-mine")));
+    const end = (cls, lit, scene, h, sub, btn, more = "") => { document.body.append(put(`<div class="ch-end ${cls}">${cls === "is-close" ? "" : `<div class="ch-scene">${img(scene)}</div>`}<div class="ch-dark"></div>${flakes(26)}${lanterns(lit, Math.max(17, lit), wide ? 1360 : 390, 100, 9)}${cls === "is-close" ? img(scene, "ch-hero") : ""}<div class="ch-say"><h1>${h}</h1><p>${sub}</p>${more}<button type="button" class="btn">${btn}</button></div></div>`)); };
+    if (what === "toss") end("is-toss", 21, "s-toss", "We did it!", "21 of us skated. Teddy bears for everyone!", "Pick yours up");
+    if (what === "hug") end("is-hug", 21, "s-hug", "It's yours!", "Your skater will hold it on Home.", "Done", `<a class="ch-more" href="#">All your stuffed animals</a>`);
+    if (what === "giant") end("is-giant", 26, "s-giant", "Giant!", "26 of us skated. This one sits on your pond.", "Give it a hug");
+    if (what === "close") end("is-close", 13, "teddy-stand", "So close", "88% there. Your XP is still yours.", "Let's go", `<div class="ch-next">${img("orca")}<b>This week: an orca</b></div>`);
+    const over = (n) => { const box = $(".pn-in"); box.append(put(img(n, "ch-over"))); };
+    if (what === "toys") {
+      const own = [["teddy", "Teddy bear"], ["bunny", "Floppy bunny"], ["lamb", "Lamb"], ["elephant", "Elephant"], ["moose", "Moose"], ["octopus", "Octopus"], ["puppy", "Puppy"], ["dino", "Dinosaur"]];
+      const c = $("#wd-c"); c.style.visibility = "hidden"; c.after(put(img("s-wardrobe", "ch-wear"))); $("#wd-name").textContent = "Teddy bear"; $("#wd-to").hidden = true;
+      for (const b of $("#tabs").children) b.setAttribute("aria-pressed", "false"); $("#tabs").append(put('<button type="button" aria-pressed="true">Toys</button>')); $("#wd-wear").textContent = "✓ Holding it"; for (const x of document.querySelectorAll(".wd-sec")) if (!wide) x.classList.remove("is-on");
+      $("#clothes")[wide ? "prepend" : "append"](put(`<section class="ch-toys"><h2 class="lk-h">Stuffed animals</h2><div class="ch-tgrid">${own.map(([id, n], i) => `<button type="button" class="${i ? "" : "is-on"}">${img(id)}<b>${n}</b></button>`).join("")}<button type="button"><span class="ch-none"></span><b>None</b></button></div></section>`));
+    }
+    if (what === "home") for (const x of document.querySelectorAll(".hm-lap")) x.remove();
+    if (what === "home") $("#hm-you").style.visibility = "hidden", over(wide ? "s-wide" : "s-home"), $("#hm-msgs").before(put(`<a class="ch-mini" href="#">${img("teddy")}<span><small>Club challenge</small><b>62%</b>${bar(62)}</span><i><b>14</b>skated</i></a>`));
+    if (what === "pond") $(".pd-figs").style.visibility = "hidden", over("s-pond");
     for (const i of document.querySelectorAll(".ch-bar i")) i.style.width = i.dataset.w + "%";
     for (const i of document.querySelectorAll(".ch-fl")) Object.assign(i.style, { left: i.dataset.x + "%", top: i.dataset.y + "%", width: i.dataset.s + "px", height: i.dataset.s + "px" });
     scrollTo(0, 0);

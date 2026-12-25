@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><title>wait</title><style>body{margin:0}</style><script type="module">
+import * as THREE from "/vendor/three-0.160.0/three.module.min.js"; import { loadModel, softSkater, poseSoft } from "/js/skill/soft.js"; import { looksReady } from "/js/skill/looks.js"; import { poseOf } from "/js/skill/poses.js"; import { STAND } from "/js/skill/heads.js"; import { lids } from "/js/home/lap.js";
+import { HOLDS, holdAt, take, toyFor } from "./hold.js"; import { plush } from "./plush.js";
+const model = await loadModel(); let r;
+window.shot = async ({ outfit, toy, hold, size = [900, 1200], ry = 0, cam = [0, 1.2, 6.2], look = [0, 1.02, 0], fov = 22, wave = false, legs = null }) => {
+  await looksReady(outfit); r ||= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(...size, false);
+  const s = new THREE.Scene(); s.add(new THREE.HemisphereLight("#f3f4ff", "#8f93d6", 1.5)); for (const [c, n, at] of [["#ffeedd", 1.7, [3, 5, 6]], ["#8fb6ff", 1.4, [-5, 4, -4]], ["#c9a6ff", .9, [6, 3, -5]]]) { const l = new THREE.DirectionalLight(c, n); l.position.set(...at); s.add(l); }
+  const sk = softSkater(model, outfit), h = holdAt([[0, hold]], 9), q = { ...poseOf(wave ? { from: "stand", laugh: [1], rua: [-.2, 0, -1.95], rfa: [-.2, 0, -.85], rhand: [0, -1.57, 0], head: [-.06, .05, -.08] } : { from: "stand", head: [-.02, 0, 0], rua: [-.1, 0, -.42], rfa: [-.35] }), ...(legs ? poseOf(legs) : {}) };
+  if (legs) { const st = poseOf("stand"); for (const k of ["torso", "head"]) q[k] = [...(st[k] || [0, 0, 0])]; } if (hold === "up") q.laugh = [1];
+  q.head = [q.head?.[0] || 0, 0, q.head?.[2] || 0]; q.root = { ...(q.root || {}), ry }; take(q, h, sk.soft.build); poseSoft(sk, q); lids(sk.root)(h.shut); const t = toyFor(sk, toy); t.place(h); s.add(sk.root);
+  const c = new THREE.PerspectiveCamera(fov, size[0] / size[1], .1, 40); c.position.set(...cam); c.lookAt(...look); r.render(s, c); return r.domElement.toDataURL("image/png");
+};
+/* spec: { size, fov, eye, look, people: [{ outfit, toy, hold, at, ry, wave, cheer, near }], toys: [{ id, at: [x, y, z], turn, k }] } */
+window.scene = async ({ size, fov, eye, look, people = [], toys = [], big = 2 }) => {
+  await looksReady(...people.map((p) => p.outfit)); r ||= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(size[0] * big, size[1] * big, false); r.autoClear = false; r.setClearColor(0, 0);
+  const s = new THREE.Scene(), all = new THREE.Group(), flat = []; s.add(new THREE.HemisphereLight("#b9c4ff", "#4a53b8", 1.15), all); for (const [c, n, at] of [["#ffeedd", 1.25, [5, 7, 10]], ["#6fa8ff", 1.5, [-9, 7, -7]], ["#a26bff", 1.4, [10, 5, -8]]]) { const l = new THREE.DirectionalLight(c, n); l.position.set(...at); s.add(l); }
+  const disc = (x, z, w, o = 1) => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), f = g.createRadialGradient(32, 32, 2, 32, 32, 32); f.addColorStop(0, `rgba(20,30,80,${.5 * o})`); f.addColorStop(1, "rgba(20,30,80,0)"); g.fillStyle = f; g.fillRect(0, 0, 64, 64); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * .64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .004 + flat.length * .0003, z); s.add(m); flat.push(m); };
+  for (const p of people) {
+    const sk = softSkater(model, p.outfit), st = poseOf(p.cheer ? { from: "stand", ...STAND.cheer.pose } : p.wave ? { from: "stand", laugh: [1], rua: [-.2, 0, -1.95], rfa: [-.2, 0, -.85], rhand: [0, -1.57, 0], head: [-.06, .02, -.06] } : { from: "stand", head: [-.03, 0, 0], rua: [-.12, 0, -.4], rfa: [-.4] }), q = { ...st };
+    q.head = [q.head?.[0] || 0, p.cheer ? 0 : (q.head?.[1] || 0), q.head?.[2] || 0]; let h = null; if (p.hold) { h = holdAt([[0, p.hold]], 9); if (p.reach) Object.assign(h, p.reach); take(q, h, sk.soft.build); }
+    if (p.laugh || p.hold === "up") q.laugh = [1]; q.root = { ...(q.root || {}), ry: p.ry || 0 }; poseSoft(sk, q); lids(sk.root)(h?.shut || 0); if (p.toy) toyFor(sk, p.toy).place(h); sk.root.position.x = p.at[0]; sk.root.position.z = p.at[1]; all.add(sk.root); disc(p.at[0], p.at[1], .95);
+  }
+  for (const t of toys) { const g = plush(t.id), b = new THREE.Group(), k = t.k || .47; g.scale.setScalar(k); g.position.y = -.45 * k; b.add(g); b.position.set(t.at[0], t.at[1] + .45 * k, t.at[2]); b.rotation.set(...(t.turn || [0, 0, 0])); all.add(b); disc(t.at[0], t.at[2], k * 1.25, 1 / (1 + t.at[1] * 1.6)); }
+  const cam = new THREE.PerspectiveCamera(fov, size[0] / size[1], .3, 60); cam.position.set(...eye); cam.lookAt(...look); cam.updateMatrixWorld();
+  /* the reflection, fading with depth */
+  const show = (v) => flat.forEach((m) => (m.visible = v)), z = Math.max(...people.map((p) => p.at[1]), 5), v = new THREE.Vector3();
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { top: { value: v.set(0, .02, z).project(cam).y }, low: { value: v.set(0, -.72, z).project(cam).y } }, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor, vertexShader: "varying float y; void main() { y = position.y; gl_Position = vec4(position.xy, 0.0, 1.0); }", fragmentShader: "varying float y; uniform float top; uniform float low; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 0.42 * smoothstep(low, top, y)); }" })), veiled = new THREE.Scene(); veil.frustumCulled = false; veiled.add(veil);
+  r.clear(); show(false); all.scale.y = -1; r.render(s, cam); r.render(veiled, cam); r.clearDepth(); show(true); all.scale.y = 1; r.render(s, cam); r.autoClear = true; return r.domElement.toDataURL("image/png");
+};
+document.title = "ready";
+</script></html>

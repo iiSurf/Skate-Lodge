@@ -7953,3 +7953,14 @@ The owner ran `0082_ice_timer.sql` and `ready.sql` in both projects ("Done, both
 Drawn on the app's own pages with made-up people, on a phone (Home, the Club page, the challenge, the win, the prize on your pond, a gold week, a miss) and a computer (the Club page, the challenge): `design/club-challenge.jpg` and `design/club-challenge-computer.jpg`. The sculptures are our own shapes, made in Blender by `design/club-challenge/sculptures.py`, then `trim.mjs`; `draw.mjs` and `challenge.css` there put them on the pages. The numbers in the pictures follow the suggested rule: 17 usually skate, 14 have so far, 2,316 of 3,740.
 
 **Not done:** the carving moving, how it looks in the other fourteen themes, and what a very small club's count could give away.
+
+## 2026-12-25: volunteer hours that say what they are, and the club challenge drawn again with stuffed animals
+
+**The owner:** "The individual volunteer hours needs to be more clear as the screenshot ... shows 2 1/2 h to go, and that doesnt explain at a glance", and for the challenge's prize, stuffed animals like the ones thrown onto the ice, held by the skater and chosen in the wardrobe, "rather than just watching a sculpture reveal itself and nothing happens".
+
+**Changed in the app:** the Club page's card now reads "Your volunteer hours", "2½ h left this quarter", "7½ of 10 h done", "Due Mar 15". Home's ring and its row to approve say "Volunteer hours" instead of "Club hours", and the hours page says "hours left to volunteer". Words only: nothing about who can see hours changed.
+
+**Drawn, not built:** `design/club-challenge.jpg` (phone), `club-challenge-computer.jpg`, `club-challenge-toys.jpg` (the nine animals and the five holds) and `club-challenge-skating.mp4` (36 seconds on Home's pond; videos stay out of Git, so `node design/club-challenge/clip.mjs out.mp4` makes it again). The animals are our own shapes, made in code (`design/club-challenge/plush.js`), and the arms are worked out so the mittens stay on the toy (`hold.js`). The numbers in the pictures follow the suggested rule: 17 usually skate, 14 have so far, 2,316 of 3,740. The ice sculptures drawn earlier today are set aside and their sources removed (they are in Git at 4729f47).
+
+**Checked:** the Club page, Home and the hours page on a phone, and the Club page on a computer, with made-up people; every test (1,554 pass, none fail).
+**Not checked:** a real iPhone; how smooth the fur is on a phone; the toys in the other fourteen themes; the clip shows one skater and one toy.
