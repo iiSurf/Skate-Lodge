@@ -13,7 +13,8 @@
    "sharpen" is what a figure skate costs to sharpen and how long it takes: up to two prices in dollars, a time, and one
    short line. "all" is its whole price list, as [what, dollars], or [what, dollars, "more"] for what's added on top.
    "book" means its site is where you book. "cert" is a certification, only when whoever gives it says so on its own site
-   (CERTS in logic.js). Skates U.S.'s dealer page was filtered by Shaping Certified on 2026-12-24: of these, only ICELINK.
+   (CERTS in logic.js). Skates U.S.'s dealer page was filtered by Shaping Certified on 2026-12-24: of these, ICELINK
+   and Northwest Skates. "texts" means it asks for a text, not a call. "far" means no rink on our list is near it.
    Some of these sites forbid automated reading in their terms (the Kraken rink's does) or refuse it (Pierce County's), so
    the app only ever links to them, for a skater to open; nothing in the app fetches them. */
 
@@ -57,4 +58,12 @@ export const SHOPS = [
     site: "https://playitagainsports.com/locations/lynnwood-wa/Services", city: "Lynnwood", checked: "2026-12-09",
     terms: "https://playitagainsports.com/conditions-of-use/", phone: "425-670-1184", email: "piaslynn@live.com",
     sharpen: { prices: [], time: ["Right away", "while you wait"] } },
+  /* The owner asked for it, with who to ask for and the number. The rest is from its own site. That site gives no street
+     address and asks for a text first, so none is kept here, and Directions looks it up by name. No rink on our list is
+     anywhere near Spokane: the one given is the nearest by road, and the card doesn't name it ("far"). */
+  { id: "l-northwest-skates", name: "Northwest Skates", rink: "snoking-snoqualmie", atRink: false, far: true, services: ["sharpening"],
+    site: "https://nwskates.com/sharpening/", city: "Spokane", lat: 47.73, lng: -117.3, checked: "2026-12-24", terms: "none",
+    phone: "208-660-0440", texts: true, person: "Spencer Morley", cert: "shaping",
+    sharpen: { prices: [[15, "figure skates"]], time: ["Right away", "if you arrange it"], more: "Evenings and weekends, by appointment. Text first." },
+    all: [["Figure skates", 15], ["Shop time, an hour at least", 40]] },
 ];

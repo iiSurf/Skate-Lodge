@@ -7474,7 +7474,7 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 
 **What could a stranger do with this?** Not put their own phone, email or badge on a card, or anyone else's: those come only from the app's own list, and the page drops them from a suggestion. The form still refuses a phone number or an address typed as a name. A phone or email link opens the skater's own app only when tapped. The database script adds two names to the list of shops that can be reported, and no permission.
 
-**Built** (`js/shops/list.js`, `js/shops/logic.js`, `js/shops.js`, `css/skates.css`, `0078_two_more_shops.sql`): six shops. Each card has the price, time and drive as big numbers, All prices folded under them, the phone and email, and Their site, or Book for ICELINK.
+**Built** (`js/shops/list.js`, `js/shops/logic.js`, `js/shops.js`, `css/skates.css`, `0078_more_shops.sql`): six shops. Each card has the price, time and drive as big numbers, All prices folded under them, the phone and email, and Their site, or Book for ICELINK.
 
 | Shop | Phone from | Email from |
 |---|---|---|
@@ -7494,3 +7494,18 @@ The owner looked at the pictures and said "Yes, push it", put `0070` to `0074` i
 **Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, 9 were skipped because they need the testing project's settings. The database tests pass in GitHub's order, with a new one for the two shops. In the running app at 320, 375 and 1280 wide and in three looks: no card is wider than the screen, every link is big enough to tap, contrast is fine, and each phone, email and Directions link holds what the card says.
 
 **Not checked:** nobody has called or written to any of these. Kraken's and Play It Again's emails are from their pages about programs, not sharpening. Skates U.S. doesn't say on its site how a shop becomes certified. `0078` has not been run in the testing and real projects, like `0075` to `0077`. Tapping a phone number on a real iPhone.
+
+## 2026-12-24: Northwest Skates in Spokane (branch `owner-notes`)
+
+**Asked for by the owner,** with the shop's address, phone and who to ask for.
+
+**What could a stranger do with this?** Nothing new. It is one more shop in the app's own list, and one more row in `0078`.
+
+**Built:** a seventh card. $15 for figure skates, evenings and weekends by appointment, right away if arranged, and $40 for shop time (its own site, read this day). It has the badge: Skates U.S. lists it as Shaping Certified. It is the first card with a name, Spencer Morley, and its phone line opens a text, because the shop asks for one before drop off.
+- **Its street address is left out,** though the owner gave it. The shop's own site doesn't publish one and asks people to text first, so it may be a home. Directions looks it up by name.
+- **No rink on our list is near Spokane.** The database needs a rink for each shop, so it sits under Sno-King Snoqualmie, the nearest by road. The card says only Spokane.
+- **The drive** was tuned for local trips and said over 5 hours. Past 80 miles each mile now takes less, so from Kent it says about 4 and a half. Nothing nearer changed.
+
+**Checked:** 1,518 JavaScript tests: 1,508 pass, none fail, 1 is marked to do, 9 were skipped. The database tests pass in GitHub's order. The card at 320, 375 and 1280 wide. After one last change to how the drive's words break across lines, every test that reads the page's files was run again.
+
+**Not checked:** whether Maps finds the shop by its name. Sending it a text. The drive against a real map.

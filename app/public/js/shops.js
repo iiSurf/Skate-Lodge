@@ -71,7 +71,7 @@ function siteLink(shop) {
 }
 function whereWords(shop) {
   const rink = rinks.get(shop.rink)?.name || "", far = milesWords(shop.mi).replace(" ", "\u00a0");
-  const at = shop.atRink ? `At ${rink}` : [shop.city, rink && `near ${rink}`].filter(Boolean).join(", ");
+  const at = shop.atRink ? `At ${rink}` : [shop.city, rink && !shop.far && `near ${rink}`].filter(Boolean).join(", ");
   return [at, far].filter(Boolean).join(" · ");
 }
 /* What it costs, how long it takes, and the drive, as big numbers (the owner, 2026-12-24). The drive opens Directions in the
@@ -82,7 +82,7 @@ const fact = (tag, big, small) => {
   return n;
 };
 function drive(shop) {
-  const rink = rinks.get(shop.rink), to = shop.atRink ? rink?.address : shop.address ? shop.address : shop.listed ? `${shop.name}, ${shop.city || rink?.city || ""}, WA` : "", min = driveWords(shop.mi);
+  const rink = rinks.get(shop.rink), to = shop.atRink ? rink?.address : shop.address ? shop.address : shop.listed ? `${shop.name}, ${shop.city || rink?.city || ""}, WA` : "", min = driveWords(shop.mi).replace(/(\d) (h|min)/g, "$1\u00a0$2");
   if (!to) return min ? fact("span", min, "drive") : null;
   const a = shop.mi === null ? fact("a", "Go", "Directions") : fact("a", min || "Your rink", min ? "drive there" : "Directions");
   a.href = `https://maps.apple.com/?daddr=${encodeURIComponent(to)}`;
@@ -123,7 +123,10 @@ function reach(shop) {
     return a;
   };
   if (shop.person) row.append(line("user", `Ask for ${shop.person}`));
-  if (shop.phone) row.append(line("phone", shop.phone, `tel:+1${shop.phone.replaceAll("-", "")}`, `Call ${shop.name}, ${shop.phone}`));
+  if (shop.phone) {
+    const to = `+1${shop.phone.replaceAll("-", "")}`;
+    row.append(shop.texts ? line("bubble", `Text ${shop.phone}`, `sms:${to}`, `Text ${shop.name}, ${shop.phone}`) : line("phone", shop.phone, `tel:${to}`, `Call ${shop.name}, ${shop.phone}`));
+  }
   if (shop.email) row.append(line("mail", shop.email, `mailto:${shop.email}`, `Email ${shop.name}, ${shop.email}`));
   return row.children.length ? [row] : [];
 }

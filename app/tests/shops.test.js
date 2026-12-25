@@ -17,8 +17,8 @@ const IDS = new Set(RINKS.keys());
 
 test("a shop from the database keeps only its own facts, and a suggestion never has a place of its own", () => {
   const s = cleanShop({ id: "s-12", name: " Edge Test ", rink: "kent", atRink: false, services: ["sharpening", "tattoos", "fitting"], site: "https://edge.example.com/sharp",
-    city: "My street", lat: 47.4, lng: -122.2, by: "someone", sharpen: { prices: [[1, "cheap!"]] }, all: [["Free", 1]], phone: "206-555-0100", email: "me@example.com", person: "Me", address: "12 Elm St", book: true, cert: "shaping" }, IDS);
-  assert.deepEqual(s, { id: "s-12", name: "Edge Test", rink: "kent", atRink: false, services: ["sharpening", "fitting"], site: "https://edge.example.com/sharp", listed: false, city: "", lat: null, lng: null, sharpen: null, all: [], address: "", phone: "", email: "", person: "", book: false, cert: null }, "a skater can't set a price either");
+    city: "My street", lat: 47.4, lng: -122.2, by: "someone", sharpen: { prices: [[1, "cheap!"]] }, all: [["Free", 1]], phone: "206-555-0100", email: "me@example.com", person: "Me", address: "12 Elm St", book: true, texts: true, far: true, cert: "shaping" }, IDS);
+  assert.deepEqual(s, { id: "s-12", name: "Edge Test", rink: "kent", atRink: false, services: ["sharpening", "fitting"], site: "https://edge.example.com/sharp", listed: false, city: "", lat: null, lng: null, sharpen: null, all: [], address: "", phone: "", email: "", person: "", book: false, texts: false, far: false, cert: null }, "a skater can't set a price either");
   for (const bad of [
     { id: "s-1", name: "x", rink: "kent", services: ["sharpening"] },
     { id: "s-1", name: "Fine", rink: "nowhere", services: ["sharpening"] },
@@ -64,13 +64,16 @@ test("the drive is about right by road, goes round the Sound, and says so only t
   assert.equal(mi("kent", "bremerton"), mi("bremerton", "kent"));
   assert.deepEqual([0, 0.2, 1.9, 14, 26, 52.4].map(driveWords), ["", "", "5 min", "20 min", "30 min", "1 h"]);
   assert.equal(driveWords(70), "1 h 20 min");
+  const spokane = roadMiles(at("kent"), SHOPS.find((s) => s.id === "l-northwest-skates"));
+  assert.ok(spokane > 260 && spokane < 300, String(spokane));
+  assert.match(driveWords(spokane), /^4 h /, "across the state, mostly on the highway");
   assert.equal(driveWords(null), "");
   assert.deepEqual([14.5, 14.93, 16].map(dollars), ["$14.50", "$14.93", "$16"]);
 });
 
 test("a price is whole, a phone and an email work, and nothing on a card is cut short", () => {
   const all = SHOPS.map((s) => [s, cleanShop(s, new Set([s.rink]))]);
-  assert.equal(all.length, 6);
+  assert.equal(all.length, 7);
   for (const [raw, s] of all) {
     assert.deepEqual(s.sharpen, raw.sharpen ? { prices: raw.sharpen.prices, time: raw.sharpen.time || null, more: raw.sharpen.more || "" } : null, s.name);
     assert.deepEqual(s.all, (raw.all || []).map(([w, d, plus]) => [w, d, plus || ""]), s.name);
@@ -80,7 +83,7 @@ test("a price is whole, a phone and an email work, and nothing on a card is cut 
     for (const [d] of s.sharpen?.prices || []) assert.ok(s.all.some(([, n]) => n === d) || s.all.some(([, n, plus]) => plus && s.all[0][1] + n === d), `${s.name}: ${d}`);
   }
   const by = new Map(all.map(([, s]) => [s.id, s]));
-  assert.deepEqual([...by.values()].filter((s) => s.cert).map((s) => s.id), ["l-icelink"], "only the shop Skates U.S. lists as certified has the badge");
+  assert.deepEqual([...by.values()].filter((s) => s.cert).map((s) => s.id), ["l-icelink", "l-northwest-skates"], "only shops Skates U.S. lists as certified have the badge");
   assert.equal(CERTS.shaping.words, "Skates U.S. Shaping Certified");
   const bad = cleanShop({ ...SHOPS[0], sharpen: { prices: [["14", "x"], [-1, "x"], [9, ""]], time: ["soon"], more: 5 }, all: [["x", "1"], ["", 2], 3], phone: "253-850-2400;ext=1", email: "a@b.com?bcc=x@y.com", cert: "toString" }, new Set(["kent"]));
   assert.deepEqual([bad.sharpen, bad.all, bad.phone, bad.email, bad.cert], [{ prices: [], time: null, more: "" }, [], "", "", null]);

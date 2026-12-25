@@ -59,6 +59,8 @@ export function cleanShop(raw, rinkIds) {
     email: listed && typeof raw.email === "string" && raw.email.length <= 80 && /^[A-Za-z0-9._-]+@([a-z0-9-]+\.)+[a-z]{2,24}$/.test(raw.email) ? raw.email : "",
     person: listed && typeof raw.person === "string" ? raw.person.trim().slice(0, 40) : "",
     book: listed && raw.book === true,
+    texts: listed && raw.texts === true,
+    far: listed && raw.far === true,
     cert: listed && Object.hasOwn(CERTS, raw.cert) ? raw.cert : null,
   };
 }
@@ -94,7 +96,8 @@ const placed = (p) => p && Number.isFinite(p.lat) && Number.isFinite(p.lng);
 const NARROWS = { lat: 47.269, lng: -122.551 };
 const overWater = (p) => p.lng < -122.5 && p.lat > 47.3;
 export const roadMiles = (a, b) => 1.25 * (overWater(a) !== overWater(b) ? miles(a, NARROWS) + miles(NARROWS, b) : miles(a, b));
-export const driveMinutes = (mi) => (mi === null || mi < 0.3 ? 0 : 5 + mi * 1.05);
+/* Past 80 miles it's nearly all highway (Spokane), so each mile takes less. */
+export const driveMinutes = (mi) => (mi === null || mi < 0.3 ? 0 : 5 + Math.min(mi, 80) * 1.05 + Math.max(0, mi - 80) * 0.88);
 /* "10 min", "1 h 20 min": to the nearest 5, since it's only about right. */
 export function driveWords(mi) {
   const m = Math.max(5, Math.round(driveMinutes(mi) / 5) * 5), h = Math.floor(m / 60);
