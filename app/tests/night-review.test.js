@@ -233,3 +233,13 @@ test("Coach: a tap opens a student once, and a broken address shows every studen
   assert.equal(run("#larkloop", "larkloop", "watch"), "larkloop", "back from a jump");
   assert.equal(run("#%", null, "home"), "home");
 });
+
+test("on every page, whatever asks for the account comes after the account's library", async () => {
+  const { readdirSync } = await import("node:fs");
+  for (const f of readdirSync(new URL("../public/", import.meta.url)).filter((x) => x.endsWith(".html"))) {
+    const html = await read(`public/${f}`), lib = html.search(/<script src="\/vendor\/supabase/);
+    if (lib < 0) continue;
+    for (const m of html.matchAll(/<script type="module" src="([^"]+)"/g)) if (m[1] !== "/js/frame.js") assert.ok(m.index > lib, `${f}: ${m[1]} comes before the library`); // frame.js asks nothing by itself
+  }
+  assert.match(await read("public/js/account/client.js"), /made = null;\s+trouble = "off";/);
+});

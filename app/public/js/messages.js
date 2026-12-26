@@ -555,7 +555,7 @@ const inRoster = (name) => (roster && roster.chat === chat?.id ? roster.people.f
    and the box stays right above them (--keys-lift: what the phone hasn't scrolled by itself yet). clientHeight, not innerHeight, which
    an iPhone shrinks only sometimes. */
 const seen = window.visualViewport;
-let keys = 0;
+let keys = 0, room = 0;
 const tall = () => (keys ? seen.height : document.documentElement.clientHeight);
 const bottom = () => (keys ? document.querySelector("main").getBoundingClientRect().bottom + window.scrollY : document.documentElement.scrollHeight);
 const nearEnd = () => window.scrollY + tall() >= bottom() - 160;
@@ -568,9 +568,19 @@ function keysUp() {
     const end = !keys || nearEnd();
     keys = up;
     put("--keys", up);
+    if (!up) put("--keys-pad", (room = 0));
     if (end && !$("chat").hidden) toEnd();
   }
   put("--keys-lift", Math.max(0, Math.round(keys - (keys && seen.offsetTop))));
+  /* The phone slides the page up a little behind the clock too, so the name comes down by as much, and the chat's
+     first line leaves it that room for as long as the keys are up (2026-12-26). */
+  const slid = keys ? Math.max(0, Math.round(seen.offsetTop)) : 0, more = Math.min(slid, 60);
+  put("--keys-top", slid);
+  if (more > room) {
+    const end = nearEnd();
+    put("--keys-pad", (room = more));
+    if (end && !$("chat").hidden) toEnd();
+  }
 }
 if (seen) {
   for (const e of ["resize", "scroll"]) seen.addEventListener(e, keysUp);

@@ -202,7 +202,7 @@ test("a channel's picture comes from its name, and a locked one always shows a l
 /* The box in a chat stopped staying at the bottom when a color was given the name its height used (found 2026-12-24). */
 test("what the keyboard sets has a name no color uses", () => {
   const js = file("public/js/messages.js"), set = [...js.matchAll(/put\("(--[a-z-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(set.sort(), ["--keys", "--keys-lift"]);
+  assert.deepEqual([...new Set(set)].sort(), ["--keys", "--keys-lift", "--keys-pad", "--keys-top"]);
   assert.match(file("public/css/messages.css"), /\.ms-write \{ position: sticky; bottom: var\(--keys-lift, 0px\)/);
   for (const f of ["app", "frame", "desktop", "club", "team", "pond"]) for (const v of set) assert.ok(!file(`public/css/${f}.css`).includes(`${v}:`), `${f}.css sets ${v}`);
 });

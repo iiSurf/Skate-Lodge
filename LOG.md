@@ -8560,3 +8560,24 @@ What could a stranger do with this? Nothing: styles only. Checked in pictures. N
 - **Coach page** (read again, 48): one tap asked the account for a student's card twice, and a broken address in the link stopped the page.
   Both corrected, with a test.
 - Programs sit two across on an iPad held upright and a phone on its side (49). One rink filled the screen.
+
+### 2026-12-26 (night, 50): typing in a chat on an iPhone
+
+With the keyboard up, the phone slides the page a little behind the clock, and the chat's name was cut off. Seen and left on 2026-12-22;
+found again in Safari on the iPhone 18 Pro simulator. The header now comes down by exactly as much as the phone says it slid the page
+(`--keys-top`), and the first line keeps that room while the keys are up (`--keys-pad`).
+
+What could a stranger do with this? Nothing. Checked in the simulator: opening the keys, pulling down to the first line, closing them. Not
+checked: a real iPhone, or the app opened from the Home Screen.
+
+### 2026-12-26 (night, 51): a mistake of tonight's own, found by the eighth reviewer
+
+**Sessions, Programs, Music, Journal and Warm up could open with no account at all.** The bell added to those five pages earlier tonight
+(step 1) was loaded above the account's library, asked for the account too soon, and "accounts are off here" was kept for as long as the
+page was open. What was saved or deleted there waited for another page. The bell now comes after the library, that answer is no longer
+kept, and a test checks the order on every page. It was only ever on this branch, never live.
+
+Also: Coach said "Coaching needs an account" to a signed in coach with no signal, because each new try took back "no signal" too early.
+
+Checked: the reviewer's proofs run again (three sessions of three show; a deleted one leaves the account at once; ten pages say "Can't
+reach your account" six times of six).

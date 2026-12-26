@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "8b88748563a0";
+const VERSION = "f80d89d0b851";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -456,7 +456,7 @@ const SUMS = {
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "9c202a59b7bf85fa",
-  "/css/messages.css": "02061f0888fbe5d5",
+  "/css/messages.css": "41adf7920da64097",
   "/css/music.css": "95db0a8f65ed9a4b",
   "/css/passport.css": "f980b7a0a99061c6",
   "/css/pond.css": "878047911927634e",
@@ -684,13 +684,13 @@ const SUMS = {
   "/img/welcome-spiral.webp": "371670c099cad7fa",
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
   "/": "195055cf876187dc",
-  "/journal": "7f6cec3badfa2404",
+  "/journal": "cf58f4d40797b37a",
   "/js/account.js": "8bab5cc0b99ecc47",
   "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "e8f998c0c4ea6f00",
   "/js/account/clear.js": "88fd2b208896364e",
-  "/js/account/client.js": "ed3fd02b16a78585",
+  "/js/account/client.js": "41c3b03c1e10c151",
   "/js/account/coaches.js": "934730248ebe55af",
   "/js/account/home.js": "b9d1daa583124992",
   "/js/account/icon.js": "12bc4ab2a1485028",
@@ -837,7 +837,7 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "60cb6879334faa63",
+  "/js/messages.js": "51a3f37e2eda1b6a",
   "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "94dd9a26f4bd0399",
   "/js/messages/el.js": "d67bb34abb427794",
@@ -1018,16 +1018,16 @@ const SUMS = {
   "/models/looks/waves.bin": "5f56dc9f785fb5b3",
   "/models/skater-1.bin": "f207b839813db655",
   "/models/sound.bin": "aa728f1dad546e1f",
-  "/music": "cf2874575c1dd675",
+  "/music": "cc32f0edb359d85e",
   "/passport": "b6ef7a157c5ad024",
   "/pond": "73b64d813e9be87f",
   "/practice": "f7d827c16737ca3d",
   "/privacy": "65c787e3c0873bed",
   "/probe": "c3128cb001c339ba",
   "/profile": "34ad044a4e94456a",
-  "/programs": "2fe4a0e2cf553f4d",
+  "/programs": "ef91c45ce9c85938",
   "/review": "62a0ebf88f2c50a8",
-  "/sessions": "dc26fffb1d74d396",
+  "/sessions": "83d4085a3b662a8a",
   "/shops": "b3fcc938b9ae9d61",
   "/skates": "4410274ce56fe442",
   "/skill": "8b0702e4a29994e6",
@@ -1042,7 +1042,7 @@ const SUMS = {
   "/vendor/supabase-js-2.119.0/supabase.js": "a867edbcfb029370",
   "/vendor/three-0.160.0/three.module.min.js": "3e690ac7d180b0aa",
   "/wardrobe": "7aa0c80cb179f70f",
-  "/warmup": "9624abdd7bb0ff3b"
+  "/warmup": "5c57817c9a1800fb"
 };
 // END FILES
 
