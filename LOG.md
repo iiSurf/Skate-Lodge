@@ -8352,3 +8352,11 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - The app's tests were run with the date set to December 27, New Year's Day, March 14 (the clocks change) and July 1, and with the phone in Tokyo and New York: all pass. The database's tests pass on the same dates, except two on July 1, where the test's own "yesterday" falls in the club's last year. The app is right there; the tests are not changed.
 - What could a stranger do with this? Nothing new.
 - Verified: `tests/night-taps.test.js` (4), every test passes, two rounds with nothing found after the fixes.
+
+### 2026-12-26 (overnight): tablets, a bad signal, damaged data
+
+- On a tablet, and on a phone on its side, the big number under a page's title sat to the right of the title on eleven pages. It starts where the title does now. Phones held upright and computers look as they did.
+- Every page opened with the account unreachable: each shows its one card with Try again, or what the phone itself has. Random taps with a third of all requests failing found one mistake: a program deleted on another device, while its sheet was open here, made the sheet's buttons fail. It goes back to the list.
+- 17 pages opened with seven kinds of damaged saved data (cut off, wrong kind, empty): all open, with nothing blank or "undefined".
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes (1,699), pictures at 820 by 1100 and 844 by 390 before and after.
