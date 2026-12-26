@@ -1,0 +1,555 @@
+-- The executive board's own page, a new board in one save, and a member's own photo inside their club (the owner, 2026-12-26).
+-- Run after 0090. Safe while the old pages are live, and safe to run twice. Photos stay switched off with the switch named 'photos' (0056).
+
+alter table public.safety_tries drop constraint safety_tries_kind_check;
+alter table public.safety_tries add constraint safety_tries_kind_check check (kind in ('block', 'report', 'ask', 'code', 'invite', 'cue', 'club', 'homework', 'share', 'clip', 'clipreply', 'name', 'look', 'skater', 'card', 'sticker', 'message', 'react', 'channel',
+  'official', 'mention', 'photo', 'title', 'link', 'sign', 'people', 'pwcode', 'clipstart', 'life', 'fundraiser', 'date', 'order', 'orderpic', 'hours', 'approve', 'show', 'showstart', 'showwatch', 'showopen', 'dm', 'boardcard', 'newboard', 'clubphoto'));
+
+-- ---------- 1. the year someone was voted in ----------
+
+-- The school year a title, or the presidency, is for: 2026 is 2026 to 2027.
+alter table public.club_members add column if not exists seat_year integer check (seat_year between 2020 and 2100);
+update public.club_members m set seat_year = public.school_year(public.la_today()) where m.seat_year is null and (m.title is not null or m.role = 'admin');
+
+-- A new title is for this school year, unless the same save says another.
+create or replace function public.on_seat()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if new.title is null and new.role <> 'admin' then
+    new.seat_year := null;
+  elsif tg_op = 'INSERT' then
+    new.seat_year := coalesce(new.seat_year, public.school_year(public.la_today()));
+  elsif (new.title is distinct from old.title or (new.role = 'admin') <> (old.role = 'admin')) and new.seat_year is not distinct from old.seat_year then
+    new.seat_year := public.school_year(public.la_today());
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists on_seat on public.club_members;
+create trigger on_seat before insert or update of title, role, seat_year on public.club_members for each row execute function public.on_seat();
+
+-- ---------- 2. a board member's card ----------
+
+-- Their own words, and only while they're on the board of that club. for_year: the board year it was written for, so a new year asks again.
+create table if not exists public.club_board_cards (
+  club_id bigint not null,
+  user_id uuid not null,
+  for_year integer,
+  year text check (year in ('freshman', 'sophomore', 'junior', 'senior', 'masters', 'phd')),
+  kind text check (kind in ('fact', 'memory')),
+  words text check (char_length(words) between 1 and 120),
+  at timestamptz not null default now(),
+  primary key (club_id, user_id),
+  foreign key (club_id, user_id) references public.club_members (club_id, user_id) on delete cascade,
+  check ((kind is null) = (words is null))
+);
+alter table public.club_board_cards enable row level security;
+revoke all on public.club_board_cards from public, anon, authenticated;
+
+-- Looked at when the whole save is done, so a president who becomes a vice president in the same save keeps theirs.
+create or replace function public.on_off_board()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.club_board_cards b where b.club_id = new.club_id and b.user_id = new.user_id
+    and not exists (select 1 from public.club_members m where m.club_id = b.club_id and m.user_id = b.user_id and (m.board or m.role = 'admin'));
+  return null;
+end;
+$$;
+drop trigger if exists on_off_board on public.club_members;
+create constraint trigger on_off_board after update on public.club_members deferrable initially deferred
+  for each row when ((old.board or old.role = 'admin') and not (new.board or new.role = 'admin')) execute function public.on_off_board();
+
+-- The board, for anyone in the club. The president sees everyone on it, even across a block, as they give the jobs.
+create or replace function public.club_board(p_club bigint)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  mine text := public.my_role(p_club);
+  yr integer := public.school_year(public.la_today());
+begin
+  perform public.ready_or_stop();
+  if mine is null or not public.in_club_life(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  return jsonb_build_object('ok', true, 'club', (select c.name from public.clubs c where c.id = p_club), 'president', mine = 'admin', 'year', yr,
+    -- Clubs vote in spring for the year after, so from March the next one can be chosen.
+    'years', case when extract(month from public.la_today()) between 3 and 6 then jsonb_build_array(yr, yr + 1) else jsonb_build_array(yr) end,
+    'people', coalesce((select jsonb_agg(jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing, 'me', m.user_id = me,
+        'president', m.role = 'admin', 'title', m.title, 'seat_year', m.seat_year, 'year', b.year, 'kind', b.kind, 'words', b.words)
+        || case when m.user_id = me then jsonb_build_object('ask', b.user_id is null or b.for_year is distinct from m.seat_year) else '{}'::jsonb end
+        || case when mine = 'admin' then jsonb_build_object('purchaser', m.purchaser) else '{}'::jsonb end
+        order by m.role <> 'admin', m.title is null, lower(m.title), p.username)
+      from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null
+      left join public.club_board_cards b on b.club_id = m.club_id and b.user_id = m.user_id
+      where m.club_id = p_club and (m.board or m.role = 'admin') and (m.user_id = me or mine = 'admin' or not public.is_blocked_between(me, m.user_id))), '[]'::jsonb));
+end;
+$$;
+
+create or replace function public.set_board_card(p_club bigint, p_year text, p_kind text, p_words text)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v text := nullif(trim(coalesce(p_words, '')), '');
+  seat integer;
+begin
+  perform public.ready_or_stop();
+  select m.seat_year into seat from public.club_members m where m.club_id = p_club and m.user_id = auth.uid() for key share;
+  if not public.is_board(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  if p_year is not null and p_year not in ('freshman', 'sophomore', 'junior', 'senior', 'masters', 'phd') or v is not null and coalesce(p_kind, '') not in ('fact', 'memory') then
+    return jsonb_build_object('ok', false, 'why', 'pick');
+  end if;
+  if char_length(v) > 120 then
+    return jsonb_build_object('ok', false, 'why', 'long');
+  end if;
+  if not public.safety_try('boardcard', 40) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  if v is not null then
+    v := public.clean_line(v, 120);
+    if v is null then
+      return jsonb_build_object('ok', false, 'why', 'word');
+    end if;
+  end if;
+  insert into public.club_board_cards as b (club_id, user_id, for_year, year, kind, words) values (p_club, auth.uid(), seat, p_year, case when v is not null then p_kind end, v)
+    on conflict (club_id, user_id) do update set for_year = excluded.for_year, year = excluded.year, kind = excluded.kind, words = excluded.words, at = now();
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- The president can take the words off a card, never write any.
+create or replace function public.clear_board_card(p_club bigint, p_username text)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  other uuid := public.account_of(p_username);
+begin
+  perform public.ready_or_stop();
+  if public.my_role(p_club) is distinct from 'admin' or other is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  update public.club_board_cards b set kind = null, words = null, at = now() where b.club_id = p_club and b.user_id = other and b.words is not null;
+  if found then
+    perform public.club_log(p_club, 'cleared the board card of ' || public.name_of(other));
+  end if;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.report_board_card(p_club bigint, p_username text, p_block boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  other uuid := public.account_of(p_username);
+  v text;
+begin
+  perform public.ready_or_stop();
+  select b.words into v from public.club_board_cards b join public.club_members m on m.club_id = b.club_id and m.user_id = b.user_id and (m.board or m.role = 'admin')
+    where b.club_id = p_club and b.user_id = other and other <> me and not public.is_blocked_between(me, other);
+  if v is null or not public.in_club_life(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  return public.report_account(p_username, coalesce((select a.reason from public.account_reports a where a.reporter = me and a.reported = other), 'unkind'), left('Board card: ' || v, 200), coalesce(p_block, false));
+end;
+$$;
+
+-- ---------- 3. a new board ----------
+
+-- One save, all of it or none. p_list: [{"username", "title", "purchaser", "president"}]. Whoever was on the board and isn't in the list has their
+-- title and jobs taken away. With nobody marked president, the caller stays the president.
+create or replace function public.start_board(p_club bigint, p_year integer, p_list jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  yr integer := public.school_year(public.la_today());
+  boss uuid;
+  x record;
+  v text;
+  key text;
+  seen uuid[] := '{}';
+  n bigint;
+begin
+  perform public.ready_or_stop();
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  if public.my_role(p_club) is distinct from 'admin' or not public.in_club_life(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  if p_year is null or not (p_year = yr or p_year = yr + 1 and extract(month from public.la_today()) between 3 and 6) then
+    return jsonb_build_object('ok', false, 'why', 'year');
+  end if;
+  if p_list is null or jsonb_typeof(p_list) <> 'array' or jsonb_array_length(p_list) not between 1 and 30 then
+    return jsonb_build_object('ok', false, 'why', 'list');
+  end if;
+  if not public.safety_try('newboard', 20) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  perform 1 from public.club_members m where m.club_id = p_club order by m.user_id for update;
+  -- Everything is looked at before anything is changed.
+  for x in select public.account_of(e ->> 'username') as uid, e ->> 'username' as username, e ->> 'title' as title, coalesce(e ->> 'president' = 'true', false) as president from jsonb_array_elements(p_list) e loop
+    if x.uid is null or x.uid = any (seen) or not exists (select 1 from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null where m.club_id = p_club and m.user_id = x.uid)
+       or (x.uid <> me and public.is_blocked_between(me, x.uid)) then
+      return jsonb_build_object('ok', false, 'why', 'who', 'username', x.username);
+    end if;
+    seen := seen || x.uid;
+    if x.president then
+      if boss is not null then
+        return jsonb_build_object('ok', false, 'why', 'list');
+      end if;
+      boss := x.uid;
+      continue;
+    end if;
+    v := trim(regexp_replace(left(coalesce(x.title, ''), 60), '\s+', ' ', 'g'));
+    key := regexp_replace(lower(v), '[^a-z0-9]', '', 'g');
+    if v !~ '^[A-Za-z0-9][A-Za-z0-9 &/.''-]*$' or char_length(v) not between 2 and 24 then
+      return jsonb_build_object('ok', false, 'why', 'title', 'username', x.username);
+    end if;
+    if key in ('president', 'thepresident', 'clubpresident', 'official', 'you') or key like '%skatelodge%' then
+      return jsonb_build_object('ok', false, 'why', 'kept', 'username', x.username);
+    end if;
+    if public.clean_line(v, 24) is null then
+      return jsonb_build_object('ok', false, 'why', 'word', 'username', x.username);
+    end if;
+  end loop;
+  -- The caller can't also have another title and stay the president.
+  if boss is null and me = any (seen) then
+    return jsonb_build_object('ok', false, 'why', 'list');
+  end if;
+
+  perform public.club_log(p_club, 'started the board for ' || p_year || ' to ' || (p_year + 1));
+  for x in select m.user_id as uid from public.club_members m where m.club_id = p_club and m.board and m.role <> 'admin' and m.user_id <> all (seen) order by m.user_id loop
+    update public.club_members m set title = null, board = false, purchaser = false, can_lock = false where m.club_id = p_club and m.user_id = x.uid;
+    perform public.club_log(p_club, 'took ' || public.name_of(x.uid) || ' off the executive board');
+  end loop;
+  if boss is not null and boss <> me then
+    if not public.set_president(p_club, boss) then
+      raise exception 'The new president could not be set.';
+    end if;
+    perform public.club_log(p_club, 'made ' || public.name_of(boss) || ' the president');
+  end if;
+  update public.club_members m set seat_year = p_year where m.club_id = p_club and m.role = 'admin';
+  for x in select public.account_of(e ->> 'username') as uid, trim(regexp_replace(left(e ->> 'title', 60), '\s+', ' ', 'g')) as title, coalesce(e ->> 'purchaser' = 'true', false) as purchaser, m.board as was_board, m.title as was_title, m.purchaser as was_purchaser
+      from jsonb_array_elements(p_list) e join public.club_members m on m.club_id = p_club and m.user_id = public.account_of(e ->> 'username') where coalesce(e ->> 'president' = 'true', false) is false loop
+    update public.club_members m set title = x.title, board = true, purchaser = x.purchaser, seat_year = p_year where m.club_id = p_club and m.user_id = x.uid;
+    if x.was_title is distinct from x.title then
+      perform public.club_log(p_club, 'gave ' || public.name_of(x.uid) || ' the title ' || x.title);
+    end if;
+    if not x.was_board then
+      perform public.club_log(p_club, 'put ' || public.name_of(x.uid) || ' on the executive board');
+    end if;
+    if x.was_purchaser <> x.purchaser then
+      perform public.club_log(p_club, case when x.purchaser then 'made ' || public.name_of(x.uid) || ' a team purchaser' else 'stopped ' || public.name_of(x.uid) || ' being a team purchaser' end);
+    end if;
+  end loop;
+  for n in select c.id from public.chats c where c.club_id = p_club and c.locked and c.ended_at is null order by c.id loop
+    perform public.tend_channel(n);
+  end loop;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- ---------- 4. a member's own photo, inside one club ----------
+
+-- Locked by our server like every photo (server/messages.js). One for each club, gone when they leave it. Its own id, so a new photo is a new picture.
+create table if not exists public.club_photos (
+  club_id bigint not null,
+  user_id uuid not null,
+  id uuid not null unique,
+  at timestamptz not null default now(),
+  size integer not null,
+  body text not null check (body ~ '^1\.[0-9]{1,3}\.[A-Za-z0-9_-]+$' and char_length(body) between 200 and 90000),
+  primary key (club_id, user_id),
+  foreign key (club_id, user_id) references public.club_members (club_id, user_id) on delete cascade
+);
+alter table public.club_photos alter column body set storage external;
+alter table public.club_photos enable row level security;
+revoke all on public.club_photos from public, anon, authenticated;
+
+-- A reported one: hidden from the club at once, and kept here until the owner has looked, even if its owner takes it down or leaves.
+create table if not exists public.club_photo_reports (
+  id uuid primary key,
+  club_id bigint not null,
+  user_id uuid not null references auth.users on delete cascade,
+  at timestamptz not null default now(),
+  state text not null default 'waiting' check (state in ('waiting', 'fine', 'down')),
+  done_at timestamptz,
+  body text,
+  check ((state = 'waiting') = (body is not null))
+);
+create index if not exists club_photo_reports_user on public.club_photo_reports (user_id);
+alter table public.club_photo_reports enable row level security;
+revoke all on public.club_photo_reports from public, anon, authenticated;
+
+-- May the caller see this one? Someone in the same club now, neither blocked; its own skater always.
+create or replace function public.sees_club_photo(f public.club_photos)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select public.photos_on() and public.my_role(f.club_id) is not null and public.club_checked(f.club_id) and public.is_adult(f.user_id)
+    and exists (select 1 from public.profiles p where p.id = f.user_id and p.closed_at is null)
+    and (f.user_id = auth.uid() or (not public.is_blocked_between(auth.uid(), f.user_id)
+      and not exists (select 1 from public.club_photo_reports r where r.id = f.id and r.state <> 'fine')));
+$$;
+
+-- For club_names(): which clubmates show a photo, and my own. Null while photos are off, or the club isn't checked.
+create or replace function public.club_photo_ids(p_club bigint)
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select case when public.photos_on() and public.club_checked(p_club) and public.my_role(p_club) is not null then jsonb_build_object(
+    'can', public.is_adult(auth.uid()),
+    'waiting', exists (select 1 from public.club_photo_reports r where r.user_id = auth.uid() and r.state = 'waiting'),
+    'ids', coalesce((select jsonb_object_agg(p.username, f.id) from public.club_photos f join public.profiles p on p.id = f.user_id where f.club_id = p_club and public.sees_club_photo(f)), '{}'::jsonb)) end;
+$$;
+
+create or replace function public.set_club_photo(p_club bigint, p_id uuid, p_body text)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+begin
+  perform public.ready_or_stop();
+  perform 1 from public.club_members m where m.club_id = p_club and m.user_id = me for no key update;
+  if public.my_role(p_club) is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  if not public.photos_on() or not public.club_checked(p_club) then
+    return jsonb_build_object('ok', false, 'why', 'photos');
+  end if;
+  if not public.is_adult(me) then
+    return jsonb_build_object('ok', false, 'why', 'age');
+  end if;
+  if p_id is null or p_body is null or char_length(p_body) not between 200 and 90000 or p_body !~ '^1\.[0-9]{1,3}\.[A-Za-z0-9_-]+$'
+     or exists (select 1 from public.club_photos f where f.id = p_id and (f.club_id <> p_club or f.user_id <> me)) or exists (select 1 from public.club_photo_reports r where r.id = p_id) then
+    return jsonb_build_object('ok', false, 'why', 'photo');
+  end if;
+  -- One of theirs is waiting to be looked at: no new one until then.
+  if exists (select 1 from public.club_photo_reports r where r.user_id = me and r.state = 'waiting') then
+    return jsonb_build_object('ok', false, 'why', 'waiting');
+  end if;
+  if not public.safety_try('clubphoto', 20) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  -- Beside the channels' 250 MB (0056), and small enough that both fit on our plan.
+  if (select coalesce(sum(f.size), 0) from public.club_photos f) > 40000000 then
+    return jsonb_build_object('ok', false, 'why', 'space');
+  end if;
+  insert into public.club_photos as f (club_id, user_id, id, size, body) values (p_club, me, p_id, char_length(p_body), p_body)
+    on conflict (club_id, user_id) do update set id = excluded.id, size = excluded.size, body = excluded.body, at = now();
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- My own, any time, even with photos switched off. The president can take down someone else's.
+create or replace function public.drop_club_photo(p_club bigint, p_username text default null)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  other uuid := case when p_username is null then auth.uid() else public.account_of(p_username) end;
+begin
+  perform public.ready_or_stop();
+  if other is null or (other <> auth.uid() and public.my_role(p_club) is distinct from 'admin') then
+    return jsonb_build_object('ok', false);
+  end if;
+  delete from public.club_photos f where f.club_id = p_club and f.user_id = other;
+  if found and other <> auth.uid() then
+    perform public.club_log(p_club, 'took down the club photo of ' || public.name_of(other));
+  end if;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- Up to twelve at once, still locked. Each is checked by itself; one that can't be seen is simply not there.
+create or replace function public.read_club_photos(p_ids uuid[])
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.ready_or_stop();
+  return jsonb_build_object('ok', true, 'photos', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'club', f.club_id, 'body', f.body)) from public.club_photos f
+    where f.id = any (p_ids[1:12]) and public.sees_club_photo(f)), '[]'::jsonb));
+end;
+$$;
+
+create or replace function public.report_club_photo(p_id uuid, p_block boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  f public.club_photos;
+  r jsonb;
+begin
+  perform public.ready_or_stop();
+  select x.* into f from public.club_photos x where x.id = p_id and x.user_id <> me for key share of x;
+  if f.id is null or not public.sees_club_photo(f) then
+    return jsonb_build_object('ok', false, 'why', 'photo');
+  end if;
+  r := public.report_account(public.name_of(f.user_id), coalesce((select a.reason from public.account_reports a where a.reporter = me and a.reported = f.user_id), 'other'),
+    left('Their photo in ' || (select c.name from public.clubs c where c.id = f.club_id), 200), coalesce(p_block, false));
+  if not coalesce((r ->> 'ok')::boolean, false) then
+    return r;
+  end if;
+  -- One the owner already looked at and found fine isn't hidden again.
+  insert into public.club_photo_reports (id, club_id, user_id, body) values (f.id, f.club_id, f.user_id, f.body) on conflict (id) do nothing;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- For the owner: the ones waiting, one opened (written down each time), and what was decided.
+create or replace function public.owner_club_photos()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.owner_check();
+  return coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'username', public.name_of(r.user_id), 'club', (select c.name from public.clubs c where c.id = r.club_id), 'at', r.at) order by r.at, r.id)
+    from public.club_photo_reports r where r.state = 'waiting'), '[]'::jsonb);
+end;
+$$;
+create or replace function public.owner_club_photo(p_id uuid)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v jsonb;
+  v_name text;
+begin
+  perform public.owner_check();
+  select jsonb_build_object('ok', true, 'club', r.club_id, 'body', r.body), public.name_of(r.user_id) into v, v_name from public.club_photo_reports r where r.id = p_id and r.state = 'waiting';
+  if v is null then
+    select jsonb_build_object('ok', true, 'club', (k.item ->> 'club_id')::bigint, 'body', k.body), k.item ->> 'from' into v, v_name from public.kept_photos k where k.id = p_id and k.item ? 'club_id';
+  end if;
+  if v is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  insert into public.owner_actions (action, username) values ('opened a reported photo of', v_name);
+  return v;
+end;
+$$;
+-- The locked copy the law asks for (as owner_keep_photo).
+create or replace function public.owner_keep_club_photo(p_id uuid)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_name text;
+begin
+  perform public.owner_check();
+  insert into public.kept_photos (id, item, body) select r.id, jsonb_build_object('club_id', r.club_id, 'uid', r.user_id, 'from', public.name_of(r.user_id), 'at', r.at,
+      'email', (select u.email from auth.users u where u.id = r.user_id), 'club', (select c.name from public.clubs c where c.id = r.club_id)), r.body
+    from public.club_photo_reports r where r.id = p_id and r.state = 'waiting' on conflict (id) do nothing;
+  select k.item ->> 'from' into v_name from public.kept_photos k where k.id = p_id and k.item ? 'club_id';
+  if v_name is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  insert into public.owner_actions (action, username) values ('kept a reported photo of', v_name);
+  return jsonb_build_object('ok', true);
+end;
+$$;
+create or replace function public.owner_club_photo_done(p_id uuid, p_down boolean)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  who uuid;
+begin
+  perform public.owner_check();
+  if p_down is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  update public.club_photo_reports r set state = case when p_down then 'down' else 'fine' end, body = null, done_at = now() where r.id = p_id and r.state = 'waiting' returning r.user_id into who;
+  if who is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  if p_down then
+    delete from public.club_photos f where f.id = p_id;
+  end if;
+  insert into public.owner_actions (action, username) values (case when p_down then 'took down a club photo of' else 'found nothing wrong with a club photo of' end, public.name_of(who));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+alter table public.owner_actions drop constraint owner_actions_action_check;
+alter table public.owner_actions add constraint owner_actions_action_check
+  check (action in ('paused', 'reopened', 'dismissed', 'deleted, under 13', 'deleted after 30 days', 'took down the skater name of', 'opened the reported messages of', 'opened a reported photo of', 'kept a reported photo of', 'made a new-password code for',
+    'opened a reported video of', 'kept a reported video of', 'deleted a reported video of', 'found nothing wrong with a video of', 'deleted after 30 days, leaving a club with no president,', 'deleted their account, leaving a club with no president,',
+    'took down a club photo of', 'found nothing wrong with a club photo of'));
+
+-- ---------- 5. what the pages already ask for, with the new facts in it ----------
+
+-- As in 0064, with which clubmates show a photo.
+create or replace function public.club_names(p_club bigint)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  mine text := public.my_role(p_club);
+  whole boolean;
+begin
+  perform public.ready_or_stop();
+  if mine is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  whole := mine = 'admin' or public.is_board(p_club);
+  return jsonb_build_object('ok', true,
+    'mine', (select m.name from public.club_members m where m.club_id = p_club and m.user_id = me),
+    'names', coalesce((select jsonb_object_agg(p.username, case when whole or m.user_id = me or p.age_band = '18+' then m.name else public.first_word(m.name) end)
+      from public.club_members m join public.profiles p on p.id = m.user_id
+      where m.club_id = p_club and m.name is not null and (m.user_id = me or (p.closed_at is null and ((mine = 'admin' and (m.board or m.purchaser)) or not public.is_blocked_between(me, m.user_id))))), '{}'::jsonb),
+    'photos', public.club_photo_ids(p_club),
+    'asks', case when mine = 'admin' then coalesce((select jsonb_object_agg(p.username, a.name)
+      from public.club_asks a join public.profiles p on p.id = a.user_id and p.closed_at is null
+      where a.club_id = p_club and a.no_at is null and a.name is not null and (public.is_adult(a.user_id) or public.club_open_young(p_club)) and not public.is_blocked_between(me, a.user_id)), '{}'::jsonb) end);
+end;
+$$;
+
+-- As in 0064, with whether I'm on the board, and the year.
+create or replace function public.my_clubs()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.ready_or_stop();
+  return jsonb_build_object(
+    'clubs', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'role', m.role, 'title', m.title, 'my_name', m.name, 'board', m.board or m.role = 'admin', 'seat_year', m.seat_year) order by c.name)
+      from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and c.status = 'approved'), '[]'::jsonb),
+    'paused', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'my_name', m.name) order by c.name) from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and c.status = 'paused'), '[]'::jsonb),
+    'waiting', coalesce((select jsonb_agg(c.name order by c.name) from public.club_asks a join public.clubs c on c.id = a.club_id and c.status = 'approved'
+      where a.user_id = auth.uid() and not a.removed), '[]'::jsonb),
+    'asked', (select case when c.status in ('pending', 'declined') then jsonb_build_object('name', c.name, 'status', c.status) end
+      from public.clubs c where c.asked_by = auth.uid() order by c.asked_at desc limit 1));
+end;
+$$;
+
+-- As in 0068, with the board card and photos, for "Download everything".
+create or replace function public.my_club_life()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.ready_or_stop();
+  return jsonb_build_object(
+    'times', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'fundraiser', f.name, 'day', f.day, 'from', f.starts + make_interval(mins => f.each * p.slot), 'name_shown', p.shown) order by f.day, p.slot)
+      from public.fundraiser_places p join public.club_fundraisers f on f.id = p.fundraiser_id join public.clubs c on c.id = f.club_id where p.user_id = auth.uid()), '[]'::jsonb),
+    'hours', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'what', h.what, 'day', h.day, 'minutes_asked', h.asked, 'minutes_approved', h.minutes, 'state', h.state, 'decided_at', h.decided_at, 'note', h.note) order by h.day, h.id)
+      from public.club_hours h join public.clubs c on c.id = h.club_id where h.user_id = auth.uid()), '[]'::jsonb),
+    'orders', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'order', o.name, 'sent_at', s.at, 'still_to_pay_when_cleared', s.due, 'things', (select jsonb_agg(jsonb_build_object('side', i.side, 'name', i.name, 'size', k.size, 'cents', i.cents) order by i.id)
+        from public.order_choices k join public.order_items i on i.id = k.item_id where k.order_id = o.id and k.user_id = auth.uid())) order by s.at)
+      from public.orders_sent s join public.club_orders o on o.id = s.order_id join public.clubs c on c.id = o.club_id where s.user_id = auth.uid()), '[]'::jsonb),
+    'payments', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'order', o.name, 'cents', y.cents, 'marked_at', y.at) order by y.at)
+      from public.order_payments y join public.club_orders o on o.id = y.order_id join public.clubs c on c.id = o.club_id where y.user_id = auth.uid()), '[]'::jsonb),
+    'events', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'what', v.title, 'kind', v.kind, 'day', v.day, 'ticked_at', v.at) order by v.day, v.at)
+      from public.club_visits v left join public.clubs c on c.id = v.club_id where v.user_id = auth.uid()), '[]'::jsonb),
+    'hours_finished', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'year', f.year, 'quarter', f.term, 'minutes', f.needed, 'at', f.at) order by f.at)
+      from public.hour_finishes f left join public.clubs c on c.id = f.club_id where f.user_id = auth.uid()), '[]'::jsonb),
+    'reminders', coalesce((select jsonb_agg(jsonb_build_object('about', t.title, 'rings_at', r.due_at) order by r.due_at) from public.club_reminders r cross join lateral public.club_thing(r.what, r.ref) t where r.user_id = auth.uid()), '[]'::jsonb),
+    'board_cards', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'year_at_school', b.year, 'kind', b.kind, 'words', b.words, 'saved_at', b.at) order by c.name)
+      from public.club_board_cards b join public.clubs c on c.id = b.club_id where b.user_id = auth.uid()), '[]'::jsonb),
+    'club_photos', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'id', f.id, 'added_at', f.at) order by c.name)
+      from public.club_photos f join public.clubs c on c.id = f.club_id where f.user_id = auth.uid()), '[]'::jsonb),
+    'calendar_links', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'made_at', f.made_at) order by f.made_at) from public.club_feeds f join public.clubs c on c.id = f.club_id where f.user_id = auth.uid()), '[]'::jsonb));
+end;
+$$;
+
+-- ---------- 6. who may ask ----------
+
+revoke execute on function public.on_seat(), public.on_off_board(), public.sees_club_photo(public.club_photos), public.club_photo_ids(bigint) from public, anon, authenticated;
+revoke execute on function public.club_board(bigint), public.set_board_card(bigint, text, text, text), public.clear_board_card(bigint, text), public.report_board_card(bigint, text, boolean), public.start_board(bigint, integer, jsonb), public.set_club_photo(bigint, uuid, text), public.drop_club_photo(bigint, text), public.read_club_photos(uuid[]), public.report_club_photo(uuid, boolean), public.owner_club_photos(), public.owner_club_photo(uuid), public.owner_keep_club_photo(uuid), public.owner_club_photo_done(uuid, boolean) from public, anon;
+grant execute on function public.club_board(bigint) to authenticated;
+grant execute on function public.set_board_card(bigint, text, text, text) to authenticated;
+grant execute on function public.clear_board_card(bigint, text) to authenticated;
+grant execute on function public.report_board_card(bigint, text, boolean) to authenticated;
+grant execute on function public.start_board(bigint, integer, jsonb) to authenticated;
+grant execute on function public.set_club_photo(bigint, uuid, text) to authenticated;
+grant execute on function public.drop_club_photo(bigint, text) to authenticated;
+grant execute on function public.read_club_photos(uuid[]) to authenticated;
+grant execute on function public.report_club_photo(uuid, boolean) to authenticated;
+grant execute on function public.owner_club_photos() to authenticated;
+grant execute on function public.owner_club_photo(uuid) to authenticated;
+grant execute on function public.owner_keep_club_photo(uuid) to authenticated;
+grant execute on function public.owner_club_photo_done(uuid, boolean) to authenticated;

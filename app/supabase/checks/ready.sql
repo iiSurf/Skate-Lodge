@@ -687,6 +687,13 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname in ('give_homework', 'save_fundraiser', 'save_order') and p.prosrc like '%interval ''2 minutes''%') or (p.proname in ('save_club_date', 'save_order_item') and p.prosrc like '%lost on the way%') or (p.proname = 'hours_waiting' and p.prosrc like '%p.user_id <> auth.uid()%') or (p.proname = 'clip_reply' and p.prosrc like '%lost on the way%'))$q$) = 13),
   (113, 'Whoever runs an order can take off someone who has left (0090)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'order_list' and p.prosrc like '%''left''%') or (p.proname = 'take_off_order' and p.prosrc like '%public.hold_order(p_id)%'))
-      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2)
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2),
+  (114, 'The board page, a new board in one save, and club photos, locked away (0091)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid in (to_regclass('public.club_board_cards'), to_regclass('public.club_photos'), to_regclass('public.club_photo_reports')) and c.relrowsecurity
+      and not has_table_privilege('anon', c.oid, 'select, insert, update, delete') and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete')$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where not t.tgisinternal and t.tgname in ('on_seat', 'on_off_board') and t.tgrelid = to_regclass('public.club_members')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname in ('club_board', 'set_board_card', 'clear_board_card', 'report_board_card', 'start_board', 'set_club_photo', 'drop_club_photo', 'read_club_photos',
+        'report_club_photo', 'owner_club_photos', 'owner_club_photo', 'owner_keep_club_photo', 'owner_club_photo_done') or (p.proname = 'club_names' and p.prosrc like '%club_photo_ids%') or (p.proname = 'my_clubs' and p.prosrc like '%seat_year%'))
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 15)
 ) as t(n, what, ok)
 order by n;

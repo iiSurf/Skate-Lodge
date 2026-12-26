@@ -51,7 +51,7 @@ select pg_temp.want(public.clean_name('Clubby Name', t.club) is not null, 'not o
 -- ---------- my own name ----------
 select pg_temp.act_as('a5');
 select pg_temp.want((select c ->> 'my_name' is null and c ? 'my_name' from jsonb_array_elements(public.my_clubs() -> 'clubs') c), 'a member from before is asked for one');
-select pg_temp.want(public.club_names(t.club) = '{"ok": true, "mine": null, "names": {}, "asks": null}', 'no names yet: usernames') from t;
+select pg_temp.want(public.club_names(t.club) - 'photos' = '{"ok": true, "mine": null, "names": {}, "asks": null}', 'no names yet: usernames') from t;
 select pg_temp.want(pg_temp.no(public.set_club_name(t.club, 'x1'), 'name') and pg_temp.no(public.set_club_name(t.club, null), 'name') and pg_temp.no(public.set_club_name(t.club, 'Name Club'), 'name') and not pg_temp.ok(public.set_club_name(t.other, 'Ada Obi')) and not pg_temp.ok(public.set_club_name(null, 'Ada Obi')), 'only a real name, only in my club') from t;
 select pg_temp.want(public.set_club_name(t.club, ' Ada  Obi ') = '{"ok": true, "name": "Ada Obi"}' and pg_temp.ok(public.set_club_name(t.club, 'Ada Obi')), 'set') from t;
 select pg_temp.act_as('a6');
