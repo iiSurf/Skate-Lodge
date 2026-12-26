@@ -220,3 +220,5 @@ body[data-scene="finish"] main { position: relative; z-index: 1; padding-top: 0;
   .tm-me { height: 262px; right: 16%; } .tm-mate { height: 268px; right: calc(16% + 150px); }
 }
 .tm-user { color: var(--mute); font-size: 0.85rem; font-weight: 500; }
+/* A sideways iPad, or a narrow window (2026-12-26). */
+@media (min-width: 1000px) and (max-width: 1239.98px) { body[data-scene="month"] .tm-view.is-two { grid-template-columns: minmax(0, 1fr); } body[data-scene="rink"] .top .rk-you:is(.tm-me, .tm-mate) { translate: -46px 0; } }

@@ -8382,3 +8382,10 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - "This week: a moose" stays together on the smallest phone.
 - What could a stranger do with this? Nothing new.
 - Verified: every test passes; the challenge's three endings, the new stamp, the inbox, Find, Add to Home Screen and the cloud note looked at on the smallest phone. Every page keeps 60 frames a second, still and scrolling, on a browser slowed to a quarter of its speed. Not on a real phone.
+
+### 2026-12-26 (overnight): sideways iPads and narrow computer windows
+
+- A window 1000 to 1239 wide (an iPad held sideways, a small laptop) gets the computer layout, and several pages were too tight there. Fixed: Club's "61%" ran into the next number; Explore's "Messages" and the Music room's "Northern Lights" broke in the middle of a word; the passport lay over the bell; the club calendar's events were cut to two letters, so the month now takes the full width with Coming up under it; Trophies' level bar ran behind the skater; Profile's three numbers covered the skater's legs; Privacy's heading ran over the skater; the skaters on Warm up, Fundraisers and Team orders reached the bell.
+- A program's Watch and Journal views no longer end with a line about base values.
+- What could a stranger do with this? Nothing.
+- Verified: 37 pages looked at 1010 and 1024 wide; with Reduce Motion on, nothing moves on 23 pages (no animation and no drawing loop); every test passes. Not on a real iPad.

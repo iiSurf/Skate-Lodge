@@ -86,3 +86,5 @@ dialog.ch-end { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-wid
   .ch-say { left: auto; right: calc(28px + env(safe-area-inset-right)); bottom: 50%; translate: 0 50%; width: 42vw; } .ch-say h2 { font-size: 2.7rem; } .ch-say > p { margin: 8px auto 12px; font-size: 1.06rem; } .ch-say .btn { min-height: 50px; } .ch-end .ch-more { margin: -6px 0 4px; } .ch-next { margin-bottom: 10px; padding-block: 4px; } .ch-next img { width: 62px; } .ch-end .ch-lan { top: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .ch-lamp.is-lit, .ch-snow::before, .ch-snow::after { animation: none; } .ch-scene canvas { transition: none; } }
+/* A sideways iPad, or a narrow window (2026-12-26). */
+@media (min-width: 1000px) and (max-width: 1239.98px) { .ch-in { gap: 18px; padding-inline: 22px 14px; } .ch-l { flex: 1 0 190px; } .ch-mid { gap: 20px; } .ch-mid b { font-size: 2rem; } .ch-pic { width: 204px; } }

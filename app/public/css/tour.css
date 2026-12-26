@@ -118,3 +118,5 @@ dialog.tr-hi:not([open]) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .tour-hole { transition: none !important; } .tr-you img.is-in { animation: none; } }
 @media (max-width: 350px) { .ex-ten { left: auto; right: -3px; padding: 2px 6px; font-size: 0.74rem; } }
+/* A sideways iPad, or a narrow window (2026-12-26). */
+@media (min-width: 1000px) and (max-width: 1239.98px) { .ex-all .lk-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

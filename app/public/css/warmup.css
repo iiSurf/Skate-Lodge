@@ -78,3 +78,5 @@
   .wu-run > .wu-pic { position: absolute; right: max(40px, calc(50% - 520px)); top: 110px; bottom: 21%; width: 44%; margin: 0; } .wu-pic img { max-height: none; }
   .wu-acts { width: 27rem; margin-top: auto; } .wu-fin .wu-acts { width: 15rem; }
 }
+/* A sideways iPad, or a narrow window (2026-12-26). */
+@media (min-width: 1000px) and (max-width: 1239.98px) { .wu-page .rk-you { left: 38%; height: 246px; } .wu-page .rk-you2 { left: 62%; } }

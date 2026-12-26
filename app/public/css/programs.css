@@ -149,3 +149,6 @@
   .pg-v-timeline { grid-template-columns: minmax(0, 1fr) minmax(300px, 370px); gap: 16px 24px; align-items: start; } .pg-v-timeline > * { grid-column: 1; } .pg-v-timeline > section[aria-labelledby="h-times"] { grid-column: 2; grid-row: 1 / span 8; }
   .pg-v-watch, .pg-v-journal { max-width: 900px; margin-inline: 0; } .pg-v-watch .pg-rink { max-height: 56vh; }
 }
+/* Watch and Journal show no base values, so the line about them stays with the other views. */
+:is(.pg-v-journal, .pg-v-watch) ~ footer .pg-base { display: none; }
+.pg-total small { text-wrap: balance; }

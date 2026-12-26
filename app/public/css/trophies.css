@@ -173,3 +173,5 @@ dialog.tr-sheet::backdrop { background: var(--scrim, rgba(14, 35, 71, 0.45)); }
 }
 @media (max-width: 350px) { .tr-xp .tr-ends { gap: 6px; } .tr-xp .tr-ends span { font-size: 0.82rem; letter-spacing: -0.02em; white-space: nowrap; } .tr-next > b { font-size: 1.9rem; } .tr-next-art { width: 196px; height: 196px; } }
 @media (max-width: 350px) { .tr-x { left: auto; right: 0; min-width: 34px; padding: 3px 7px; font-size: 0.92rem; } }
+/* A sideways iPad, or a narrow window (2026-12-26). */
+@media (min-width: 1000px) and (max-width: 1239.98px) { .rk-top > .tr-xp { max-width: 250px; } }

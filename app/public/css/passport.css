@@ -224,3 +224,5 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
 
 /* The narrowest phones: a rink's name stays whole under its stamp. */
 @media (max-width: 350px) { :is(.pp-tile, .pp-gaps) b { margin-inline: 1px; font-size: 0.8rem; letter-spacing: -0.04em; } }
+/* A sideways iPad, or a narrow window (2026-12-26). */
+@media (min-width: 1000px) and (max-width: 1239.98px) { .desk, .closed { width: 236px; } .desk { margin: 18px 6vw 0 0; } }
