@@ -359,7 +359,10 @@ function openIceTime() {
     if (r.error) return (msg.textContent = r.error);
     d.close();
     draw();
-    $("time-msg").textContent = `Added ${S.hm(r.session.minutes)} on ${dayWords(r.session.date)}. It's in Sessions too.`;
+    /* A day before these blades' count started is kept, and isn't blade time. */
+    const now = readSkates(), pair = now.pairs.find((p) => p.id === id), cut = pair && S.bladeCut(now, pair);
+    $("time-msg").textContent = `Added ${S.hm(r.session.minutes)} on ${dayWords(r.session.date)}. ${!cut || S.after(r.session, cut) ? "It's in Sessions too."
+      : `That was before ${cut.sharpened ? "the last sharpening" : "you set these up"}, so the blades stay the same.`}`;
   }));
   in_.append(f, dl, msg, acts);
   d.showModal();

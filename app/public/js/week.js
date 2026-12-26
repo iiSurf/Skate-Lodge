@@ -291,7 +291,7 @@ setInterval(() => newDay() || document.hidden || !state.data || document.querySe
 /* Draws the page, first or again: the focus, the scroll and what was opened stay where they were, since the account's part
    and a new day come without a tap. */
 function render() {
-  const main = document.getElementById("main"), at = document.activeElement, y = globalThis.scrollY || 0;
+  const toRink = openRink(), main = document.getElementById("main"), at = document.activeElement, y = globalThis.scrollY || 0;
   const name = (n) => [n.dataset.act, n.dataset.view, n.dataset.id, n.dataset.key, n.getAttribute("href"), n.getAttribute("aria-label")].join("|");
   const box = at?.closest?.("#ice-card, #main"), focused = box && box !== at ? name(at) : null;
   const which = (d) => {
@@ -304,6 +304,38 @@ function render() {
   if (open.length) for (const d of main.querySelectorAll("details")) if (open.includes(which(d))) d.open = true;
   if (focused) [...box.querySelectorAll("a, button, summary")].find((n) => name(n) === focused)?.focus({ preventScroll: true });
   if (globalThis.scrollY !== y && y) scrollTo(0, y);
+  toRink?.();
+}
+
+/* One rink's ice, all of it: "See ice times" on its card, and a rink chosen in Find (/#rink=kraken), which opened Ice on something
+   else (2026-12-26). A rink with no calendar here shows its own card, with the way to its schedule. */
+function onlyRink(id) {
+  state.view = "all";
+  state.week = 0;
+  showRange();
+  state.rinks = new Set([id]);
+  state.kinds.clear();
+  state.picksOnly = false;
+}
+let asked = null;
+function takeRink() {
+  const id = /^#rink=([\w-]{1,40})$/.exec(globalThis.location?.hash || "")?.[1];
+  if (!id) return;
+  history.replaceState(history.state, "", location.pathname + location.search);
+  asked = id;
+}
+takeRink();
+function openRink() {
+  const r = asked && state.data?.rinks.find((x) => x.id === asked);
+  if (state.data) asked = null;
+  if (!r) return null;
+  if (r.calendar) return onlyRink(r.id), () => scrollTo(0, 0);
+  state.view = "mine";
+  return () => {
+    const box = [...document.querySelectorAll(".mi-rink, .ir-rinks > *")].find((x) => x.textContent.includes(r.name)), more = box?.querySelector("details");
+    if (more) more.open = true;
+    box?.scrollIntoView({ block: "center", inline: "center" });
+  };
 }
 
 async function load() {
@@ -1010,13 +1042,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (act === "rink-all") {
-    state.view = "all";
+    onlyRink(b.dataset.id);
     keepView();
-    state.week = 0;
-    showRange();
-    state.rinks = new Set([b.dataset.id]);
-    state.kinds.clear();
-    state.picksOnly = false;
     render();
     window.scrollTo(0, 0);
     return;
@@ -1074,6 +1101,7 @@ const reread = () => {
   if (state.data && !document.querySelector("dialog[open]")) render();
 };
 addEventListener("pageshow", (e) => e.persisted && (reread(), load()));
+addEventListener("hashchange", () => (takeRink(), asked && state.data && render()));
 addEventListener("storage", (e) => (e.key === null || e.key === PICKS || e.key === "skatelodge.myice.v1") && reread());
 /* Picks, choices and the view changed on another phone come down, and the page is drawn again with them. */
 autoSync({

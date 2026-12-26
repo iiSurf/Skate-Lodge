@@ -8525,3 +8525,23 @@ Every page was looked at with nothing loading at all, as in a rink's basement.
 - On a computer, Home's row of buttons was cut in half under "Find your ice" when schedules didn't load. The three words are on one line there, and the "Your pond" tag steps aside for the buttons.
 - Passport's stamps went by "kent" and "kraken" when the rinks' names hadn't come; they have capitals now.
 - Verified: pictures of 16 pages with every answer failing, on a phone, and Ice and Shops on a computer; every page test.
+
+### 2026-12-26 (night, 46): typed times, sections, warm ups, and a rink found in Find
+
+A seventh reviewer read jumps, music, programs, skates, warm up and sessions. Thirteen things, all proved, all corrected:
+
+- **A time typed on a phone.** The number pad has no colon, so 1:30 went in as 130, and was read as 130 seconds: 2:10. Three or four
+  digits are now minutes and seconds. A time past the end of the music puts the kept one back and says why.
+- **Sections in the Music room:** each one played is kept, up to ten. Changing From or To replaced the last.
+- A run-through counts for the day it was skated when midnight comes before the answer. The phone's Back during one asks "How was it?" as
+  Stop does. "Clean!" stays with its own program. With two elements at once, "Now" is the one that started last.
+- **Warm up:** a double tap on Done no longer skips a move, and a paused routine keeps for the day (it was lost after an hour).
+- **Skates:** time added before the blades were set up or sharpened says the blades stay the same. Arrow keys work in the "Other" box.
+- **Sessions:** the phone's Back works after deleting one.
+- **Jump Lab** says a half turn, as in a waltz jump, is too short for it to count yet. Counting one is not built.
+- **Find:** a rink opens on its own ice (or its card, when it has no calendar here), not on whatever Ice showed last (`/#rink=`).
+
+What could a stranger do with this? Nothing new: `/#rink=` takes only a rink already on the page.
+
+Checked: the reviewer's own proofs run again, five new tests, and pictures. Not checked: a real iPhone's number pad (from memory that it
+has no colon), and a real clip of a waltz jump.

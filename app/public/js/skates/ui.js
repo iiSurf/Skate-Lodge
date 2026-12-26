@@ -75,6 +75,8 @@ export function choices(label, options, value, onPick) {
   }
   /* Arrow keys move along, as radio buttons do. */
   g.addEventListener("keydown", (e) => {
+    /* In a box to type in, the arrows are the box's own. */
+    if (e.target.tagName === "INPUT") return;
     const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
     if (!step) return;
     e.preventDefault();

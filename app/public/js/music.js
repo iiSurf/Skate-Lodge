@@ -637,6 +637,8 @@ function askAfter(p, stoppedAt) {
   const t = M.tally(p.runs, todayISO());
   /* The program it was for: going back meanwhile mustn't count it on another one, or on none. */
   d.dataset.p = p.id;
+  /* And the day it was skated, when midnight comes before the answer. */
+  d.dataset.day = todayISO();
   d.innerHTML = String(html`<div class="sg">
     <h2 id="h-after" tabindex="-1">How was it?</h2>
     <button type="button" class="mr-ans is-clean" data-run="clean"><b>Clean</b><small>No falls, no stops</small></button>
@@ -657,7 +659,7 @@ function countRun(result) {
   catchUp();
   const p = state.list.find((x) => x.id === d?.dataset.p);
   if (p) {
-    const next = P.cleanProgram({ ...p, runs: C.addRun(p.runs, todayISO(), result) });
+    const next = P.cleanProgram({ ...p, runs: C.addRun(p.runs, d.dataset.day || todayISO(), result) });
     state.list = state.list.map((x) => (x.id === p.id ? next : x));
     if (save()) {
       const t = M.tally(next.runs, todayISO());
@@ -885,7 +887,7 @@ stage.addEventListener("click", (ev) => {
 function onChange(ev) {
   const t = ev.target;
   if (t.dataset.file) return chooseFile(t.dataset.file, t.files?.[0]);
-  if ((t.id === "sec-a" || t.id === "sec-b") && state.draft) return (state.draft = { ...state.draft, [t.id === "sec-a" ? "a" : "b"]: t.value }), render();
+  if ((t.id === "sec-a" || t.id === "sec-b") && state.draft) return (state.draft = { ...state.draft, id: uid(), [t.id === "sec-a" ? "a" : "b"]: t.value }), render();
 }
 main.addEventListener("change", onChange);
 head.addEventListener("change", onChange);
@@ -907,10 +909,14 @@ audio.addEventListener("ended", () => {
   if (plan.kind === "mark") return render();
   finish(p, true);
 });
+/* The phone's Back. A run-through under way ends as Stop ends it, and what was said about one program stays with it
+   (2026-12-26). */
 addEventListener("popstate", () => {
+  const p = cur(), at = audio.currentTime, ran = p && plan?.kind === "run" && M.counts(Math.max(0, at - (plan.from || 0)));
   halt();
   readHash();
-  openFile(state.cur).then(render);
+  if (state.cur !== (p?.id || null)) state.msg = "", state.draft = null;
+  openFile(state.cur).then(() => (ran ? askAfter(p, at) : render()));
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || !state.mode) return;

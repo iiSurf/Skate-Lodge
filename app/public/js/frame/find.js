@@ -32,7 +32,7 @@ async function load() {
   let whole = true;
   const [skills, rinks] = await Promise.all([
     import("../practice/skills.js").then((m) => m.loadSkills()).then((s) => [...s.skills.values()].map((k) => ({ name: k.name, kind: k.level, href: `/skill#id=${encodeURIComponent(k.id)}` }))).catch(lost),
-    import("../passport/checkin.js").then((m) => m.rinkPlaces()).then((l) => l.map((r) => ({ name: r.name, kind: "Rink: its ice times", href: "/" }))).catch(lost),
+    import("../passport/checkin.js").then((m) => m.rinkPlaces()).then((l) => l.map((r) => ({ name: r.name, kind: "Rink: its ice times", href: `/#rink=${encodeURIComponent(r.id)}` }))).catch(lost),
   ]);
   /* A part that couldn't load (no signal) is asked for again the next time Find opens (2026-12-26). */
   return { found: [...list, ...rinks, ...skills], whole };

@@ -202,9 +202,11 @@ export function fmtTime(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/* "1:40", "1.40", "100" (seconds) or "1 40" become seconds; anything else gives null. */
+/* "1:40", "1.40", "1 40" and "140" are all 1:40, since a phone's number pad has no colon (2026-12-26); "75" and "175" are
+   seconds. Anything else gives null. */
 export function parseTime(t) {
-  const m = String(t ?? "").trim().match(/^(?:(\d{1,2})[:.\s])?(\d{1,3})$/);
+  const typed = String(t ?? "").trim().replace(/^(\d{1,2})([0-5]\d)$/, "$1:$2");
+  const m = typed.match(/^(?:(\d{1,2})[:.\s])?(\d{1,3})$/);
   if (!m) return null;
   const sec = m[1] !== undefined ? Number(m[1]) * 60 + Number(m[2]) : Number(m[2]);
   if (m[1] !== undefined && Number(m[2]) > 59) return null;
@@ -363,7 +365,8 @@ export function watchAt(p, sec) {
     }
   }
   const at = pointAt(p.path, share);
-  const now = p.elements.find((e) => { const t = timeOf(p, e).at; return t !== null && sec >= t && sec < t + e.dur; }) || null;
+  /* Two at once: the one that started last. */
+  const now = p.elements.filter((e) => { const t = timeOf(p, e).at; return t !== null && sec >= t && sec < t + e.dur; }).sort((a, b) => timeOf(p, a).at - timeOf(p, b).at).pop() || null;
   return { ...at, share, now };
 }
 

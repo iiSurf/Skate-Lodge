@@ -52,7 +52,8 @@ export function sectionSpan(p, s) {
 /* What's being skated at a second of the music, and what comes next. */
 export function nowNext(p, sec) {
   const timed = P.ordered(p).map((e) => ({ e, at: P.timeOf(p, e).at })).filter((x) => x.at !== null && P.timeOf(p, x.e).suggested === false);
-  const now = timed.find((x) => sec >= x.at && sec < x.at + x.e.dur) || null;
+  /* Two at once: the one that started last. */
+  const now = timed.filter((x) => sec >= x.at && sec < x.at + x.e.dur).pop() || null;
   const next = timed.find((x) => x.at > sec && x !== now) || null;
   return { now, next };
 }

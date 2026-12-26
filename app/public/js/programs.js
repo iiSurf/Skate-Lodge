@@ -1061,7 +1061,17 @@ main.addEventListener("change", (ev) => {
   if (t.dataset.time && p) {
     const v = t.value.trim();
     const at = v ? P.parseTime(v) : null;
-    if (v && (at === null || at >= p.lengthSec)) return (t.value = "", t.setAttribute("aria-invalid", "true"));
+    main.querySelector(".pg-no")?.remove();
+    /* The time kept comes back, and it says why: an emptied box looked as if the time was gone (2026-12-26). */
+    if (v && (at === null || at >= p.lengthSec)) {
+      const was = p.elements.find((e) => e.id === t.dataset.time)?.at ?? null, no = document.createElement("p");
+      t.value = was === null ? "" : P.fmtTime(was);
+      no.className = "note warn pg-no";
+      no.setAttribute("role", "alert");
+      no.textContent = `Type a time like 0:45, before the end at ${P.fmtTime(p.lengthSec)}.`;
+      t.closest(".pg-trow").after(no);
+      return;
+    }
     change(P.updateElement(p, t.dataset.time, { at }));
     return render();
   }

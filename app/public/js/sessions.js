@@ -449,8 +449,11 @@ async function removeSession(s) {
   if (state.week?.sessions && s.date >= state.week.start) state.week = { ...state.week, sessions: state.week.sessions - 1 };
   syncSoon();
   settleSkates();
-  location.hash = "";
+  /* Back to where it was opened from, or in its place: a step more each time made the phone's Back do nothing (2026-12-26). */
+  if (state.opened) return history.back();
+  history.replaceState(null, "", location.pathname);
   draw();
+  scrollTo(0, 0);
 }
 
 /* Edit: the minutes, the day (not for a timed session, whose times say when it was), the skates, the rink and the note.
@@ -733,7 +736,9 @@ function redraw() {
    Edit stays. */
 onNewDay(() => (document.querySelector("dialog[open]") ? false : redraw()));
 
-addEventListener("hashchange", () => {
+addEventListener("hashchange", (e) => {
+  const one = (u) => /#s=/.test(u || "");
+  state.opened = one(e.newURL) && !one(e.oldURL);
   state.more = false;
   draw();
   scrollTo(0, 0);

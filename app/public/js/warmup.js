@@ -411,9 +411,14 @@ $("finish-ok").addEventListener("click", () => {
   focusStart();
 });
 $("wu-start").addEventListener("click", () => start(current()));
+/* One tap, one move: the second of a double tap skipped the next one (2026-12-26). */
+let movedAt = 0;
+const tooSoon = () => Date.now() - movedAt < 400;
 $("run-pause").addEventListener("click", () => {
+  if (tooSoon()) return;
   const now = Date.now();
   const counted = W.counted(run.steps[W.tick(run, now).i]);
+  if (counted) movedAt = now;
   run = counted ? W.next(run, now) : run.paused ? W.resume(run, now) : W.pause(run, now);
   if (run.paused) sleep();
   else wake();
@@ -421,6 +426,8 @@ $("run-pause").addEventListener("click", () => {
   drawRun();
 });
 $("run-skip").addEventListener("click", () => {
+  if (tooSoon()) return;
+  movedAt = Date.now();
   run = W.next(run, Date.now());
   if (!run.paused) wake();
   keepRun();
@@ -448,13 +455,14 @@ draft = newDraft();
 drawDraft();
 for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.ic));
 see();
-/* A routine left running on this phone, less than an hour ago: carry on (a pause keeps it as it was). */
+/* A routine left running on this phone, less than an hour ago: carry on. Paused, or on a move that waits for you, nothing ran
+   on meanwhile, so it keeps for the day. */
 (() => {
   const kept = read(RUN_KEY);
   const r = kept && typeof kept.id === "string" ? W.routine(data, kept.id) : null;
   const t = kept?.t;
   const ok = r && t && Array.isArray(t.steps) && t.steps.length === r.steps.length && Number.isInteger(t.i) && t.i >= 0 && t.i <= r.steps.length
-    && Number.isFinite(t.spent) && t.spent >= 0 && Number.isFinite(t.since) && Date.now() - t.since < 3600000 && t.since <= Date.now() + 60000;
+    && Number.isFinite(t.spent) && t.spent >= 0 && Number.isFinite(t.since) && Date.now() - t.since < (t.paused || W.counted(r.steps[t.i]) ? 12 : 1) * 3600000 && t.since <= Date.now() + 60000;
   if (!ok) {
     try {
       localStorage.removeItem(RUN_KEY);

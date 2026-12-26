@@ -177,3 +177,45 @@ test("Skate shops still lists the app's own shops when the rinks couldn't be loa
   const ids = new Set(SHOPS.map((x) => x.rink));
   assert.equal(SHOPS.map((x) => cleanShop(x, ids)).filter(Boolean).length, SHOPS.length);
 });
+
+test("a rink chosen in Find opens that rink's ice", async () => {
+  assert.match(await read("public/js/frame/find.js"), /href: `\/#rink=\$\{encodeURIComponent\(r\.id\)\}`/);
+  const w = await read("public/js/week.js"), f = w.slice(w.indexOf("function openRink()"), w.indexOf("async function load()"));
+  const run = (rinks, asked) => {
+    const state = { data: { rinks }, view: "mine" }, had = { only: null };
+    new Function("state", "asked", "onlyRink", "scrollTo", "document", `${f}\nopenRink();`)(state, asked, (id) => (had.only = id), () => {}, {});
+    return [had.only, state.view];
+  };
+  assert.deepEqual(run([{ id: "kraken", name: "Kraken", calendar: true }], "kraken"), ["kraken", "mine"]);
+  assert.deepEqual(run([{ id: "kraken", name: "Kraken", calendar: true }], "gone"), [null, "mine"]);
+});
+
+test("a time typed without a colon, as on a phone's number pad, is minutes and seconds", async () => {
+  const P = await import("../public/js/program/plan.js");
+  assert.equal(P.parseTime("130"), 90);
+  assert.equal(P.parseTime("210"), 130);
+  assert.equal(P.parseTime("0130"), 90);
+  assert.equal(P.parseTime("45"), 45);
+  assert.equal(P.parseTime("175"), 175);
+});
+
+test("two elements at once: now is the one that started last", async () => {
+  const M = await import("../public/js/music/model.js"), P = await import("../public/js/program/plan.js");
+  const el = (id, at, dur) => ({ id, name: id, type: "jump", x: 50, y: 25, at, dur, along: null });
+  const p = P.cleanProgram({ id: "a", name: "A", lengthSec: 150, elements: [el("spin", 20, 8), el("toe", 24, 3)], path: [[5, 5], [90, 40]] });
+  assert.equal(M.nowNext(p, 25).now.e.name, "toe");
+  assert.equal(P.watchAt(p, 25).now.name, "toe");
+  assert.equal(M.nowNext(p, 21).now.e.name, "spin");
+});
+
+test("a run-through counts for the day it was skated, and each section played is kept", async () => {
+  const m = await read("public/js/music.js");
+  assert.match(m, /C\.addRun\(p\.runs, d\.dataset\.day \|\| todayISO\(\), result\)/);
+  assert.match(m, /state\.draft = \{ \.\.\.state\.draft, id: uid\(\), \[t\.id/);
+});
+
+test("warm up: the second of a double tap doesn't skip a move, and a paused routine keeps for the day", async () => {
+  const w = await read("public/js/warmup.js");
+  assert.equal(w.match(/if \(tooSoon\(\)\) return;/g).length, 2);
+  assert.match(w, /t\.paused \|\| W\.counted\(r\.steps\[t\.i\]\) \? 12 : 1/);
+});

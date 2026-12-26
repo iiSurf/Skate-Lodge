@@ -556,7 +556,7 @@ function showResult() {
   else if (r && r.seen === "long-air") turnsNote = "Rough: Jump Lab didn't see the fast turning of a jump. It counted turns over more than a second that looked like time in the air, so this may be a spin or a glide.";
   else if (r) turnsNote = "Rough: Jump Lab saw the fast turning, but not clearly when you left the ice and landed. That happens when you're small in the picture or filmed from above.";
   else if (foundPct < 50) turnsNote = `Jump Lab could follow your body in only ${foundPct}% of these frames, so it couldn't look for the jump. Filming closer, with your whole body in the picture, helps.`;
-  else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off.`;
+  else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off. A half turn, as in a waltz jump, is too short for it to count yet.`;
   bigTurns(r ? { turnsLow: r.low, turnsHigh: r.high, turns: r.turns } : null);
   naming();
   add("Turns", r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found", turnsNote);
