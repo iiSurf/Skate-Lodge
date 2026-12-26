@@ -14,7 +14,7 @@ import { SETS, setOf } from "./skill/setlist.js";
 import { toyOf, nameOfToy, theToy, picOfToy, prizeOn, oneEach } from "./toy/list.js";
 import { poseOf } from "./skill/poses.js";
 import { skaterView } from "./skill/view.js";
-import { portraits } from "./pond/figures.js";
+import { portraits } from "./pond/faces.js";
 import { drawFace } from "./skill/pictures.js";
 
 const $ = (id) => document.getElementById(id);

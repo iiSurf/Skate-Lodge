@@ -587,7 +587,7 @@ test("D7: every table read in pages for the download is read in an order", async
   await els.download.fire("click");
   await tick(20);
   globalThis.URL.createObjectURL = url;
-  const single = ["profiles", "practice_plans", "ice_picks", "my_ice_choices", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks"];
+  const single = ["profiles", "practice_plans", "ice_picks", "my_ice_choices", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "shop_stars"];
   assert.ok(Object.keys(orders).length > 10);
   assert.deepEqual(Object.keys(orders).filter((t) => !orders[t].length && !single.includes(t)), []);
   assert.deepEqual(orders.practice_entries, ["session_id", "position"]);

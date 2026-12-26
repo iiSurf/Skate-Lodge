@@ -8,6 +8,7 @@
    picture. It waits while the page is hidden or scrolled away, and gives up on a device that can't keep it smooth. With
    Reduce Motion it never loads (hero.js decides). */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick, settle } from "../skill/quick.js";
 import { loadModel, softSkater, poseSoft } from "../skill/soft.js";
 import { looksReady } from "../skill/looks.js";
 import { poseOf, poseOn } from "../skill/poses.js";
@@ -313,7 +314,7 @@ export async function lap(canvas, { outfit, plate: eyes_ = PLATE.home, stand = "
   const plate = outfit.toy && eyes_ === PLATE.hall ? { ...eyes_, near: [0.66, 4.5] } : eyes_; // held up high, it needs room above
   const [model, , H] = await Promise.all([loadModel(), looksReady(outfit), outfit.toy ? import("../toy/hold.js").catch(() => null) : null]);
   if (!model) throw new Error("no skater"); // before a 3-D context is made
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }), s = new THREE.Scene(), all = new THREE.Group(), way = story({ plate, stand, move });
+  const r = quick(new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })), s = new THREE.Scene(), all = new THREE.Group(), way = story({ plate, stand, move });
   r.setPixelRatio(dpr);
   r.autoClear = false;
   r.setClearColor(0, 0); // without it the first clear is solid black
@@ -387,6 +388,8 @@ export async function lap(canvas, { outfit, plate: eyes_ = PLATE.home, stand = "
     if (o) cam.setViewOffset(o[0], o[1], o[2], o[3], w, h);
   };
   fit();
+  place(0);
+  await settle(r, s, cam);
   const stop = () => {
     s.traverse((m) => {
       m.geometry?.dispose?.();
@@ -434,7 +437,10 @@ export async function skate(box, { rink = false, wide = false, aside = false, on
     end();
     return end;
   }
-  if (over_) return end;
+  if (over_) {
+    if (!canvas.isConnected) L.stop(); // stopped while it was getting ready
+    return end;
+  }
   sees.observe(box);
   const tick = (now) => {
     if (over_) return;

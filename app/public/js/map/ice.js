@@ -2,6 +2,7 @@
    what they said they're working on (design/rink-map-night.jpg). It draws only the people it's given, which are the ones
    the database let this skater see. Skaters sway gently; with Reduce Motion they hold still. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick } from "../skill/quick.js";
 import { loadModel, softSkater, poseSoft } from "../skill/soft.js";
 import { looksReady } from "../skill/looks.js";
 import { poseOn, poseOf } from "../skill/poses.js";
@@ -26,7 +27,7 @@ const SPOTS = [[4, -2, 1], [-4.1, -2.6, 1], [0.6, -5.4, 1], [-2.3, 0.4, -1], [3.
 
 /* people: [{ id, outfit, status, you }]. onPlace(Map(id -> { x, y })) says where each name goes. */
 export function iceView(canvas, { color, onPlace }) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const r = quick(new THREE.WebGLRenderer({ canvas, antialias: true }));
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(37, 1, 0.5, 300), W = 30, H = 22, q = 7, col = new THREE.Color(color);
   s.background = sky([[0, "#05071f"], [0.35, "#141c5e"], [0.62, "#2b2f8f"], [1, "#1a1f63"]]);

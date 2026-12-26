@@ -356,7 +356,7 @@ select what, coalesce(ok, false) as ok from (values
       where p.oid = 'public.start_fresh()'::regprocedure and p.prosecdef and p.proconfig @> array['search_path=""']
         and p.prosrc ~ 'code_given_recently\(300\)' and has_function_privilege('authenticated', p.oid, 'execute')
         and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname like '%\_after\_fresh' and not t.tgisinternal$q$) = 13
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname like '%\_after\_fresh' and not t.tgisinternal$q$) = 14
     and pg_temp.n($q$select count(*) where (select relrowsecurity from pg_catalog.pg_class where oid = 'public.fresh_starts'::regclass)
       and has_table_privilege('authenticated', 'public.fresh_starts', 'select')
       and not has_table_privilege('authenticated', 'public.fresh_starts', 'insert, update, delete')
@@ -673,6 +673,10 @@ select what, coalesce(ok, false) as ok from (values
   (109, 'A coach''s name leaves their students'' plans with their account (0086)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where not t.tgisinternal and t.tgname = 'b_plan_names' and t.tgrelid = to_regclass('public.practice_plans')$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname = 'on_plan_names' or (p.proname = 'on_coach_gone' and p.prosrc like '%public.practice_plans%'))
-      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2)
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2),
+  (110, 'Starred shops: each skater''s own, and a fresh start clears them (0087)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.shop_stars') and c.relrowsecurity and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_policy where polrelid = to_regclass('public.shop_stars') and polname in ('own shop stars', 'ready: shop stars')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'start_fresh' and p.prosrc like '%public.shop_stars%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

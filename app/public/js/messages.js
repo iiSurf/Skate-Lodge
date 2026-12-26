@@ -18,6 +18,7 @@ import { drawMake, peopleSheet, roleWords, pill } from "./messages/channel.js";
 import { drawPeople } from "./messages/person.js";
 import { besideThread } from "./messages/thread.js";
 import { clubNames, forgetNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
+import { wholeYears } from "./util.js";
 import { isWide, WIDE, sayUnread, resetSide } from "./frame/side.js";
 import { storedSession } from "./frame/cloud.js";
 import { icon } from "./frame/icons.js";
@@ -318,7 +319,7 @@ function fillList() {
     if (left) make.setAttribute("aria-label", `New channel in ${c.name}`);
     const all = row(`#m=${c.id}`, "Club members", 0, jewel("people", "friends"), null, { said: c.people ? peopleWords(c.people) : "Write to someone" });
     all.append(icon("go"));
-    out.push(group(c.name, make, all, ...c.channels.map((x) => row(placeOf({ chat: x.id }), x.name, x.new, jewel(...lookOf(x)), x.id, { said: x.locked ? "Only people invited" : x.main ? "Everyone in the club" : null, club: c.id }))));
+    out.push(group(wholeYears(c.name), make, all, ...c.channels.map((x) => row(placeOf({ chat: x.id }), x.name, x.new, jewel(...lookOf(x)), x.id, { said: x.locked ? "Only people invited" : x.main ? "Everyone in the club" : null, club: c.id }))));
   }
   const friends = (chats.friends || []).filter((f) => f.can_write || f.chat);
   const dms = friends.map((f) => {

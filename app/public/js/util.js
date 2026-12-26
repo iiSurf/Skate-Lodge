@@ -171,3 +171,6 @@ export function onNewDay(fn, day = todayISO) {
   globalThis.addEventListener?.("pageshow", look);
   return look;
 }
+
+/* "26-27" stays on one line: a browser may break a line at its hyphen. Only for showing. */
+export const wholeYears = (name) => String(name).replace(/(\d)-(?=\d)/g, "$1\u2011");

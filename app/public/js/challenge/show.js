@@ -3,6 +3,7 @@
    drops in, which they lean into. Everything is worked out from the time alone. A clear drawing surface over the pond's own picture
    (css/challenge.css, .ch-scene), so it's seen through the eye that picture was drawn with. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick } from "../skill/quick.js";
 import { loadModel, softSkater, poseSoft } from "../skill/soft.js";
 import { looksReady } from "../skill/looks.js";
 import { poseOf } from "../skill/poses.js";
@@ -61,7 +62,7 @@ export const lands = (i, many) => 1.1 + ((i * 7) % many) / Math.max(1, many - 1)
 export async function stage(canvas, { outfit, wide = false, still }) {
   const [model] = await Promise.all([loadModel(), looksReady(outfit)]);
   if (!model) throw new Error("no model");
-  const plate = wide ? PLATES.wide : PLATES.page, r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const plate = wide ? PLATES.wide : PLATES.page, r = quick(new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }));
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   r.autoClear = false;
   r.setClearColor(0, 0);

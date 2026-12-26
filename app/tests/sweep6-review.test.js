@@ -49,11 +49,15 @@ test("the Club page asks for the challenge again on a new day, and never over an
 test("a run from another device waits for a half typed moment in Programs, but not for a program that's gone", () => {
   const code = part("public/js/programs.js", "function midway()", "/* Left open overnight");
   const boxes = { "mom-at": { value: "0:45" }, "mom-text": { value: "" } }, state = { cur: "p1", list: [{ id: "p1" }], playing: false }, timers = [], did = [];
-  const draw = new Function("$", "state", "document", "main", "setTimeout", "clearTimeout", "readHash", "render", `${code}; return drawWhenClear;`)(
+  const draw = new Function("$", "state", "document", "main", "setTimeout", "clearTimeout", "readHash", "render", `let holding = false; ${code}; return Object.assign(drawWhenClear, { hold: (on) => (holding = on) });`)(
     (id) => boxes[id], state, { activeElement: null, querySelector: () => null }, { contains: () => false }, (f) => timers.push(f), () => {}, () => did.push("read"), () => did.push("draw"));
   draw();
   assert.deepEqual(did, [], "not while something is typed");
   boxes["mom-at"].value = "";
+  draw.hold(true);
+  timers.pop()();
+  assert.deepEqual(did, [], "nor while a finger is moving something");
+  draw.hold(false);
   timers.pop()();
   assert.deepEqual(did, ["read", "draw"]);
   boxes["mom-at"].value = "0:45";

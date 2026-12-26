@@ -2,6 +2,7 @@
    A clear drawing surface over the pond's own picture (design/pond-new.jpg, 2026-12-24): each stands the way they picked, breathing
    and waving; with Reduce Motion they hold still. It rests while it's off the screen or the app is behind another. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick, settle } from "../skill/quick.js";
 import { loadModel, softSkater, poseSoft } from "../skill/soft.js";
 import { looksReady, hasLook } from "../skill/looks.js";
 import { skater, pose, POSES } from "../skill/skater.js";
@@ -40,7 +41,7 @@ export const PLATES = {
    it shows that part. outfit.toy: the stuffed animal they hold (toy/hold.js). Gives { dress(i, outfit), stand(i, id), pet(i, id),
    giant(id) }: the last sits a giant one on the ice, from a really big week of the club challenge. */
 export function pondView(canvas, people, plate = PLATES.page) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const r = quick(new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }));
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   r.autoClear = false;
   const s = new THREE.Scene(), all = new THREE.Group();
@@ -88,7 +89,7 @@ export function pondView(canvas, people, plate = PLATES.page) {
     }
     if (model !== undefined) draw();
   };
-  let model, H = null, big = null, seen = true, running = false, last = 0, clock = 0;
+  let model, warm = false, H = null, big = null, seen = true, running = false, last = 0, clock = 0;
   /* As tall as they are, sitting beside you, or behind the two of you. */
   const giant = async (id) => {
     const m = id ? await import("../toy/plush.js").catch(() => null) : null;
@@ -155,6 +156,7 @@ export function pondView(canvas, people, plate = PLATES.page) {
     r.render(s, camera);
   };
   const draw = () => {
+    if (!warm) return;
     on.forEach(place);
     r.clear();
     if (on.some((p) => p.sk)) {
@@ -218,8 +220,12 @@ export function pondView(canvas, people, plate = PLATES.page) {
   loadModel().then((m) => {
     model = m;
     on.forEach((p, i) => dress(i, p.outfit));
-    canvas.classList.add("is-in");
-    decide();
+    settle(r, s, camera).then(() => {
+      warm = true;
+      draw();
+      canvas.classList.add("is-in");
+      decide();
+    });
   });
   const stand = (i, id) => {
     if (on[i]) on[i].stand = id;
@@ -230,7 +236,8 @@ export function pondView(canvas, people, plate = PLATES.page) {
 }
 
 /* Pictures of many skaters, drawn one after another by one surface (a phone allows only a few 3-D surfaces at once): head
-   and shoulders, or the whole skater. list: [{ canvas, outfit }]; each canvas gets a plain picture and the class "is-in". */
+   and shoulders, or the whole skater. list: [{ outfit }]; done(item, picture, good) as each is ready: good is false
+   when the model, their hair or their face couldn't be fetched, so that picture is never kept. Pages ask faces.js, which keeps them. */
 const headOf = (outfit, size) => {
   const { pose: q, ry, cam, look } = headShot(outfit);
   return { w: size, h: size, eye: cam, at: look, turn: ry, pose: poseOf(q) };
@@ -242,19 +249,19 @@ const SHOTS = {
   close: { w: 240, h: 240, eye: [0, 1.7, 1.15], look: 1.665, turn: 0.12 },
 };
 let booth = null;
-export async function portraits(list, how = "head") {
+export async function drawFaces(list, how, done) {
   if (!list.length) return;
   const coming = list.map((x) => looksReady(x.outfit)), model = await loadModel();
   if (!booth) {
-    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    const r = quick(new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }));
     const s = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
     lights(s);
-    booth = { r, s, camera, kept: new Map() };
+    booth = { r, s, camera, kept: new Map(), last: null };
   }
   const { r, s, camera, kept } = booth;
-  for (const [i, { canvas, outfit }] of list.entries()) {
+  for (const [i, { outfit }] of list.entries()) {
     const key = how + JSON.stringify(outfit), shot = SHOTS[how] || headOf(outfit, how === "big" ? 420 : 200);
-    let pic = kept.get(key);
+    let pic = kept.get(key), good = true;
     if (!pic) {
       await coming[i]; // each as soon as its own hair is here
       const sk = make(model, outfit);
@@ -268,17 +275,17 @@ export async function portraits(list, how = "head") {
       s.add(sk.root);
       r.render(s, camera);
       s.remove(sk.root);
-      drop(sk);
+      /* The one before goes only now: with nobody left, the chip would forget how to draw them and start over each time. */
+      if (booth.last) drop(booth.last);
+      booth.last = sk;
       pic = document.createElement("canvas");
       pic.width = shot.w;
       pic.height = shot.h;
       pic.getContext("2d").drawImage(r.domElement, 0, 0);
-      kept.set(key, pic);
+      good = Boolean(model) && hasLook(outfit);
+      if (good) kept.set(key, pic);
       await new Promise((done) => setTimeout(done)); // a long list never holds up a tap
     }
-    canvas.width = shot.w;
-    canvas.height = shot.h;
-    canvas.getContext("2d").drawImage(pic, 0, 0);
-    canvas.classList.add("is-in");
+    done(list[i], pic, good);
   }
 }

@@ -18,7 +18,7 @@ import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
 import { placeInTime } from "./team/model.js";
-import { todayISO, onNewDay, whenClear } from "./util.js";
+import { todayISO, onNewDay, whenClear, wholeYears } from "./util.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
 import { drawChallenge, clearChallenge } from "./challenge/club.js";
 import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
@@ -300,7 +300,8 @@ function view() {
   $("club-today").hidden = Boolean(at) || Boolean(club);
   drawTop();
   $("club-over").textContent = club?.name || "";
-  $("club-h").textContent = at === "asks" ? `Asked to join · ${club.asks?.length || 0}` : at ? PLACES[at] : club?.name || "Club";
+  $("club-h").textContent = at === "asks" ? `Asked to join · ${club.asks?.length || 0}` : at ? PLACES[at] : wholeYears(club?.name || "Club");
+  $("club-h").closest(".cl-top")?.classList.toggle("is-long", !at && (club?.name || "").length > 18);
   if (at === "ready") drawReady();
   if (at === "check") drawCheck();
   if (at === "invite") drawLink();

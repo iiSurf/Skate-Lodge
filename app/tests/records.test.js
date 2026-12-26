@@ -684,3 +684,21 @@ test("a first-day record left by another account is never sent to the next one",
   assert.deepEqual(F.readFirstDay(s), { seen: true, notNow: false, level: "lts-adult/adult-1" });
   assert.equal(sb2.tables.first_day[0].not_now, false, "the account's own stays as it was");
 });
+
+test("starred shops go to the account and to another device, and a database without them yet stops nothing (0087)", async () => {
+  const { STARS_KEY } = await import("../public/js/shops/stars.js");
+  const sb = account(), a = new Store(), b = new Store();
+  a.setItem(STARS_KEY, JSON.stringify(["l-kent"]));
+  stamp("shopstars", "2026-12-05T13:00:00.000Z", a);
+  await sync(sb, a, { firstTime: true });
+  assert.deepEqual(sb.tables.shop_stars[0].shops, ["l-kent"]);
+  await sync(sb, b, { firstTime: true });
+  assert.deepEqual(JSON.parse(b.getItem(STARS_KEY)), ["l-kent"]);
+  b.setItem(STARS_KEY, "[]");
+  stamp("shopstars", undefined, b);
+  await sync(sb, b);
+  await sync(sb, a);
+  assert.deepEqual(JSON.parse(a.getItem(STARS_KEY)), [], "and a star taken off goes everywhere");
+  const src = readFileSync(new URL("../public/js/account/records.js", import.meta.url), "utf8");
+  assert.match(src, /one\("shopstars", "shop_stars",[\s\S]{0,400}optional: true/);
+});

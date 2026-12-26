@@ -2,6 +2,7 @@
    arena at night (skill/pictures.js, which keeps them). One 3-D surface for all of them, given back when it's done. */
 
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick } from "./quick.js";
 import { loadModel, softSkater, poseSoft } from "./soft.js";
 import { looksReady } from "./looks.js";
 import { behindOf } from "./lookbook.js";
@@ -30,7 +31,7 @@ let one = null;
 export async function drawer() {
   const model = await loadModel();
   if (one) return one;
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const r = quick(new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }));
   r.setPixelRatio(1);
   const room = (light) => {
     const s = new THREE.Scene(), [sky, ...rest] = LIGHTS[light || "day"];
@@ -42,6 +43,7 @@ export async function drawer() {
     }
     return s;
   };
+  let before = [];
   const undo = (sk) => sk.root.traverse((m) => { if (m.isInstancedMesh) m.dispose(); if (!m.isSkinnedMesh) m.geometry?.dispose(); m.material?.dispose?.(); m.skeleton?.dispose(); });
   /* toy: toy/hold.js, when they hold a stuffed animal in this picture. */
   const draw = (o, outfit, size, eye, toy = null) => {
@@ -99,7 +101,9 @@ export async function drawer() {
     cam.lookAt(...eye.look);
     r.setSize(size, size, false);
     r.render(s, cam);
-    [sk, ...all].forEach(undo);
+    /* The ones before go only now: with nobody left, the chip would forget how to draw them and start over each time. */
+    before.forEach(undo);
+    before = [sk, ...all];
   };
   one = {
     async take(o, outfit) {
