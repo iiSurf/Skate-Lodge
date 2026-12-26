@@ -604,7 +604,9 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
     }
     /* What's been tried in Learn the app only ever adds up: whichever copy is the later, one that lacks some of the other's
        takes them, and a later time, so it reaches every device. The second device's list used to replace the first's. */
-    let from = local;
+    /* Two lists put together are later than both: with this device's own slow clock on them, the other device's older list
+       looked newer, went up whole, and took what this one had brought (2026-12-26). */
+    let from = local || (act === "merge" ? Math.max(Date.now(), ms(row.updated_at) + 1) : 0);
     if (name === "settings" && row && act !== "merge") {
       const theirs = d.fromRow(row), base = act === "push" ? value : theirs, learned = cleanLearned([...theirs.learned, ...value.learned]);
       if (learned.length > base.learned.length) {

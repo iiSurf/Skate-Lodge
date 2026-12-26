@@ -188,9 +188,8 @@ const swatch = (col, name, on, tap) => {
 };
 const row = (name, kids, cls = "wd-dots") => {
   const r = el("div", "wd-row"), h = el("b", null, name), d = el("div", cls);
-  h.id = `wd-r-${name.toLowerCase().replace(/\W/g, "")}`;
   d.setAttribute("role", "group");
-  d.setAttribute("aria-labelledby", h.id);
+  d.setAttribute("aria-label", name);
   d.append(...kids);
   r.append(h, d);
   return r;

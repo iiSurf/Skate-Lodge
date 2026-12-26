@@ -118,12 +118,12 @@ test("saving the same thing twice, as when an answer is lost, makes one (0089)",
 
 test("a session whose title says it's off isn't shown as ice, on any calendar; a rule or one named day isn't that", async () => {
   const { isPublicSession } = await import("../public/js/schedule.js"), { krakenName } = await import("../server/kraken.js");
-  for (const t of ["Public Skate - CANCELLED", "No Public Skate", "NO PUBLIC SKATE", "Freestyle canceled", "Closed for Christmas", "Rink closed", "Public Skate - Closed", "Public skate called off", "Public Skate - Cancellation"]) {
+  for (const t of ["Public Skate - CANCELLED", "No Public Skate", "NO PUBLIC SKATE", "No skating today", "Public Skate cancelled Friday", "Freestyle canceled", "Closed for Christmas", "Rink closed", "Public Skate - Closed", "Public skate called off", "Public Skate - Cancellation"]) {
     assert.equal(isPublicSession("public", t, "public"), false, t);
     assert.equal(isPublicSession("public", t, "mixed"), false, t);
     assert.equal(krakenName(t, "public"), null, t);
   }
-  for (const t of ["Public Skate", "Public Skate (no skate rental)", "Freestyle, no refunds or cancellations", "Public Skate (cancelled 12/25)", "Public Skate, rink closed Dec 25", "Noon Public Skate"]) assert.equal(isPublicSession("public", t, "public"), true, t);
+  for (const t of ["Public Skate", "Public Skate (no skate rental)", "Freestyle, no refunds or cancellations", "Public Skate (cancelled 12/25)", "Public Skate, rink closed Dec 25", "Public Skate cancelled for Dec 25", "No Skate Rental, Public Skate", "Noon Public Skate"]) assert.equal(isPublicSession("public", t, "public"), true, t);
 });
 
 test("every other week on Sunday and Wednesday, in a calendar whose weeks start on Sunday, lands in the right weeks", async () => {

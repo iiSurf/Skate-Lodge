@@ -702,3 +702,19 @@ test("starred shops go to the account and to another device, and a database with
   const src = readFileSync(new URL("../public/js/account/records.js", import.meta.url), "utf8");
   assert.match(src, /one\("shopstars", "shop_stars",[\s\S]{0,400}optional: true/);
 });
+
+test("two devices' lists put together stay together when the joining device's clock is behind the account's last change", async () => {
+  const A = await import("../public/js/practice/aches.js");
+  const ache = (s, spot) => s.setItem(A.ACHES_KEY, JSON.stringify(A.addAche(A.cleanAches(JSON.parse(s.getItem(A.ACHES_KEY) || "null")), { date: TODAY, spot, side: "left", session: null })));
+  const spots = (s) => JSON.parse(s.getItem(A.ACHES_KEY)).aches.map((x) => x.spot).sort().join();
+  const sb = account(), a = new Store(), b = new Store();
+  ache(a, "ankle");
+  stamp("aches", new Date(Date.now() + 5 * 60000).toISOString(), a); // five minutes ahead of b's clock
+  await sync(sb, a, { firstTime: true });
+  ache(b, "knee");
+  await sync(sb, b, { firstTime: true });
+  assert.equal(spots(b), "ankle,knee");
+  await sync(sb, a);
+  await sync(sb, b);
+  assert.deepEqual([spots(a), spots(b), sb.tables.aches[0].aches.length], ["ankle,knee", "ankle,knee", 2], "the first device's older list took the joined one's place");
+});

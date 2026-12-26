@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "f6c85538a1fc";
+const VERSION = "475f0c749f0e";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -699,7 +699,7 @@ const SUMS = {
   "/js/account/need.js": "5a60078fd0623428",
   "/js/account/online.js": "33d6e40269cecef2",
   "/js/account/pwcode.js": "d4c336590595084e",
-  "/js/account/records.js": "b83dfb58558dd1fa",
+  "/js/account/records.js": "dfe16a8000aded1c",
   "/js/account/season.js": "d2661dfba3771bc6",
   "/js/account/stamps.js": "e561abd81d2f05cc",
   "/js/account/sync.js": "da006df783005d6c",
@@ -894,7 +894,7 @@ const SUMS = {
   "/js/reports.js": "72dcbca81f355d6f",
   "/js/review.js": "74ad70908baf0e08",
   "/js/safety/menu.js": "f8345a33162acf0a",
-  "/js/schedule.js": "c563e20cad452c90",
+  "/js/schedule.js": "5ec49725e896d3bc",
   "/js/season/model.js": "130103c4565db2be",
   "/js/season/open.js": "34c0b133eeacb2fb",
   "/js/season/week.js": "843741ac5d3350ea",
@@ -969,10 +969,10 @@ const SUMS = {
   "/js/trophies.js": "2a884592deb333f2",
   "/js/util.js": "67f5be858cc1ff95",
   "/js/videos.js": "3c39e1dd0101b42b",
-  "/js/wardrobe.js": "1dab23af7fb8e071",
+  "/js/wardrobe.js": "b6a76939bc589cc8",
   "/js/warmup.js": "a8649ddc2ccdb622",
   "/js/warmup/model.js": "5c4efce428b13eea",
-  "/js/week.js": "0bca67ede26c2190",
+  "/js/week.js": "003981800c798ba9",
   "/js/words.js": "1f7ba0da9b42f6cd",
   "/jumplab": "fe63495a99f95b70",
   "/learn": "7fd5d1faff14a67f",

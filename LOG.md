@@ -8676,3 +8676,19 @@ letters on a program's music timeline were blown up. Both right now.
 In member lists the dot before a title ("You · Vice President") is gone: the title has its own colored shape, and on narrow phones with long
 names the dot was left hanging at the end of a line. Looked at on Club and Messages at 360 and 390 px. Also tonight: about 10,000 random taps
 over 30 pages, on a phone's width and a computer's, with no errors.
+
+### 2026-12-26 (night, 61): the last review
+
+**What could a stranger do with this?** Nothing new: the same records go to the same account.
+
+The first half of tonight's changes was read once more by a separate reviewer (about 12,000 made-up histories of two devices, nearly every
+button tapped, midnights on Dec 31 and Jan 3). Nothing wrong was found in them that would hold up going live. Fixed from its report:
+
+- An older bug: two devices' lists put together (sore spots, skates, punch cards, warm-ups, starred ice, My Ice) could be replaced by the
+  first device's older list when the second device's clock was a few minutes slow. A joined list is now always later than both (a test,
+  which fails without the fix).
+- The "called off" check took "cancelled for Dec 25" and "No Skate Rental" at the start of a title for a session that's off (a test).
+- Two small things for screen readers: a doubled id in the Wardrobe, and a label on Ice's filter button that pointed at nothing.
+
+Checked too: the real Profile page in Safari on the simulator. My stand-in there had never answered for the profile, so until now Safari
+had only shown its "Choose your username" step.
