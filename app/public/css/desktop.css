@@ -88,13 +88,13 @@ html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); r
 :root[data-top="rink"] #hm-you { left: 73%; bottom: 20px; height: calc((var(--hero) - 44px) / 1.94 * var(--tall, 1.94)); } :root[data-top="rink"] #hm-you[data-stand="cheer"][data-toy] { --tall: 2.08; }
 .hm-top > .hm-flip { left: auto; right: 30px; bottom: 18px; }
 :root:not([data-top="rink"]) .hm-tag { z-index: 2; left: 37%; bottom: 20px; width: auto; height: auto; overflow: visible; clip-path: none; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, 0.94); color: #12162b; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.015em; box-shadow: 0 8px 20px rgba(11, 16, 64, 0.22); }
-.hm-pond:hover .hm-tag { background: #fff; }
+.hm-pond:hover .hm-tag { background: #fff; } .hm-top:has(.hm-big--words) .hm-tag.hm-tag { display: none; } /* "Find your ice" and its buttons need the room */
 .hm-top > :is(.top-in, .hm-now) { max-width: 1320px; }
 .hm-top h1 { font-size: 1.3rem; }
 .hm-now { padding-top: 6px; }
 .hm-big { font-size: clamp(6.6rem, 9.4vw, 9rem); line-height: 0.88; }
 .hm-big[data-long="5"] { font-size: clamp(6.2rem, 8.8vw, 8.6rem); }
-.hm-big--words.hm-big { font-size: clamp(4rem, 5.4vw, 5.4rem); }
+.hm-big--words.hm-big { font-size: clamp(4rem, 5.4vw, 5.4rem); } .hm-big--words > span { display: inline; }
 .hm-tap { border-radius: 26px; }
 .hm-sub { max-width: none; margin-top: 14px; font-size: 1.12rem; } .hm-sub b { display: inline; font-size: 1.12rem; } .hm-sub b::after { content: " · "; font-weight: 500; }
 .hm-pill { margin-top: 14px; }

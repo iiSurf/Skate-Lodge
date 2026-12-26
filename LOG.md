@@ -8522,5 +8522,6 @@ Every page was looked at with nothing loading at all, as in a rink's basement.
 
 - **Skate shops was empty** when only the rinks didn't load: a dot for a number and no shops, though the app carries its own list. The shops show now, without distances, with Try again.
 - Ice's "couldn't load" was the last of the old look, a pink box with a small button. It's a card with its picture and one button now, as on every other page.
+- On a computer, Home's row of buttons was cut in half under "Find your ice" when schedules didn't load. The three words are on one line there, and the "Your pond" tag steps aside for the buttons.
 - Passport's stamps went by "kent" and "kraken" when the rinks' names hadn't come; they have capitals now.
 - Verified: pictures of 16 pages with every answer failing, on a phone, and Ice and Shops on a computer; every page test.

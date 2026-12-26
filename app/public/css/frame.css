@@ -601,7 +601,7 @@ dialog.lp-sheet { max-width: 620px; } .lp-sheet .bell-in { max-height: 85dvh; ov
 
 /* A page with nothing to show yet, or that needs an account: a small picture, one line and one button, in the middle. */
 .is-empty { display: grid; justify-items: center; gap: 11px; padding: 30px 22px 24px; text-align: center; } .is-empty[hidden] { display: none; }
-.is-empty > :is(h2, p) { margin: 0; } .is-empty > h2 { font-size: 1.4rem; font-weight: 720; letter-spacing: -0.03em; line-height: 1.15; } .is-empty > p { max-width: 34ch; color: var(--mute); }
+.is-empty > :is(h2, p) { margin: 0; } .is-empty > h2 { font-size: 1.4rem; font-weight: 720; letter-spacing: -0.03em; line-height: 1.15; } .is-empty > p { max-width: 34ch; color: var(--mute); text-wrap: balance; }
 .is-empty > .btn { width: 100%; max-width: 320px; margin-top: 5px; justify-content: center; }
 
 /* A program's own picture, on Music and Journal: a color and your skater, by its place in your list. */
