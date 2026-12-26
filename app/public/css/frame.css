@@ -240,7 +240,6 @@ body { background: var(--page-bg); background-color: rgb(var(--sh)); }
 .top .seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
 .top :is(.btn, .chip):not(.btn--plain) { background: #fff; color: #12162b; border-color: #fff; }
 .top .btn--plain { background: rgba(255, 255, 255, 0.17); color: #fff; } :root[data-theme="candy"] .top .btn--plain { background: rgba(255, 255, 255, 0.1); }
-.top-extra { max-width: 1120px; margin: 16px auto 0; }
 .top-acts { display: flex; gap: 8px; align-items: center; flex: none; }
 .top-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--chip); color: var(--navy); display: grid; place-items: center; cursor: pointer; text-decoration: none; flex: none; }
 .top .top-btn { background: rgba(255, 255, 255, 0.17); color: #fff; }
@@ -430,7 +429,6 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .all-tile:active .all-ic { transform: scale(0.94); }
 /* The page you're on. */
 .all-tile[aria-current="page"] .all-ic { outline: 2.5px solid var(--blue); outline-offset: 2px; }
-
 
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
 /* Every other sheet the same way: up from the bottom on a phone, a small step up in the middle of a computer, while the

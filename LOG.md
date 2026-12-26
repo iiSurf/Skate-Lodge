@@ -8368,3 +8368,9 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - "ISU 2026-27" had a dash between numbers and Privacy had "24 December 2026". They say "ISU 2026 to 2027" and "December 24, 2026".
 - What could a stranger do with this? Nothing new.
 - Verified: every test passes; looked at in Aurora, Neon, Night ice and Candy.
+
+### 2026-12-26 (overnight): old styling nobody uses
+
+- Removed the styles of pieces that are gone from every page: the first My skates and its blade card, the first outfit editor, the old menu at the top, and a few rows of old lists (about 8 KB). Two color tests for the old Warm up button went with it.
+- What could a stranger do with this? Nothing.
+- Verified: a list of every rule removed, read; each class looked for in every page and script first; the computed styles of every element on seven pages at computer size are the same as before; every test passes.

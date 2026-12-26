@@ -86,7 +86,7 @@ test("the sheet saves once, through the existing steps, and asks nothing new", (
   assert.match(home, /\["warm", "Warm up", "\/warmup"\]/);
   assert.match(src("js/skates/ui.js"), /h\.autofocus = true;/, "the focus moves into the sheet, to its heading");
   assert.match(src("css/frame.css"), /@media \(prefers-reduced-motion: reduce\) \{ dialog:is\([^)]*\.sg-dlg[^)]*\)\[open\],[^{]*\{ animation: none !important; \}/, "the sheet doesn't rise for Reduce Motion");
-  assert.match(src("css/skates.css"), /@media \(prefers-reduced-motion: reduce\) \{\s*\.sk-go, \.sk-round, \.sk-warm \{ transition: none; \}/);
+  assert.match(src("css/skates.css"), /@media \(prefers-reduced-motion: reduce\) \{\s*\.sk-round \{ transition: none; \}/);
   /* Practice skips its own offers for a session the sheet asked about. */
   assert.match(src("js/practice.js"), /const asked = again && afterAsked\(session\.id\);\s*if \(storageOk && !asked\) askSore[\s\S]{0,80}if \(storageOk && !asked\) offerPunch/);
 });

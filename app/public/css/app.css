@@ -207,11 +207,6 @@ footer { max-width: 1120px; margin: 0 auto; padding: 0 16px 40px; color: var(--m
 .probe .result.ok { color: #1d6a3a; }
 .probe .result.no { color: var(--coral); }
 
-/* ---------- site navigation ---------- */
-.sitenav { display: flex; gap: 6px; flex-wrap: wrap; }
-.sitenav a { color: #fff; font-weight: 700; text-decoration: none; padding: 8px 12px; border-radius: 12px; border: 1.5px solid #3d5680; background: #17305c; min-height: 40px; display: inline-flex; align-items: center; }
-.sitenav a[aria-current="page"] { background: var(--card); color: var(--navy); border-color: #fff; }
-
 /* ---------- Jump Lab ---------- */
 .result { font-weight: 700; }
 .result.ok { color: #1d6a3a; }
@@ -253,7 +248,6 @@ video.measuring { position: static; width: 160px; height: auto; opacity: 1; bord
 .spinner { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.3); border-top-color: var(--gold-fill); animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 body:has(.status:not([hidden])) { padding-bottom: 160px; }
-.cardpic { width: min(100%, 360px); height: auto; aspect-ratio: 1080 / 1350; border-radius: 12px; justify-self: center; }
 .note.warn { color: #7a4a00; background: var(--gold-soft); border-radius: 10px; padding: 8px 10px; }
 /* The celebration fills the screen: liquid glass over the page, the card in the middle, controls in a frosted strip. */
 .cele { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; color: #fff; overflow: hidden;
@@ -286,8 +280,6 @@ html.celebrating, html.celebrating body { background: #0b1d3d; }
 .cele-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn--glass { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.5); box-shadow: none; }
 .btn--glass:active { transform: translate(1px, 1px); box-shadow: none; }
-.jumprow .acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.jumprow { background: var(--card); border: 1.5px solid var(--line); border-left: 6px solid var(--blue); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; justify-items: start; }
 
 /* ---------- account ---------- */
 .seg [role="tab"][aria-selected="true"] { background: var(--lift); color: var(--navy); box-shadow: 0 2px 8px rgba(27, 37, 80, 0.12); }
@@ -313,12 +305,10 @@ code { font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
 .adder > summary { list-style: none; cursor: pointer; justify-self: start; display: inline-flex; }
 .adder > summary::-webkit-details-marker { display: none; }
 .adder[open] > summary { margin-bottom: 10px; }
-.addrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); }
 .tries { display: grid; gap: 6px; }
 .tryline { display: grid; grid-template-columns: 1fr 44px 3ch 44px; align-items: center; gap: 8px; }
 .tryline .btn { padding: 0; min-width: 44px; }
 .count { text-align: center; font-weight: 800; font-size: 1.15rem; }
-.skillrow { display: grid; gap: 2px; padding: 10px 12px; background: var(--card); border: 1.5px solid var(--line-soft); border-radius: 12px; }
 ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .print-only { display: none; }
 @media print {
@@ -428,10 +418,6 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .cl-role { display: inline-block; font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 1px 8px; background: var(--floor); color: var(--mute); }
 .cl-role--admin { background: var(--gold-soft); color: var(--gold-text); }
 .cl-role--coach, .sf-who span.cl-role--coach { background: var(--blue-soft); color: var(--navy); }
-.cl-lines { display: grid; gap: 4px; }
-.cl-line { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line-soft); padding-top: 6px; font-size: 0.95rem; }
-.cl-line b { font-weight: 700; overflow-wrap: anywhere; }
-.cl-line span { color: var(--mute); white-space: nowrap; }
 .cl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cl-chip { border: 2px solid var(--line); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 0.85rem; font-weight: 700; background: var(--card); color: var(--navy); cursor: pointer; touch-action: manipulation; min-height: 36px; }
 .cl-chip[aria-pressed="true"] { border-color: var(--solid); background: var(--solid); color: #fff; }
@@ -475,7 +461,6 @@ dialog.sg-dlg::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sg-times select { min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 10px; font: inherit; font-weight: 800; color: var(--navy); background: var(--card); }
 .sg .rule { background: var(--blue-soft); color: var(--navy); border-radius: 12px; padding: 9px 10px; font-size: 0.9rem; margin: 0; }
 /* Delete my data (account/wipe.js). */
-.btn--danger { color: var(--coral); border-color: var(--coral); }
 /* The same red in every theme: the dark themes' coral is too pale for white words. */
 .btn--red { background: #c8402f; border-color: #c8402f; color: #fff; }
 .btn--red:disabled { opacity: 0.45; cursor: not-allowed; }

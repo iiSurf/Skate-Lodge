@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b5d1d08e35ca";
+const VERSION = "f291db4a1a1e";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -441,14 +441,14 @@ const SUMS = {
   "/club": "435f7f4d41e15ff9",
   "/coach": "bc4cef07b3e2c412",
   "/css/addhome.css": "2a9ebe34f67259aa",
-  "/css/app.css": "2bb8f2cd2006fbc4",
+  "/css/app.css": "4e2a961842650d5e",
   "/css/challenge.css": "edc06269cae77520",
-  "/css/club.css": "ba85afe9995d6995",
+  "/css/club.css": "c387cbde0400d87a",
   "/css/coach.css": "9813812222483e22",
-  "/css/desktop.css": "a1b05f27742cf788",
+  "/css/desktop.css": "4856d7db95513fe9",
   "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "a1b28c10b7347c50",
+  "/css/frame.css": "ce551f87508ece8e",
   "/css/friends.css": "928058f08e724a39",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
@@ -460,16 +460,16 @@ const SUMS = {
   "/css/music.css": "3cc4b4511e356bd1",
   "/css/passport.css": "e54e80732a996485",
   "/css/pond.css": "878047911927634e",
-  "/css/practice.css": "705cf5db4fd2c3e6",
+  "/css/practice.css": "d7458e998d2d6ad7",
   "/css/privacy.css": "55af4ae946130cf2",
-  "/css/profile.css": "525602ba786c2886",
+  "/css/profile.css": "603168b928c689d6",
   "/css/programs.css": "d02586e6452c9f9d",
   "/css/rink.css": "65233a9107ccdeea",
   "/css/sessions.css": "1606b24af3b3b5e8",
   "/css/shows.css": "257b5b15875e0e61",
-  "/css/skates.css": "c5b00aee7190f9f9",
+  "/css/skates.css": "2a9596e2a4785841",
   "/css/skill.css": "e8affbedd8bdea12",
-  "/css/team.css": "1b09ba6403a99ae5",
+  "/css/team.css": "050c4b3f73e1c9c8",
   "/css/tour.css": "9d034fd74674e9fb",
   "/css/trophies.css": "2224052da7ec5ce7",
   "/css/wardrobe.css": "3098c059a6c936c2",
