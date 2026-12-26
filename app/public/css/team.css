@@ -33,7 +33,6 @@
 .tm-words { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .tm-words small { display: block; color: var(--mute); font-size: 0.9rem; font-weight: 500; line-height: 1.4; }
 .tm-bar { align-self: stretch; flex: none; width: 6px; border-radius: 9px; }
-.tm-go { color: var(--mute); font-size: 1.2rem; }
 .tm-line .pd-head { --hs: 46px; }
 .tm-line .tm-pic { width: 44px; height: 44px; border-radius: 10px; font-size: 1.3rem; }
 .tm-x { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--mute); font-size: 1.4rem; cursor: pointer; }

@@ -282,7 +282,8 @@ function served(path) {
 /* The "‹" and "›" marks sit in aria-hidden spans so screen readers skip them (commit c1a7a1a, 2026-12-13). The three link
    tests below check each link's target, the words it speaks, and that the mark is still drawn, hidden from readers (the
    owner, 2026-12-13: "Yes, correct them"). */
-const HIDDEN_MARK = (m) => `<span aria-hidden="true">${m}</span>`;
+/* Every back arrow is the same drawing, never a letter (2026-12-26). */
+const BACK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
 /* An <a> with this class and href in the html: what it speaks (hidden spans and tags out) and whether it draws a mark. */
 function anchor(html, cls, href) {
   const m = new RegExp(`<a class="${cls}"(?: id="[^"]*")? href="${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"(?: hidden)?>([\\s\\S]*?)<\\/a>`).exec(html);
@@ -292,7 +293,7 @@ function anchor(html, cls, href) {
 function backLink(html, cls, href, words) {
   const a = anchor(html, cls, href);
   assert.equal(a.spoken, words, `${href} says "${words}"`);
-  assert.ok(a.inner.includes(HIDDEN_MARK("‹")), `${href} draws a ‹ hidden from screen readers`);
+  assert.ok(a.inner.includes(BACK), `${href} draws the back arrow, hidden from screen readers`);
 }
 
 test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session and the blade card open what they say", () => {
@@ -313,7 +314,7 @@ test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session
   /* The sheet's two exits write what Practice and the journal read. */
   const after = SRC["js/home/after.js"];
   assert.match(after, /link\("More detail \(falls, notes\) on Practice ", "af-more", "\/practice#log"\)/);
-  assert.match(after, /textContent = "›";\s*\w+\.setAttribute\("aria-hidden", "true"\);/, "the › is drawn, hidden from screen readers");
+  assert.match(after, /more\.append\(goIcon\(\)\);/, "the arrow is drawn, hidden from screen readers");
   assert.match(SRC["js/skates.js"], /location\.hash === "#sharpened"/);
   assert.match(SRC["js/skates.js"], /location\.hash === "#setup"/);
 });
@@ -333,7 +334,7 @@ test("the back links on the journal go where the page was opened from", () => {
   /* One arrow on the night band says where it goes; the ‹ is hidden from screen readers. */
   assert.match(src, /if \(back\) \(\$\("jn-back"\)\.href = back\.href\), \(\$\("jn-back-to"\)\.textContent = back\.words\);/);
   assert.match(src, /setHeader\(p\.name, "", \{ back: backTo\(p\), days: p \}\)/);
-  assert.match(HTML["journal.html"], /id="jn-back" href="\/journal" hidden><span aria-hidden="true">‹<\/span><span class="sr" id="jn-back-to">Journal<\/span><\/a>/);
+  assert.match(HTML["journal.html"], /id="jn-back" href="\/journal" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">.*?<\/svg><span class="sr" id="jn-back-to">Journal<\/span><\/a>/);
   /* "Edit" beside a program's elements in the music room opens it in the planner. */
   assert.match(SRC["js/music.js"], /const plan = `\/programs#p=\$\{encodeURIComponent\(p\.id\)\}`/);
   assert.match(SRC["js/music.js"], /<a href="\$\{plan\}"/);

@@ -133,12 +133,15 @@ export function mountPunch() {
     const now = today();
     const warn = warnings(data, now, rinkName);
     $("punch-warn").replaceChildren(...warn.map((w) => el("p", "note warn", w)));
+    $("punch-acts").hidden = !data.cards.length;
     $("punch-list").replaceChildren(...(data.cards.length ? [...data.cards].reverse().map((c) => {
       const s = status(c, now);
-      const row = el("div", "skillrow");
+      const row = el("div", "pc-row"), left = el("div", "lk-words"), top = el("div", "pc-top");
       const kindName = c.kind === "pass" ? "Pass" : `Punch card, ${c.punches}`;
-      row.append(el("strong", null, `${rinkName(c.rink).replace(/^./, (x) => x.toUpperCase())} · ${kindName}`));
-      row.append(el("span", s.warn ? "note warn" : "note", statusWords(c, now)));
+      left.append(el("b", null, rinkName(c.rink).replace(/^./, (x) => x.toUpperCase())), el("small", null, kindName));
+      top.append(left);
+      if (c.kind === "punch" && !s.done) top.append(el("span", "pc-left", String(s.left)));
+      row.append(top, el("span", s.warn ? "note warn" : "note", statusWords(c, now)));
       row.append(el("span", "note", `Bought ${longDay(c.bought)}${c.price != null ? ` · ${money(c.price)}` : ""}`));
       const acts = el("div", "cluster");
       if (c.kind === "punch" && !s.done) acts.append(button("Used one punch", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
@@ -150,7 +153,7 @@ export function mountPunch() {
       }, `Remove the card at ${rinkName(c.rink)}`));
       row.append(acts);
       return row;
-    }) : [el("p", "note", "No punch cards or passes yet.")]));
+    }) : []));
   }
   function reload() {
     data = readPunch();

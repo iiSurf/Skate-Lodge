@@ -14,6 +14,7 @@ import { duo } from "../club/duo.js";
 import { garment } from "./garment.js";
 import { closesWords, closesBrief, closesShort, clock, daysTo, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, owes, paidSums, many, no, SMALL_CLUB } from "./model.js";
 import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard, part, list, row, words, soft, solid, jelly, go, bigOn } from "./parts.js";
+import { goIcon } from "../frame/icons.js";
 
 const SIDES = [["women", "Women's"], ["men", "Men's"]];
 const sideWord = (s) => (s === "women" ? "women's" : "men's");
@@ -333,7 +334,7 @@ export async function build(t) {
     const list = o.items.filter((i) => i.side === s), c = card(small(`${word} page${list.length ? ` · ${many(list.length, "item")}` : ""}`), ...list.map((i) => {
       const b = button(null, "tm-line", () => item(b, s, i), `Change ${i.name}`), w = el("span", "tm-words", i.name);
       w.append(el("small", null, `${money(i.cents)} · ${i.sizes.length > 2 ? `${i.sizes[0]} to ${i.sizes.at(-1)}` : i.sizes.join(", ")}`));
-      b.append(pictureOf(i), w, hidden("›", "tm-go"));
+      b.append(pictureOf(i), w, goIcon());
       return b;
     }));
     const add = button(null, "tm-line", () => item(add, s), `Add to the ${word.toLowerCase()} page: a picture, sizes and price`);

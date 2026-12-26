@@ -72,5 +72,7 @@ export function bars(items, name) {
 }
 const short = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 export function eightBody(sessions, today) {
-  return bars(eightWeeks(sessions, today).map((w, i) => ({ n: w.n, label: i === 7 ? "Now" : short(w.from), say: `${i === 7 ? "this week" : `week of ${short(w.from)}`} ${w.n}` })), "Sessions a week");
+  /* A month's name where it starts: eight dates side by side ran into each other. */
+  const month = (iso) => short(iso).split(" ")[0];
+  return bars(eightWeeks(sessions, today).map((w, i, all) => ({ n: w.n, label: i === 7 ? "Now" : i && month(all[i - 1].from) === month(w.from) ? "" : month(w.from), say: `${i === 7 ? "this week" : `week of ${short(w.from)}`} ${w.n}` })), "Sessions a week");
 }

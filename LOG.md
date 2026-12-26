@@ -8214,3 +8214,16 @@ Also, taking a star off a far shop no longer loses a keyboard's or VoiceOver's p
 **Not checked yet:** that Vercel skips a branch whose name has a slash in it. Its page doesn't say, so both `*` and `**` are listed.
 
 **Later that day, live:** merge `f172996`. Vercel made no copy of the branch `vercel-main-only`, though it had for the branch before it, and it did build `main`, so the full storage isn't blocking updates. A branch with a slash in its name still hasn't been tried.
+
+## 2026-12-26 (night): Practice in the new look, one arrow, the bell on every page
+
+The owner asked for a night of polish while they sleep, with a report by noon. All of it is on the branch `overnight-polish`, on this computer only: nothing pushed, nothing merged.
+
+**What could a stranger do with this?** Nothing new. No new addresses, no new database calls, nothing new kept.
+
+- **Practice, Log:** the whole tab was still the old design (outlined boxes, plain fields, long lines). Now: what, when and where as three lines, a card a skill with your skater's picture and six counts two across, stars, a quiet note line. Off the ice, aches and rest, punch cards and the practice log the same way. The spreadsheet and Delete buttons are still there, smaller.
+- **Practice, Your level:** the medal, three numbers, the ring, and the weekly goal as seven buttons in place of a menu. The line about last week is gone (Sessions has it).
+- **Practice on a computer:** This week ran into the card beside it, and the dates under the last eight weeks printed over each other.
+- **One arrow:** the back arrow was a typed letter on fourteen pages and a drawing on the others. All drawings now, and the small arrows at the ends of lines too.
+- **The bell** is on Sessions, Music, Programs, Journal and Warm up as well. On a computer it swapped places with Start or Choose My Ice from one visit to the next; it always comes after now.
+- **Club:** a name of 13 letters or more gets its own line at the top ("UW Figure Skating" took three).

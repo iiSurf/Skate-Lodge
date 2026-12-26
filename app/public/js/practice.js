@@ -15,7 +15,8 @@ import { readSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp, later } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
-import { cardHref, cardName } from "./skill/link.js";
+import { cardHref } from "./skill/link.js";
+import { skillPic, nameOf } from "./home/tiles.js";
 import { tonight } from "./practice/tonight.js";
 import { planLine, noPlan, skillLine, lastLine } from "./practice/list.js";
 import { levelPicker } from "./practice/picker.js";
@@ -315,7 +316,10 @@ function showView(v, focus = false) {
   for (const n of document.querySelectorAll(".pr-main [data-in]")) n.hidden = !n.dataset.in.split(" ").includes(view);
   if (document.body) document.body.dataset.view = view;
   if (view !== "log") pickBeside(besideOf);
-  if (view === "skills") renderAdder();
+  if (view === "skills") {
+    renderAdder();
+    renderSkills();
+  }
   if (focus && view === "skills") adding?.focus();
 }
 for (const b of document.querySelectorAll(".pr-seg [data-view]")) b.addEventListener("click", () => showView(b.dataset.view));
@@ -496,19 +500,26 @@ function renderLog() {
     return;
   }
   $("log-save").disabled = false;
-  list.replaceChildren(...draft.entries.map((e) => {
-    const s = skill(e.skillId), row = el("article", "logrow");
-    const what = s ? s.name : e.skillId;
-    row.append(el("h3", null, what));
+  const fresh = [];
+  list.replaceChildren(...draft.entries.map((e, i) => {
+    const s = skill(e.skillId), row = el("article", "lk-card logrow");
+    const what = s ? s.name : e.skillId, head = el("div", "log-top"), words = el("div", "lk-words"), said = summary(e);
+    /* The picture is kept between taps, so a count going up never makes it blink. */
+    if (!logPics.has(e.skillId)) fresh.push(logPics.set(e.skillId, skillPic(e.skillId, i)).get(e.skillId));
+    words.append(el("h3", null, nameOf(s, e.skillId)));
+    if (said) words.append(el("small", null, said));
+    head.append(logPics.get(e.skillId).pic, words);
+    if (targetMet(e)) head.append(el("span", "lk-end is-done", "Done"));
+    row.append(head);
     if (e.tries) {
       const grid = el("div", "tries");
       for (const k of OUTCOMES) {
         const line = el("div", "tryline");
         const count = el("output", "count", String(e.tries[k]));
         line.append(el("span", null, OUTCOME_NAMES[k]),
-          tag(button("−", "btn btn--plain btn--small", () => { e.tries[k] = Math.max(0, e.tries[k] - 1); stepped(`${OUTCOME_NAMES[k]}: ${e.tries[k]}`); }, `One fewer ${OUTCOME_NAMES[k].toLowerCase()}, ${what}`), `log|${e.skillId}|${k}|-`),
+          tag(button("−", "log-step", () => { e.tries[k] = Math.max(0, e.tries[k] - 1); stepped(`${OUTCOME_NAMES[k]}: ${e.tries[k]}`); }, `One fewer ${OUTCOME_NAMES[k].toLowerCase()}, ${what}`), `log|${e.skillId}|${k}|-`),
           count,
-          tag(button("+", "btn btn--small", () => { e.tries[k] = Math.min(999, e.tries[k] + 1); stepped(`${OUTCOME_NAMES[k]}: ${e.tries[k]}`); }, `One more ${OUTCOME_NAMES[k].toLowerCase()}, ${what}`), `log|${e.skillId}|${k}|+`));
+          tag(button("+", "log-step is-add", () => { e.tries[k] = Math.min(999, e.tries[k] + 1); stepped(`${OUTCOME_NAMES[k]}: ${e.tries[k]}`); }, `One more ${OUTCOME_NAMES[k].toLowerCase()}, ${what}`), `log|${e.skillId}|${k}|+`));
         grid.append(line);
       }
       row.append(grid);
@@ -517,11 +528,10 @@ function renderLog() {
       stars.querySelectorAll("button").forEach((b, i) => tag(b, `log|${e.skillId}|star|${i}`));
       row.append(stars);
     }
-    row.append(el("p", "note", summary(e)));
     const note = el("input");
     note.type = "text";
     note.maxLength = 500;
-    note.placeholder = "Note (optional)";
+    note.placeholder = "Note";
     note.setAttribute("aria-label", `Note on ${s ? s.name : "this skill"}`);
     note.value = e.note;
     note.className = "lognote";
@@ -529,19 +539,19 @@ function renderLog() {
     row.append(note);
     return row;
   }));
+  if (fresh.length) pictures(fresh);
 }
+const logPics = new Map();
 
+/* "4 of 6 landed · Target: land 6 of 10": what's in, then the target until it's met. */
 function summary(e) {
   const parts = [];
   if (e.tries) {
     const total = totalTries(e.tries);
-    parts.push(total ? `Landed ${e.tries.landed} of ${total} tries.` : "No tries logged yet.");
-  } else parts.push(e.stars ? `${STAR_NAMES[e.stars]}.` : "Not rated yet.");
-  if (e.target) {
-    const met = targetMet(e);
-    parts.push(`Target: ${targetText(e.target)}${met === null ? "." : met ? ". Met." : ". Not yet."}`);
-  }
-  return parts.join(" ");
+    if (total) parts.push(`${e.tries.landed} of ${total} landed`);
+  } else if (e.stars) parts.push(STAR_NAMES[e.stars]);
+  if (e.target && !targetMet(e)) parts.push(`Target: ${targetText(e.target)}`);
+  return parts.join(" · ");
 }
 
 function stepped(said) {
@@ -769,7 +779,7 @@ async function showChallenges() {
   if (!Array.isArray(list)) return false;
   $("of-challenges").replaceChildren(...list.map((c) => {
     const row = document.createElement("div");
-    row.className = "of-ch";
+    row.className = "lk-ln of-ch";
     const done = c.days >= c.target;
     const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     ring.setAttribute("viewBox", "0 0 80 80");
@@ -784,15 +794,17 @@ async function showChallenges() {
       if (dash) k.setAttribute("stroke-dasharray", dash);
       return k;
     };
-    ring.append(arc(), arc(done ? "#1f7a4f" : "#2a7fc1", `${Math.round((Math.min(c.days, c.target) / c.target) * 201)} 201`));
+    ring.append(arc());
+    if (c.days > 0) ring.append(arc(done ? "#1f7a4f" : "#2a7fc1", `${Math.round((Math.min(c.days, c.target) / c.target) * 201)} 201`));
     const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
     for (const [a, v] of [["x", 40], ["y", 47], ["text-anchor", "middle"], ["font-size", 20], ["font-weight", 800]]) t.setAttribute(a, v);
     t.textContent = `${Math.min(c.days, c.target)}/${c.target}`;
     ring.append(t);
-    const words = document.createElement("div");
+    const words = document.createElement("span");
+    words.className = "lk-words";
     const b = document.createElement("b");
-    b.textContent = `This week: ${c.title.charAt(0).toLowerCase()}${c.title.slice(1)}`;
-    const sub = document.createElement("span");
+    b.textContent = c.title;
+    const sub = document.createElement("small");
     sub.textContent = done ? `Done · ${c.xp} XP` : `${c.target - c.days} more by Sunday · ${c.xp} XP`;
     words.append(b, sub);
     row.append(ring, words);
@@ -818,7 +830,7 @@ async function showProgress(keep = false) {
   const lv = levelFrom(p.total);
   $("lv-level").textContent = String(lv.level);
   $("lv-xp").textContent = `${lv.into} of ${lv.need} XP`;
-  $("lv-today").textContent = `Today ${p.today} of ${p.cap}`;
+  $("lv-today").textContent = `${p.today} of ${p.cap} XP today`;
   $("lv-fill").style.setProperty("--w", `${Math.min(100, (lv.into / lv.need) * 100)}%`);
   const w = p.week || { sessions: 0, minutes: 0, xp: 0, goal: p.goal, met: false };
   p_week = w.start || "";
@@ -827,15 +839,13 @@ async function showProgress(keep = false) {
   const done = Math.min(count, p.goal);
   $("lv-ring").setAttribute("stroke-dasharray", `${Math.round((done / p.goal) * 201)} 201`);
   $("lv-ring-text").textContent = `${count}/${p.goal}`;
-  $("lv-week-title").textContent = w.met ? "Goal ring closed this week" : `This week: ${p.goal - done} more to close your ring`;
+  $("lv-week-title").textContent = w.met ? "Ring closed" : `${p.goal - done} to go this week`;
   $("lv-streak").textContent = `${p.streak} ${p.streak === 1 ? "week" : "weeks"} in a row · ${p.freezes} ${p.freezes === 1 ? "freeze" : "freezes"} left${w.off_ice ? ` · ${w.off_ice} off the ice` : ""}`;
   $("lv-sessions").textContent = String(w.sessions);
   $("lv-sessions").nextElementSibling.textContent = w.sessions === 1 ? "session" : "sessions";
   $("lv-minutes").textContent = w.minutes >= 60 ? `${Math.floor(w.minutes / 60)}h ${w.minutes % 60}m` : `${w.minutes}m`;
   $("lv-week-xp").textContent = String(w.xp || 0);
-  const l = p.last_week;
-  $("lv-last").textContent = l ? `Last week: ${l.sessions} ${l.sessions === 1 ? "session" : "sessions"}, ${l.xp || 0} XP${l.met ? ", goal ring closed" : ""}.` : "";
-  $("lv-goal").value = String(p.goal);
+  for (const b of $("lv-goal").children) b.setAttribute("aria-pressed", String(b.textContent === String(p.goal)));
   $("progress").hidden = false;
   if ($("office").hidden) {
     $("office").hidden = false;
@@ -843,13 +853,13 @@ async function showProgress(keep = false) {
   }
   return p;
 }
-$("lv-goal").addEventListener("change", async () => {
-  const r = await setWeeklyGoal($("lv-goal").value);
-  if (!r?.ok) return;
+$("lv-goal").replaceChildren(...[1, 2, 3, 4, 5, 6, 7].map((n) => button(String(n), "lv-n", async () => {
+  const r = await setWeeklyGoal(n);
+  if (!r?.ok) return ($("lv-last").textContent = "That couldn't be saved right now. Try again in a minute.");
   await showProgress();
   /* A change in a week with sessions starts next week, so it never rewrites this week or a past one. */
-  if (r.from_week > (p_week || "")) $("lv-last").textContent = `Your goal of ${r.goal} starts next week. ${$("lv-last").textContent}`;
-});
+  $("lv-last").textContent = r.from_week > (p_week || "") ? `Your goal of ${r.goal} starts next week.` : "";
+}, n === 1 ? "1 session a week" : `${n} sessions a week`)));
 showProgress();
 /* A page left open overnight: the ring, today's XP and the challenges are the new day's (the sweep, 2026-12-25). The account
    counts its days in Pacific time, so this waits for that midnight; with no signal it's asked again in a minute. */
@@ -884,23 +894,28 @@ async function celebrateFirst({ kind, entry }, session, jumps) {
   });
 }
 
-/* "3 sessions · 62% landed (8 of 13) · last: solid"; short: without the counts in brackets and the targets. */
+/* "3 sessions · 8 of 13 landed · last: solid", with the percent at the end of its line; short: the percent, no targets. */
 function statWords(st, short = false) {
   const bits = [`${st.sessions} session${st.sessions === 1 ? "" : "s"}`], pct = landedPercent(st.tries);
-  if (pct !== null) bits.push(short ? `${pct}% landed` : `${pct}% landed (${st.tries.landed} of ${totalTries(st.tries)})`);
+  if (pct !== null) bits.push(short ? `${pct}% landed` : `${st.tries.landed} of ${totalTries(st.tries)} landed`);
   if (st.lastStars) bits.push(`last: ${STAR_NAMES[st.lastStars].toLowerCase()}`);
   if (st.targets && !short) bits.push(`targets met ${st.met} of ${st.targets}`);
   return bits.join(short ? ", " : " · ");
 }
 function renderSkills() {
   const box = $("skills"), stats = skillStats(log.sessions);
-  if (!stats.length) return box.replaceChildren(el("p", "note", "Your skills appear here once you log a session."));
+  if (!stats.length) return box.replaceChildren(el("p", "note pr-pad", "Log a session and your skills land here."));
   stats.sort((a, b) => (skill(a.skillId)?.order ?? 1e9) - (skill(b.skillId)?.order ?? 1e9));
-  box.replaceChildren(...stats.map((st) => {
-    const k = skill(st.skillId), row = el("div", "skillrow");
-    row.append(k ? cardName(st.skillId, k.name) : el("strong", null, st.skillId), el("span", "note", statWords(st)));
-    return row;
-  }));
+  const lines = stats.map((st, i) => {
+    const k = skill(st.skillId), row = el(k ? "a" : "div", "lk-ln pl-ln"), p = skillPic(st.skillId, i), words = el("span", "lk-words"), pct = landedPercent(st.tries);
+    if (k) row.href = cardHref(st.skillId);
+    words.append(el("b", null, nameOf(k, st.skillId)), el("small", null, statWords(st)));
+    row.append(p.pic, words);
+    if (pct !== null) row.append(el("span", "lk-end", `${pct}%`));
+    return { row, img: p.img, id: st.skillId };
+  });
+  box.replaceChildren(...lines.map((l) => l.row));
+  if (view === "skills") pictures(lines);
 }
 
 /* ---------- aches and rest: saved to the account when signed in, a copy on this phone (practice/aches.js, 0038) ---------- */
@@ -962,19 +977,22 @@ function renderAches() {
   const from = addDays(now, -13);
   const recent = aches.aches.map((a, i) => [a, i]).filter(([a]) => a.date >= from).reverse();
   $("aches-list").replaceChildren(...(recent.length ? recent.map(([a, i]) => {
-    const row = el("div", "skillrow ache-row");
+    const row = el("div", "lk-ln");
     const day = new Date(a.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
-    row.append(el("strong", null, acheWords(a).replace(/^./, (c) => c.toUpperCase())), el("span", "note", day),
-      button("Remove", "btn btn--plain btn--small ache-x", () => {
+    const words = el("span", "lk-words");
+    words.append(el("b", null, acheWords(a).replace(/^./, (c) => c.toUpperCase())), el("small", null, day));
+    row.append(words,
+      button("Remove", "lk-pill lk-pill--soft", () => {
         const all = latestAches();
         const at = all.aches.findIndex((x) => x.date === a.date && x.spot === a.spot && x.side === a.side && (x.session || null) === (a.session || null));
         saveAches(removeAche(all, at));
       }, `Remove ${acheWords(a)}, ${day}`));
     return row;
-  }) : [el("p", "note", "No sore spots noted in the last two weeks.")]));
+  }) : []));
   $("rest-days").replaceChildren(...restChoices(now).map((d, k) => {
-    const t = k === 0 ? "Today" : k === 1 ? "Tomorrow" : new Date(d + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric" });
-    const b = button(t, "chip", () => saveAches(toggleRest(latestAches(), d)));
+    const at = new Date(d + "T12:00:00"), t = k === 0 ? "Today" : k === 1 ? "Tomorrow" : at.toLocaleDateString(undefined, { weekday: "long", day: "numeric" });
+    const b = tag(button("", "pr-day", () => keepFocus(() => saveAches(toggleRest(latestAches(), d))), `${t}, ${at.toLocaleDateString(undefined, { weekday: "short", day: "numeric" })}`), `rest|${d}`);
+    b.append(el("small", null, at.toLocaleDateString(undefined, { weekday: "short" })), String(at.getDate()));
     b.setAttribute("aria-pressed", String(aches.rest.includes(d)));
     return b;
   }));

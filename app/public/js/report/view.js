@@ -9,6 +9,7 @@ import { PRACTICE_KEY, readLog } from "../skates/store.js";
 import { stamp } from "../account/stamps.js";
 import { cardButton } from "../skill/link.js";
 import { nameOf } from "../home/tiles.js";
+import { icon } from "../frame/icons.js";
 import { levelPicker } from "../practice/picker.js";
 import { readFirstDay, DEFAULT_LEVEL } from "../firstday/model.js";
 import { reportCard, keepOptions } from "./model.js";
@@ -73,7 +74,8 @@ export function drawReport(week, ctx) {
       continue;
     }
     const label = W.weekLabel(w, ctx.today);
-    const a = link(before ? `‹ ${label}` : `${label} ›`, "rc-go", `#report=${w.start}`);
+    const a = link(label, "rc-go", `#report=${w.start}`);
+    before ? a.prepend(icon("back")) : a.append(icon("go"));
     a.setAttribute("aria-label", `${before ? "Earlier" : "Later"}: ${label}`);
     nav.append(a);
   }

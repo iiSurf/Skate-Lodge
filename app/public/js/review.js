@@ -4,6 +4,7 @@
 
 import { pwCodeForm } from "./account/pwcode.js";
 import { gameCall } from "./account/auto.js";
+import { goIcon } from "./frame/icons.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { ask } from "./messages/api.js";
 import { pictureUrl } from "./messages/pictures.js";
@@ -348,8 +349,8 @@ function drawNew(list) {
     box.open = i === 0;
     msg.setAttribute("role", "status");
     who.append(el("span", null, [`by ${c.by || "someone who left"}`, `${c.members} ${c.members === 1 ? "member" : "members"}`, ...(c.waiting ? [`${c.waiting} waiting`] : []), ...(c.page ? [] : ["no web page yet"]), ...(c.paused ? ["paused"] : [])].join(" · ")));
-    sum.append(who, el("span", "rv-more", "›"));
-    sum.lastChild.setAttribute("aria-hidden", "true");
+    sum.append(who, goIcon());
+    sum.lastChild.classList.add("rv-more");
     box.append(sum);
     /* The address the president typed, shown whole. Opened only on a tap, by this phone, never by our server. */
     if (/^https:\/\/[^\s]+$/.test(c.page || "")) {

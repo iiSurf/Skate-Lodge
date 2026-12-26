@@ -86,7 +86,11 @@ async function start() {
   btn.append(svg(["M6 17h12l-1.5-2.5V10a4.5 4.5 0 0 0-9 0v4.5z", "M10 20.5h4"], { stroke: band.classList.contains("top-acts") ? "currentColor" : "#fff" }));
   const dot = el("span", "bell-dot");
   btn.append(dot);
-  band.prepend(btn);
+  /* After the page's own button (Start, Choose My Ice), whichever of the two came first: they swapped places from one
+     visit to the next (the night of 2026-12-26). */
+  const own = band.querySelector(".top-go, .iw-choose");
+  if (own) own.after(btn);
+  else band.prepend(btn);
   /* The account whose inbox the bell holds now. */
   let shownFor = readyAs();
   const show = (data) => {

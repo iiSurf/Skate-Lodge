@@ -18,7 +18,7 @@ import { openLog } from "../practice/log.js";
 import { skillForJump } from "../celebrate/stamps.js";
 import { syncSoon } from "../account/auto.js";
 import { stamp } from "../account/stamps.js";
-import { thing } from "../frame/icons.js";
+import { thing, goIcon } from "../frame/icons.js";
 
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
@@ -101,7 +101,7 @@ export function coachLines() {
     const b = button("", "lk-ln", () => openClip(c.id)), words = el("span", "lk-words"), who = el("b"), end = el("span", "lk-end"), mark = thing("coach", { small: true });
     who.append(el("span", "jl-narrow", one ? "From your coach" : `From ${c.coach}`), el("span", "jl-wide", c.coach));
     words.append(who, el("small", null, c.note.cues?.length ? `“${c.note.cues[0]}”` : jumpName(c)));
-    if (c.note.answer) end.append("›");
+    if (c.note.answer) end.append(goIcon());
     else end.append(el("span", "lk-pill", "1"), el("span", "sr", " not answered yet"));
     b.append(mark, words, end);
     return b;

@@ -1,7 +1,7 @@
 /* Small pieces Club life's screens share (design/club-life.jpg). Words only ever go on the page as text. */
 import { gameCall } from "../account/auto.js";
 import { el, button, hidden } from "../messages/el.js";
-import { icon } from "../frame/icons.js";
+import { icon, goIcon } from "../frame/icons.js";
 import { LEADS, morningOf, no, plusDays, dayLong, dayBrief, momentOf, placeInTime, clock, many } from "./model.js";
 
 export const card = (...kids) => {
@@ -30,7 +30,7 @@ export function line({ kind, title, sub, href, end }) {
   if (kind) a.append(hidden("", `tm-bar tm-k-${kind}`));
   const w = el("span", "tm-words", title);
   if (sub) w.append(el("small", null, sub));
-  a.append(w, ...(end ? [end] : []), ...(href ? [hidden("›", "tm-go")] : []));
+  a.append(w, ...(end ? [end] : []), ...(href ? [goIcon()] : []));
   return a;
 }
 
@@ -250,7 +250,7 @@ export function remindCard({ what, id, day, at: starts = null, today, remind, ti
     if (!own) {
       b.removeAttribute("aria-pressed");
       b.setAttribute("aria-expanded", String(picking));
-      b.append(hidden("›", "tm-go"));
+      b.append(goIcon());
     }
     rows.push(b);
     if (picking) {

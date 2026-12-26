@@ -525,12 +525,13 @@ function drawDays() {
   const card = el("section", "card ss-cal");
   const head = el("div", "ss-cal-h");
   const step = (n, word, mark, off) => {
-    const b = btn(mark, "ss-cal-go", () => {
+    const b = btn("", "ss-cal-go", () => {
       state.month = M.addMonths(month, n);
       drawDays();
       /* The focus stays on the arrow just used, or moves to the other when this one has nowhere left to go. */
       (main.querySelector(`[data-step="${n}"]:not([disabled])`) || main.querySelector(".ss-cal-go:not([disabled])"))?.focus();
     });
+    b.append(icon(mark));
     b.dataset.step = n;
     b.disabled = off;
     b.setAttribute("aria-label", word);
@@ -538,7 +539,7 @@ function drawDays() {
   };
   const h2 = el("h2", null, M.monthName(month));
   h2.setAttribute("aria-live", "polite");
-  head.append(step(-1, "The month before", "‹", month <= first), h2, step(1, "The month after", "›", month >= last));
+  head.append(step(-1, "The month before", "back", month <= first), h2, step(1, "The month after", "go", month >= last));
   const table = el("table", "ss-cal-t"), tr = el("tr");
   table.setAttribute("aria-label", `Days skated in ${M.monthName(month)}`);
   for (const d of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {

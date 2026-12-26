@@ -17,6 +17,7 @@
   <script src="/js/fresh.js"></script>
   <script src="/js/early.js"></script>
   <script type="module" src="/js/frame.js"></script>
+  <script type="module" src="/js/game/bell.js"></script>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
@@ -30,6 +31,9 @@
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/sessions/model.js">
   <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/skates/store.js">
@@ -51,6 +55,9 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/home/rings.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/account/client.js">
+  <link rel="modulepreload" href="/js/account/sync.js">
+  <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/skates/clock.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -106,7 +113,7 @@
       <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
     </div>
     <div class="top-in">
-      <a class="rk-back is-in" id="ss-back" href="/sessions" hidden><span aria-hidden="true">‹</span><span class="sr">Sessions</span></a>
+      <a class="rk-back is-in" id="ss-back" href="/sessions" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Sessions</span></a>
       <div class="top-words"><h1 id="ss-title" tabindex="-1">Sessions</h1></div>
       <div class="top-acts"></div>
     </div>

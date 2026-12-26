@@ -17,6 +17,7 @@
   <script src="/js/fresh.js"></script>
   <script src="/js/early.js"></script>
   <script type="module" src="/js/frame.js"></script>
+  <script type="module" src="/js/game/bell.js"></script>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
@@ -30,8 +31,10 @@
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
-  <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
+  <link rel="modulepreload" href="/js/warmup/model.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/formmsg.js">
   <link rel="modulepreload" href="/js/skill/pictures.js">
@@ -81,8 +84,8 @@
     <span class="rk-you" aria-hidden="true"><img id="wu-you" alt="" decoding="async"></span>
     <span class="rk-you rk-you2" aria-hidden="true"><img id="wu-you2" alt="" decoding="async"></span>
     <div class="top-in">
-      <a class="wu-back" href="/practice"><span aria-hidden="true">‹</span><span class="sr">Practice</span></a>
-      <button type="button" class="wu-back" id="wu-less" aria-label="Back to the warm up" hidden><span aria-hidden="true">‹</span></button>
+      <a class="wu-back" href="/practice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Practice</span></a>
+      <button type="button" class="wu-back" id="wu-less" aria-label="Back to the warm up" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="top-words"><h1>Warm up</h1></div>
       <div class="top-acts"></div>
     </div>

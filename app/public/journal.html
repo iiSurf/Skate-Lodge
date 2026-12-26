@@ -17,6 +17,7 @@
   <script src="/js/fresh.js"></script>
   <script src="/js/early.js"></script>
   <script type="module" src="/js/frame.js"></script>
+  <script type="module" src="/js/game/bell.js"></script>
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
@@ -31,19 +32,21 @@
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/journal/model.js">
   <link rel="modulepreload" href="/js/journal/store.js">
   <link rel="modulepreload" href="/js/journal/look.js">
   <link rel="modulepreload" href="/js/words.js">
-  <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/practice/log.js">
-  <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/music/clean.js">
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -66,7 +69,7 @@
   <header class="top rk-top rk-band">
     <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <a class="rk-back is-in" id="jn-back" href="/journal" hidden><span aria-hidden="true">‹</span><span class="sr" id="jn-back-to">Journal</span></a>
+      <a class="rk-back is-in" id="jn-back" href="/journal" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr" id="jn-back-to">Journal</span></a>
       <div class="top-words"><h1 id="jn-title" tabindex="-1">Journal</h1></div>
       <div class="top-acts"></div>
     </div>

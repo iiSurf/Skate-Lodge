@@ -271,6 +271,8 @@ body { background: var(--page-bg); background-color: rgb(var(--sh)); }
 .top-acts .bell-dot { box-shadow: 0 0 0 2px var(--night-b); }
 
 /* ---------- Line icons ---------- */
+/* The small arrow at the end of a line that opens something. */
+.ic.ic-go { flex: none; width: 19px; height: 19px; color: var(--mute); }
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
 /* ---------- The bottom bar: clear glass, three pages and All, and the skate button in the middle ----------

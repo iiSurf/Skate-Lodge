@@ -109,7 +109,7 @@ export async function clearPhone({ storage, tab = null, deleteJumps, deleteMusic
   return left;
 }
 
-const LOG_STEP = 'open Practice and tap "Delete everything in the practice log"';
+const LOG_STEP = 'open Practice, then All skills, and tap "Delete it all"';
 const JUMPS_STEP = 'open Jump Lab and tap "Delete everything Jump Lab keeps on this device"';
 const MUSIC_WORDS = ' Your program music may also still be on this device: to remove it, open the Music room and tap "Remove all music from this device".';
 const JOURNAL_WORDS = ' Your journal pages may also still be on this device: to remove them, sign in again and tap "Sign out and clear this device" once more.';

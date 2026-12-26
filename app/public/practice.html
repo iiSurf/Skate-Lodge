@@ -51,6 +51,7 @@
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/practice/punchcard.js">
   <link rel="modulepreload" href="/js/skill/link.js">
+  <link rel="modulepreload" href="/js/home/tiles.js">
   <link rel="modulepreload" href="/js/practice/tonight.js">
   <link rel="modulepreload" href="/js/practice/list.js">
   <link rel="modulepreload" href="/js/practice/picker.js">
@@ -74,7 +75,7 @@
   <link rel="modulepreload" href="/js/practice/punch.js">
   <link rel="modulepreload" href="/js/formmsg.js">
   <link rel="modulepreload" href="/js/skates/ui.js">
-  <link rel="modulepreload" href="/js/home/tiles.js">
+  <link rel="modulepreload" href="/js/frame/ring.js">
   <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/skill/covers.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
@@ -88,7 +89,6 @@
   <link rel="modulepreload" href="/js/buddy/list.js">
   <link rel="modulepreload" href="/js/pond/stickers.js">
   <link rel="modulepreload" href="/js/messages/el.js">
-  <link rel="modulepreload" href="/js/frame/ring.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/skill/heads.js">
@@ -168,19 +168,19 @@
       </div>
 
       <div class="pr-view" data-in="log" hidden>
-    <section class="card stack" aria-labelledby="h-log">
-      <h2 id="h-log">How did it go?</h2>
+    <section class="pr-log" aria-labelledby="h-log">
+      <div class="lk-h"><h2 id="h-log">How did it go?</h2></div>
       <p class="note sk-timed" id="log-timed" hidden>Timed and saved already. Add what you practiced.</p>
-      <div class="field-row">
-        <label class="field"><span>Date</span><input type="date" id="log-date" min="2000-01-02"></label>
-        <label class="field"><span>Minutes on the ice</span><input type="number" id="log-minutes" min="0" max="600" inputmode="numeric"></label>
+      <div class="lk-card pr-rows">
+        <label class="pr-row"><span>Day</span><input type="date" id="log-date" min="2000-01-02"></label>
+        <label class="pr-row"><span>Minutes on the ice</span><input type="number" id="log-minutes" min="0" max="600" inputmode="numeric"></label>
+        <label class="pr-row"><span>Rink</span><select id="log-rink"></select></label>
+        <label class="pr-row" id="log-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="log-rink-other" maxlength="80" hidden placeholder="The rink's name" autocomplete="off"></label>
       </div>
-      <label class="field"><span>Where</span><select id="log-rink"></select></label>
-      <label class="field" id="log-rink-other-label"><span class="sr">Another rink's name</span><input type="text" id="log-rink-other" maxlength="80" hidden placeholder="The rink's name" autocomplete="off"></label>
-      <div id="log-list" class="stack"></div>
-      <label class="field"><span>Note on the session (optional)</span><input type="text" id="log-note" maxlength="1000" autocomplete="off"></label>
+      <div id="log-list" class="pr-logs"></div>
+      <label class="lk-card pr-rows pr-note"><span class="sr">Note on the session (optional)</span><input type="text" id="log-note" maxlength="1000" autocomplete="off" placeholder="A note on the session"></label>
       <!-- Only when checked in at this rink: two taps that help other skaters (no skater is kept with a report). -->
-      <fieldset class="field stack" id="report" hidden>
+      <fieldset class="lk-card pr-ask" id="report" hidden>
         <legend>For other skaters (optional)</legend>
         <span class="label" id="rp-busy-l">How busy was it?</span>
         <div class="cluster" role="group" aria-labelledby="rp-busy-l" id="rp-busy"><button type="button" class="chip" data-v="quiet" aria-pressed="false">Quiet</button><button type="button" class="chip" data-v="busy" aria-pressed="false">Busy</button><button type="button" class="chip" data-v="packed" aria-pressed="false">Packed</button></div>
@@ -191,7 +191,7 @@
       <p class="note" id="log-msg" aria-live="polite"></p>
       <p class="cheer" id="log-cheer" hidden></p>
       <!-- After a save: an optional sore spot, two taps (aches.js), saved to the account when signed in. -->
-      <fieldset class="field stack" id="sore" hidden>
+      <fieldset class="lk-card pr-ask" id="sore" hidden>
         <legend>Anything sore? (optional)</legend>
         <div class="cluster" role="group" aria-label="Where" id="sore-spot"></div>
         <div class="cluster" role="group" aria-label="Which side" id="sore-side" hidden></div>
@@ -199,7 +199,7 @@
       </fieldset>
       <!-- After a save at a rink where you have a punch card: one tap to use a punch (punchcard.js). Never automatic. -->
       <div class="stack" id="punch-ask" hidden></div>
-      <div class="cluster"><button type="button" class="btn" id="log-save">Save tonight's session</button></div>
+      <button type="button" class="btn pr-wide" id="log-save">Save tonight's session</button>
     </section>
       </div>
 
@@ -246,26 +246,30 @@
         </div>
       </div>
       <div class="pr-more" id="pr-more" data-in="tonight">
-    <section class="card stack" id="progress" hidden aria-labelledby="h-progress">
-      <h2 id="h-progress">Your level</h2>
-      <div class="lv-top">
-        <div class="lv-medal"><div><small>LEVEL</small><b id="lv-level">1</b></div></div>
-        <div class="grow"><div class="nums"><span id="lv-xp"></span><span id="lv-today"></span></div><div class="lv-bar"><i id="lv-fill"></i></div></div>
+    <section id="progress" hidden aria-labelledby="h-progress">
+      <div class="lk-h"><h2 id="h-progress">Your level</h2><a href="/trophies">Level road</a></div>
+      <div class="lk-card lv-card">
+        <div class="lv-top">
+          <div class="lv-medal"><div><small>LEVEL</small><b id="lv-level">1</b></div></div>
+          <div class="lk-words"><b id="lv-xp"></b><div class="lv-bar"><i id="lv-fill"></i></div><small id="lv-today"></small></div>
+        </div>
+        <div class="sk-facts lv-facts"><div><b id="lv-sessions">0</b><small>sessions</small></div><div><b id="lv-minutes">0m</b><small>on the ice</small></div><div><b id="lv-week-xp">0</b><small>XP this week</small></div></div>
+        <div class="lv-week">
+          <svg class="lv-ring" viewBox="0 0 80 80" role="img" aria-labelledby="lv-ring-text"><circle class="ring-track" cx="40" cy="40" r="32" fill="none" stroke-width="10"/><circle id="lv-ring" cx="40" cy="40" r="32" fill="none" stroke="#f4c04e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 201" transform="rotate(-90 40 40)"/><text id="lv-ring-text" x="40" y="47" text-anchor="middle" font-size="20" font-weight="800">0/3</text></svg>
+          <div class="lk-words"><b id="lv-week-title">This week</b><small id="lv-streak"></small></div>
+        </div>
+        <div class="lv-goal">
+          <span id="lv-goal-l">Sessions a week</span>
+          <div class="lv-goals" id="lv-goal" role="group" aria-labelledby="lv-goal-l"></div>
+          <p class="note" id="lv-last" role="status"></p>
+        </div>
       </div>
-      <div class="lv-week">
-        <svg class="lv-ring" viewBox="0 0 80 80" role="img" aria-labelledby="lv-ring-text"><circle class="ring-track" cx="40" cy="40" r="32" fill="none" stroke-width="10"/><circle id="lv-ring" cx="40" cy="40" r="32" fill="none" stroke="#f4c04e" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 201" transform="rotate(-90 40 40)"/><text id="lv-ring-text" x="40" y="47" text-anchor="middle" font-size="20" font-weight="800" font-family="Atkinson Hyperlegible Next, system-ui, sans-serif">0/3</text></svg>
-        <div><b id="lv-week-title">This week</b><span id="lv-streak"></span></div>
-      </div>
-      <div class="lv-tiles"><div><b id="lv-sessions">0</b><span>sessions</span></div><div><b id="lv-minutes">0m</b><span>on the ice</span></div><div><b id="lv-week-xp">0</b><span>XP</span></div></div>
-      <p class="note" id="lv-last"></p>
-      <label class="field"><span>Your weekly goal (sessions a week)</span>
-        <select id="lv-goal"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select>
-      </label>
     </section>
       </div>
       <div class="pr-more" data-in="log" hidden>
-    <section class="card stack" id="office" hidden aria-labelledby="h-office">
-      <h2 id="h-office">Off the ice</h2>
+    <section id="office" hidden aria-labelledby="h-office">
+      <div class="lk-h"><h2 id="h-office">Off the ice</h2></div>
+      <div class="lk-card pr-box">
       <div class="of-kinds" role="group" aria-label="What kind of work" id="of-kinds">
         <button type="button" class="of-kind" data-k="stretching" aria-pressed="true">Stretching</button>
         <button type="button" class="of-kind" data-k="strength" aria-pressed="false">Strength</button>
@@ -274,35 +278,38 @@
         <button type="button" class="of-kind" data-k="cardio" aria-pressed="false">Cardio</button>
         <button type="button" class="of-kind" data-k="rest" aria-pressed="false">Rest day</button>
       </div>
-      <div class="cluster">
-        <label class="field of-mins"><span>Minutes</span><input type="number" id="of-min" min="1" max="300" value="20" inputmode="numeric"></label>
-        <label class="field of-day"><span>Day</span><select id="of-day"></select></label>
+      <div class="pr-inset">
+        <label class="pr-row of-mins"><span>Minutes</span><input type="number" id="of-min" min="1" max="300" value="20" inputmode="numeric"></label>
+        <label class="pr-row of-day"><span>Day</span><select id="of-day"></select></label>
       </div>
-      <div class="cluster"><button type="button" class="btn" id="of-save">Save off ice work</button></div>
-      <p class="note" id="of-msg" aria-live="polite">Counts toward your weekly goal ring, one a day. A planned rest day counts too (two a week), so a sore skater isn't pushed onto the ice.</p>
-      <div class="stack" id="of-challenges"></div>
+      <button type="button" class="btn pr-wide" id="of-save">Save off ice work</button>
+      <p class="note" id="of-msg" aria-live="polite">One a day counts toward your weekly ring, and so do two rest days a week.</p>
+      </div>
+      <div class="lk-card of-list" id="of-challenges"></div>
     </section>
-    <section class="card stack" aria-labelledby="h-aches">
-      <h2 id="h-aches">Aches and rest</h2>
-      <p class="note">Only you see it: never your coach, your friends or your club.</p>
+    <section aria-labelledby="h-aches">
+      <div class="lk-h"><h2 id="h-aches">Aches and rest</h2></div>
+      <div class="lk-card pr-box">
       <p class="cheer" id="aches-warn" hidden></p>
-      <div id="aches-list" class="stack"></div>
-      <span class="label" id="rest-l">Plan a rest day</span>
-      <div class="cluster" role="group" aria-labelledby="rest-l" id="rest-days"></div>
+      <div id="aches-list"></div>
+      <h3 class="pr-sub" id="rest-l">Plan a rest day</h3>
+      <div class="pr-days" role="group" aria-labelledby="rest-l" id="rest-days"></div>
       <p class="note" id="rest-week"></p>
-      <div class="cluster">
-        <button type="button" class="btn btn--small" id="aches-csv" aria-label="Download as a spreadsheet: aches and rest days">Download as a spreadsheet</button>
-        <button type="button" class="btn btn--plain btn--small" id="aches-wipe">Delete aches and rest days</button>
+      <div class="pr-acts2">
+        <button type="button" class="lk-pill lk-pill--soft" id="aches-csv" aria-label="Download as a spreadsheet: aches and rest days">Download</button>
+        <button type="button" class="lk-pill lk-pill--soft is-red" id="aches-wipe" aria-label="Delete aches and rest days">Delete</button>
       </div>
       <p class="note" id="aches-msg" aria-live="polite"></p>
+      <p class="note">Only you see it: never your coach, your friends or your club.</p>
+      </div>
     </section>
-    <section class="card stack" aria-labelledby="h-punch">
-      <h2 id="h-punch">Punch cards and passes</h2>
-      <p class="note">The ice you've paid for. Only you see it, prices included.</p>
+    <section aria-labelledby="h-punch">
+      <div class="lk-h"><h2 id="h-punch">Punch cards and passes</h2></div>
+      <div class="lk-card pr-box">
       <div class="stack" id="punch-warn" aria-live="polite"></div>
-      <div id="punch-list" class="stack"></div>
+      <div id="punch-list"></div>
       <details class="adder" id="pc-add">
-        <summary class="btn btn--plain btn--small">Add a punch card or pass</summary>
+        <summary class="btn pr-wide">Add a punch card or pass</summary>
         <div class="stack">
           <label class="field"><span>Rink</span><select id="pc-rink"><option value="">Choose a rink</option></select></label>
           <span class="label" id="pc-kind-l">What kind</span>
@@ -317,24 +324,28 @@
           <div class="cluster"><button type="button" class="btn" id="pc-save">Add it</button></div>
         </div>
       </details>
-      <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="punch-csv" aria-label="Download as a spreadsheet: punch cards and passes">Download as a spreadsheet</button></div>
+      <div class="pr-acts2" id="punch-acts" hidden><button type="button" class="lk-pill lk-pill--soft" id="punch-csv" aria-label="Download as a spreadsheet: punch cards and passes">Download</button></div>
       <p class="note" id="punch-msg" aria-live="polite"></p>
+      <p class="note">Only you see it, prices included.</p>
+      </div>
     </section>
       </div>
       <div class="pr-more" data-in="skills" hidden>
     <section class="stack" aria-labelledby="h-skills">
       <div class="lk-h"><h2 id="h-skills">Your skills</h2><a href="/skill">All skill cards</a></div>
       <div class="save-line" data-save-line data-phone-note="Download a copy any time, under Your practice log." hidden></div>
-      <div id="skills" class="stack"></div>
+      <div class="lk-card" id="skills"></div>
     </section>
-    <section class="card stack" aria-labelledby="h-data">
-      <h2 id="h-data">Your practice log</h2>
-      <p class="note">On this device, and in your account once you're signed in.</p>
-      <div class="cluster">
-        <button type="button" class="btn btn--small" id="csv" aria-label="Download as a spreadsheet: the practice log">Download as a spreadsheet</button>
-        <button type="button" class="btn btn--plain btn--small" id="wipe">Delete everything in the practice log</button>
+    <section aria-labelledby="h-data">
+      <div class="lk-h"><h2 id="h-data">Your practice log</h2></div>
+      <div class="lk-card pr-box">
+      <div class="pr-acts2">
+        <button type="button" class="lk-pill lk-pill--soft" id="csv" aria-label="Download as a spreadsheet: the practice log">Download</button>
+        <button type="button" class="lk-pill lk-pill--soft is-red" id="wipe" aria-label="Delete it all: everything in the practice log">Delete it all</button>
       </div>
       <p class="note" id="data-msg" aria-live="polite"></p>
+      <p class="note">On this device, and in your account once you're signed in.</p>
+      </div>
     </section>
       </div>
     </div>

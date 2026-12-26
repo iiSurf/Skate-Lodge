@@ -4,6 +4,7 @@
 
 import { gameCall } from "./account/auto.js";
 import { onNewDay } from "./util.js";
+import { goIcon } from "./frame/icons.js";
 import { loadSkills } from "./practice/skills.js";
 import { CARDS } from "./skill/cards.js";
 import { shownToMe, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
@@ -71,7 +72,7 @@ async function start() {
     const t = h.target_landed ? ` · land ${h.target_landed} of ${h.target_of}` : h.target_stars ? ` · ${h.target_stars} stars` : "";
     /* A skill with a card opens it: the skater doing it, the path on the ice, and drills. */
     const words = Object.hasOwn(CARDS, h.skill) ? el("a", "fr-link", `${name(h.skill)}${t} `) : el("span", null, `${name(h.skill)}${t}`);
-    if (words.tagName === "A") words.append(drawnOnly("›"));
+    if (words.tagName === "A") words.append(goIcon());
     if (words.tagName === "A") words.href = `/skill#id=${encodeURIComponent(h.skill)}`;
     words.append(el("small", null, `Homework from ${from(h)} · ${h.done ? `done ${dayOf(h.done)}` : `week of ${new Date(`${h.week}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}`));
     row.append(tick, words, el("span", "cl-xp", h.done ? "+15 XP" : "+15"));

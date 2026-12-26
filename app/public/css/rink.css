@@ -48,7 +48,7 @@
 .rk-n { display: block; margin-left: -0.05em; font-size: clamp(8.6rem, 45vw, 11rem); font-weight: 740; letter-spacing: -0.075em; line-height: 0.84; font-variant-numeric: lining-nums; }
 .rk-n[data-long="2"] { font-size: clamp(7rem, 36vw, 9rem); }
 /* Back, beside the page's name (design/new-look-more-*.jpg). A computer has the menu for that. */
-.wu-back, .rk-back { flex: none; display: grid; place-items: center; width: 30px; height: 44px; margin: 0 0 0 -9px; padding: 0 0 6px; border: 0; background: none; color: #fff; font: 500 2.5rem/1 var(--font); text-decoration: none; cursor: pointer; }
+.wu-back, .rk-back { flex: none; display: grid; place-items: center; width: 34px; height: 44px; margin: 0 0 0 -10px; padding: 0; border: 0; background: none; color: #fff; text-decoration: none; cursor: pointer; } :is(.wu-back, .rk-back, .cl-back) .ic { width: 27px; height: 27px; }
 .rk-top .top-in:has(> :is(.wu-back, .rk-back)) { gap: 4px; } .top-in > :is(.wu-back, .rk-back) + .top-words { flex: 1; }
 @media (min-width: 1000px) { a:is(.wu-back, .rk-back):not(.is-in) { display: none; } }
 :is(.wu-back, .rk-back)[hidden] { display: none; }

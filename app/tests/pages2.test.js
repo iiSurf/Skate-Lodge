@@ -2,7 +2,7 @@
    one bug, and fails without its fix. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const js = (f) => read(`js/${f}`);
@@ -73,6 +73,10 @@ test("Profile: Remove friend only for a friend, back to where you came from, an 
   assert.doesNotMatch(read("friends.html"), /shows your username, colour and title, nothing/);
 });
 
+test("every page with the top bar has the bell, but the first day's setup and the camera check", () => {
+  for (const f of readdirSync(new URL("../public/", import.meta.url)).filter((x) => x.endsWith(".html") && !["first-day.html", "probe.html"].includes(x)))
+    assert.match(read(f), /<script type="module" src="\/js\/game\/bell\.js"><\/script>/, f);
+});
 test("the bell: one sheet per tap, and leaving through Your trophies marks what was shown", () => {
   const b = js("game/bell.js");
   assert.match(b, /if \(opening \|\| document\.querySelector\("\.bell-sheet\[open\]"\)\) return;\s*opening = true;/);

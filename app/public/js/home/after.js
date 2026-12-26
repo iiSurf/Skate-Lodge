@@ -16,7 +16,7 @@ import { starRow } from "../practice/stars.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche } from "../practice/aches.js";
 import { punchChoice } from "../practice/punchcard.js";
 import { stamp } from "../account/stamps.js";
-import { thing } from "../frame/icons.js";
+import { thing, goIcon } from "../frame/icons.js";
 
 const clockTime = (iso) => new Date(Date.parse(iso)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
@@ -181,10 +181,7 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
     if (save()) location.href = a.href;
   });
   const more = link("More detail (falls, notes) on Practice ", "af-more", "/practice#log");
-  const arrow = document.createElement("span");
-  arrow.textContent = "›";
-  arrow.setAttribute("aria-hidden", "true");
-  more.append(arrow);
+  more.append(goIcon());
   goAfterSave(more);
   in_.append(more);
 

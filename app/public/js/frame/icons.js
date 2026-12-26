@@ -105,6 +105,12 @@ export function thing(what, { small = false, color = what, cls = "" } = {}) {
    drawing, nothing typed. */
 export const iconText = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="ic">${(ICONS[name] || []).map((x) => (typeof x === "string" || x.p ? `<path d="${x.p || x}"${x.fine ? ' class="ic-fine"' : ""}/>`
   : x.r ? `<rect x="${x.r[0]}" y="${x.r[1]}" width="${x.r[2]}" height="${x.r[3]}" rx="${x.r[4]}"/>` : `<circle cx="${x.c[0]}" cy="${x.c[1]}" r="${x.c[2]}"/>`)).join("")}</svg>`;
+/* The small arrow at the end of a line that opens something. */
+export function goIcon() {
+  const a = icon("go");
+  a.classList.add("ic-go");
+  return a;
+}
 export function icon(name) {
   const s = document.createElementNS(NS, "svg");
   s.setAttribute("viewBox", "0 0 24 24");

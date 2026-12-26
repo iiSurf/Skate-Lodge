@@ -299,7 +299,8 @@ body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; marg
 .bars .is-now i { background: var(--solid); } .bars b { font-size: 0.92rem; } .bars small { color: var(--mute); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 
 /* Practice (5-practice.jpg). */
-#progress .lv-ring { display: none; }
+#progress :is(.lv-ring, #lv-week-title) { display: none; }
+.pr-more .hw-week-row { flex-wrap: wrap; justify-content: center; } .pr-more .hw-week-words { width: 100%; } .pr-more .hw-days { justify-content: space-between; } .pr-more .hw-days span { flex: 1; max-width: 34px; width: auto; }
 body:has(#plan-list) .top-acts:not(:has(.top-go)) { --go: 108px; }
 /* The list on the left, the skill beside it (design/new-look-mix-computer.jpg); logging, what goes with it beside it. */
 .pr-main { display: grid; grid-template-columns: 412px minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -308,7 +309,7 @@ body[data-view="log"] .pr-main { grid-template-columns: minmax(0, 1.25fr) minmax
 .pr-left .pl-ln[aria-current], .pr-left .pl-add:has([aria-current]) { background: var(--blue-soft); }
 .pr-pane .sk-tile { height: clamp(320px, 47vh, 445px); } .pr-pane .sk-pair { gap: 12px; } .pr-pane .sk-pair:has(.sk-mine[hidden]) { grid-auto-columns: 100%; }
 .pr-pane .sk-page:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; align-items: start; }
-.pr-pane .sk-page > * { grid-column: 1; } .pr-pane .sk-page > :is(.sk-steps, .sk-un) { grid-column: 1 / -1; } .pr-pane .sk-page > #p-video { grid-column: 2; grid-row: 2 / span 4; margin: 0; }
+.pr-pane .sk-page > * { grid-column: 1; } .pr-pane .sk-page > :is(.sk-steps, .sk-un) { grid-column: 1 / -1; } .pr-pane .sk-page > #p-video { grid-column: 2; grid-row: 2 / span 3; margin: 0; }
 .pr-more { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .pr-more > #progress { grid-column: 1 / -1; }
 body[data-view="log"] .pr-more { grid-template-columns: 1fr; }
 .pr-more[data-in="skills"] > * { grid-column: 1 / -1; }

@@ -301,7 +301,7 @@ function view() {
   drawTop();
   $("club-over").textContent = club?.name || "";
   $("club-h").textContent = at === "asks" ? `Asked to join · ${club.asks?.length || 0}` : at ? PLACES[at] : wholeYears(club?.name || "Club");
-  $("club-h").closest(".cl-top")?.classList.toggle("is-long", !at && (club?.name || "").length > 18);
+  $("club-h").closest(".cl-top")?.classList.toggle("is-long", !at && (club?.name || "").length > 12);
   if (at === "ready") drawReady();
   if (at === "check") drawCheck();
   if (at === "invite") drawLink();

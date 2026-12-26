@@ -72,7 +72,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 .ss-cal { display: grid; gap: 8px; padding: 10px; }
 .ss-cal-h { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
 .ss-cal-h h2 { font-size: 1.1rem; }
-.ss-cal-go { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--chip); color: var(--navy); font: inherit; font-size: 1.4rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.ss-cal-go { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--chip); color: var(--navy); display: grid; place-items: center; padding: 0; cursor: pointer; }
 .ss-cal-go:disabled { opacity: 0.35; cursor: default; }
 .ss-cal-t { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
 .ss-cal-t th { font-size: 0.78rem; font-weight: 800; color: var(--mute); padding: 4px 0; }
@@ -107,7 +107,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 
 /* The weekly report card (design/last-notes.html, approved 2026-12-22). */
 .rc-nav { display: flex; justify-content: space-between; gap: 10px; margin: -6px 6px; }
-.rc-go { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; color: var(--blue-deep); text-decoration: none; }
+.rc-go .ic { width: 20px; height: 20px; } .rc-go { min-height: 44px; display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--blue-deep); text-decoration: none; }
 .rc-ses { margin: 0 -15px; width: auto; min-height: 58px; padding-block: 8px; }
 .rc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; }
 .rc-row > b { overflow-wrap: anywhere; min-width: 0; }
@@ -129,3 +129,5 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
   .ss:has(> .ss-doors) { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; column-gap: 26px; } .ss-doors { grid-column: 2; grid-template-columns: 1fr; margin-top: 34px; } .ss-weeks { grid-column: 1; grid-row: 1; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px 22px; }
   .ss-none { width: min(560px, 100%); margin-inline: auto; }
 }
+/* The narrowest phones: four buttons beside "Sessions", its name in one piece. */
+@media (max-width: 350px) { .top-in:has(.top-acts > :nth-child(4)) h1 { font-size: 1.32rem; } .top-in:has(.top-acts > :nth-child(4)) .top-acts { gap: 4px; } }
