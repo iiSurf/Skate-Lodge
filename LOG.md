@@ -8421,3 +8421,16 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - The part that takes the place and time out of a clip before it goes to a coach was read again and given 8,000 damaged clips: none crashed it, no place or time was left in, and the server's check agreed with the phone's every time. Nothing to change.
 - What could a stranger do with this? A friend with a 20 letter name could make your Friends page slide sideways. No longer.
 - Verified: pictures at each width, and every test passes.
+
+### 2026-12-26 (overnight): Messages, Friends and invites read by a fresh reviewer, eight mistakes corrected
+
+- All eight were proved in real Chrome with a made-up account before anything was changed:
+  - A message typed while the last one was still sending went out with the last one stuck to its front.
+  - Back from a friend's page: the half typed message was in the box, but Send did nothing.
+  - Each chat closed with the page's arrow left one dead press on the phone's own Back. The arrow and Cancel are now the same as Back when that's where you came from.
+  - "Try again" on a waiting invite, tapped twice, said the invite didn't work though you were in the club. The card also stayed above the club page after it had worked.
+  - Removed from a chat while a message's sheet was open: the sheet stayed and its buttons did nothing.
+  - "That didn't go through" stayed after the reaction had gone through.
+  - Keyboard and screen reader users lost their place when the list was read again every 30 seconds, after a reaction, and on Friends each minute.
+- What could a stranger do with this? Nothing new. The reviewer looked for late answers landing in the wrong chat, wrong unread counts and anything kept after signing out, and found none.
+- Verified: each proof run again after the fix; four new tests, which fail without the fixes; every test passes. Not on a real iPhone.

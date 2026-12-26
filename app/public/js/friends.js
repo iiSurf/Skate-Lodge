@@ -324,7 +324,7 @@ addEventListener("pageshow", (e) => e.persisted && location.reload());
 const again = () => {
   if (document.visibilityState !== "visible" || !data || data.error) return;
   if (!$("mate").hidden) stillOn();
-  else if (!$("page").hidden && !document.activeElement?.closest?.(".fr-tile, .fr-on, input, #asked-me")) refresh();
+  else if (!$("page").hidden && !document.activeElement?.closest?.(".fr-tile, .fr-on, input, #asked-me, #i-asked, #shares")) refresh();
 };
 /* On a friend's own page only that line changes: "Online now" stayed all night (the sweep, 2026-12-25). */
 async function stillOn() {

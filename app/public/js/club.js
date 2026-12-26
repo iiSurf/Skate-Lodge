@@ -830,6 +830,7 @@ async function meet(code, here = true) {
     forgetClubCode();
     current = r.id;
     const mine = await gameCall("my_clubs");
+    $("meet").hidden = true; // "Can't reach your account" had stayed above the club
     return mine && !mine.error ? show(mine) : explainNeed({ failed: true });
   }
   setup ||= setupStep();
@@ -876,7 +877,16 @@ function waits(r, again) {
   $("meet-h").textContent = "Your invite is waiting";
   $("meet-p").textContent = r?.why === "limit" ? "That's the most tries for today. Open the link again tomorrow." : "Can't reach your account right now. Check your signal and try again.";
   $("meet-yes").textContent = "Try again";
-  $("meet-yes").onclick = again;
+  $("meet-yes").disabled = false;
+  /* Once at a time: a second tap used the same invite again and said it didn't work, over "You're in". */
+  $("meet-yes").onclick = async () => {
+    $("meet-yes").disabled = true;
+    try {
+      await again();
+    } finally {
+      $("meet-yes").disabled = false;
+    }
+  };
 }
 /* Someone under 18, at a club Skate Lodge hasn't checked. Nobody in the club is told (0058). */
 function notYet(r, code) {
@@ -924,7 +934,7 @@ async function join(code, again = false) {
     return waits(null, () => (($("meet").hidden = true), join(code, true)));
   }
   forgetClubCode();
-  $("page").hidden = true;
+  $("page").hidden = $("meet").hidden = true;
   $("joined").hidden = false;
   $("joined-ok").textContent = "See your club";
   joinedId = r?.ok ? r.id ?? null : null;

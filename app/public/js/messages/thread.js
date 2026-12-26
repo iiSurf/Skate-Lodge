@@ -7,6 +7,7 @@ import { ringPush } from "../push.js";
 import { ask, readBack } from "./api.js";
 import { rowsOf, repliesWords, say } from "./model.js";
 import { icon } from "../frame/icons.js";
+import { leftOver } from "./words.js";
 import { el, button } from "./el.js";
 
 /* page: { row(m, next, inThread), known(m), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
@@ -138,7 +139,7 @@ export function besideThread(page) {
     d.sending = false;
     if (r.ok) {
       d.for = null;
-      if (d.words.trim() === text) d.words = "";
+      d.words = leftOver(d.words, text);
       ringPush();
     }
     page.sent(d, r);

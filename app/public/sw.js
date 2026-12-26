@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "3f616c95f869";
+const VERSION = "a58eca62be1a";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -725,7 +725,7 @@ const SUMS = {
   "/js/challenge/logic.js": "423e9007b5170082",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
-  "/js/club.js": "10e27269af327b9a",
+  "/js/club.js": "910f130dee0fd8ba",
   "/js/club/duo.js": "9f2587ed40e5f149",
   "/js/club/names.js": "454b3b127559aa2d",
   "/js/club/rink.js": "fd465e56ec59c751",
@@ -768,7 +768,7 @@ const SUMS = {
   "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
-  "/js/friends.js": "f8ed3c1ba074b4d9",
+  "/js/friends.js": "8b57a7ba7867c137",
   "/js/friends/choices.js": "b5f5e4e3f6add38d",
   "/js/friends/code.js": "da2c571e7f88847c",
   "/js/friends/jumps.js": "b3b71aafbc19cc68",
@@ -837,7 +837,7 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "a79bddb3c274cfc8",
+  "/js/messages.js": "60cb6879334faa63",
   "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "94dd9a26f4bd0399",
   "/js/messages/el.js": "d67bb34abb427794",
@@ -845,8 +845,8 @@ const SUMS = {
   "/js/messages/newest.js": "44c8b62ecb9b1170",
   "/js/messages/person.js": "5f3e6c1a6d1b010c",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
-  "/js/messages/thread.js": "6b943239d438255a",
-  "/js/messages/words.js": "a7ddf50da7942232",
+  "/js/messages/thread.js": "514abebd0ad3c0b3",
+  "/js/messages/words.js": "524b72da36212c6a",
   "/js/music.js": "b87194c723da89d8",
   "/js/music/clean.js": "69717520c2f201c0",
   "/js/music/model.js": "c0f52045bd8790a6",
