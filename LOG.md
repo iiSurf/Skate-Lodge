@@ -8634,3 +8634,17 @@ What could a stranger do with this? Nothing new is asked, kept or shown. The map
 
 Checked: the reviewer's proofs, three new tests, all 1,750 page tests. Read by the reviewer with nothing found: block and report, the
 inbox, alerts, the server's parts, and the SQL for friends, ponds, the map and check ins. Not checked: a real phone, real Supabase.
+
+### 2026-12-26 (night, 56): four mistakes of tonight's own, found before going live
+
+A tenth reviewer read only what tonight changed. None of this was ever live:
+
+- **Starting a club with a new account lost the club** (from entry 52): the whole signed in user was handed over as the options, and its own
+  empty phone number stood in for this phone's storage. Only the email is handed over now, and a test uses a user like the real one.
+- **The tick boxes drawn tonight** brought back choices hidden behind pictures: stray dots in "Make it your app", a broken frame round the
+  app icons, and 32 px of empty space above every theme. Back to 105 and 56 px tall, as before.
+- A rink chosen in Find stays open when something comes down from the account meanwhile.
+- The account's library, asked for too early, really isn't kept as an answer now.
+
+The reviewer also compared all 14 functions in 0088 and 0089 with their live versions and found only the changes meant, and read that new
+pages work with the old database and old pages with the new one.

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "5891d90b8791";
+const VERSION = "318580628f95";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -448,7 +448,7 @@ const SUMS = {
   "/css/desktop.css": "5b0d150ea28e41b8",
   "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "70653cea9be31de0",
+  "/css/frame.css": "c8d33bbefb909cdf",
   "/css/friends.css": "27a3a84a89fa04a9",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
@@ -685,12 +685,12 @@ const SUMS = {
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
   "/": "195055cf876187dc",
   "/journal": "cf58f4d40797b37a",
-  "/js/account.js": "96e7f44dd801f3ea",
+  "/js/account.js": "8ee45e56fe7ded48",
   "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "e8f998c0c4ea6f00",
   "/js/account/clear.js": "90589e643bb03ba4",
-  "/js/account/client.js": "41c3b03c1e10c151",
+  "/js/account/client.js": "d4f240673991cfa1",
   "/js/account/coaches.js": "934730248ebe55af",
   "/js/account/home.js": "b9d1daa583124992",
   "/js/account/icon.js": "12bc4ab2a1485028",
@@ -942,8 +942,8 @@ const SUMS = {
   "/js/skill/soft.js": "d9274246bd8e63a5",
   "/js/skill/view.js": "4fac8b15c1546a0a",
   "/js/skill/you.js": "adabf6334d5268fa",
-  "/js/start.js": "421ddda7f28b2f18",
-  "/js/start/name.js": "e8059ef218da040e",
+  "/js/start.js": "8f277981271e3bee",
+  "/js/start/name.js": "5a3821c59ec1ff2b",
   "/js/team.js": "306f81e40b8b70e3",
   "/js/team/approve.js": "5b7a976fa80c78ae",
   "/js/team/calendar.js": "78428ff5bb252545",
@@ -972,7 +972,7 @@ const SUMS = {
   "/js/wardrobe.js": "1dab23af7fb8e071",
   "/js/warmup.js": "a8649ddc2ccdb622",
   "/js/warmup/model.js": "5c4efce428b13eea",
-  "/js/week.js": "e9374955d567c10e",
+  "/js/week.js": "0bca67ede26c2190",
   "/js/words.js": "1f7ba0da9b42f6cd",
   "/jumplab": "fe63495a99f95b70",
   "/learn": "7fd5d1faff14a67f",

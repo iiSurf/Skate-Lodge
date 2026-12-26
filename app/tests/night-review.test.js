@@ -241,7 +241,6 @@ test("on every page, whatever asks for the account comes after the account's lib
     if (lib < 0) continue;
     for (const m of html.matchAll(/<script type="module" src="([^"]+)"/g)) if (m[1] !== "/js/frame.js") assert.ok(m.index > lib, `${f}: ${m[1]} comes before the library`); // frame.js asks nothing by itself
   }
-  assert.match(await read("public/js/account/client.js"), /made = null;\s+trouble = "off";/);
 });
 
 test("in two clubs, Home shows the one with something to do, and the dates of both", async () => {
@@ -336,4 +335,39 @@ test("a friend code whose answer was lost: the next try looks at who is a friend
   assert.match(js, /if \(lost && r && !r\.error && !r\.ok && r\.why === "code"\)/);
   assert.match(js, /lost = !r \|\| Boolean\(r\.error\);/);
   assert.match(js, /mateFor \? \{ \.\.\.history\.state, from: mateFor \} : history\.state/, "Back from their pond opens them again");
+});
+
+test("the club being started is found for a real sign-in, whose user has an empty phone number of its own", async () => {
+  const { keepStart, waitingStart } = await import("../public/js/start/name.js");
+  const m = new Map(), had = globalThis.localStorage;
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) } });
+  try {
+    keepStart("Night Blades", "u1");
+    assert.equal(waitingStart("u1", { id: "u1", email: "kim@example.com", phone: "" }), "Night Blades");
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: had });
+  }
+  for (const f of ["account", "start"]) assert.doesNotMatch(await read(`public/js/${f}.js`), /waitingStart\(user\.id, user\)/, "never the whole user as the options");
+});
+
+test("a box hidden behind its picture stays hidden: the drawn boxes' place gives way to any page's own", async () => {
+  const css = await read("public/css/frame.css");
+  assert.match(css, /:where\(input\[type="checkbox"\], input\[type="radio"\]\) \{[^}]*position: relative;/);
+  assert.doesNotMatch(css, /:is\(input\[type="checkbox"\], input\[type="radio"\]\)[^{]*\{ appearance: none;[^}]*position:/);
+});
+
+test("the account's library asked for too early isn't an answer to keep", async () => {
+  const had = globalThis.window, f = globalThis.fetch;
+  try {
+    globalThis.window = {};
+    const { getClient } = await import("../public/js/account/client.js?early");
+    assert.equal(await getClient(), null);
+    globalThis.window.supabase = { createClient: () => ({ yes: true }) };
+    globalThis.location ??= { pathname: "/" };
+    globalThis.fetch = async () => ({ json: async () => ({ accounts: true, supabaseUrl: "x", publishableKey: "y" }) });
+    assert.deepEqual(await getClient(), { yes: true });
+  } finally {
+    globalThis.window = had;
+    globalThis.fetch = f;
+  }
 });

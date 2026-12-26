@@ -12,13 +12,12 @@ export const clientTrouble = () => trouble;
 
 export function getClient() {
   if (!made) {
+    /* Asked before the library ran: not an answer to keep for as long as the page is open (2026-12-26). */
+    if (!window.supabase?.createClient) {
+      trouble = "off";
+      return Promise.resolve(null);
+    }
     made = (async () => {
-      if (!window.supabase?.createClient) {
-        /* Asked before the library ran: not an answer to keep for as long as the page is open (2026-12-26). */
-        made = null;
-        trouble = "off";
-        return null;
-      }
       let config;
       try {
         config = await (await fetch("/api/config")).json();

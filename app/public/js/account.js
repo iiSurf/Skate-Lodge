@@ -207,7 +207,7 @@ async function draw() {
   if (level?.nextLevel === "aal2") keepSetup(null); // it's set up, so its key is kept nowhere here
   if (level?.currentLevel !== "aal2") {
     if (level?.nextLevel === "aal2") return askCode();
-    if (waitingStart(user.id, user)) clubStep(2);
+    if (waitingStart(user.id, { email: user.email })) clubStep(2);
     return startSetup();
   }
   if (!recovering && recoveringFor(user.id)) recovering = true;
@@ -221,7 +221,7 @@ async function draw() {
   if (profileError) return bare(), topOf("band"), away();
   if (!profile || profile.closed_at) bare(), toHome(), topOf("band");
   if (!profile) {
-    if (waitingStart(user.id, user)) clubStep(3);
+    if (waitingStart(user.id, { email: user.email })) clubStep(3);
     show("profile");
     return $("pf-name").focus();
   }
@@ -644,7 +644,7 @@ async function signedIn(user, profile) {
   me = { user, profile };
   /* A club half started: its own page opens it. Once in each tab, as below. */
   try {
-    if (waitingStart(user.id, user) && !sessionStorage.getItem("skatelodge.startclub.sent")) {
+    if (waitingStart(user.id, { email: user.email }) && !sessionStorage.getItem("skatelodge.startclub.sent")) {
       sessionStorage.setItem("skatelodge.startclub.sent", "1");
       return location.replace("/start");
     }

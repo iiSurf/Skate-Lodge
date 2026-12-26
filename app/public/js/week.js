@@ -110,6 +110,7 @@ function chosenLatest() {
 /* Which view, said to the styles from the start, so the week buttons don't come or go as the week arrives. */
 document.body.dataset.iceView = state.view;
 function keepView() {
+  forNow = false;
   try {
     localStorage.setItem(VIEW, state.view);
     stamp("settings");
@@ -317,7 +318,8 @@ function onlyRink(id) {
   state.kinds.clear();
   state.picksOnly = false;
 }
-let asked = null;
+/* forNow: the view was opened by a link, not chosen, so what comes down from the account leaves it alone. */
+let asked = null, forNow = false;
 function takeRink() {
   const id = /^#rink=([\w-]{1,40})$/.exec(globalThis.location?.hash || "")?.[1];
   if (!id) return;
@@ -329,6 +331,7 @@ function openRink() {
   const r = asked && state.data?.rinks.find((x) => x.id === asked);
   if (state.data) asked = null;
   if (!r) return null;
+  forNow = true;
   if (r.calendar) return onlyRink(r.id), () => scrollTo(0, 0);
   state.view = "mine";
   return () => {
@@ -1108,7 +1111,7 @@ autoSync({
   onChanged: () => {
     picks.read();
     state.chosen = null;
-    try {
+    if (!forNow) try {
       state.view = localStorage.getItem(VIEW) === "all" ? "all" : "mine";
     } catch {
       /* no storage */

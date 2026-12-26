@@ -47,7 +47,7 @@ async function begin() {
   /* Signed in, but the code or the username is still to do: the account page has both. */
   if (!mine) return needWhy({ failed: false }) === "away" ? (view("other"), explainNeed({ failed: true })) : location.replace("/account");
   $("form-start").hidden = false;
-  const name = waitingStart(user.id, user);
+  const name = waitingStart(user.id, { email: user.email });
   if (!name) return $("st-name").focus();
   /* Its answer was lost, and it went through: there it is. */
   if (mine.clubs?.some((c) => c.name === name) || mine.asked?.name === name) return forgetStart(), location.replace("/club");
