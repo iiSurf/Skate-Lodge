@@ -8662,3 +8662,6 @@ pages work with the old database and old pages with the new one.
 
 With 1,500 sessions on the phone and a processor slowed four times, every page still draws with no pause over 0.2 seconds. Found on the way:
 the scale beside Hours a week read "8h, 5h, 3h", because thirds were rounded. It goes in even steps now (a test).
+
+Also: on iPads and computers the letters of that chart no longer grow with it, and on an upright iPad By rink and By skates stand side by
+side. Looked at in pictures at 390, 834 and 1366 px.
