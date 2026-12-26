@@ -8605,3 +8605,8 @@ short number made from its email. The email itself is never kept. The next perso
 
 Checked: eight of the reviewer's proofs, seven new tests. Not checked: real Supabase. Left: on a phone with no room at all, the log comes
 down only after Profile is opened again; nothing is lost.
+
+### 2026-12-26 (night, 53): a long program name on the smallest phones
+
+Under 360 px wide, a program's long name now has its own full line below the buttons. It used to break inside a word ("Midsumm / er").
+Looked at in pictures at 320 px, before and after.

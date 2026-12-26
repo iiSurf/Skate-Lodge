@@ -154,5 +154,7 @@
 .pg-total small { text-wrap: balance; }
 /* A very long program name: three smaller lines at the top; all of it is under Name, length and event. */
 @media (max-width: 599px) { body .top .top-in h1[data-long="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 1.06rem; line-height: 1.15; letter-spacing: -0.03em; } }
+/* The smallest phones: under the buttons, across the whole width, so no word breaks in the middle (2026-12-26). */
+@media (max-width: 359.98px) { .pg-page .top-in:has(h1[data-long="true"]) { flex-wrap: wrap; row-gap: 4px; } .pg-page .top-in:has(h1[data-long="true"]) .top-acts { margin-left: auto; } .pg-page .top-in:has(h1[data-long="true"]) .top-words { order: 1; flex: 1 0 100%; } }
 /* An iPad upright, or a phone on its side: two across (2026-12-26). */
 @media (min-width: 700px) and (max-width: 999.98px) { .pgms { grid-template-columns: 1fr 1fr; } }
