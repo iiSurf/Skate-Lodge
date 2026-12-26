@@ -8312,3 +8312,10 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - A locked channel in the "Post it in a channel" list says "(locked)" in words, since a list can't hold a drawing.
 - What could a stranger do with this? Nothing new: only pictures changed.
 - Verified: every test passes (three tests' stand-ins changed: they looked for the old character or had no way to make a drawing), and the pages looked at in pictures. Not verified: a real phone.
+
+### 2026-12-26 (overnight): the week's and the season's sheets
+
+- On a small phone both opened scrolled down to their buttons, past their own headline. They open at the top now, and so does the scoreboard after a session.
+- The week's sheet had grown a third row of buttons, which pushed Done off the screen. "Whole week" and "Report card" share a row. Its three stamps and its numbers fit the smallest phone, a long skill name stays inside its rosette, and the scoreboard says "Dec 21 to Dec 27" without a dash.
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes, four of them new (`tests/night-tops.test.js`); all four looks seen at 390 and 320 wide. Not verified: a real phone.

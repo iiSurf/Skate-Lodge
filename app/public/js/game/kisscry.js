@@ -264,7 +264,8 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       resolve();
     });
     dialog.showModal();
-    done.focus();
+    done.focus({ preventScroll: true });
+    dialog.scrollTop = 0; // on a small phone its last button would pull it down: it starts at the top
     const sayAt = setTimeout(() => (board1.textContent = boardWords), 300);
     dialog.addEventListener("close", () => clearTimeout(sayAt));
   });

@@ -114,7 +114,7 @@ const HEADS = {
 };
 export const headline = (look, kind) => HEADS[look][kind];
 
-/* The longer list behind "See the whole week": counts only. */
+/* The longer list behind "Whole week": counts only. */
 export function wholeWeek(t, ring) {
   const rows = [
     ["Days on the ice", String(t.days)],
@@ -459,7 +459,7 @@ function stampPic(st) {
     s(p, "circle", { cx: 55, cy: 55, r: 32, fill: "#fff4d0" });
     txt(55, 50, 11, "#7a4a10", "FIRST");
     const name = st.skill.toUpperCase();
-    txt(55, 66, name.length > 9 ? Math.max(7, Math.floor(110 / name.length)) : 13, "#3a2410", name, { "font-weight": 900 });
+    txt(55, 66, name.length > 9 ? Math.max(6, Math.floor(86 / name.length)) : 13, "#3a2410", name, { "font-weight": 900 });
     s(p, "path", { d: "M30 92 l-8 24 l14 -6 l6 10 l6 -24z M80 92 l8 24 l-14 -6 l-6 10 l-6 -24z", fill: "#d9382c" });
   }
   return p;
@@ -579,7 +579,7 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
       k.classList.add("wk-kicker");
       const board = el("div", "wk-board");
       const bh = el("div", "wk-bhead");
-      bh.append(el("span", "wk-led", `WEEK ${weekNumber(week.start)}`), el("span", "wk-led", span.toUpperCase().replace(" TO ", " - ")));
+      bh.append(el("span", "wk-led", `WEEK ${weekNumber(week.start)}`), el("span", "wk-led", span.toUpperCase()));
       const br = el("div", "wk-bring");
       const pic = s(null, "svg", { viewBox: "0 0 76 76", role: "img", "aria-label": `${f.count} of ${f.goal} sessions` });
       ring(pic, { cx: 38, cy: 38, r: 30, w: 9, track: "rgba(255,179,71,0.18)", color: "#ffb347", fill: f.fill, delay: 0.2 });
@@ -641,14 +641,14 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
       more.append(li);
     }
     const acts = el("div", "wk-acts");
-    const whole = el("button", "btn wk-quiet", "See the whole week");
+    const whole = el("button", "btn wk-quiet", "Whole week");
     whole.type = "button";
     whole.setAttribute("aria-expanded", "false");
     whole.setAttribute("aria-controls", "wk-more");
     const done = el("button", "btn wk-done", "Done");
     done.type = "button";
     /* The report card for the same week: each session, each skill, and what's next (the owner, 2026-12-22). */
-    const card = el("a", "btn wk-quiet", "See your report card");
+    const card = el("a", "btn wk-quiet", "Report card");
     card.href = `/sessions#report=${week.start}`;
     card.addEventListener("click", () => document.querySelector("dialog.wk-dialog[open], dialog[open]")?.close());
     acts.append(whole, card, done);
@@ -658,7 +658,7 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
     const said = el("p", "sr-only");
     said.setAttribute("role", "status");
     const sayWords = [
-      `${head.replace(/\n/g, " ")}.`,
+      head.replace(/\n/g, " ").replace(/([^!?.])$/, "$1."),
       weekLine(f, look),
       `${t.sessions} ${t.sessions === 1 ? "session" : "sessions"}, ${spokenTime(t.minutes)} on the ice${xp != null ? `, ${xp} XP` : `, ${t.skills} ${t.skills === 1 ? "skill" : "skills"}`}.`,
       f.streak ? `${many(f.streak, "week")} in a row.` : "",
@@ -705,7 +705,7 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
     whole.addEventListener("click", () => {
       finish();
       more.hidden = !more.hidden;
-      whole.textContent = more.hidden ? "See the whole week" : "Show less";
+      whole.textContent = more.hidden ? "Whole week" : "Show less";
       whole.setAttribute("aria-expanded", String(!more.hidden));
     });
     done.addEventListener("click", () => dialog.close());
@@ -718,6 +718,7 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, look =
     });
     dialog.showModal();
     done.focus({ preventScroll: true });
+    dialog.scrollTop = 0; // opening scrolls to its first button on a small phone: the scene comes first
     const sayAt = setTimeout(() => (said.textContent = sayWords), 400); // not in timers: a tap to finish keeps it
     dialog.addEventListener("close", () => clearTimeout(sayAt));
   });

@@ -50,7 +50,7 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp, first 
     dialog.setAttribute("aria-labelledby", "kc-title");
     const board = el("div", "kc-board");
     const head = el("div", "kc-head");
-    const title = el("div", "kc-title", `SEASON ${season.name}`);
+    const title = el("div", "kc-title", `SEASON ${season.name.toUpperCase()}`);
     title.id = "kc-title";
     const heart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     heart.setAttribute("viewBox", "0 0 40 28");
@@ -225,6 +225,7 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp, first 
       resolve();
     });
     dialog.showModal();
-    done.focus();
+    done.focus({ preventScroll: true });
+    dialog.scrollTop = 0; // on a small phone its last button would pull it down: it starts at the top
   });
 }

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b1f44ee1dbc2";
+const VERSION = "7f367780c394";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -474,7 +474,7 @@ const SUMS = {
   "/css/trophies.css": "36d67329007d98fe",
   "/css/wardrobe.css": "3098c059a6c936c2",
   "/css/warmup.css": "2cd439ad0c6ba078",
-  "/css/week.css": "db7a9c4e4be0fb4d",
+  "/css/week.css": "1eae2b556e696ded",
   "/css/you.css": "b319930f547a1cda",
   "/data/skills/adaptive-badges.json": "2c85f52fe9346c39",
   "/data/skills/adaptive.json": "685f2ef70542c54b",
@@ -784,12 +784,12 @@ const SUMS = {
   "/js/game/goes.js": "e9431227b3f10f45",
   "/js/game/inboxcache.js": "b5353638e0383fcd",
   "/js/game/jumpshelf.js": "9e0b1b2ba29bc983",
-  "/js/game/kisscry.js": "35b91da145c1d79b",
+  "/js/game/kisscry.js": "5c985c6cfac3bb1d",
   "/js/game/minutes.js": "eda0fb434741846d",
   "/js/game/rewards.js": "73f4f1e528d98455",
   "/js/game/road.js": "b9ff232857444965",
-  "/js/game/seasonsheet.js": "3e4fa0bc78b745f2",
-  "/js/game/weeksheet.js": "9437ba3cef2f1f3e",
+  "/js/game/seasonsheet.js": "a71aa3d590697285",
+  "/js/game/weeksheet.js": "f3c5809302f71318",
   "/js/game/xp.js": "df1546cd8e9f1c00",
   "/js/home.js": "e3a17f8c915c75d4",
   "/js/home/after.js": "10e34ac419bc4bb6",

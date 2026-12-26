@@ -17,8 +17,8 @@
 .wk-kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
 .wk-line { font-size: 17px; line-height: 1.35; margin: 0; }
 .wk-best { border-radius: 14px; padding: 10px 12px; font-size: 16px; line-height: 1.35; }
-.wk-acts { display: grid; gap: 10px; margin-top: auto; padding-top: 12px; }
-.wk-acts .btn { font: 800 17px var(--font); min-height: 52px; border-radius: 16px; width: 100%; }
+.wk-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 12px; }
+.wk-acts .btn { font: 800 17px var(--font); min-height: 52px; border-radius: 16px; width: 100%; padding-inline: 8px; } .wk-done { grid-column: 1 / -1; }
 .wk-quiet { background: rgba(255, 255, 255, 0.12); color: #fff; border: 2px solid rgba(255, 255, 255, 0.4); box-shadow: none; }
 .wk-done { background: var(--gold-fill); color: #081733; box-shadow: 4px 4px 0 var(--red); }
 .wk-more { list-style: none; margin: 12px 0 0; padding: 4px 14px; background: #fff; color: var(--navy); border-radius: 16px; }
@@ -27,7 +27,7 @@
 .wk-more b { font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
 .wk-more small { font-size: 13px; font-weight: 700; color: var(--mute); }
 .wk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.wk-tiles b { display: block; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wk-tiles b { display: block; font-size: min(24px, 6.2cqw); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wk-tiles small { font-size: 12px; font-weight: 650; }
 .wk-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-weight: 700; font-size: 15px; }
 .wk-ico { width: 20px; height: 20px; vertical-align: -4px; margin-right: 3px; }
@@ -106,7 +106,7 @@
 .wk-total b { display: block; font-size: 46px; font-weight: 800; line-height: 1; color: #ffe27a; text-shadow: 0 0 8px rgba(255, 220, 100, 1), 0 0 26px rgba(255, 170, 40, 0.7); }
 .wk-stamps { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 130px; margin-top: 10px; }
 .wk-stamp { transform: rotate(var(--r, 0deg)); flex: none; }
-.wk-stamp svg { display: block; width: 112px; height: 124px; }
+.wk-stamp svg { display: block; width: min(112px, 29cqw); height: min(124px, 32cqw); }
 .wk-frz { text-align: center; font-size: 14px; font-weight: 800; color: #bfe6ff; margin: 2px 0 4px; }
 .wk-d .wk-line { text-align: center; color: #f3e6d4; margin: 4px 4px 10px; }
 .wk-d .wk-best { background: #1c1824; border: 1.5px solid #3c3348; color: #e9e0f2; }
