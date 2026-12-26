@@ -8722,3 +8722,21 @@ if another device changed the same list in between; it can be taken off again. S
 later one, because taking a star off is a choice too. A phone coming from the version before this keeps the old rule for its first sync.
 
 Checked: 3 new tests (two fail without the rule), all 1,758 page tests. Not checked: two real devices.
+
+### 2026-12-26 (night, 64): the joined lists, reviewed
+
+A separate reviewer ran the change above and found four faults in it, all put right the same hour, each with a test that fails without its fix:
+
+- Something taken off while it was still going up (or after its answer was lost) came back, on one phone alone: the phone took its own copy in
+  the account for another device's change. It notes the time it sent now.
+- A change made during the first sync after an update could be marked as already sent.
+- New boots, and new blades, were undone by a later sharpening logged on another device. The newest boots and the later blades stay.
+- The first sync after an update didn't keep the old rule when a new plan came down with it.
+
+**What entry 63 said too strongly:** "nothing was lost" was true of sore spots, the list those histories ran. Known and left: a punch undone on
+one device comes back if the other changed its cards in between; a pair of skates given up comes back, without boots, if the other device
+changed skates in between; and with 28 notes on fit and two new ones on each device (the most is 30), the later device's two don't fit. While
+one device still runs the older version, that one goes on replacing whole lists.
+
+Checked again: 32,000 histories for sore spots (none lost, both devices always the same) and 3,000 over all four lists (they settle, and the
+account's time never runs ahead). Not checked: two real devices, more than two devices, two tabs at once.

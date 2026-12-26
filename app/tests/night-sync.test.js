@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pair, clock, MIN, St, W, Device } from "./night-sync-harness.mjs";
+import { pair, clock, MIN, St, W, R, Device } from "./night-sync-harness.mjs";
 import * as K from "../public/js/skates/model.js";
 import { LESSONS, LEARNED_KEY } from "../public/js/tour/plan.js";
 
@@ -176,4 +176,65 @@ test("an edit sent again because its answer was lost doesn't beat a newer edit f
   next(), edit(b, 60), next();
   await a.sync(), next(), await b.sync(), next(), await a.sync();
   assert.deepEqual([a, b].map((d) => d.log().sessions[0].minutes).concat(account.tables.practice_sessions[0].minutes), [60, 60, 60]);
+});
+
+/* Lists put together (records.js), and what a separate review of that found the same morning (2026-12-26). */
+const SPOTS = "skatelodge.aches.v1", spotsOf = (d) => (JSON.parse(d.ls.getItem(SPOTS))?.aches || []).map((x) => x.spot).join();
+const change = (d, key, name, value) => d.on(() => (d.ls.setItem(key, JSON.stringify(value)), St.stamp(name), W.noteChange()));
+const spot = (d, ...l) => change(d, SPOTS, "aches", { schema: 1, aches: l.map((x, i) => ({ date: `2026-12-0${i + 1}`, spot: x, side: "left" })), rest: [] });
+const settle = async (...ds) => { for (let i = 0; i < 3; i++) for (const d of ds) next(), d.on(() => W.noteChange()), await d.sync(); };
+
+test("a sore spot taken off while it was going up, or after its answer was lost, stays off", async () => {
+  for (const how of ["on its way", "answer lost"]) {
+    const { account, a, b } = await pair();
+    spot(a, "ankle"), await settle(a, b), spot(a, "ankle", "knee");
+    let once = true;
+    if (how === "on its way") account.before = async (t, op) => void (once && t === "aches" && op === "upsert" && ((once = false), clock.adv(1000), spot(a, "ankle")));
+    else account.lost = (t, op) => t === "aches" && op === "upsert";
+    clock.adv(1000), await a.sync().catch(() => {});
+    account.before = async () => {}, account.lost = () => false;
+    next(), spot(a, "ankle"), await settle(a, b);
+    assert.deepEqual([spotsOf(a), spotsOf(b)], ["ankle", "ankle"], how);
+  }
+});
+
+test("a sore spot added during the first sync after an update reaches the account", async () => {
+  const { account, a, b } = await pair();
+  spot(a, "ankle"), await settle(a, b);
+  const o = JSON.parse(a.ls.getItem(St.STAMPS_KEY));
+  delete o.same;
+  a.ls.setItem(St.STAMPS_KEY, JSON.stringify(o));
+  a.on(() => ["picks", "myice", "settings"].forEach((n) => St.stamp(n)));
+  change(a, K.SKATES_KEY, "skates", K.addPair(K.emptySkates(), { id: "p1", bootId: "b1", kind: "classic" }, clock.t));
+  /* The lists before it have something to send too, so this one waits its turn. */
+  a.ls.setItem(R.PICKS_KEY, JSON.stringify(["kent|2026-12-28|23:15|23:59|freestyle"]));
+  a.ls.setItem(R.MY_ICE_KEY, JSON.stringify(["kent|freestyle"]));
+  a.ls.setItem(R.VIEW_KEY, "all");
+  let once = true;
+  account.before = async (t, op) => void (once && t === "skates" && op === "upsert" && ((once = false), clock.adv(1000), spot(a, "ankle", "knee")));
+  next(), await a.sync();
+  account.before = async () => {};
+  assert.equal(once, false);
+  await settle(a, b);
+  assert.deepEqual([spotsOf(a), spotsOf(b)], ["ankle,knee", "ankle,knee"]);
+});
+
+test("the first sync after an update keeps the later list also when a new plan came down with it", async () => {
+  const { account, a, b } = await pair();
+  spot(a, "ankle", "knee"), await settle(a, b);
+  const o = JSON.parse(b.ls.getItem(St.STAMPS_KEY));
+  delete o.same;
+  b.ls.setItem(St.STAMPS_KEY, JSON.stringify(o));
+  next(), spot(a, "ankle");
+  account.tables.practice_plans = [{ user_id: "u1", booked_min: 60, items: [{ skillId: "waltz-jump", target: "" }], updated_at: new Date(clock.t).toISOString() }];
+  await settle(a), await b.sync(), await settle(b, a);
+  assert.deepEqual([b.log().plan.items.length, spotsOf(a), spotsOf(b)], [1, "ankle", "ankle"]);
+});
+
+test("new boots and new blades on one device stay on when the other logs a sharpening later", async () => {
+  const { a, b } = await pair(), skates = (d) => K.cleanSkates(JSON.parse(d.ls.getItem(K.SKATES_KEY))), put = (d, v) => change(d, K.SKATES_KEY, "skates", v);
+  put(a, K.addPair(K.emptySkates(), { id: "p1", bootId: "b1", kind: "classic", blades: "Old", bladeMin: 900, boots: "Old" }, clock.t)), await settle(a, b);
+  put(a, K.newBlades(K.newBoots(skates(a), "p1", { id: "b2", name: "New" }, clock.t), "p1", { kind: "frame", blades: "New" }, clock.t)), next();
+  put(b, K.sharpen(skates(b), "p1", { id: "s1", min: 10 }, clock.t)), await settle(a, b);
+  for (const s of [skates(a), skates(b)]) assert.deepEqual([K.bootsOn(s, "p1").name, s.pairs[0].blades, s.pairs[0].startMin, s.sharpenings.length], ["New", "New", 0, 1]);
 });

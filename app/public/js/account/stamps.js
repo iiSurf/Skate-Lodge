@@ -16,9 +16,9 @@ function read(storage) {
   try {
     const o = JSON.parse(storage.getItem(STAMPS_KEY) || "null");
     const times = (l) => Object.fromEntries((l && typeof l === "object" && !Array.isArray(l) ? Object.entries(l) : []).slice(-MAX).filter(([k, v]) => NAME.test(k) && typeof v === "string" && Number.isFinite(Date.parse(v))));
-    return { user: typeof o?.user === "string" && o.user.length <= 80 ? o.user : null, at: times(o?.at), same: o && !o.same ? null : times(o?.same) };
+    return { user: typeof o?.user === "string" && o.user.length <= 80 ? o.user : null, at: times(o?.at), same: o && !o.same ? null : times(o?.same), sent: times(o?.sent) };
   } catch {
-    return { user: null, at: {}, same: {} };
+    return { user: null, at: {}, same: {}, sent: {} };
   }
 }
 function write(s, storage) {
@@ -43,6 +43,14 @@ export function readSame(storage = globalThis.localStorage, user = undefined) {
   return s.user === user ? s.same : {};
 }
 
+/* The time this phone last sent each list with. An account that holds that time holds this phone's own copy, not another
+   device's change, also when the answer was lost or the list changed here on the way. */
+export const readSent = (storage = globalThis.localStorage, user = undefined) => (read(storage).user === user ? read(storage).sent : {});
+export function noteSent(name, at, storage = globalThis.localStorage) {
+  const s = read(storage);
+  write({ ...s, sent: { ...s.sent, [name]: at } }, storage);
+}
+
 /* The account these times were last kept for (null: none yet, a phone never synced). */
 export const stampsUser = (storage = globalThis.localStorage) => read(storage).user;
 
@@ -58,12 +66,12 @@ export function later(was, now = Date.now()) {
 export function stamp(name, at = undefined, storage = globalThis.localStorage) {
   if (!NAME.test(name)) return;
   const s = read(storage);
-  write({ user: s.user, at: { ...s.at, [name]: at ?? later(s.at[name]) }, same: at ? { ...s.same, [name]: at } : s.same }, storage);
+  write({ user: s.user, at: { ...s.at, [name]: at ?? later(s.at[name]) }, same: at ? { ...(s.same ?? s.at), [name]: at } : s.same, sent: s.sent }, storage);
 }
 
 /* The sync with this account begins: times kept for another account are forgotten, so this account's records are
    never overwritten by them. */
 export function claimStamps(user, storage = globalThis.localStorage) {
   const s = read(storage);
-  if (s.user !== user) write({ user, at: {}, same: {} }, storage);
+  if (s.user !== user) write({ user, at: {}, same: {}, sent: {} }, storage);
 }

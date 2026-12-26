@@ -20,7 +20,7 @@
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
 import * as P from "../program/plan.js";
-import { readStamps, readSame, stamp, claimStamps, stampsUser } from "./stamps.js";
+import { readStamps, readSame, readSent, noteSent, stamp, claimStamps, stampsUser } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
@@ -198,9 +198,14 @@ export const cleanSettings = (o) => ({
    pair, pair of boots, sharpening, boot work and note on fit from both, the phone's own where both have one, so nothing is lost. */
 export function mergeSkates(mine, theirs) {
   const byId = (a, b) => [...new Map([...b, ...a].map((x) => [x.id, x])).values()];
+  /* New blades move a pair's start, and nothing moves it back: the copy with the later start knows about them. */
+  const pairs = byId(mine.pairs, theirs.pairs).map((p) => [p, ...theirs.pairs, ...mine.pairs].reduce((a, b) => (b.id === p.id && b.since.at > a.since.at ? b : a)));
+  /* One pair of boots on each: the newest. The others came off when the other copy says, or when the newest went on. */
+  const boots = byId(mine.boots, theirs.boots), off = new Map([...theirs.boots, ...mine.boots].filter((b) => b.until).map((b) => [b.id, b.until])), on = new Map();
+  for (const b of boots) if (!b.until && !(on.get(b.pairId)?.since.at >= b.since.at)) on.set(b.pairId, b);
   return cleanSkates({
-    schema: 1, current: mine.current || theirs.current,
-    pairs: byId(mine.pairs, theirs.pairs), boots: byId(mine.boots, theirs.boots), sharpenings: byId(mine.sharpenings, theirs.sharpenings),
+    schema: 1, current: mine.current || theirs.current, pairs,
+    boots: boots.map((b) => (b.until || on.get(b.pairId) === b ? b : { ...b, until: off.get(b.id) || on.get(b.pairId).since })), sharpenings: byId(mine.sharpenings, theirs.sharpenings),
     work: byId(mine.work, theirs.work), notes: byId(mine.notes, theirs.notes),
   });
 }
@@ -562,7 +567,7 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
 
   /* The small records. */
   onStep?.("Saving your choices to your account…");
-  const stamps = readStamps(storage, user), same = readSame(storage, user);
+  const stamps = readStamps(storage, user), same = readSame(storage, user), sent = readSent(storage, user);
   const small = [];
   records.forEach((d, i) => {
     if (d.optional && tableMissing(answers[i].error)) return;
@@ -612,14 +617,14 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
        what that one had was gone (a phone with no signal at the rink; 2026-12-26). Both are kept, the later one's where they
        say different things about the same one. */
     const theirTime = row ? ms(row.updated_at) : 0, agreed = ms(same?.[name]);
-    const both = JOINED.has(name) && row && local && same && theirTime !== agreed && local !== agreed;
+    const both = JOINED.has(name) && row && local && same && theirTime !== agreed && theirTime !== ms(sent[name]) && local !== agreed;
     if (both) {
       const theirs = d.fromRow(row);
       send = local > theirTime ? d.merge(value, theirs) : d.merge(theirs, value);
       const [all, account, here] = [send, theirs, value].map((v) => JSON.stringify(v));
       act = all !== account ? "merge" : here === account && local === theirTime ? "none" : "pull"; // none: it went up, and only the answer was lost
     }
-    if (act === "none" && row && local === theirTime && agreed !== local) stamp(name, new Date(local).toISOString(), storage);
+    if (act === "none" && row && local === theirTime && agreed !== local && sameStamp(name, local)) stamp(name, new Date(local).toISOString(), storage);
     let from = both ? Math.max(local, theirTime) + 1 : local || (act === "merge" ? Math.max(Date.now(), ms(row.updated_at) + 1) : 0);
     if (name === "settings" && row && act !== "merge") {
       const theirs = d.fromRow(row), base = act === "push" ? value : theirs, learned = cleanLearned([...theirs.learned, ...value.learned]);
@@ -631,6 +636,8 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
     }
     if (act === "push" || act === "merge") {
       const at = lift(from ? new Date(from).toISOString() : new Date().toISOString());
+      const mine = act === "push" && JOINED.has(name) && sameStamp(name, local);
+      if (mine) noteSent(name, safeTime(at), storage);
       const answer = await sb.from(d.table).upsert({ user_id: user, ...d.toRow(send), updated_at: safeTime(at) }, { onConflict: d.conflict || "user_id" }).select("updated_at");
       if (rowRefused(answer) || answer.error?.code === "54000") {
         out.skipped++;
@@ -639,8 +646,9 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       }
       check(answer);
       out.up++;
-      /* Changed here while this sync ran: the change here stays, and goes next time. */
-      if (!sameStamp(name, local)) return;
+      /* Changed here while this sync ran: the change here stays, and goes next time. (The account may have kept another time
+         than the one sent, on a phone whose clock is far ahead.) */
+      if (!sameStamp(name, local)) return void (mine && readStamps(storage, user)[name] && noteSent(name, storedTime(answer, safeTime(at)), storage));
       stillHere();
       if (act === "merge") {
         d.write(send);
