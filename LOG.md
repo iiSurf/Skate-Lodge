@@ -8299,3 +8299,9 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 **What could a stranger do with this?** Nothing: looks and words only.
 
 **Verified:** every page as a new skater on a phone, sign up to the end of the setup, and 43 page views with letters a quarter larger at 390 and 340 wide. All page tests pass.
+
+### 2026-12-26 (overnight): two drawings, nothing built
+
+- `design/four-ideas.jpg`: four things the owner has already said yes to that had no drawing: Your patterns, an alert for new ice, quiet hours, and buddy visits. Made on the app's own pages with made-up numbers.
+- `design/pond-stickers.jpg`: the pond's 24 stickers in 3-D beside the emoji they are now, made in Blender (`design/stickers/stickers.py`, then `sheet.mjs`).
+- Both wait for the owner. The app itself didn't change.
