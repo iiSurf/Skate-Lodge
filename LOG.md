@@ -8827,3 +8827,6 @@ What could a stranger do with this? Nothing: it's on that person's own Home only
 
 **The title's tag, drawn again:** the owner found the gold step not good enough yet; it looked like a button. `design/title-awards.jpg` has three in its place:
 a trophy base, a prize ribbon, and a medal with the year. A fourth, gold letters carved in the ice, looked like a sticker and was left out. Not built.
+
+**The title, moved:** the trophy, ribbon and medal took too much of the skater's ice, and the owner likes the gold tag more. `design/title-spots.jpg` shows it
+in the two places the owner named: under the words on the left, and as a bar between the picture and the cards. Not built.
