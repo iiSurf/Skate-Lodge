@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "af91c2198ec9";
+const VERSION = "ae64ed169f83";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -465,7 +465,7 @@ const SUMS = {
   "/css/profile.css": "603168b928c689d6",
   "/css/programs.css": "0b61b002a7c0c8d0",
   "/css/rink.css": "65233a9107ccdeea",
-  "/css/sessions.css": "bb6609c0e890d191",
+  "/css/sessions.css": "e5366a420534c139",
   "/css/shows.css": "257b5b15875e0e61",
   "/css/skates.css": "2a9596e2a4785841",
   "/css/skill.css": "e8affbedd8bdea12",

@@ -8740,3 +8740,9 @@ one device still runs the older version, that one goes on replacing whole lists.
 
 Checked again: 32,000 histories for sore spots (none lost, both devices always the same) and 3,000 over all four lists (they settle, and the
 account's time never runs ahead). Not checked: two real devices, more than two devices, two tabs at once.
+
+### 2026-12-26 (night, 65): a long rink name
+
+Random taps on the finished version typed a very long rink name with no spaces, and the top of that session pushed the whole page sideways. It
+wraps now, with a test. Checked with 80 letter names and 200 letter notes on 18 pages, phone and computer: none goes sideways. Safari on the
+iPhone simulator opened all 29 pages without a mistake (before this one line). Not checked: a real phone.

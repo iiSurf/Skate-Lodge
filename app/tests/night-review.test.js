@@ -371,3 +371,9 @@ test("the account's library asked for too early isn't an answer to keep", async 
     globalThis.fetch = f;
   }
 });
+
+test("a long rink name with no spaces wraps at the top of a session (it pushed the whole page sideways)", async () => {
+  const { readFileSync: rf } = await import("node:fs");
+  const rule = /\.ss-at \{[^}]*\}/.exec(rf(new URL("../public/css/sessions.css", import.meta.url), "utf8"));
+  assert.match(rule[0], /overflow-wrap: anywhere/);
+});

@@ -16,7 +16,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 .ss-bars span { flex: none; width: 15px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; color: rgba(255, 255, 255, 0.9); font-size: 0.74rem; font-weight: 700; line-height: 1; }
 .ss-bars i { flex: none; width: 13px; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.24); } .ss-bars .is-on i { height: calc(var(--h) * 0.85); background: linear-gradient(180deg, #ffe08c, #f2a81d); }
 .ss-bars[data-n="12"] { gap: 3px; } .ss-bars[data-n="12"] span { width: 10px; font-size: 0.66rem; } .ss-bars[data-n="12"] i { width: 9px; }
-.ss-at { margin: 6px 0 0; font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; }
+.ss-at { margin: 6px 0 0; font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .ss-lock { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin: 5px 0 0; color: rgba(255, 255, 255, 0.86); font-size: 0.94rem; } .ss-lock svg { width: 14px; height: 14px; flex: none; } .ss-lock b { font-weight: 700; color: #fff; }
 .ss-nums2 { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; color: rgba(255, 255, 255, 0.88); font-weight: 600; } .ss-nums2 b { color: #ffd766; font-size: 1.3rem; font-weight: 730; letter-spacing: -0.03em; }
 .ss-says { margin: 0 6px; }
