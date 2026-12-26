@@ -8212,3 +8212,5 @@ Also, taking a star off a far shop no longer loses a keyboard's or VoiceOver's p
 **Changed (the owner: "Yes, stop them"):** `app/vercel.json` has `git.deploymentEnabled`: `main` is built and other branches aren't. The copies of test branches weren't used: checks run on this Mac, in the simulator, and in GitHub's tests.
 
 **Not checked yet:** that Vercel skips a branch whose name has a slash in it. Its page doesn't say, so both `*` and `**` are listed.
+
+**Later that day, live:** merge `f172996`. Vercel made no copy of the branch `vercel-main-only`, though it had for the branch before it, and it did build `main`, so the full storage isn't blocking updates. A branch with a slash in its name still hasn't been tried.
