@@ -35,12 +35,15 @@ export function wanted({ base, now, title, n, asIs, hand, away = false }) {
   return { title: away ? null : same ? now.title || null : title || null, moved, jobs: { ...jobsFor(now, n, asIs || away || moved), ...hand } };
 }
 
-/* What is being changed: { key, n, asIs, own, hand, asked, saving, base }. asked: jobs a save that didn't go through still has to give;
-   saving: a save on its way, which ends with its words, or why not. Turning a tablet (one page to two steps, or back) draws the page again and
+/* What is being changed: { key, n, asIs, own, hand, asked, tried, saving, turning, base }. asked: jobs a save that didn't go through still has to
+   give; tried: what a save sent that was never answered, so it isn't taken for another device's change; saving: a save on its way, which
+   ends with its words, or why not; turning: the page is being drawn again, and the old one can't save any more. Turning a tablet (one page to two steps, or back) draws the page again and
    keeps it; any other visit starts afresh. */
 let draft = null;
 const AGAIN = "That didn't go through. Try again in a minute.";
 export async function titleMenu(t) {
+  if (!t.turned) draft = null; // what was left without saving is gone
+  if (draft) draft.turning = true;
   /* Turned while a save was on its way: how it ended is said here, since the page that asked is gone. */
   const ended = t.turned && draft?.key === `${t.club}:${t.at.who}` ? await draft.saving : null;
   if (ended && !ended.why) return ended.go(t);
@@ -55,11 +58,14 @@ export async function titleMenu(t) {
   const still = () => d.asIs && !d.asked && !Object.keys(d.hand).length && d.own === (placeNow(d.base) === OTHER ? d.base.title : "");
   if (d && (!d.n || (!wide && !t.at.id && still()))) d = null;
   if (!d) {
-    d = { key, n: t.at.id >= 1 && t.at.id <= NO_TITLE ? t.at.id : null, asIs: false, own: theirOwn(), hand: {}, asked: null, saving: null, base: { ...m } };
+    d = { key, n: t.at.id >= 1 && t.at.id <= NO_TITLE ? t.at.id : null, asIs: false, own: theirOwn(), hand: {}, asked: null, tried: null, saving: null, turning: false, base: { ...m } };
     /* "Only their jobs", and a computer's page before a tile is tapped: the title they have by now, and their jobs as they are. */
     if (d.n === NO_TITLE || (wide && !d.n)) (d.n = atNow()), (d.asIs = true);
   }
+  /* Kept, with their own title and nothing typed: the title they have by now. */
+  else if (d.asIs && d.own === (placeNow(d.base) === OTHER ? d.base.title : "")) (d.n = atNow()), (d.own = theirOwn()), (d.base = { ...d.base, title: m.title });
   draft = d;
+  d.turning = false;
   let busy = false;
   const title = () => (d.n === NO_TITLE ? "" : d.n === OTHER ? d.own.replace(/\s+/g, " ").trim() : SEATS[d.n - 1]?.[0] || "");
   const rib = el("span", "bd-rib"), tiles = el("div", "bd-tiles"), side = el("div", "stack bd-jobs"), msg = said(), save = button("", "btn sf-wide", () => send(save));
@@ -130,7 +136,7 @@ export async function titleMenu(t) {
   /* Two saves, the title then the jobs: if the second doesn't go through, trying again sends only that. Everything rests while they go,
      so what is saved is what was on the page when it was asked for. */
   async function send(from, away = false) {
-    if (busy) return;
+    if (busy || d.turning) return;
     const now = title(), rest = (on) => {
       busy = on;
       for (const x of side.querySelectorAll("input, button")) x.disabled = on;
@@ -148,12 +154,19 @@ export async function titleMenu(t) {
       end({ why });
     };
     if (!them) return no(by?.ok ? "Something changed while you were looking. Open this page again." : AGAIN);
-    const want = wanted({ base: d.base, now: them, title: now, n: d.n, asIs: d.asIs, hand: away ? d.hand : { ...d.asked, ...d.hand }, away }), { jobs } = want;
+    /* A save that was never answered may have gone through: what it changed is this page's own, and a changed mind changes it back. */
+    const seen = { ...jobsFor(m, d.n, d.asIs), ...d.asked, ...d.hand }, own = {};
+    if (d.tried && !away) {
+      if ((them.title || null) === d.tried.title) d.base = { ...d.base, title: them.title };
+      for (const k in boxes) if (Boolean(them[k]) === d.tried.jobs[k]) own[k] = seen[k];
+    }
+    const want = wanted({ base: d.base, now: them, title: now, n: d.n, asIs: d.asIs, hand: away ? d.hand : { ...own, ...d.asked, ...d.hand }, away }), { jobs } = want;
     m = { ...them };
     let a = want.title === (m.title || null) && jobs.can_lock === Boolean(m.can_lock) ? { ok: true } : await gameCall("set_title", { p_club: t.club, p_username: m.username, p_title: want.title || "", p_can_lock: jobs.can_lock }).catch(() => null);
     if (a?.ok) [m.title, m.can_lock] = [want.title, jobs.can_lock];
     if (a?.ok && life && ["board", "purchaser", "on_team"].some((k) => jobs[k] !== Boolean(m[k]))) a = await gameCall("set_jobs", { p_club: t.club, p_username: m.username, p_board: jobs.board, p_purchaser: jobs.purchaser, p_team: jobs.on_team }).catch(() => null);
     if (!a?.ok) {
+      if (!a || a.error) d.tried = { title: want.title, jobs };
       const settled = (m.title || null) === want.title;
       /* The jobs asked for are kept, so trying again gives every one that was shown, also when the title was saved and only its answer lost. */
       if (settled || !away) d.asked = { ...(away ? null : d.asked), ...Object.fromEntries(Object.keys(boxes).filter((k) => jobs[k] !== Boolean(them[k])).map((k) => [k, jobs[k]])) };
@@ -184,5 +197,5 @@ export async function titleMenu(t) {
     both.append(me, tiles, side);
   }
   t.draw({ title: `${theirs} position`, scene: "show", back: first || wide ? `/club#roster=${t.club}` : ["title", null, null, m.username], hero: [beams(), ...(wide ? [] : [face])], left: wide ? [both] : first ? [tiles, jobsOnly] : [side] });
-  if (ended?.why) msg.textContent = ended.why;
+  if (ended?.why) first ? t.say(ended.why) : (msg.textContent = ended.why);
 }

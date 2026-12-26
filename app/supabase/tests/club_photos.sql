@@ -76,7 +76,8 @@ select pg_temp.want(pg_temp.ok(public.owner_club_photo(pg_temp.pic(4))), 'the ke
 select pg_temp.act_as('a2');
 select pg_temp.want(public.set_club_photo(pg_temp.club(), pg_temp.pic(4), pg_temp.shut('C')) ->> 'why' = 'photo' and pg_temp.ok(public.set_club_photo(pg_temp.club(), pg_temp.pic(6), pg_temp.shut('D'))), 'not that one again; another is fine');
 -- The picture under one id never changes: only a new id is a new picture, or one could be swapped for another while it is looked at.
-select pg_temp.want(pg_temp.ok(public.set_club_photo(pg_temp.club(), pg_temp.pic(6), pg_temp.shut('Z'))) and public.read_club_photos(array[pg_temp.pic(6)])::text like '%' || pg_temp.shut('D') || '%' and public.read_club_photos(array[pg_temp.pic(6)])::text not like '%' || pg_temp.shut('Z') || '%', 'the same one again changes nothing');
+select pg_temp.want(pg_temp.ok(public.set_club_photo(pg_temp.club(), pg_temp.pic(6), pg_temp.shut('Z'))), 'the same id again is taken, as after a lost answer');
+select pg_temp.want(public.read_club_photos(array[pg_temp.pic(6)])::text like '%' || pg_temp.shut('D') || '%' and public.read_club_photos(array[pg_temp.pic(6)])::text not like '%' || pg_temp.shut('Z') || '%', 'and changes nothing');
 -- Found fine: shown again, and a second report doesn't hide it.
 select pg_temp.act_as('a3');
 select pg_temp.want(pg_temp.ok(public.report_club_photo(pg_temp.pic(6))), 'reported again');

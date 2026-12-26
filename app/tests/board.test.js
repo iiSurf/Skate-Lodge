@@ -188,12 +188,13 @@ async function menu(al, ways = {}) {
   const { titleMenu } = await fresh("js/team/title.js"), answers = club(al), set = answers.set_title, jobs = answers.set_jobs, hold = {};
   answers.set_title = (a) => (ways.title === "lost" ? (set(a), null) : ways.title === "wait" ? new Promise((ok) => (hold.end = (lost) => ok(lost ? null : set(a)))) : set(a));
   answers.set_jobs = (a) => (ways.jobs === "no" ? null : jobs(a));
-  const draw = async (wide, id = null, turned = false) => {
+  const draw = async (wide, id = null, turned = false, say = () => {}) => {
     const before = globalThis.__called, t = screen(answers, { view: "title", who: "al", id });
     if (turned) globalThis.__called = before;
     globalThis.history = { replaceState() {} };
     globalThis.matchMedia = () => ({ matches: wide, addEventListener() {} });
     t.turned = turned;
+    t.say = say;
     await titleMenu(t);
     return t;
   };
@@ -264,6 +265,54 @@ test("a tablet turned while a title is on its way still hears how it ended", asy
     if (lost) assert.ok(nodes(u).some((n) => n.textContent === "That didn't go through. Try again in a minute."));
     else assert.deepEqual([u.went[0], u.went[2]], ["board", "al is Treasurer."]);
   }
+});
+
+test("a save that went through unheard is this page's own: a changed mind changes it back", async () => {
+  const ways = { title: "lost" }, al = member("Treasurer", { board: true, can_lock: true }), { draw } = await menu(al, ways), t = await draw(true);
+  await tileOf(t, "Co-Fundraiser").click();
+  await press(t, /^Make al Co-Fundraiser$/);
+  await tileOf(t, "Treasurer").click();
+  ways.title = null;
+  await press(t, /^(Save|Make al Treasurer)$/);
+  assert.equal(al.title, "Treasurer");
+  const two = member(null), b = await menu(two, ways), u = await b.draw(true);
+  ways.title = "lost";
+  await tileOf(u, "Treasurer").click();
+  await press(u, /^Make al Treasurer$/);
+  nodes(u).find((n) => n.tagName === "BUTTON" && n.dataset?.k == OTHER).click();
+  words(u).value = "Music Lead";
+  await words(u).dispatch("input");
+  const saw = jobsOf(u);
+  ways.title = null;
+  await press(u, /^Make al Music Lead$/);
+  assert.deepEqual([two.title, [two.board, two.purchaser, two.can_lock, two.on_team].map(Number).join("")], ["Music Lead", saw]);
+});
+
+test("a new visit starts afresh even when the tablet turns while it loads, and a failed take away is said on the tiles too", async () => {
+  const al = member("Treasurer", { board: true }), { draw } = await menu(al), t = await draw(true);
+  flip(t, 0);
+  assert.equal(jobsOf(t), "0000");
+  const visit = draw(true), turned = await draw(true, null, true); // the turn comes before the visit has loaded
+  await visit;
+  assert.equal(jobsOf(turned), "1000");
+  const two = member("Treasurer"), b = await menu(two, { title: "wait" }), u = await b.draw(true), said = [];
+  const going = press(u, /^Take the title away$/);
+  await new Promise((ok) => setTimeout(ok, 5));
+  const next = b.draw(false, null, true, (x) => said.push(x));
+  await new Promise((ok) => setTimeout(ok, 5));
+  b.hold.end(true);
+  await Promise.all([going, next]);
+  assert.deepEqual(said, ["That didn't go through. Try again in a minute."]);
+});
+
+test("while the page is drawn again after a turn, the old one can't save: its end would never be said", async () => {
+  const al = member(null), { draw } = await menu(al), t = await draw(true);
+  await tileOf(t, "Treasurer").click();
+  const next = draw(false, 3, true);
+  await press(t, /^Make al Treasurer$/);
+  assert.equal(al.title, null);
+  await press(await next, /^Make al Treasurer$/);
+  assert.equal(al.title, "Treasurer");
 });
 
 test("everything rests while a save is on its way: a second tile tapped meanwhile gives none of its jobs", async () => {

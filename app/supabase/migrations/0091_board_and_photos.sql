@@ -382,6 +382,8 @@ declare
   r jsonb;
 begin
   perform public.ready_or_stop();
+  -- The member first, then their photo, as when one is saved or an account is deleted: two people never wait for each other.
+  perform 1 from public.club_members m join public.club_photos x on x.club_id = m.club_id and x.user_id = m.user_id where x.id = p_id for key share of m;
   select x.* into f from public.club_photos x where x.id = p_id and x.user_id <> me for key share of x;
   if f.id is null or not public.sees_club_photo(f) then
     return jsonb_build_object('ok', false, 'why', 'photo');

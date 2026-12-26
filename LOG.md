@@ -8859,3 +8859,35 @@ whole new board in a real browser. About 4,500 random taps as the president, a b
 
 **Not checked:** a real iPhone, two real accounts, and no separate review yet of who may do what or of the photos. That is part of the big check, which waits
 for the owner. The app was only ever run against a copy of the database on this computer.
+
+### 2026-12-26 (1 to 3:40 pm): the big check of the board, the title menu, the gold bar and club photos
+
+**Asked:** the owner said "Start the sweep": everything new since the overnight report, with the separate review of who may do what and of the
+photos, and a lighter second look at the overnight changes.
+
+**How:** four rounds. In each, several reviewers who hadn't built it read and ran the code, and a different one tried to prove every finding wrong.
+
+| Round | Found | Real | Worst |
+| --- | --- | --- | --- |
+| 1 | 52 | 51 (about 40 different ones) | 2 high |
+| 2 | 31 | 31 | 4 medium |
+| 3 | 16 | 16 | 3 medium |
+| 4 | 5 | 5 | all small |
+
+**All the real ones are corrected,** each with a test where one can be written. The ones that mattered most:
+- A blocked member could be given a new title, the team's orders, or the whole club through "New board". A block now stops anything new, and never stops taking something away.
+- Someone replaced on the board could keep its title, the orders and the locked channels if their board switch had been off.
+- Someone inside a club could swap their photo for another at the moment it was reported, so the owner would have judged a different picture from the one the club sees. The picture under one number can't change now.
+- The title menu could mix one title with another's jobs if a second tile was tapped while saving, and turning a tablet could make Save take a title away.
+- Reporting a photo wasn't offered to members in every place the photo shows.
+- In spring, handing over the club could put next year's board back to this year.
+- In the overnight changes: a jump opened from Home wouldn't open again from the list after the back arrow, and hours half set for a quarter came back on a later visit. The second look at the overnight changes found nothing more.
+
+**Checked:** 1,806 page tests (0 failed; one still waits for a drawing) and 74 database files. The new tests that were tried against the older code failed there, as they should. `0091` runs twice safely
+and `ready.sql` finds nothing missing. A script made random saves in the title menu. On one device, 2,249 with tablets turned and refusals, and 3,317 with lost answers: every one gave
+exactly what the page showed. About 13,000 random taps over more than 30 screens: no errors. In the iPhone simulator 27 screens opened with nothing broken or too wide, and a title was given by touch.
+
+**Known and left:** when two devices change the same person's title in the same seconds, or two unanswered saves overlap, the result can be a mix of the two. The page then says the title that was saved, though not every job.
+
+**Not checked:** a real iPhone, two real accounts, and two people pressing at the same instant against a real database (the copy here has one connection, so
+the order of locks was read, not raced). `0088` to `0091` are not run on Supabase, and nothing is pushed or live. Own photos stay switched off.
