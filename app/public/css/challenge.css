@@ -49,7 +49,7 @@
 .ch-n { font-size: 1.1rem; }
 .ch-shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .ch-shelf > div { padding: 6px 6px 11px; text-align: center; border-radius: 22px; color: #fff; background: linear-gradient(170deg, var(--ch-a), var(--ch-c)); } .ch-shelf .is-gold { background: linear-gradient(170deg, #4a2508, #c67a14); } .ch-shelf img { display: block; width: 100%; height: auto; } .ch-shelf b { font-size: 0.94rem; line-height: 1.2; }
 
-@media (max-width: 350px) { .ch-on .top h1 { font-size: 1.12rem; } :root[data-theme="pixel"] .ch-on .top h1 { font-size: 0.8rem; } .ch-xp small { margin-left: 0; } }
+@media (max-width: 340px) { .ch-card .ch-l .ch-big { font-size: 3.7rem; } } @media (max-width: 350px) { .ch-on .top h1 { font-size: 1.12rem; } :root[data-theme="pixel"] .ch-on .top h1 { font-size: 0.8rem; } .ch-xp small { margin-left: 0; } }
 
 /* What a week ends with, over the whole screen. Always night, on the theme's own pond. */
 dialog.ch-end { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; color: #fff; text-align: center; background: var(--ch-a); } dialog.ch-end::backdrop { background: var(--ch-a); }

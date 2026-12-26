@@ -210,7 +210,9 @@ function drawFriends() {
   $("fr-ice").replaceChildren(...out.map((p, i) => {
     const b = button(null, "fr-on", () => openMate(p.username), `${p.username}, online now`);
     b.dataset.at = String(SPOTS[out.length][i]);
-    b.append(pic(`out-${b.dataset.at}`, p), el("span", "fr-tag is-on", p.username));
+    const tag = el("span", "fr-tag is-on");
+    tag.append(el("span", null, p.username)); // a long name ends in dots; the button says it whole
+    b.append(pic(`out-${b.dataset.at}`, p), tag);
     return b;
   }));
   const many = on.length || all.length;

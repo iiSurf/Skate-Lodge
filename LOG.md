@@ -8413,3 +8413,11 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - iCloud makes a second copy of a file changed twice at once ("programs 2.js"). It happened tonight. The list of files phones keep now refuses such a copy, so Vercel's build does too.
 - What could a stranger do with this? Nothing new. The reviewer found nothing that lets one skater see or change what is another's.
 - Verified: a test for each of the first five, run without its fix (fails) and with it (passes); every test passes. Not on two real devices.
+
+### 2026-12-26 (overnight): the longest names, from other people too
+
+- Every name another skater or a club may type (username, real name, title, club, event, place, order, item) was set to its longest and 20 pages looked at, at 320, 390 and 1300 wide. One mistake: on Friends, long usernames under the four skaters made the whole page wider than the phone, so it slid sideways. They end in dots now, and the button still says the whole name.
+- At 320 wide: "Fundraisers" clears the bell, "hours left to volunteer" and "order open" clear the skaters, and the challenge's percent clears the stuffed animal.
+- The part that takes the place and time out of a clip before it goes to a coach was read again and given 8,000 damaged clips: none crashed it, no place or time was left in, and the server's check agreed with the phone's every time. Nothing to change.
+- What could a stranger do with this? A friend with a 20 letter name could make your Friends page slide sideways. No longer.
+- Verified: pictures at each width, and every test passes.

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b1887ada2498";
+const VERSION = "3f616c95f869";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -442,14 +442,14 @@ const SUMS = {
   "/coach": "bc4cef07b3e2c412",
   "/css/addhome.css": "2a9ebe34f67259aa",
   "/css/app.css": "4e2a961842650d5e",
-  "/css/challenge.css": "3963e0c155de05ae",
+  "/css/challenge.css": "464d57c754b57dff",
   "/css/club.css": "c387cbde0400d87a",
   "/css/coach.css": "9813812222483e22",
   "/css/desktop.css": "4856d7db95513fe9",
   "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "1b4d371cbe89c28b",
-  "/css/friends.css": "928058f08e724a39",
+  "/css/friends.css": "27a3a84a89fa04a9",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
   "/css/home.css": "b17c0e00baf63138",
@@ -469,7 +469,7 @@ const SUMS = {
   "/css/shows.css": "257b5b15875e0e61",
   "/css/skates.css": "2a9596e2a4785841",
   "/css/skill.css": "e8affbedd8bdea12",
-  "/css/team.css": "cf809950b1a08b93",
+  "/css/team.css": "94ec3ac72098debc",
   "/css/tour.css": "574993871f323c1e",
   "/css/trophies.css": "c19c7469fd6b5a8e",
   "/css/wardrobe.css": "3098c059a6c936c2",
@@ -768,7 +768,7 @@ const SUMS = {
   "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
-  "/js/friends.js": "afe6ed6be3afc192",
+  "/js/friends.js": "f8ed3c1ba074b4d9",
   "/js/friends/choices.js": "b5f5e4e3f6add38d",
   "/js/friends/code.js": "da2c571e7f88847c",
   "/js/friends/jumps.js": "b3b71aafbc19cc68",

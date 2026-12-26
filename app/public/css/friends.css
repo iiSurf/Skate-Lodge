@@ -20,6 +20,7 @@
 .fr-ice[data-n="2"] .fr-on[data-at="0"] { --x: 32%; --h: 186px; } .fr-ice[data-n="2"] .fr-on[data-at="3"] { --x: 74%; --b: 30px; --h: 196px; }
 .fr-tag { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0; padding: 4px 11px; border-radius: 99px; background: rgba(255, 255, 255, 0.92); color: #12162b; font-size: 0.86rem; font-weight: 680; white-space: nowrap; }
 .fr-tag.is-on::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #17a673; }
+.fr-on .fr-tag { max-width: min(29vw, 150px); } .fr-ice[data-n="1"] .fr-tag { max-width: 58vw; } .fr-on .fr-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fr-on:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 20px; }
 .fr-page .rk-you { right: max(28px, calc(50% - 240px)); height: 236px; bottom: 16px; }
 
