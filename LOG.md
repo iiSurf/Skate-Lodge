@@ -8186,3 +8186,13 @@ Also, taking a star off a far shop no longer loses a keyboard's or VoiceOver's p
 **Checked:** every app test, 69 database tests in GitHub's order, `0087` run twice, and in the iPhone simulator with made-up people: the three pages light up on Explore, a star brings its shop to the top and is still there after leaving the page, and the long name fits.
 
 **Not checked:** a real iPhone's speed, the live site signed in, and `0086` and `0087` on Supabase itself.
+
+## 2026-12-26: clearer words on two of the owner's club switches
+
+**Asked:** the owner read "Every outfit is unlocked for its members" as every piece of clothing in the app, and couldn't tell what "Channels work from the first member (others need four)" meant.
+
+**Found:** the first switch already does what the owner wants. It opens only the ten UW Figure Skating sets, which are the only clothes that unlock by level, for members of that one club.
+
+**Changed (words only, `js/review.js`):** "Its members can wear all ten UW Figure Skating outfits at any level" and "Skaters under 18 can join and chat before it has four members", and the questions that go with them.
+
+**Also:** the owner ran `0086`, `0087` and `ready.sql` in both projects and says both are in.
