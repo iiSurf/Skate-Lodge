@@ -55,3 +55,21 @@ test("a date in another year says the year, and one star is one star", () => {
   assert.match(targetText({ stars: 1 }), /^1 star or more/);
   assert.match(targetText({ stars: 3 }), /^3 stars or more/);
 });
+
+test("sheets and tab pages move only for people who haven't asked for less motion", async () => {
+  const { turnIn } = await import("../public/js/frame/turn.js"), was = globalThis.matchMedia;
+  let moved = 0;
+  const part = { hidden: false, animate: () => moved++ };
+  try {
+    globalThis.matchMedia = () => ({ matches: true });
+    turnIn(part);
+    assert.equal(moved, 0);
+    globalThis.matchMedia = () => ({ matches: false });
+    turnIn([part, { hidden: true, animate: () => moved++ }], null);
+    assert.equal(moved, 1);
+  } finally {
+    globalThis.matchMedia = was;
+  }
+  const css = readFileSync(new URL("../public/css/frame.css", import.meta.url), "utf8");
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ dialog:is\(\.bell-sheet, \.sg-dlg, \.tr-sheet\)\[open\], [^{]*::backdrop \{ animation: none !important; \}/);
+});

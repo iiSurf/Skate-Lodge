@@ -5,6 +5,7 @@
    my_extras, my_friends); the page only draws it. DOM calls only. */
 
 import { myProgress, gameCall, autoSync } from "./account/auto.js";
+import { turnIn } from "./frame/turn.js";
 import { drawRoad, stops, END } from "./game/road.js";
 import { wordsOf, artOf, drawMine, trailArt, picture } from "./game/gifts.js";
 import { levelXp, xpTo, REWARDS } from "./game/rewards.js";
@@ -101,7 +102,11 @@ function tab(which) {
   else if (which === "buds") buddies();
   else road();
 }
-for (const [p, t] of TABS) $(t).addEventListener("click", () => tab(p));
+for (const [p, t] of TABS) $(t).addEventListener("click", () => {
+  if (p === on) return;
+  tab(p);
+  turnIn($(p));
+});
 /* Left and right arrows move between the tabs. */
 $("tabs").addEventListener("keydown", (e) => {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];

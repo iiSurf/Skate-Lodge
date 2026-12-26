@@ -21,6 +21,7 @@ import { tonight } from "./practice/tonight.js";
 import { planLine, noPlan, skillLine, lastLine } from "./practice/list.js";
 import { levelPicker } from "./practice/picker.js";
 import { fmtTime } from "./ice.js";
+import { turnIn } from "./frame/turn.js";
 import { todayIn, minutesIn } from "./schedule.js";
 import { shownToMe } from "./coachclip/shown.js";
 import { isWide, WIDE } from "./frame/side.js";
@@ -323,7 +324,11 @@ function showView(v, focus = false) {
   }
   if (focus && view === "skills") adding?.focus();
 }
-for (const b of document.querySelectorAll(".pr-seg [data-view]")) b.addEventListener("click", () => showView(b.dataset.view));
+for (const b of document.querySelectorAll(".pr-seg [data-view]")) b.addEventListener("click", () => {
+  if (b.dataset.view === view) return;
+  showView(b.dataset.view);
+  turnIn([...document.querySelectorAll(".pr-main [data-in]")]);
+});
 
 /* On a computer a skill opens beside the list, on the same page (skill.js's openBeside). Anywhere else, and with a new tab
    asked for, its link does what a link does. */

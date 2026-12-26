@@ -431,6 +431,14 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 
 
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
+/* Every other sheet the same way: up from the bottom on a phone, a small step up in the middle of a computer, while the
+   page behind it dims. Most of them were simply there, all at once (2026-12-26). */
+dialog:is(.bell-sheet, .sg-dlg, .tr-sheet)[open] { animation: all-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+dialog:is(.bell-sheet, .sg-dlg, .tr-sheet, .all-sheet)[open]::backdrop { animation: scrim-in 0.24s ease-out backwards; }
+@keyframes scrim-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes step-in { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: none; } }
+@media (min-width: 1000px) { dialog:is(.bell-sheet, .sg-dlg, .tr-sheet)[open] { animation-name: step-in; animation-duration: 0.22s; } }
+@media (prefers-reduced-motion: reduce) { dialog:is(.bell-sheet, .sg-dlg, .tr-sheet)[open], dialog:is(.bell-sheet, .sg-dlg, .tr-sheet, .all-sheet)[open]::backdrop { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   dialog.all-sheet[open] .all-in { animation: none !important; }
   .tabbar, .tab-pill, .tab-pill .ic, .tab-name, .all-ic { transition: none; }

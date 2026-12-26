@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "f39d368c412d";
+const VERSION = "2a179a1ba990";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -199,6 +199,7 @@ const FILES = [
   "/js/frame/ring.js",
   "/js/frame/sheet.js",
   "/js/frame/side.js",
+  "/js/frame/turn.js",
   "/js/frame/visits.js",
   "/js/fresh.js",
   "/js/friends.js",
@@ -440,14 +441,14 @@ const SUMS = {
   "/club": "10158626caf3db4b",
   "/coach": "c69422bfabc8472e",
   "/css/addhome.css": "2a9ebe34f67259aa",
-  "/css/app.css": "ebee0c058d259ffa",
+  "/css/app.css": "7caf067563b8cf20",
   "/css/challenge.css": "edc06269cae77520",
   "/css/club.css": "ba85afe9995d6995",
   "/css/coach.css": "9813812222483e22",
   "/css/desktop.css": "e81eeeddcff02b14",
   "/css/firstday.css": "cfedb665f698ced7",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "900956502391303e",
+  "/css/frame.css": "8e421d63845e061b",
   "/css/friends.css": "928058f08e724a39",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
@@ -682,7 +683,7 @@ const SUMS = {
   "/img/trophies/week-1.webp": "9a1a2f07ac6145d2",
   "/img/welcome-spiral.webp": "371670c099cad7fa",
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
-  "/": "2147e920dfc07c81",
+  "/": "195055cf876187dc",
   "/journal": "052a912af622d213",
   "/js/account.js": "8bab5cc0b99ecc47",
   "/js/account/age.js": "ca3297c3bb82760c",
@@ -764,6 +765,7 @@ const SUMS = {
   "/js/frame/ring.js": "8704b30619bcf4f9",
   "/js/frame/sheet.js": "b8a69468903147a0",
   "/js/frame/side.js": "71156fc0e73e20f8",
+  "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
   "/js/friends.js": "cfb6f83d9d757fea",
@@ -864,7 +866,7 @@ const SUMS = {
   "/js/pond/heads.js": "203c84e96cc93d9d",
   "/js/pond/lake.js": "f62cdbcffef70f64",
   "/js/pond/stickers.js": "890ecafa2166cd72",
-  "/js/practice.js": "71b52164667a22c9",
+  "/js/practice.js": "b2b6672844bcaff6",
   "/js/practice/aches.js": "44ae6309153bdd62",
   "/js/practice/cheer.js": "4a47fa6c9e85285b",
   "/js/practice/list.js": "e04716b049e3239b",
@@ -964,13 +966,13 @@ const SUMS = {
   "/js/toy/hold.js": "dbbc4263287898ee",
   "/js/toy/list.js": "37dd26ab80f255b7",
   "/js/toy/plush.js": "92e5d60706ee27e3",
-  "/js/trophies.js": "2b70a8221821a108",
+  "/js/trophies.js": "9812b866c4ce4d67",
   "/js/util.js": "7dca18a422b597ed",
   "/js/videos.js": "2c9bfce6b7977665",
-  "/js/wardrobe.js": "7b42a4ee1f0d4cc6",
+  "/js/wardrobe.js": "8aef8644621de4bf",
   "/js/warmup.js": "2ee274820d92dcb9",
   "/js/warmup/model.js": "5c4efce428b13eea",
-  "/js/week.js": "0bef89cd859e6b21",
+  "/js/week.js": "64015a4a5968c3d5",
   "/js/words.js": "1f7ba0da9b42f6cd",
   "/jumplab": "681872e5724f91e8",
   "/learn": "7fd5d1faff14a67f",
@@ -1019,7 +1021,7 @@ const SUMS = {
   "/music": "cf2874575c1dd675",
   "/passport": "bfa77660ba5faec6",
   "/pond": "9777c78587eb2517",
-  "/practice": "d310d5430c3a0913",
+  "/practice": "d5711c17669adc23",
   "/privacy": "b9ab0e258f2e8c65",
   "/probe": "c3128cb001c339ba",
   "/profile": "8789499e1af5f191",
@@ -1031,7 +1033,7 @@ const SUMS = {
   "/skill": "3228e9585f2cbb04",
   "/start": "f23fea04b87173e2",
   "/team": "46f3f4ea531c6059",
-  "/trophies": "570e6fc84e9f6499",
+  "/trophies": "6b990ca48b83bbac",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
   "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",
   "/vendor/mediapipe-1.2.3/wasm/vision_wasm_internal.js": "2aa5fd3fdd3d8208",
@@ -1039,7 +1041,7 @@ const SUMS = {
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs": "ea91d7118a539528",
   "/vendor/supabase-js-2.119.0/supabase.js": "a867edbcfb029370",
   "/vendor/three-0.160.0/three.module.min.js": "3e690ac7d180b0aa",
-  "/wardrobe": "c114d9a7e662ce55",
+  "/wardrobe": "7aa0c80cb179f70f",
   "/warmup": "9624abdd7bb0ff3b"
 };
 // END FILES

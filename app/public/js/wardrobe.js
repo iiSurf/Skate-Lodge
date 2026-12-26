@@ -5,6 +5,7 @@
    (0016, 0072); this page only shows it. #picture is Your picture (design/first-faces.jpg): a pose and a color behind,
    saved with the tap. Toys: the stuffed animals your club won (design/club-challenge.jpg, 0083), for your skater to hold. With no account it stays on this device, and sets can be tried but not worn. */
 import { gameCall } from "./account/auto.js";
+import { turnIn } from "./frame/turn.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { icon } from "./frame/icons.js";
 import { todayIn } from "./schedule.js";
@@ -290,8 +291,10 @@ function drawLook() {
     const b = el("button", null, name);
     b.type = "button";
     b.addEventListener("click", () => {
+      const was = lookTab === id;
       lookTab = id;
       showLook();
+      if (!was) turnIn($(`l-${id}`));
     });
     return ruled(b, () => lookTab === id);
   }));
@@ -400,7 +403,11 @@ function tab(which) {
   for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(b.dataset.tab === which));
   for (const s of $("clothes").querySelectorAll(".wd-sec")) s.classList.toggle("is-on", s.id === `t-${which}`);
 }
-for (const b of $("tabs").children) b.addEventListener("click", () => tab(b.dataset.tab));
+for (const b of $("tabs").children) b.addEventListener("click", () => {
+  const was = b.getAttribute("aria-pressed") === "true";
+  tab(b.dataset.tab);
+  if (!was) turnIn($(`t-${b.dataset.tab}`));
+});
 
 function show() {
   const on = mine.canLook !== false && location.hash === "#look", face = mine.canLook !== false && location.hash === "#picture";

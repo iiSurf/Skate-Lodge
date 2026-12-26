@@ -7,6 +7,7 @@
    account every pick stays on this phone. Every change is a choice from a list, and never shows a name. */
 
 import { html, raw, addDays, fmtDate } from "./util.js";
+import { turnIn } from "./frame/turn.js";
 import { KINDS, kindName, fmtRange, fmtTime, toMin, buildIcs } from "./ice.js";
 import { joinBlocks, todayIn, minutesIn } from "./schedule.js";
 import { sayFor, reportFor, linesForRink, historyFor } from "./reports.js";
@@ -945,7 +946,7 @@ document.addEventListener("click", (e) => {
     keepView();
     /* In a wide window both views use the same filters: one set for All ice emptied My ice (review, 2026-12-23). */
     if (isWide()) (state.rinks.clear(), state.kinds.clear());
-    if (state.data) render();
+    if (state.data) (render(), turnIn([...document.getElementById("main").children]));
     return;
   }
   const b = e.target.closest("[data-act]");
