@@ -58,11 +58,13 @@ function hoursCard(club, r) {
   return a;
 }
 let last = null;
-export async function drawLife(club, still, people) {
+/* again: drawn already, for a new day, so with no answer it stays as it is. */
+export async function drawLife(club, still, people, { again = false } = {}) {
   if (last !== club) clearLife();
   last = club;
   const r = await gameCall("club_life", { p_club: club }).catch(() => null);
   if (!still()) return;
+  if (again && !r?.ok) return false;
   const on = r?.ok ? r : null;
   $("doors").replaceChildren(...tiles(on, club, people).map(tile));
   $("doors").hidden = false;

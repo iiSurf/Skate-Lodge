@@ -100,17 +100,17 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 
 /* Your level and your blades, side by side right under the top (design/home-pond.jpg). */
 .hm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: -10px; } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) { grid-template-columns: 1fr; }
-.hm-half { min-width: 0; display: grid; }
-.hm-card { display: grid; align-content: center; gap: 7px; width: 100%; min-height: 104px; padding: 12px 15px 13px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.hm-half { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.hm-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 7px; width: 100%; min-height: 104px; padding: 12px 15px 13px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .hm-card-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hm-card .blade { width: 78%; justify-self: center; margin: 0; } .hm-two:has(> #hm-level[hidden]) .blade { max-width: 200px; }
 .hm-card-words { display: flex; justify-content: space-between; gap: 8px; } .hm-card-words :is(b, small) { font-size: 0.93rem; white-space: nowrap; } .hm-card-words b { font-weight: 700; letter-spacing: -0.02em; } .hm-card-words small { color: var(--mute); overflow: hidden; text-overflow: ellipsis; }
-.hm-card--new .hm-card-words { display: block; } .hm-card--new .hm-card-words :is(b, small) { display: block; white-space: normal; line-height: 1.25; }
+:is(.hm-card--new, .hm-card--due) .hm-card-words { display: block; } :is(.hm-card--new, .hm-card--due) .hm-card-words :is(b, small) { display: block; white-space: normal; line-height: 1.25; }
 .hm-card--due .hm-card-words b { color: var(--coral); }
 #hm-level { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px 10px 12px 14px; } #hm-level[hidden] { display: none; }
 .hm-lv { position: relative; display: grid; place-items: center; width: 66px; height: 66px; } .hm-lv .rg { position: absolute; inset: 0; width: 100%; height: 100%; } .hm-lv b { font-size: 1.75rem; font-weight: 760; letter-spacing: -0.06em; color: var(--ring-b); font-variant-numeric: lining-nums; } .hm-lv b[data-long="2"] { font-size: 1.5rem; }
 .hm-lw { min-width: 0; } .hm-lw b { display: block; font-size: 1.3rem; font-weight: 740; letter-spacing: -0.045em; line-height: 1.1; white-space: nowrap; } .hm-lw small { display: block; margin-top: 3px; font-size: 0.9rem; line-height: 1.25; color: var(--mute); letter-spacing: -0.01em; text-wrap: balance; }
-@media (max-width: 359.98px) { #hm-level { gap: 7px; padding: 12px 6px 12px 8px; } .hm-lv { width: 46px; height: 46px; } .hm-lv b { font-size: 1.35rem; } .hm-lv b[data-long="2"] { font-size: 1.15rem; } .hm-lw b { font-size: 1.02rem; } .hm-lw small { font-size: 0.82rem; } .hm-card-words :is(b, small) { font-size: 0.8rem; } .hm-half { grid-template-columns: minmax(0, 1fr); } .hm-card { padding-inline: 11px; } }
+@media (max-width: 359.98px) { #hm-level { gap: 7px; padding: 12px 6px 12px 8px; } .hm-lv { width: 46px; height: 46px; } .hm-lv b { font-size: 1.35rem; } .hm-lv b[data-long="2"] { font-size: 1.15rem; } .hm-lw b { font-size: 1.02rem; } .hm-lw small { font-size: 0.82rem; } .hm-card-words :is(b, small) { font-size: 0.8rem; } .hm-card { padding-inline: 11px; } }
 
 
 /* The note of the day, and where it's all kept: two quiet lines at the end. */

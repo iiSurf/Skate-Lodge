@@ -160,6 +160,8 @@ set session_replication_role = replica;
 insert into public.practice_sessions (user_id, id, date, minutes, saved_at, first_synced_at) values
   ('00000000-0000-0000-0000-0000000000a1', 'aged', (now() at time zone 'America/Los_Angeles')::date - 9, 0, now() - interval '9 days', now() - interval '9 days'),
   ('00000000-0000-0000-0000-0000000000a1', 'aged2', (now() at time zone 'America/Los_Angeles')::date - 8, 0, now() - interval '8 days', now() - interval '8 days');
+-- aged2 already had a skill: a session whose first skills arrive late is another thing (0085, sweep_six.sql).
+insert into public.practice_entries (user_id, session_id, position, skill_id, landed) values ('00000000-0000-0000-0000-0000000000a1', 'aged2', 1, 'another-made-up-skill', 1);
 set session_replication_role = default;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1');
 do $$

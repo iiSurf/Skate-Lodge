@@ -82,8 +82,13 @@ function cleanSession(s) {
     /* When a timed session started and ended (the owner, 2026-12-12: "Yes, save them"). The skater's own: shown on
        their own Sessions page only, never to a coach, friend or club (0039). Both or neither. */
     ...cleanTimes(s.startedAt, s.endedAt),
+    /* When it was first saved, for one changed since: an edit moves savedAt, and the blades' time still needs to know
+       which side of a sharpening it was skated on (skates/model.js; the sweep, 2026-12-25). */
+    ...(isStamp(s.firstSaved) && isStamp(s.savedAt) && Date.parse(s.firstSaved) < Date.parse(s.savedAt) ? { firstSaved: new Date(s.firstSaved).toISOString() } : {}),
   };
 }
+/* When a session was first saved, to carry along when it's saved again. */
+export const firstSavedAt = (s) => s.firstSaved || s.savedAt;
 
 /* A session's start and end, as the account takes them (0039): two real times from 2000 to 2100, the end after the
    start and at most 600 minutes later. Anything else is no times at all. */

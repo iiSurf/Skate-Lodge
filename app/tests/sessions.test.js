@@ -98,6 +98,12 @@ test("the coach never sees the times: coach_view names its columns, and no funct
     const text = read(`supabase/migrations/${f}`);
     assert.doesNotMatch(text, /started_at/, f);
     for (const body of text.split(/^create (?:or replace )?function /m).slice(1)) {
+      /* The time to sharpen asks when a session ended (0085). It gives back one number of minutes, and no skater may run it
+         (tests/sharpen.sql checks that). */
+      if (body.startsWith("public.blade_minutes(")) {
+        assert.match(body, /^public\.blade_minutes\(u uuid, p jsonb, sharps jsonb\)\nreturns integer /, f);
+        continue;
+      }
       if (/practice_sessions/.test(body)) assert.doesNotMatch(body.slice(0, body.indexOf("\n$$;")), /ended_at/, `${f}: ${body.slice(0, 60)}`);
     }
     if (f < "0046") assert.doesNotMatch(text, /ended_at/, f);

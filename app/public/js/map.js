@@ -148,7 +148,7 @@ function rinksNow() {
   const here = map.me?.rink || null, byRink = mapMode(map) === "none" ? new Map() : peopleByRink(map.people), now = nowHere();
   return nearFirst(rinks, centreRink(rinks, { sharingAt: here, lastId: lastRinkId() })).map((r) => {
     const c = nowAt(crowd, r.id);
-    return { ...r, color: rinkColor(r.id), crowd: c && { say: `about ${BANDS[c.band].say}`, short: BANDS[c.band].short }, session: sessionNow(sessions, r.id, now), people: withClothes(byRink.get(r.id) || []) };
+    return { ...r, color: rinkColor(r.id), crowd: c && { say: c.words[0].toLowerCase() + c.words.slice(1), short: BANDS[c.band].short }, session: sessionNow(sessions, r.id, now), people: withClothes(byRink.get(r.id) || []) };
   });
 }
 

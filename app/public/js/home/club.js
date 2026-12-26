@@ -89,7 +89,8 @@ export function agoWords(iso, now = Date.now()) {
   if (min < 1) return "Just now";
   if (min < 60) return `${min} min ago`;
   if (min < 24 * 60) return `${Math.floor(min / 60)} h ago`;
-  return min < 48 * 60 ? "Yesterday" : new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  /* By the days on the calendar: 40 hours ago can be the day before yesterday (the sweep, 2026-12-25). */
+  return Math.round((new Date(now).setHours(12, 0, 0, 0) - new Date(iso).setHours(12, 0, 0, 0)) / 864e5) === 1 ? "Yesterday" : new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 /* The chat Home shows: whichever has the most new, else the first club's main channel, else the friend who wrote last. */
 export function chatToShow(chats) {

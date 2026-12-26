@@ -5,7 +5,7 @@
    list of programs when none is chosen. Pages are saved on this phone as the skater taps and types
    (journal/store.js), and in the account when signed in (journal/sync.js). Written after skating, never on the ice. */
 
-import { html, todayISO, keepFocus } from "./util.js";
+import { html, todayISO, keepFocus, onNewDay } from "./util.js";
 import * as P from "./program/plan.js";
 import * as J from "./journal/model.js";
 import { journalStore as store } from "./journal/store.js";
@@ -306,8 +306,10 @@ function renderHow(p) {
 }
 
 /* Step 2: the diary page. */
+const nameWrite = () => setHeader(state.day === todayISO() ? "Today's page" : J.shortDay(state.day), "", { back: { href: hashFor({ v: "" }) || "/journal", words: "How it went" } });
+const saveWords = () => (state.day === todayISO() ? "Save today's page" : "Save this page");
 function renderWrite(p) {
-  setHeader(state.day === todayISO() ? "Today's page" : J.shortDay(state.day), "", { back: { href: hashFor({ v: "" }) || "/journal", words: "How it went" } });
+  nameWrite();
   const page = state.page;
   const used = (s) => page.words.includes(`${s}:`);
   main.innerHTML = String(html`
@@ -318,7 +320,7 @@ function renderWrite(p) {
     <label class="jn-lined"><span class="sr-only">Your diary page</span><textarea id="jn-words" rows="9" placeholder="Write as much or as little as you like.">${page.words}</textarea></label>
     <p class="jn-count" id="jn-count">${countWords(page.words)}</p>
     <label class="field jn-nextnote"><span>A note for next time</span><input type="text" id="jn-next" maxlength="${J.LIMITS.next}" value="${page.next}" autocomplete="off" placeholder="One thing to remember"></label>
-    <button type="button" class="btn jn-go" data-act="save">${state.day === todayISO() ? "Save today's page" : "Save this page"}</button>`);
+    <button type="button" class="btn jn-go" data-act="save">${saveWords()}</button>`);
 }
 const countWords = (s) => `${Array.from(s).length.toLocaleString("en-US")} of ${J.LIMITS.words.toLocaleString("en-US")}`;
 
@@ -481,6 +483,26 @@ addEventListener("storage", (ev) => {
   if (writing()) return;
   readHash();
   render();
+});
+
+/* Left open overnight, yesterday's page was still "Today's page", and what was written in the morning went onto it (the
+   sweep, 2026-12-25). A page with something on it stays, named by its day now; an empty one becomes the new day's. The
+   boxes aren't drawn again when there are words in them, so nothing being typed is lost. */
+onNewDay(async (now, was) => {
+  if (document.querySelector("dialog[open]")) return false;
+  await flush();
+  const box = writing() ? document.activeElement.id : "", y = scrollY;
+  if (state.page && state.day === was && !J.isEmpty(state.page)) {
+    history.replaceState(null, "", hashFor({ v: state.view === "write" ? "write" : "", el: state.el || "" }));
+    if (state.view === "write" && !state.el) {
+      nameWrite();
+      main.querySelector('[data-act="save"]').textContent = saveWords();
+      return;
+    }
+  } else readHash();
+  render();
+  scrollTo(0, y);
+  if (box) $(box)?.focus({ preventScroll: true });
 });
 
 async function start() {

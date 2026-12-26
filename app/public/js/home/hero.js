@@ -58,25 +58,31 @@ export function drawHero() {
   const mins = clock ? elapsedMin(clock) : 0;
   document.body.dataset.hero = clock ? "ice" : !now ? "wait" : d.next ? "next" : "find";
   if (word && hello.textContent !== word) hello.textContent = word;
-  const says = JSON.stringify(clock ? ["clock", clock.startedAt, mins] : !now ? null : [d.next && keyOf(d.next), d.rink?.name, d.today, d.failed, fresh]);
+  /* Its times too: a session skaters keep has the same key after it's moved (the sweep, 2026-12-25). */
+  const early = new Date().getHours() < 15;
+  const says = JSON.stringify(clock ? ["clock", clock.startedAt, mins] : !now ? null : [d.next ? [keyOf(d.next), d.next.date, d.next.start, d.next.end, d.next.kind] : early, d.rink?.name, d.today, d.failed, fresh]);
   if (says === said) return;
   said = says;
-  if (clock) return void box.replaceChildren(big(...bigSpan(mins)), sub(`Since ${sinceWords(clock)}`, "Put your phone away"));
-  if (!now) return void box.replaceChildren();
+  const held = box.contains(document.activeElement), put = (...parts) => {
+    box.replaceChildren(...parts);
+    if (held) box.querySelector("button, a")?.focus({ preventScroll: true });
+  };
+  if (clock) return put(big(...bigSpan(mins)), sub(`Since ${sinceWords(clock)}`, "Put your phone away"));
+  if (!now) return put();
   if (!d.next) {
     const a = el("a", "btn hm-pill"), words = el("span", "hm-big hm-big--words");
     words.append(el("span", null, "Find "), el("span", null, "your ice"));
     a.href = "/";
-    a.append(icon("cal"), d.failed ? "Open Ice" : new Date().getHours() < 15 ? "See today" : "See tonight");
-    return void box.replaceChildren(words, a, ...(d.failed ? [el("span", "hm-sub", "Schedules couldn't load. Your picks are safe.")] : []));
+    a.append(icon("cal"), d.failed ? "Open Ice" : early ? "See today" : "See tonight");
+    return put(words, a, ...(d.failed ? [el("span", "hm-sub", "Schedules couldn't load. Your picks are safe.")] : []));
   }
   const b = el("button", "hm-tap"), [t, half] = bigTime(d.next.start), kind = kindName(d.next.kind);
   b.type = "button";
   b.setAttribute("aria-haspopup", "dialog");
   b.setAttribute("aria-label", `Your next ice: ${kind} at ${d.rink.name}, ${dayWord(d.next.date, d.today)}, ${fmtTime(d.next.start)}`);
   b.append(big(t, half), sub([kind, lasts(d.next)].filter(Boolean).join(", "), d.rink.name));
-  b.addEventListener("click", () => openNext(d, b));
-  box.replaceChildren(b);
+  b.addEventListener("click", () => now?.next && openNext(now, b)); // as it is at the tap, not as it was drawn
+  put(b);
 }
 function sub(first, then) {
   const s = el("span", "hm-sub");

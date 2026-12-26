@@ -50,7 +50,7 @@ export function besideThread(page) {
       }
       want.push(n);
     };
-    const one = (m, next) => put(m.id, JSON.stringify([m, next, page.known(m)]), () => page.row(m, next, true));
+    const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && new Date().toDateString(), page.known(m)]), () => page.row(m, next, true));
     const day = (key, text) => put(key, text, () => {
       const d = el("p", "ms-day");
       d.append(el("span", null, text));

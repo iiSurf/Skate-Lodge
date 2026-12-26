@@ -2,7 +2,7 @@
 import { gameCall } from "../account/auto.js";
 import { el, button, hidden } from "../messages/el.js";
 import { icon } from "../frame/icons.js";
-import { LEADS, no, plusDays, dayLong, dayBrief, momentOf, placeInTime, clock, many } from "./model.js";
+import { LEADS, morningOf, no, plusDays, dayLong, dayBrief, momentOf, placeInTime, clock, many } from "./model.js";
 
 export const card = (...kids) => {
   const c = el("section", "card stack tm-card");
@@ -167,22 +167,24 @@ export function lengthBoxes(min) {
 }
 
 /* Remind me: a switch for the usual one (6 in the evening, the day before), and every other time under it: a week before, the day
-   before, that morning, or a day and time of your own. today: the club's day. */
-export function remindCard({ what, id, day, today, remind, title = "Remind me" }) {
+   before, that morning, or a day and time of your own. at: when it starts, if it says; today: the club's day. */
+export function remindCard({ what, id, day, at: starts = null, today, remind, title = "Remind me" }) {
   const c = el("section", "lk-card tm-remindcard"), list = el("div", "tm-times"), msg = said(), top = el("label", "lk-ln"), on = el("input", "lk-switch"), said1 = el("small"), w = el("span", "lk-words"), more = button("Other times", "linkish tm-more", () => {
     open = !open;
     draw();
   });
   let mine = remind || {}, picking = false, open = false;
-  const EVENING = "18:00", before = plusDays(day, -1);
+  const EVENING = "18:00", before = plusDays(day, -1), morning = morningOf(day, starts), rings = placeInTime(morning);
+  const MORNING = `${rings.day === day ? "That morning" : "The night before"}, ${clock(rings.time)}`; // an hour before 12:30 am is the night before
   /* What the switch turns on: null when it's too close. */
   const usual = () => {
     const at = momentOf(before, EVENING);
     if (Date.parse(at) > Date.now()) return { lead: "own", at, words: "The day before, 6 pm" };
-    return Date.parse(momentOf(day, "07:00")) > Date.now() ? { lead: "morning", at: null, words: "That morning, 7 am" } : null;
+    return Date.parse(morning) > Date.now() ? { lead: "morning", at: null, words: MORNING } : null;
   };
   const mineWords = () => {
     const names = Object.keys(mine).map((k) => {
+      if (k === "morning" && rings.time !== "07:00") return MORNING;
       if (k !== "own") return LEADS.find(([l]) => l === k)?.[1];
       const p = placeInTime(mine.own);
       return p.day === before ? `The day before, ${clock(p.time)}` : p.day === day ? `That day, ${clock(p.time)}` : `${dayBrief(p.day)}, ${clock(p.time)}`;
@@ -237,8 +239,8 @@ export function remindCard({ what, id, day, today, remind, title = "Remind me" }
     more.setAttribute("aria-expanded", String(open));
     list.hidden = !open;
     const rows = LEADS.map(([lead, text, n]) => {
-      const on = lead in mine, d = plusDays(day, -n), late = Date.parse(momentOf(d, "07:00")) <= now;
-      return row(lead, text, late && !on ? "Already passed" : dayLong(d), on, () => set(lead, !on), late && !on);
+      const on = lead in mine, early = lead === "morning" && rings.time !== "07:00", d = early ? rings.day : plusDays(day, -n), late = Date.parse(early ? morning : momentOf(d, "07:00")) <= now;
+      return row(lead, text, late && !on ? "Already passed" : `${dayLong(d)}${early ? `, ${clock(rings.time)}` : ""}`, on, () => set(lead, !on), late && !on);
     });
     const own = mine.own && placeInTime(mine.own), b = row("own", "Pick a day and time", own ? `${dayLong(own.day)}, ${clock(own.time)}` : null, Boolean(own), () => {
       if (own) return set("own", false);

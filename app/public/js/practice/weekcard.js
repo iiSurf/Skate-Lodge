@@ -42,10 +42,10 @@ function ring(done, of) {
   box.append(svg, words);
   return box;
 }
-/* p: myProgress's answer, or null when signed out or not here yet. */
+/* p: myProgress's answer, or null when signed out or not here yet. An answer from last week isn't this week's count. */
 export function weekBody(sessions, today, p) {
   const days = weekDays(sessions, today), from = mondayOf(today), local = sessions.filter((s) => s.date >= from && s.date <= today).length;
-  const w = p?.week, goal = p?.goal || 0, done = w ? (w.sessions || 0) + (w.off_ice || 0) : local, left = goal - done;
+  const w = p?.week?.start && p.week.start !== from ? null : p?.week, goal = p?.goal || 0, done = w ? (w.sessions || 0) + (w.off_ice || 0) : local, left = goal - done;
   const row = el("div", "hw-days"), skated = days.filter((d) => d.on).map((d) => d.name);
   row.setAttribute("role", "img");
   row.setAttribute("aria-label", skated.length ? `Skated ${skated.join(", ")}` : "No sessions yet this week");

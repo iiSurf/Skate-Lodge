@@ -148,3 +148,26 @@ export function keepFocus(root, heading) {
 export async function whenClear() {
   for (let d; (d = document.querySelector("dialog[open]")); ) await new Promise((done) => d.addEventListener("close", done, { once: true }));
 }
+
+/* A page left open overnight: calls fn once when the phone's day is no longer the one the page was drawn on, looking every
+   minute and whenever the page comes back on screen. If fn answers false it wasn't a good moment (someone is typing, a clock
+   is running), and it's asked again at the next look. Any page whose words depend on today needs this (the sweep, 2026-12-25). */
+export function onNewDay(fn, day = todayISO) {
+  let drawn = day(), busy = false;
+  const look = async () => {
+    const now = day();
+    if (busy || now === drawn || document.hidden) return;
+    busy = true;
+    try {
+      if ((await fn(now, drawn)) !== false) drawn = now;
+    } catch {
+      /* Asked again in a minute. */
+    } finally {
+      busy = false;
+    }
+  };
+  setInterval(look, 60000)?.unref?.();
+  document.addEventListener?.("visibilitychange", look);
+  globalThis.addEventListener?.("pageshow", look);
+  return look;
+}

@@ -8,7 +8,7 @@ import { clipCall, say, ringSweep } from "./api.js";
 import { makeStage, controls, PENS } from "./view.js";
 import { PICKS } from "./cues.js";
 import { turnsText } from "../jump/turns.js";
-import { cardFor, turnWords } from "../jump/tiles.js";
+import { cardFor, rangeWords } from "../jump/tiles.js";
 import { skillPic } from "../home/tiles.js";
 import { picturesIn } from "../skill/pictures.js";
 import { wornBy } from "./dressed.js";
@@ -40,8 +40,10 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let stage = null, turn = 0;
 const ANSWERS = { "got-it": "got it", plan: "added it to their plan" };
 
-async function list() {
+/* again: drawn already, for a new day (coach.js), so with no answer it stays as it is. */
+export async function list({ again = false } = {}) {
   const r = await clipCall("inbox", {}, AS);
+  if (again && !r?.ok) return false;
   if (!r?.ok || !r.clips?.length) return ($("cc-inbox").hidden = true);
   $("cc-inbox").hidden = false;
   const pics = [];
@@ -49,7 +51,7 @@ async function list() {
     const li = el("li"), open = button("", "ch-jump", () => watch(c.id)), p = skillPic(cardFor(c.jump), i), jump = JUMPS[c.jump] || "Jump";
     const more = [c.kind === "skeleton" ? "Skeleton only" : "", c.note ? (ANSWERS[c.note.answer] ? `They ${ANSWERS[c.note.answer]}` : "Answered") : "", c.replies?.length ? `${c.replies.length} ${c.replies.length === 1 ? "reply" : "replies"}` : ""].filter(Boolean);
     if (!c.note) p.pic.append(el("span", "ch-new", "New"));
-    open.append(p.pic, el("b", null, c.student), el("small", null, [jump, turnWord(c)].filter(Boolean).join(" · ")));
+    open.append(p.pic, el("b", null, c.student), el("small", null, [jump, turnsIn(c)].filter(Boolean).join(" · ")));
     if (more.length) open.append(el("small", null, more.join(" · ")));
     open.append(el("span", "sr", `, sent ${whenSent(c.sent_at)}, deletes ${shortDay(c.deletes_at)}`));
     li.append(open);
@@ -59,8 +61,8 @@ async function list() {
   const worn = await Promise.all(pics.map((p) => wornBy(p.who)));
   picturesIn("coach", pics.map((p, i) => ({ img: p.img, id: p.id, outfit: worn[i] }))).catch(() => {});
 }
-/* "1 turn", from what Jump Lab measured; a jump's name alone when it measured none. */
-const turnWord = (c) => (c.turns_low == null ? "" : turnWords({ turnsLow: +c.turns_low, turnsHigh: +c.turns_high }));
+/* The range Jump Lab measured, as the open clip says it; a jump's name alone when it measured none. */
+const turnsIn = (c) => (c.turns_low == null ? "" : rangeWords(+c.turns_low, +c.turns_high));
 
 async function watch(id) {
   const mine = ++turn;

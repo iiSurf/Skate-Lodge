@@ -207,11 +207,16 @@ function drawWaiting() {
 
 /* Sends a choice to the server, says what happened (by what the server did, when it can do more than one thing), and
    draws the page again. */
+/* One at a time for each shop: a double tap sent it twice, and the second answer covered the thank you (the sweep, 2026-12-25). */
+const deciding = new Set();
 async function answer(name, args, done) {
-  const r = await gameCall(name, args);
+  if (deciding.has(args.p_id)) return;
+  deciding.add(args.p_id);
+  const r = await gameCall(name, args).catch(() => null);
   const words = typeof done === "string" ? done : done[r?.done] || "Thanks.";
   say(r && r.ok ? words : r?.why || "That didn't go through. Try again in a minute.");
-  await Promise.all([loadLive(), loadWaiting()]);
+  await Promise.all([loadLive(), loadWaiting()]).catch(() => {});
+  deciding.delete(args.p_id);
   draw();
 }
 function say(text) {
@@ -286,13 +291,16 @@ $("sh-suggest").addEventListener("click", () => {
   const msg = el("p", "sk-msg");
   msg.setAttribute("role", "alert");
   const acts = el("div", "sk-row2");
-  acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Suggest it", "btn", async () => {
+  acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Suggest it", "btn", async (e) => {
+    const go = e.currentTarget;
     const link = site.value.trim();
     if (name.value.trim().length < 2) return (msg.textContent = "Give the shop's name.");
     if (!nameOk(name.value.trim())) return (msg.textContent = "Just the shop's name: no street address.");
     if (!picked.size) return (msg.textContent = "Pick at least one thing they do.");
     if (link && !siteOk(link)) return (msg.textContent = "The link must start with https:// and be the shop's own page, with nothing after a ?.");
-    const r = await gameCall("suggest_shop", { p_name: name.value.trim().slice(0, 60), p_rink: rink.value, p_at_rink: atRink, p_services: [...picked], p_site: link || null });
+    go.disabled = true; // tapped twice, it said the shop was already waiting
+    const r = await gameCall("suggest_shop", { p_name: name.value.trim().slice(0, 60), p_rink: rink.value, p_at_rink: atRink, p_services: [...picked], p_site: link || null }).catch(() => null);
+    go.disabled = false;
     if (!r || !r.ok) return (msg.textContent = r?.why || "That didn't go through. Try again in a minute.");
     d.close();
     say("Thanks. It shows once a second skater at that rink says it's right.");

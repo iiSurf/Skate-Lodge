@@ -55,3 +55,8 @@ export const turnWords = (m) => {
   const n = turnsOf(m);
   return n == null ? null : `${turnsText(n)} ${turnWord(n)}`;
 };
+/* "1 to 1½ turns", for a clip sent to a coach: only the range comes with it, and its middle isn't what was counted. */
+export function rangeWords(low, high) {
+  const [a, b] = [turnsText(low), turnsText(high)];
+  return `${a === b ? "" : `${a} to `}${b} ${b === "½" || b === "1" ? "turn" : "turns"}`;
+}

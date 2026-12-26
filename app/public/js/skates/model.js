@@ -6,6 +6,8 @@
    corrects it, and two phones can't count one session twice. A session counts after a moment (a "cut": a set-up, a
    sharpening, new boots) when it was skated on a later day, or on that day and saved after it. */
 
+import { firstSavedAt } from "../practice/log.js";
+
 export const SKATES_KEY = "skatelodge.skates.v1";
 export const KINDS = ["classic", "frame"];
 export const KIND_NAMES = { classic: "Classic", frame: "Carbon frame" };
@@ -149,10 +151,11 @@ export function cleanSkates(raw) {
 /* ---------- counting ---------- */
 
 /* Whether a session counts after a cut: skated on a later day, or on that day and over after it. The clock's own end when it
-   has one: saving an old session again made its ice count on the fresh blades too (sweep 4, 2026-12-25). */
+   has one: saving an old session again made its ice count on the fresh blades too (sweep 4, 2026-12-25). Without one,
+   when it was first saved, never when it was last changed (the sweep, 2026-12-25; blade_minutes, 0085, does the same). */
 export function after(session, c) {
   if (!c) return true;
-  return session.date > c.day || (session.date === c.day && String(session.endedAt || session.savedAt) > c.at);
+  return session.date > c.day || (session.date === c.day && String(session.endedAt || firstSavedAt(session)) > c.at);
 }
 
 /* Where a pair's blade count starts: its last sharpening, or its set-up (with the time already on them then). */
@@ -252,9 +255,14 @@ export function addPair(skates, { id, bootId, kind, blades = "", bladeMin = 0, l
 }
 
 /* Change a pair's blades or limit in place (a mistake fixed, not new blades): kind, name, limit, or the time on them at
-   set-up. */
-export function editPair(skates, pairId, change) {
-  return make({ ...skates, pairs: skates.pairs.map((p) => (p.id === pairId ? { ...p, ...change, id: p.id, since: p.since } : p)) });
+   set-up. min: the minutes on them now. With a new limit above that, the full-blade alert comes again when they reach it
+   (the sweep, 2026-12-25). */
+export function editPair(skates, pairId, change, min = null) {
+  return make({ ...skates, pairs: skates.pairs.map((p) => {
+    if (p.id !== pairId) return p;
+    const next = { ...p, ...change, id: p.id, since: p.since };
+    return min !== null && next.limitMin !== p.limitMin && min < next.limitMin ? { ...next, alerted: "", remindAt: 0 } : next;
+  }) });
 }
 
 export const setCurrent = (skates, pairId) => make({ ...skates, current: pairId });

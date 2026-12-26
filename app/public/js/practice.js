@@ -23,6 +23,7 @@ import { fmtTime } from "./ice.js";
 import { shownToMe } from "./coachclip/shown.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
+import { onNewDay, weekKey } from "./util.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
@@ -589,7 +590,8 @@ $("log-save").addEventListener("click", async () => {
   /* Saved again: always later than the copy it changes, whatever this device's clock says (account/stamps.js). */
   const savedAt = later([draft.savedAt, again && log.sessions.find((s) => s.id === draft.id)?.savedAt].filter(Boolean).sort().at(-1));
   /* The pair you skate in, unless the session already says (a timed one keeps the pair chosen at End session). */
-  const session = withPair(keepFilled({ ...draft, savedAt, rink: draft.timed ? draft.rink : chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
+  const was = again && log.sessions.find((s) => s.id === draft.id);
+  const session = withPair(keepFilled({ ...draft, savedAt, ...(was ? { firstSaved: was.firstSaved || was.savedAt } : {}), rink: draft.timed ? draft.rink : chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
   if (draft.timed) rememberPlace(session.rink);
   if (!session.entries.length && !again) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
   saving = true;
@@ -689,7 +691,8 @@ $("log-rink-other").addEventListener("input", rinkChosen);
 
 /* The three days, worked out when they are drawn: the list was built once when the page opened, so a page left open past
    midnight still offered yesterday as "Today" (sweep, 2026-12-13). It is drawn again whenever the list is opened, the
-   page comes back into view, or the card is saved; a day already chosen stays chosen while it is still offered. */
+   page comes back into view, or the card is saved; a day the skater chose stays chosen while it is still offered. The
+   "Today" the page chose itself moves to the new day (the sweep, 2026-12-25). */
 function ofDays() {
   const out = [];
   for (let k = 0; k < 3; k++) {
@@ -700,15 +703,22 @@ function ofDays() {
   }
   return out;
 }
+let ofPicked = false, ofGone = false; // a day the skater chose; and one that has left the list since, to say so once
 function drawOfDays() {
   const sel = $("of-day"), was = sel.value, days = ofDays();
-  if (sel.children.length === days.length && days.every(([v], k) => sel.children[k]?.value === v)) return true;
+  if (sel.children.length === days.length && days.every(([v], k) => sel.children[k]?.value === v)) return;
   sel.replaceChildren(...days.map(([v, t]) => new Option(t, v)));
   const still = days.some(([v]) => v === was);
-  sel.value = still ? was : days[0][0];
-  return still;
+  sel.value = ofPicked && still ? was : days[0][0];
+  if (!ofPicked || still) return;
+  ofPicked = false;
+  ofGone = true;
 }
 drawOfDays();
+$("of-day").addEventListener("change", () => {
+  ofPicked = true;
+  ofGone = false;
+});
 $("of-day").addEventListener("focus", drawOfDays);
 $("of-day").addEventListener("pointerdown", drawOfDays);
 document.addEventListener("visibilitychange", () => {
@@ -725,20 +735,38 @@ $("of-kinds").addEventListener("click", (e) => {
 $("of-save").addEventListener("click", async () => {
   const kind = $("of-kinds").querySelector('[aria-pressed="true"]')?.dataset.k || "stretching";
   const minutes = kind === "rest" ? 0 : Math.round(+$("of-min").value) || 0;
-  if (!drawOfDays()) return ($("of-msg").textContent = "The day has changed since you chose. Check the day, then save again.");
+  drawOfDays();
+  if (ofGone) {
+    ofGone = false;
+    return ($("of-msg").textContent = "The day has changed since you chose. Check the day, then save again.");
+  }
+  const day = $("of-day").value;
   $("of-save").disabled = true;
   $("of-msg").textContent = "Saving…";
-  const r = await gameCall("log_off_ice", { p_day: $("of-day").value, p_kind: kind, p_minutes: minutes });
+  const before = ringCount(await myProgress(), day);
+  const r = await gameCall("log_off_ice", { p_day: day, p_kind: kind, p_minutes: minutes });
   $("of-save").disabled = false;
   if (!r || r.error || !r.ok) return ($("of-msg").textContent = r?.why || "That couldn't be saved right now. Try again in a minute.");
-  $("of-msg").textContent = kind === "rest" ? "Rest day saved. It counts toward your goal ring." : "Saved. It counts toward your goal ring.";
+  ofPicked = false;
+  const said = kind === "rest" ? "Rest day saved." : "Saved.";
+  $("of-msg").textContent = said;
   showChallenges();
-  showProgress();
+  /* Only one entry a day counts, and a rest day not always, so it says so only when the ring's own count went up (the
+     sweep, 2026-12-25). Nothing more when that can't be told. */
+  const after = ringCount(await showProgress(), day);
+  if (before === null || after === null || $("of-msg").textContent !== said) return;
+  if (after > before) $("of-msg").textContent = `${said} It counts toward your goal ring.`;
+  else if (kind !== "rest") $("of-msg").textContent = "Saved. One off ice entry a day counts toward your ring.";
 });
+/* What the ring counts in a day's week: ice sessions and off-ice work. Null when the account's answer doesn't say. */
+function ringCount(p, day) {
+  const w = [p?.week, p?.last_week].find((x) => x?.start === weekKey(day));
+  return w ? (w.sessions || 0) + (w.off_ice || 0) : null;
+}
 
 async function showChallenges() {
   const list = await gameCall("my_challenges");
-  if (!Array.isArray(list)) return;
+  if (!Array.isArray(list)) return false;
   $("of-challenges").replaceChildren(...list.map((c) => {
     const row = document.createElement("div");
     row.className = "of-ch";
@@ -781,8 +809,10 @@ const wideWeek = (p) => {
 };
 wideWeek();
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => (wideWeek(), pickBeside(besideOf)));
-async function showProgress() {
+/* keep: with no answer, the card stays as it is. Resolves to the answer, or true when the card is hidden. */
+async function showProgress(keep = false) {
   const p = await myProgress();
+  if (keep && (!p || p.error)) return p;
   wideWeek(p);
   if (!p || p.signedIn === false || p.error) return ($("progress").hidden = true);
   const lv = levelFrom(p.total);
@@ -811,6 +841,7 @@ async function showProgress() {
     $("office").hidden = false;
     showChallenges();
   }
+  return p;
 }
 $("lv-goal").addEventListener("change", async () => {
   const r = await setWeeklyGoal($("lv-goal").value);
@@ -820,6 +851,13 @@ $("lv-goal").addEventListener("change", async () => {
   if (r.from_week > (p_week || "")) $("lv-last").textContent = `Your goal of ${r.goal} starts next week. ${$("lv-last").textContent}`;
 });
 showProgress();
+/* A page left open overnight: the ring, today's XP and the challenges are the new day's (the sweep, 2026-12-25). The account
+   counts its days in Pacific time, so this waits for that midnight; with no signal it's asked again in a minute. */
+onNewDay(async () => {
+  const p = await showProgress(true);
+  if (!p || p.error) return false;
+  if (p !== true && !$("office").hidden) return showChallenges();
+}, () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }));
 
 /* A first in the practice log: a jump's first landed try, or a skill's first "Solid". */
 async function celebrateFirst({ kind, entry }, session, jumps) {
@@ -1069,6 +1107,12 @@ function newDay() {
   drawOfDays();
   renderAches();
   renderWhen();
+  /* What was done yesterday isn't done tonight, and the last session, the passes and this week move on too (the sweep,
+     2026-12-25). A target half typed in Edit stays. */
+  if (editing) renderLast();
+  else keepFocus(renderPlan);
+  punchCard.newDay();
+  wideWeek();
 }
 /* A page left on screen all night gets no other sign of the new day. */
 setInterval(newDay, 60000)?.unref?.();

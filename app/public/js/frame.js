@@ -31,7 +31,9 @@ function storedFavs() {
 function topbar(onId) {
   const eyebrow = document.querySelector(".top-eyebrow[data-today]");
   if (eyebrow && !eyebrow.textContent.trim()) {
-    eyebrow.textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    const say = () => void (eyebrow.textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }));
+    say();
+    import("./util.js").then((m) => m.onNewDay(say)).catch(() => {}); // left open overnight
   }
   const acts = document.querySelector(".top-acts");
   if (acts && !acts.querySelector(".you-btn")) {

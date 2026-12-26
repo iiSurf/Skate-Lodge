@@ -8,7 +8,7 @@ import { myProgress, gameCall, autoSync } from "./account/auto.js";
 import { drawRoad, stops, END } from "./game/road.js";
 import { wordsOf, artOf, drawMine, trailArt, picture } from "./game/gifts.js";
 import { levelXp, xpTo, REWARDS } from "./game/rewards.js";
-import { drawDouble } from "./game/double.js";
+import { drawDouble, pacificToday } from "./game/double.js";
 import { drawCases } from "./game/cases.js";
 import { trophyImg, progressText } from "./game/badges.js";
 import { askedFor } from "./game/goes.js";
@@ -21,6 +21,7 @@ import { localWorn, knowsWorn, myOutfit } from "./skill/outfit.js";
 import { headOf } from "./pond/heads.js";
 import { WIDE, isWide } from "./frame/side.js";
 import { el, button } from "./messages/el.js";
+import { onNewDay } from "./util.js";
 
 const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLocaleString("en-US");
 let prog = null, whole = false, extras = null, friends = [];
@@ -39,8 +40,11 @@ async function start() {
   $("tabs").hidden = false;
   tab(on);
   over();
-  drawDouble($("double"), { me: () => prog, used: again });
+  const double = () => drawDouble($("double"), { me: () => prog, used: again });
+  double();
   follow();
+  /* "Double XP today" is over at midnight, by the server's day. Never under an open sheet. */
+  onNewDay(async () => !document.querySelector("dialog[open]") && (await again()) && void (await double()), pacificToday);
   addEventListener("hashchange", follow);
   /* A jump landed on another device comes down, and joins its shelf. */
   autoSync({ onChanged: () => badges && shelf() }).catch(() => {});
@@ -66,6 +70,7 @@ async function again() {
   over();
   road();
   if (on === "buds") buddies();
+  return Boolean(p && !p.error && p.level);
 }
 function showLevel() {
   const { level, total, into, need } = prog;

@@ -10,13 +10,16 @@ import { wasThere, whoCame } from "./came.js";
 import { card, note, field, input, pair, said, remindCard, part, list, dayRow, soft, go } from "./parts.js";
 
 let kept = null; // the day chosen in the month, for coming back from a date
+let shown = null; // the month last shown when it isn't this one, so Back from a date goes to it
+const back = () => ["calendar", null, shown];
 const SOON = 5;
 export async function calendar(t) {
-  const today = t.today(), month = t.at.month || kept?.slice(0, 7) || today.slice(0, 7), days = monthDays(month), now = month === today.slice(0, 7), inMonth = (d) => d.slice(0, 7) === month;
+  const today = t.today(), month = t.at.month || today.slice(0, 7), days = monthDays(month), now = month === today.slice(0, 7), inMonth = (d) => d.slice(0, 7) === month;
   /* This month's page looks past its end too, so what's coming up isn't empty on the 30th. The database answers for 62 days. */
   const to = now ? [[days.at(-1), plusDays(today, 30)].sort().at(-1), plusDays(days[0], 62)].sort()[0] : days.at(-1);
   const [r, sales] = await Promise.all([t.call("club_calendar", { p_from: days[0], p_to: to }), gameCall("club_fundraisers_list", { p_club: t.club }).catch(() => null)]);
   if (!r) return;
+  shown = now ? null : month;
   const mine = new Set((sales?.ok ? sales.list : []).filter((f) => f.mine).map((f) => f.id));
   const rowOf = (d) => {
     const from = now && d.day < today ? today : d.day, n = d.last_day ? daysTo(d.day, d.last_day) + 1 : 0;
@@ -78,8 +81,8 @@ export async function date(t) {
   if (!r) return;
   const was = await wasThere(r.mine), came = whoCame(t, d, r), when = el("p", "tm-when");
   when.append(el("b", null, dayBrief(d.day)), el("span", null, [d.last_day && `to ${dayBrief(d.last_day)}`, d.at && clock(d.at), d.place].filter(Boolean).join(", ") || kindWord(d.kind)));
-  t.draw({ over: kindWord(d.kind), title: d.title, back: "calendar", scene: "take", hero: [when], left: [d.details && el("p", "lk-card tm-lines tm-pad", d.details), d.can_edit && t.link("Change or remove it", "add-date", d.id, "btn btn--card sf-wide")],
-    right: over ? (was.length || came.length ? [...came, ...was] : [note("This is over.")]) : [remindCard({ what: "date", id: d.id, day: d.day, today: t.today(), remind: d.remind }), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
+  t.draw({ over: kindWord(d.kind), title: d.title, back: back(), scene: "take", hero: [when], left: [d.details && el("p", "lk-card tm-lines tm-pad", d.details), d.can_edit && t.link("Change or remove it", "add-date", d.id, "btn btn--card sf-wide")],
+    right: over ? (was.length || came.length ? [...came, ...was] : [note("This is over.")]) : [remindCard({ what: "date", id: d.id, day: d.day, at: d.at, today: t.today(), remind: d.remind }), oneDate({ what: "date", ref: d.id, title: d.title, day: d.day, last_day: d.last_day, at: d.at, place: d.place })] });
 }
 
 export async function addDate(t) {
@@ -101,7 +104,7 @@ export async function addDate(t) {
   k.append(el("span", null, "Kind"), kinds);
   if (id) row.append(button("Remove", "btn btn--plain", async (e) => {
     if (!confirm(`Remove ${d.title} from the calendar?${(d.last_day || d.day) < t.today() ? " Anyone marked as there in the last 14 days loses its XP." : ""}`)) return;
-    if (await t.save(e.currentTarget, msg, "remove_club_date", { p_id: id })) t.go("calendar");
+    if (await t.save(e.currentTarget, msg, "remove_club_date", { p_id: id })) t.go("calendar", null, null, shown);
   }));
   row.append(save);
   f.append(card(field("What", what), k, pair(field("Day", day), field("Time (optional)", at)), field("Last day (optional)", last), field("Where (optional)", place), field("Details (optional)", more)), msg, row);
@@ -111,7 +114,8 @@ export async function addDate(t) {
     const r = await t.save(save, msg, "save_club_date", { p_club: t.club, p_id: id, p_kind: kind, p_title: what.value, p_day: day.value, p_last: last.value || null, p_at: at.value || null, p_place: place.value, p_details: more.value });
     if (!r) return;
     kept = day.value;
+    shown = kept.slice(0, 7) === t.today().slice(0, 7) ? null : kept.slice(0, 7);
     t.go("date", r.id);
   });
-  t.draw({ over: "Calendar", title: id ? "Change an event" : "Add an event", back: id ? ["date", id] : "calendar", left: [f] });
+  t.draw({ over: "Calendar", title: id ? "Change an event" : "Add an event", back: id ? ["date", id] : back(), left: [f] });
 }

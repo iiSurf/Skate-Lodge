@@ -5,7 +5,7 @@
    repeated, and run-throughs counted by day. The file stays on this phone (music/store.js); the program, with its
    music settings and run-throughs, is kept like every program (localStorage, and the account when signed in). */
 
-import { html, uid, todayISO, keepFocus } from "./util.js";
+import { html, uid, todayISO, keepFocus, onNewDay } from "./util.js";
 import { PLAY, coverOf, thumb, kindLine, line, playedTo, weekCard, stepper, picks, fileInput, geometry } from "./music/parts.js";
 import { yourPictures } from "./skill/pictures.js";
 import { WIDE, isWide } from "./frame/side.js";
@@ -104,12 +104,13 @@ function change(next) {
 
 const audio = new Audio();
 audio.preload = "auto";
-let url = "";
+let url = "", opening = 0;
 function pitchKept() {
   if ("preservesPitch" in audio) audio.preservesPitch = true;
   else if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
 }
 async function openFile(id) {
+  const mine = ++opening;
   if (url) URL.revokeObjectURL(url), (url = "");
   /* Without load(), the last file stays loaded and its length would show for a program with no music here. */
   audio.removeAttribute("src");
@@ -118,7 +119,7 @@ async function openFile(id) {
   if (!id) return;
   try {
     const rec = await getMusic(id);
-    if (rec && state.cur === id) {
+    if (rec && state.cur === id && mine === opening) {
       state.file = rec;
       url = URL.createObjectURL(rec.blob);
       audio.src = url;
@@ -200,11 +201,12 @@ function sleep() {
 
 /* ---------- the address: #p=<id>&v=<view> ---------- */
 
-function readHash() {
+function readHash(open = null) {
   const q = new URLSearchParams(location.hash.slice(1));
   const id = q.get("p");
-  /* A computer has room for the list beside a program, so it always shows one. */
-  state.cur = id && state.list.some((p) => p.id === id) ? id : isWide() ? lead()?.id || null : null;
+  /* A computer has room for the list beside a program, so it always shows one. open: the one to stay on when the address names
+     none, while it's still kept. */
+  state.cur = id && state.list.some((p) => p.id === id) ? id : isWide() ? (state.list.find((p) => p.id === open) || lead())?.id || null : null;
   const v = q.get("v");
   state.view = !state.cur ? "list" : ["section", "mark"].includes(v) ? v : "room";
   if (state.view === "mark" && state.mode !== "mark") state.view = "room";
@@ -212,8 +214,23 @@ function readHash() {
 /* The program skated last, of the ones with music here: the big cover, and the one a computer opens. */
 function lead() {
   const here = state.list.filter((p) => state.has.has(p.id));
-  const key = (p) => `${p.runs[0]?.[0] || ""}|${p.updated || ""}`;
+  const key = (p) => `${p.runs[0]?.[0] || "0"}|${p.updated || ""}`; // "0": never skated comes after every day
   return [...(here.length ? here : state.list)].sort((a, b) => (key(a) < key(b) ? 1 : -1))[0] || null;
+}
+/* The programs, or their music, changed in another tab, on another device or on a page just left: the open program stays open,
+   and what plays is always its own file as it is now (sweep 6, 2026-12-25). False once something plays: that comes first. */
+async function sameProgram() {
+  const was = state.cur;
+  readHash(was);
+  if (state.cur !== was) {
+    state.draft = null, state.marks = [];
+    await openFile(state.cur);
+  } else if (was) {
+    const rec = await getMusic(was).catch(() => state.file);
+    if (!state.mode && state.cur === was && rec?.saved !== state.file?.saved) await openFile(was);
+  }
+  state.has = await musicIds();
+  return !state.mode;
 }
 async function go(id, view = "room") {
   halt();
@@ -238,7 +255,8 @@ const saying = () => (state.msg && !state.fresh ? html`<p class="mr-msg" role="s
 
 /* ---------- pages ---------- */
 
-function render() {
+/* behind: drawn for a change from somewhere else, so a new program being typed is left as it is. */
+function render({ behind = false } = {}) {
   const p = cur(), view = p ? state.view : "list";
   document.body.dataset.view = view === "mark" ? "room" : view;
   $("mr-title").textContent = !p ? "Music" : view === "section" ? "Section" : p.name;
@@ -253,7 +271,7 @@ function render() {
   else renderRoom(p);
   geometry(hero);
   geometry(main);
-  drawNew();
+  if (!behind) drawNew();
   /* Your skater, on each cover and beside the program's length. */
   const you = $("mr-you"), pose = p && coverOf(placeOf(p)).pose;
   if (pose && you.dataset.pose !== pose) you.classList.remove("is-in");
@@ -831,6 +849,7 @@ function onClick(ev) {
       if (!confirm("Remove the music of every program from this device? Your programs, their marks, sections and runs stay.")) return;
       return dropAllMusic().then(async () => {
         state.has = await musicIds();
+        await openFile(state.cur);
         state.msg = state.has.size ? "Some music couldn't be removed. Try again in a minute." : "All program music is removed from this device.";
         render();
       }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
@@ -884,11 +903,10 @@ document.addEventListener("visibilitychange", () => {
   atEnd();
 });
 addEventListener("pagehide", () => halt());
-addEventListener("storage", (ev) => {
+addEventListener("storage", async (ev) => {
   if (ev.key !== KEY || state.mode) return;
   state.list = load();
-  readHash();
-  render();
+  if (await sameProgram()) render({ behind: true });
 });
 
 state.list = load();
@@ -902,18 +920,19 @@ autoSync({
   onChanged: async () => {
     if (state.mode) return;
     state.list = load();
-    readHash();
+    if (!(await sameProgram())) return;
     await tidy();
     await readNotes();
-    render();
+    if (!state.mode) render({ behind: true });
   },
 });
 /* Back to a page the browser kept as it was: the note to next time may be new, and the programs and music too. */
 addEventListener("pageshow", async (ev) => {
   if (!ev.persisted || state.mode) return;
   catchUp();
-  readHash();
-  state.has = await musicIds();
+  await sameProgram();
   await readNotes();
-  if (!state.mode) render();
+  if (!state.mode) render({ behind: true });
 });
+/* Left open overnight: "This week", and today's journal page, are the new day's. */
+onNewDay(() => (state.mode || document.querySelector("dialog[open]") ? false : render({ behind: true })));

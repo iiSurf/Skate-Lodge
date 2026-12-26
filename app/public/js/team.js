@@ -5,6 +5,7 @@ import { gameCall } from "./account/auto.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { onlyFor } from "./friends/same.js";
 import { ringPush } from "./push.js";
+import { onNewDay } from "./util.js";
 import { el } from "./messages/el.js";
 import { readPlace, placeOf, placeInTime, no } from "./team/model.js";
 import { calendar, date, addDate } from "./team/calendar.js";
@@ -13,7 +14,7 @@ import { hours, addHours, approve, finish } from "./team/hours.js";
 import { quarters } from "./team/quarters.js";
 import { orders, order, yours, run, build, bought } from "./team/orders.js";
 import { attended } from "./team/came.js";
-import { clubNames, called, beside, inFull, NO_NAMES } from "./club/names.js";
+import { clubNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
 /* How tall the top is, and what it is: the night rink, a band with the month, or the plain one (css/rink.css, css/team.css). */
@@ -38,6 +39,7 @@ function screen(at, mine, name) {
     who: (username, other) => called(t.held, username, other),
     small: (username, ...more) => [beside(t.held, username), ...more].filter(Boolean).join(" · "),
     full: (username) => inFull(t.held, username),
+    first: firstWord, // all the club sees of the name of someone under 18
     today: () => placeInTime(Date.now()).day,
     href: (view, id = null, month = null) => placeOf({ club: at.club, view, id, month }),
     link(text, view, id = null, cls = "btn sf-wide") {
@@ -175,4 +177,13 @@ document.addEventListener("click", (e) => {
   if (u.hash !== location.hash) history.pushState(null, "", u.hash);
   show();
 });
+/* Left open overnight: today's mark, "Closes tomorrow" and the reminders are drawn again, by the club's own day. Only on the
+   screens that say them, never over a sheet or something being filled in, and only once the account answers. */
+const DAILY = ["calendar", "date", "fundraisers", "fundraiser", "hours", "orders", "order", "yours"];
+const free = () => clubs && DAILY.includes(readPlace(location.hash).view) && !document.querySelector("dialog[open], #view form :is(input, textarea, select)");
+onNewDay(async () => {
+  if (!free()) return false;
+  const r = await gameCall("my_clubs").catch(() => null);
+  return r && !r.error && free() ? show(true) : false;
+}, () => placeInTime(Date.now()).day);
 show().then(() => clubs?.length && needWhy() !== "away" && ringPush()); // any reminder that is due goes out now

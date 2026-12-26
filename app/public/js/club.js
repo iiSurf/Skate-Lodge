@@ -17,6 +17,8 @@ import { pwCodeForm, spaced } from "./account/pwcode.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
+import { placeInTime } from "./team/model.js";
+import { todayISO, onNewDay } from "./util.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
 import { drawChallenge, clearChallenge } from "./challenge/club.js";
 import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
@@ -964,3 +966,10 @@ $("leave").addEventListener("click", async () => {
 });
 
 start();
+/* Left open overnight: "Tomorrow", "Closes today" (by the club's own day) and "asked today" (by this device's) move on. */
+onNewDay(() => {
+  if (!club) return;
+  if (at === "asks") drawAsks();
+  const { id } = club;
+  return drawLife(id, () => current === id, club.members.length, { again: true });
+}, () => `${todayISO()} ${placeInTime(Date.now()).day}`);

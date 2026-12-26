@@ -10,6 +10,7 @@ import { stamp } from "./account/stamps.js";
 import { clearOnChange } from "./formmsg.js";
 import { icon, thing } from "./frame/icons.js";
 import { yourPictures } from "./skill/pictures.js";
+import { onNewDay } from "./util.js";
 
 const RUN_KEY = "skatelodge.warmup.run.v1";
 const $ = (id) => document.getElementById(id);
@@ -406,11 +407,13 @@ $("run-pause").addEventListener("click", () => {
 });
 $("run-skip").addEventListener("click", () => {
   run = W.next(run, Date.now());
+  if (!run.paused) wake();
   keepRun();
   drawRun();
 });
 $("run-back").addEventListener("click", () => {
   run = W.back(run, Date.now());
+  if (!run.paused) wake();
   keepRun();
   drawRun();
 });
@@ -446,7 +449,7 @@ see();
   routineNow = r;
   picked = r.id;
   /* Steps from the routine itself, never from what was kept. */
-  run = { steps: r.steps.map((s) => ({ ...s })), i: t.i, spent: t.spent, since: t.since, paused: Boolean(t.paused) };
+  run = W.carryOn({ steps: r.steps.map((s) => ({ ...s })), i: t.i, spent: t.spent, since: t.since, paused: Boolean(t.paused) }, Date.now());
   segments();
   show("run");
   if (!run.paused) wake();
@@ -458,3 +461,6 @@ addEventListener("storage", (e) => e.key === W.WARMUP_KEY && reload());
 /* Back can show the page as it was left, and not every browser says what changed in between (sweep 3, 2026-12-23). The
    routine being made stays as it is. */
 addEventListener("pageshow", (e) => e.persisted && kept && reload());
+/* Left open overnight, it said "Warmed up today" the next day (the sweep, 2026-12-25). Only the page under a running routine
+   is drawn, and the one being made stays as it is. */
+onNewDay(() => drawPick());

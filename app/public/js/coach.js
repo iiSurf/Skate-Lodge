@@ -8,7 +8,7 @@ import { PICKS } from "./coachclip/cues.js";
 import { onlyFor } from "./friends/same.js";
 import { startShows, lostStudent } from "./coachclip/show.js";
 import { dressStudents } from "./coachclip/dressed.js";
-import { closeWatch } from "./coachclip/coach.js";
+import { closeWatch, list as drawInbox } from "./coachclip/coach.js";
 import { headOf } from "./pond/heads.js";
 import { icon } from "./frame/icons.js";
 import { openPersonMenu } from "./safety/menu.js";
@@ -17,7 +17,7 @@ import { levelPicker } from "./practice/picker.js";
 import { readFirstDay, DEFAULT_LEVEL } from "./firstday/model.js";
 import { explainNeed } from "./account/need.js";
 import { todayIn } from "./schedule.js";
-import { addDays, weekKey } from "./util.js";
+import { addDays, weekKey, onNewDay } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -327,3 +327,13 @@ once($("cue"), async () => {
 });
 
 start();
+/* Left open overnight: "Last 7 days", the card that's open, and the jumps "sent today" are a day further on. */
+onNewDay(async () => {
+  if (!students.length) return;
+  const now = document.querySelector("dialog[open]") ? null : await gameCall("my_students");
+  if (!Array.isArray(now) || document.querySelector("dialog[open]")) return false;
+  students = now;
+  drawHome();
+  if (document.body.dataset.view !== "watch") drawInbox({ again: true });
+  if (student && find(student)) openStudent(student, { again: true });
+});

@@ -94,8 +94,10 @@ export const closesShort = (moment, now = Date.now()) => {
   return `${daysTo(placeInTime(now).day, p.day) < 7 ? weekday(p.day) : dayLong(p.day)}, ${clock(p.time)}`;
 };
 
-/* When each kind of reminder rings (lead_at in the database): 7 in the morning. */
+/* When each kind of reminder rings (lead_at in the database): 7 in the morning, or on the day itself an hour before
+   something that starts before 8. */
 export const LEADS = [["week", "A week before", 7], ["day", "The day before", 1], ["morning", "That morning", 0]];
+export const morningOf = (day, at) => (at && at.slice(0, 5) < "08:00" ? new Date(Date.parse(momentOf(day, at)) - 3600000).toISOString() : momentOf(day, "07:00"));
 
 /* ---------- a month as six rows at most, Sunday first ---------- */
 

@@ -3,6 +3,8 @@
    time". Pure, with no page or storage in it, so it can be tested. A session's start and end times are the skater's
    own (0039): only their own Sessions page shows them. */
 
+import { firstSavedAt } from "../practice/log.js";
+
 /* ---------- days and times, read as the calendar day they are ---------- */
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -59,8 +61,8 @@ export const shortDate = (day) => asDate(day).toLocaleDateString("en-US", { mont
 
 /* ---------- the list ---------- */
 
-/* Newest first: by day, then when it started (or was saved). */
-const when = (s) => s.startedAt || s.savedAt || "";
+/* Newest first: by day, then when it started (or was first saved: an edit doesn't make it that day's last). */
+const when = (s) => s.startedAt || firstSavedAt(s) || "";
 export const newestFirst = (sessions) => [...sessions].sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0));
 
 /* Weeks, newest first, each with its sessions newest first, how many and the minutes. */

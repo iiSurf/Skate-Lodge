@@ -8,7 +8,7 @@ import { styleFor, stampSvg, stampDate, longDate } from "./passport/stamps.js";
 import { playMoment } from "./passport/moment.js";
 import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
-import { html, todayISO } from "./util.js";
+import { html, todayISO, onNewDay } from "./util.js";
 import { showHere, rememberCheckIn } from "./passport/here.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { tileName } from "./map/layout.js";
@@ -59,6 +59,12 @@ async function start() {
   if (!(await loadStamps(kept))) return away();
   $("checkin").hidden = false;
   showHere($("here"), rinkName).catch(() => {});
+  /* Left open overnight: last night's "You're at" goes, and so does a check-in found but not tapped (the sweep,
+     2026-12-25). */
+  onNewDay(() => {
+    if (pending && !$("ci-confirm").hidden && !$("ci-yes").disabled) (resetCheckIn(), say(""));
+    if (!$("here").hidden) return showHere($("here"), rinkName);
+  });
   let open = false;
   try {
     open = sessionStorage.getItem(OPEN) === "1";

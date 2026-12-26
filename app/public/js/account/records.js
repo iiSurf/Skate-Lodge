@@ -110,22 +110,28 @@ export function programPlan({ local, remote, user, since = 0, firstTime = false,
    (ms). pulled: programs brought down; pushed: ids the account took; stored: Map of id to the time the account stored
    for it (an ISO time); drop: ids deleted on another phone; deletedNow:
    ids deleted here since; runs: Map of id to run-throughs this phone lacks (runsPlan). Run-throughs are always put
-   together, never replaced, so one counted here during the sync stays. */
+   together, never replaced, so one counted here during the sync stays. down: how many changed on this phone, one deleted
+   elsewhere or with run-throughs from elsewhere too, so the page is drawn again (the sweep, 2026-12-25). */
 export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = new Map(), drop = [], deletedNow = new Set(), user, runs = new Map() }) {
   const unchanged = (p) => seen.has(p.id) && ms(p.updated) === seen.get(p.id);
   const byId = new Map(pulled.map((p) => [p.id, p]));
   const out = [];
   let down = 0;
   for (const p of fresh) {
-    if (drop.includes(p.id) && unchanged(p)) continue;
-    const r = byId.get(p.id);
+    if (drop.includes(p.id) && unchanged(p)) {
+      down++;
+      continue;
+    }
+    const r = byId.get(p.id), was = down;
     let o;
     if (r && (unchanged(p) || ms(r.updated) > ms(p.updated))) {
       o = { ...r, peaks: p.peaks };
       down++;
     } else if (pushed.includes(p.id) && unchanged(p)) o = { ...p, acct: user, updated: stored.get(p.id) || p.updated };
     else o = p;
-    out.push({ ...o, runs: mergeRuns(mergeRuns(o.runs, p.runs), runs.get(p.id)) });
+    const all = mergeRuns(mergeRuns(o.runs, p.runs), runs.get(p.id));
+    if (down === was && !sameRuns(all, p.runs)) down++;
+    out.push({ ...o, runs: all });
     byId.delete(p.id);
   }
   for (const r of byId.values()) {

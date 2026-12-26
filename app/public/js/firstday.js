@@ -10,7 +10,6 @@
    Signed out, all of it stays on this device; signed in, each goes to the account the way its own page sends it. The
    age question is asked at sign-up only (the owner, 2026-12-13), so it isn't here. Built with DOM calls, never HTML. */
 
-import { todayISO, addDays } from "./util.js";
 import { kindName } from "./ice.js";
 import { joinBlocks } from "./schedule.js";
 import { readChoices, saveChoices, choiceKey, rinksByCalendar, kindsAt } from "./myice.js";
@@ -60,13 +59,10 @@ function say(body, text) {
 
 /* ---------- step 1: your rinks ---------- */
 
-function monday(today) {
-  const back = (new Date(today + "T12:00:00").getDay() + 6) % 7;
-  return addDays(today, -back);
-}
-
 async function loadWeek() {
-  const res = await fetch(`/api/week?start=${encodeURIComponent(monday(todayISO()))}`, { headers: { accept: "application/json" } });
+  /* No day is asked for, as on Skate shops: the server knows the rinks' own week, and this device's Monday can be a day
+     behind it (the sweep, 2026-12-25). */
+  const res = await fetch("/api/week", { headers: { accept: "application/json" } });
   if (!res.ok) throw new Error(String(res.status));
   const w = await res.json();
   return { rinks: Array.isArray(w.rinks) ? w.rinks : [], sources: Array.isArray(w.sources) ? w.sources : [], sessions: joinBlocks(Array.isArray(w.sessions) ? w.sessions : []) };
