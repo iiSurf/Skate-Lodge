@@ -8478,3 +8478,14 @@ A second reviewer read these pages. Five were proved in Chrome, one by reading.
 
 - Twenty small helpers no page, server function, tool or test used any more are gone. Before removing them I checked that none was meant to be called: two looked like a missed step (clearing the kept pictures, refusing a jump with an impossible date), and both are done elsewhere. Every file in `public/` is used.
 - Random taps on 25 pages, on a good signal and a bad one, after the night's fixes: no error. Every control has a visible ring for a keyboard. Every test passes.
+
+### 2026-12-26 (overnight): four mistakes on the server's side
+
+A third reviewer read the server functions, the calendar readers and the lock screen alerts, with made-up answers only.
+
+- **A session the rink marks as off in its title showed as ordinary ice** ("Public Skate - CANCELLED", "No Public Skate", "Rink closed"). It's left out now, on every calendar. "No skate rental" and "cancelled 12/25" on a weekly session aren't taken for it. No rink has been seen writing one; the titles tried are made up.
+- **An iPhone's own clip sent to a coach** has an empty box before its picture, and the server asked storage for a piece of the file that can't exist. Depending on storage's answer the send worked slowly, never finished, or was refused. It isn't asked for now. What Supabase really answers wasn't tried.
+- A calendar file with a session every other week on Sunday and another day, whose weeks start on Sunday, landed in the wrong weeks.
+- Turning lock screen alerts back on could save an address the push service had said is gone: the switch said On and nothing came. A fresh address is asked for now.
+- What could a stranger do with this? Nothing new. The clip checks are the same ones, on the same bytes.
+- Verified: the reviewer's proofs run again, four new tests, every test passes. Not verified: a real rink's calendar, real storage, a real phone.

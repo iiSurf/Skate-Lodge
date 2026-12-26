@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "6131ce01ead8";
+const VERSION = "352a849841ad";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -805,7 +805,7 @@ const SUMS = {
   "/js/home/skates.js": "0904b7a54419a5b2",
   "/js/home/tiles.js": "7056c226e1c2450e",
   "/js/home/welcome.js": "6318a83122bc05b4",
-  "/js/ice.js": "63150fac53630d32",
+  "/js/ice.js": "dac7ff6a4e6ea6f2",
   "/js/ice/follow.js": "58c05caec0c36d77",
   "/js/ice/phone.js": "eb167e591455354a",
   "/js/ice/weekview.js": "ebb38944c2c84f7d",
@@ -886,7 +886,7 @@ const SUMS = {
   "/js/profile/art.js": "44afc4ab0a47f986",
   "/js/program/plan.js": "023f39a279f755e7",
   "/js/programs.js": "132f6bf5f5063365",
-  "/js/push.js": "0de49d097eb9d00a",
+  "/js/push.js": "54ff640f61bfd459",
   "/js/report/model.js": "b554c0adf4c0d120",
   "/js/report/picks.js": "3607fa3f6fc675f0",
   "/js/report/picture.js": "7906d3c5e31c991c",
@@ -894,7 +894,7 @@ const SUMS = {
   "/js/reports.js": "72dcbca81f355d6f",
   "/js/review.js": "74ad70908baf0e08",
   "/js/safety/menu.js": "f8345a33162acf0a",
-  "/js/schedule.js": "457b463cf4d8d7dc",
+  "/js/schedule.js": "c563e20cad452c90",
   "/js/season/model.js": "130103c4565db2be",
   "/js/season/open.js": "34c0b133eeacb2fb",
   "/js/season/week.js": "843741ac5d3350ea",

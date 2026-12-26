@@ -101,7 +101,7 @@ export function sanitizeIceSession(s) {
   /* Dates it does not happen (a holiday closure), and "every 2 weeks" (counted from its first day, so it needs one). */
   const skip = date ? [] : [...new Set((Array.isArray(s.skip) ? s.skip : []).filter(isDay))].sort().slice(0, 200);
   const every = from && Number.isInteger(s.every) && s.every >= 2 && s.every <= 4 ? s.every : 1;
-  return { id, rinkId, kind: KIND_IDS.includes(s.kind) ? s.kind : "other", days, date, start: s.start, end: s.end, price, note: text(s.note, LIMITS.note), from, to, skip, every, imported: s.imported === true, pick: s.pick === true };
+  return { id, rinkId, kind: KIND_IDS.includes(s.kind) ? s.kind : "other", days, date, start: s.start, end: s.end, price, note: text(s.note, LIMITS.note), from, to, skip, every, ...(every > 1 && s.sun === true && { sun: true }), imported: s.imported === true, pick: s.pick === true };
 }
 
 export function sanitizeIceView(v) {
@@ -121,6 +121,13 @@ export function nextRinkColor(rinks) {
 
 /* ---------- The week ---------- */
 
+/* Every 2 to 4 weeks, is this day in one of its weeks? sun: the calendar's weeks start on Sunday (its WKST), so a Sunday goes
+   with the days after it (2026-12-26). */
+const inTurn = (s, date) => {
+  if (!(s.every > 1 && s.from)) return true;
+  const week = (d) => weekKey(s.sun ? addDays(d, 1) : d);
+  return (daysBetween(week(s.from), week(date)) / 7) % s.every === 0;
+};
 const occurrence = (s, date) => ({ key: `${s.id}@${date}`, sessionId: s.id, rinkId: s.rinkId, kind: s.kind, date, start: s.start, end: s.end, price: s.price, note: s.note, pick: s.pick });
 const byTime = (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.rinkId.localeCompare(b.rinkId);
 
@@ -133,10 +140,9 @@ export function occurrencesInWeek(sessions, weekStart) {
       if (s.date >= weekStart && s.date <= last) out.push(occurrence(s, s.date));
       continue;
     }
-    if (s.every > 1 && s.from && (daysBetween(weekKey(s.from), weekStart) / 7) % s.every !== 0) continue;
     for (const d of s.days) {
       const date = addDays(weekStart, d - 1);
-      if ((s.from && date < s.from) || (s.to && date > s.to) || (s.skip && s.skip.includes(date))) continue;
+      if ((s.from && date < s.from) || (s.to && date > s.to) || (s.skip && s.skip.includes(date)) || !inTurn(s, date)) continue;
       out.push(occurrence(s, date));
     }
   }
@@ -288,11 +294,11 @@ function parseRule(value) {
 }
 
 /* The last day of a repeating event that ends after COUNT sessions. */
-function lastOfCount(startDate, days, count, every = 1) {
+function lastOfCount(startDate, days, count, every = 1, sun = false) {
   let seen = 0;
   for (let i = 0; i < 3700; i++) {
     const date = addDays(startDate, i);
-    if (every > 1 && (daysBetween(weekKey(startDate), weekKey(date)) / 7) % every !== 0) continue;
+    if (!inTurn({ every, from: startDate, sun }, date)) continue;
     if (days.includes(isoWeekday(date)) && ++seen >= count) return date;
   }
   return null;
@@ -425,21 +431,21 @@ export function parseIcs(raw, { today = todayISO(), maxEvents = LIMITS.importEve
         }
       }
       days.sort((a, b) => a - b);
-      const every = rule.FREQ === "WEEKLY" ? interval : 1;
+      const every = rule.FREQ === "WEEKLY" ? interval : 1, sun = every > 1 && String(rule.WKST || "").toUpperCase() === "SU";
       let to = null;
       if (rule.UNTIL) {
         const until = parseStamp(rule.UNTIL, zone);
         to = until ? until.date : null;
       } else if (rule.COUNT && Number(rule.COUNT) > 0) {
-        to = lastOfCount(start.date, days, Number(rule.COUNT), every);
+        to = lastOfCount(start.date, days, Number(rule.COUNT), every, sun);
       }
       if (to && to < today) {
         ended++;
         continue;
       }
-      item = { ...base, days, date: null, from: start.date, to, every, skip: [...(skips.get(e) || [])].filter((d) => d >= today).sort() };
+      item = { ...base, days, date: null, from: start.date, to, every, ...(sun && { sun }), skip: [...(skips.get(e) || [])].filter((d) => d >= today).sort() };
     }
-    const sig = JSON.stringify([item.kind, item.days, item.date, item.start, item.end, item.from, item.to, item.every, item.skip]);
+    const sig = JSON.stringify([item.kind, item.days, item.date, item.start, item.end, item.from, item.to, item.every, item.sun, item.skip]);
     if (seen.has(sig)) continue;
     seen.add(sig);
     sessions.push(item);
@@ -490,14 +496,13 @@ export function buildIcs(sessions, rinks, { now = new Date() } = {}) {
         const d = addDays(s.from && s.from > today ? s.from : today, i);
         /* An every-2-weeks session starts on a day it happens, in one of its own weeks, as the week view counts them
            (second look, 2026-12-05). */
-        const onWeek = !(s.every > 1 && s.from) || (daysBetween(weekKey(s.from), weekKey(d)) / 7) % s.every === 0;
-        if (onWeek && s.days.includes(isoWeekday(d))) first = d;
+        if (inTurn(s, d) && s.days.includes(isoWeekday(d))) first = d;
       }
     }
     if (!first) continue;
     const props = ["BEGIN:VEVENT", `UID:${s.id}@myskate`, `DTSTAMP:${stamp}`, `DTSTART:${icsStamp(first, s.start)}`, `DTEND:${icsStamp(first, s.end)}`];
     if (!s.date) {
-      props.push(`RRULE:FREQ=WEEKLY${s.every > 1 ? `;INTERVAL=${s.every}` : ""};BYDAY=${s.days.map((d) => ICS_DAYS[d - 1]).join(",")}${s.to ? `;UNTIL=${icsDate(s.to)}T235959` : ""}`);
+      props.push(`RRULE:FREQ=WEEKLY${s.every > 1 ? `;INTERVAL=${s.every}${s.sun ? ";WKST=SU" : ""}` : ""};BYDAY=${s.days.map((d) => ICS_DAYS[d - 1]).join(",")}${s.to ? `;UNTIL=${icsDate(s.to)}T235959` : ""}`);
       for (const d of s.skip || []) if (d >= first) props.push(`EXDATE:${icsStamp(d, s.start)}`);
     }
     props.push(`SUMMARY:${icsText(`${kindName(s.kind)} at ${rink.name}`)}`);

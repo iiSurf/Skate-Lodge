@@ -115,3 +115,34 @@ test("saving the same thing twice, as when an answer is lost, makes one (0089)",
   const sql = await read("supabase/migrations/0089_club_life_hunt.sql");
   assert.equal(sql.match(/-- The same one again: a double tap/g).length, 5);
 });
+
+test("a session whose title says it's off isn't shown as ice, on any calendar; a rule or one named day isn't that", async () => {
+  const { isPublicSession } = await import("../public/js/schedule.js"), { krakenName } = await import("../server/kraken.js");
+  for (const t of ["Public Skate - CANCELLED", "No Public Skate", "NO PUBLIC SKATE", "Freestyle canceled", "Closed for Christmas", "Rink closed", "Public Skate - Closed", "Public skate called off", "Public Skate - Cancellation"]) {
+    assert.equal(isPublicSession("public", t, "public"), false, t);
+    assert.equal(isPublicSession("public", t, "mixed"), false, t);
+    assert.equal(krakenName(t, "public"), null, t);
+  }
+  for (const t of ["Public Skate", "Public Skate (no skate rental)", "Freestyle, no refunds or cancellations", "Public Skate (cancelled 12/25)", "Public Skate, rink closed Dec 25", "Noon Public Skate"]) assert.equal(isPublicSession("public", t, "public"), true, t);
+});
+
+test("every other week on Sunday and Wednesday, in a calendar whose weeks start on Sunday, lands in the right weeks", async () => {
+  const { readCalendar } = await import("../public/js/schedule.js");
+  const days = (wk) => readCalendar(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "UID:1", "DTSTART;TZID=America/Los_Angeles:20261227T120000", "DTEND;TZID=America/Los_Angeles:20261227T133000", `RRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,WE${wk}`, "SUMMARY:Public Skate", "END:VEVENT", "END:VCALENDAR"].join("\r\n"), { id: "x", rinkId: "r", kind: "public" }, { today: "2026-12-26" }).rows.map((r) => r.date.slice(5)).join(" ");
+  assert.equal(days(";WKST=SU"), "12-27 12-30 01-10 01-13 01-24 01-27");
+  assert.equal(days(""), "12-27 01-06 01-10 01-20 01-24");
+});
+
+test("an empty box in an iPhone's clip is never asked for, since no such range exists", async () => {
+  const { checkStored } = await import("../server/clips.js");
+  const box = (type, ...parts) => { const b = Buffer.concat(parts), h = Buffer.alloc(8); h.writeUInt32BE(8 + b.length); h.write(type, 4, "latin1"); return Buffer.concat([h, b]); };
+  const file = Buffer.concat([box("ftyp", Buffer.from("qt  "), Buffer.alloc(4)), box("wide"), box("mdat", Buffer.alloc(40))]), asked = [];
+  await checkStored({ read: async (_, a, b) => (asked.push([a, b]), { bytes: new Uint8Array(file.subarray(a, b)), total: file.length }) }, "x");
+  assert.ok(asked.length > 2);
+  assert.ok(asked.every(([a, b]) => b > a), JSON.stringify(asked));
+});
+
+test("turning alerts on again never saves an address the account was told is gone", async () => {
+  const s = await read("public/js/push.js"), i = s.indexOf('data.saved === false'), j = s.indexOf("await savePhone(sb, sub)");
+  assert.ok(i > 0 && i < j);
+});

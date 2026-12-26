@@ -79,6 +79,15 @@ export async function turnOn() {
       await inTime(sub.unsubscribe()).catch(() => {});
       sub = null;
     }
+    /* An address the account doesn't have may be one the push service said is gone, which the browser still hands back: it was
+       saved again, said On, and no alert ever came (2026-12-26). A fresh one instead. */
+    if (sub) {
+      const { data } = await sb.rpc("phone_saved", { p_endpoint: sub.endpoint });
+      if (data && data.saved === false) {
+        await inTime(sub.unsubscribe()).catch(() => {});
+        sub = null;
+      }
+    }
     if (!sub) sub = await inTime(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), 15000);
   } catch (err) {
     if (err && err.message === SLOW) return { ok: false, why: STUCK };
