@@ -5,6 +5,7 @@ import { gameCall } from "../account/auto.js";
 import { icon, thing } from "../frame/icons.js";
 import { dressedAs } from "../skill/outfit.js";
 import { openPersonMenu } from "../safety/menu.js";
+import { photoActs } from "../club/faces.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { note, said, row, words, go, seg } from "./parts.js";
 import { SEATS, stepsOf, openSeats, picOf, titleOf, yearsOf, YEARS, yearWord, kindWords, draftOf, seat, listOf } from "./seats.js";
@@ -105,32 +106,18 @@ export async function person(t) {
     if (r.president) left.push(t.link("Title and jobs", "title", null, "btn btn--plain sf-wide"));
     if (r.president) left.at(-1).href = t.href("title", null, null, p.username);
     const more = button("Report or block", "btn btn--plain sf-wide", () => openPersonMenu(p.username, more, [
-      ...(photoId ? [reportPhoto(t, p, photoId)] : []),
+      ...photo.slice(0, 1),
       ...(p.words ? [{ label: "Report their card", sub: "What they wrote about themself.", icon: "flag", sure: { title: "Report this card?", words: "Skate Lodge looks at it. They aren't told.", yes: "Report it" },
         run: async () => ((await gameCall("report_board_card", { p_club: t.club, p_username: p.username }).catch(() => null))?.ok ? "Your report went to Skate Lodge." : null) }] : []),
       ...(r.president && p.words ? [{ label: "Clear their card", sub: "Takes the words off. They can write new ones.", icon: "minus", sure: { title: "Clear this card?", words: "The words come off. Their year stays.", yes: "Clear it" },
         run: async () => ((await gameCall("clear_board_card", { p_club: t.club, p_username: p.username }).catch(() => null))?.ok ? "Their card is clear." : null) }] : []),
-      ...(r.president && photoId ? [dropPhoto(t, p)] : []),
-    ], { onDone: () => t.redraw() }));
+      ...photo.slice(1),
+    ], { onDone: async () => (await t.fresh(), t.redraw()) })), photo = photoActs({ club: t.club, who: p.username, held: t.held, president: r.president });
     left.push(more);
   }
   left.push(msg);
   t.draw({ title: titleOf(p), scene: "show", back: "board", hero: [beams(), hero], left });
 }
-export const reportPhoto = (t, p, id) => ({ label: "Report this photo", sub: "It's hidden right away, until Skate Lodge has looked.", icon: "flag",
-  sure: { title: "Report this photo?", words: "It's hidden from the club right away, until Skate Lodge has looked. They aren't told who reported it.", yes: "Report it" },
-  run: async () => {
-    const r = await gameCall("report_club_photo", { p_id: id }).catch(() => null);
-    if (r?.ok) await t.fresh();
-    return r?.ok ? "The photo is hidden, and your report went to Skate Lodge." : r?.why === "limit" ? "That's the most for today. Try again tomorrow." : null;
-  } });
-export const dropPhoto = (t, p) => ({ label: "Take down their photo", sub: "They show as their skater again.", icon: "minus",
-  sure: { title: "Take down this photo?", words: "They show as their skater again. They can put up another one.", yes: "Take it down" },
-  run: async () => {
-    const r = await gameCall("drop_club_photo", { p_club: t.club, p_username: p.username }).catch(() => null);
-    if (r?.ok) await t.fresh();
-    return r?.ok ? "Their photo is down." : null;
-  } });
 
 /* ---------- my own card ---------- */
 
@@ -180,7 +167,8 @@ export async function boardCard(t) {
   let year = YEARS.findIndex(([k]) => k === p.year), kind = p.kind || "fact";
   if (year < 0) year = null;
   const hero = el("div", "bd-me"), who = el("div"), f = el("form", "stack"), about = el("textarea"), count = el("small"), field = el("label", "lk-card bd-box"), msg = said(), save = el("button", "btn sf-wide", "Save"), picks = el("div");
-  who.append(el("b", null, firstName(t, p)), el("span", "bd-rib", titleOf(p)));
+  const called = firstName(t, p);
+  who.append(el("b", called.length > 8 ? "is-long" : null, called), el("span", "bd-rib", titleOf(p)));
   hero.append(standing(t, p), who);
   about.maxLength = 120;
   about.rows = 3;
@@ -247,7 +235,7 @@ export async function seatFor(t) {
   const s = SEATS[t.at.id - 1], r = s && (await roster(t));
   if (!s) return t.away();
   if (!r) return;
-  const list = el("section", "lk-card bd-pick"), free = r.members.filter((m) => !m.me && m.title !== s[0]);
+  const list = el("section", "lk-card bd-pick"), free = r.members.filter((m) => !m.me && !(m.title === s[0] && m.board));
   list.append(...free.map((m) => row(t.head(m), words(t.who(m.username), t.small(m.username, m.title)), go(), { href: t.href("title", t.at.id, null, m.username) })));
   const hero = el("div", "bd-seat");
   hero.append(thing(s[1], { cls: "bd-big" }));
@@ -261,7 +249,7 @@ export async function newBoard(t) {
   if (!b || !r) return;
   if (!b.president) return t.away();
   const byName = new Map(r.members.map((m) => [m.username, m])), was = b.people.find((p) => p.president)?.username;
-  let rows = draftOf(b.people).map((x) => (byName.has(x.who) ? x : { ...x, who: null })), year = b.years.at(-1);
+  let rows = draftOf(b.people, r.members).map((x) => (byName.has(x.who) ? x : { ...x, who: null })), year = b.years.at(-1);
   const list = el("section", "lk-card bd-pick"), years = el("div"), big = el("div", "bd-big-year"), msg = said(), start = button("Start the new board", "btn sf-wide", () => sure(start));
   const drawYear = () => {
     big.replaceChildren(el("b", null, String(year)), el("span", null, `to ${year + 1}`));
@@ -281,15 +269,21 @@ export async function newBoard(t) {
   /* What will happen, once, with who stops: it can't be taken back by the one who gave the club away. */
   const sure = (opener) => {
     const s = sheetOf(opener, "Start the new board"), boss = rows[0].who, off = b.people.filter((p) => !rows.some((x) => x.who === p.username)), yes = button("Start the new board", "btn sf-wide", async () => {
+      cancel.disabled = true; // it's on its way, and can't be called back
       const ok = await t.save(yes, no, "start_board", { p_club: t.club, p_year: year, p_list: listOf(rows) });
-      if (!ok) return;
+      cancel.disabled = false;
+      if (!ok) {
+        if (t.why === "who") no.textContent = `${t.who(t.whom)} can't be given a place. Pick someone else, or leave it open.`;
+        if (!no.isConnected) msg.textContent = no.textContent; // the sheet was closed meanwhile
+        return;
+      }
       s.close();
       t.go("board", null, `The ${yearsOf(year)} board has started.`);
-    }), no = said(), lines = el("div", "stack");
+    }), cancel = button("Cancel", "btn btn--plain sf-wide", () => s.close()), no = said(), lines = el("div", "stack");
     if (boss !== was) lines.append(el("p", "tm-warn", `${t.full(boss)} becomes the president, and runs the club. You stop, and only they can give it back.`));
     if (off.length) lines.append(note(`${off.map((p) => t.who(p.username)).join(", ")} ${off.length === 1 ? "leaves" : "leave"} the board, and their jobs stop.`));
     if (rows.some((x) => !x.who)) lines.append(note(`${rows.filter((x) => !x.who).length === 1 ? "One place is" : `${rows.filter((x) => !x.who).length} places are`} still open. You can fill ${rows.filter((x) => !x.who).length === 1 ? "it" : "them"} later.`));
-    s.fill(el("h2", "sf-title", `Start the ${yearsOf(year)} board?`), lines, no, yes, button("Cancel", "btn btn--plain sf-wide", () => s.close()));
+    s.fill(el("h2", "sf-title", `Start the ${yearsOf(year)} board?`), lines, no, yes, cancel);
   };
   drawYear();
   drawRows();

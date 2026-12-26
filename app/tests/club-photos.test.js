@@ -78,7 +78,7 @@ test("a photo is never kept on the phone, and never shown outside a club", () =>
   const uses = [];
   const walk = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).forEach((d) => (d.isDirectory() ? walk(`${dir}${d.name}/`) : d.name.endsWith(".js") && /from "[./]*club\/faces\.js"/.test(read(dir + d.name)) && uses.push(dir + d.name)));
   walk("public/js/");
-  assert.deepEqual(uses.sort(), ["public/js/club.js", "public/js/messages.js", "public/js/messages/channel.js", "public/js/messages/person.js", "public/js/team.js", "public/js/team/photo.js"]);
+  assert.deepEqual(uses.sort(), ["public/js/club.js", "public/js/messages.js", "public/js/messages/channel.js", "public/js/messages/person.js", "public/js/team.js", "public/js/team/board.js", "public/js/team/photo.js"]);
   const js = read("public/js/messages.js");
   assert.doesNotMatch(js, /clubHead\([^()]*(\([^()]*\))?[^()]*, mate/, "a chat between two people shows their skaters");
 });
@@ -89,4 +89,23 @@ test("the Reports page opens a reported photo only when asked, and offers the la
   assert.match(one, /lawSteps\("photo", \(\) => gameCall\("owner_keep_club_photo"/);
   assert.match(one, /if \(!confirm\(sure\)\) return;/);
   assert.match(read("public/review.html"), /id="faces" hidden/);
+});
+
+test("anyone's photo can be reported by a clubmate and taken down by the president, wherever their menu opens", async () => {
+  for (const f of ["public/js/club.js", "public/js/messages/person.js", "public/js/team/board.js"]) assert.match(read(f), /photoActs\(\{ club/, f);
+  const js = read("public/js/club/faces.js");
+  assert.match(js, /gameCall\("report_club_photo", \{ p_id: id \}\)/);
+  assert.match(js, /\.\.\.\(president \? \[\{ label: "Take down their photo"/);
+  assert.match(js, /r\.hidden === false \? "Your report went to Skate Lodge\. They looked at this photo before/);
+  assert.match(js, /new IntersectionObserver/, "a photo is asked for once its place is on the screen");
+});
+
+test("Your picture says what is true: a photo that is up, one that is hidden, and one that is on its way", () => {
+  const js = read("public/js/team/photo.js");
+  assert.match(js, /option\(Boolean\(id\), "My photo"/, "up, even when it can't be shown here");
+  assert.match(js, /use\.disabled = cancel\.disabled = true/, "no Cancel that doesn't cancel");
+  assert.match(js, /t\.held === NO_NAMES && \(await t\.fresh\(\)\) === NO_NAMES\) return t\.trouble\(\)/);
+  assert.match(js, /held\.hidden \? WHY\.hidden/);
+  assert.match(read("public/js/account.js"), /if \(!r\?\.ok\) throw new Error\("photos"\)/);
+  assert.match(read("public/js/messages.js"), /Object\.keys\(people\), \[\.\.\.\(held\.photos\?\.ids \|\| \[\]\)\]\]\)/, "a channel's faces are drawn again when a photo goes");
 });

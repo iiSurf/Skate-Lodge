@@ -158,6 +158,8 @@ function kept() {
     return null;
   }
 }
+/* How many of someone's clubs Home asks: the title of someone in five was never found when it was in the fifth (2026-12-26). */
+const MOST = 8;
 const life = (id, ms) => askOnce(`life${id}`, () => gameCall("club_life", { p_club: id }), ms).catch(() => null);
 
 /* The weekly challenge's small card. Whether there was one is kept, so its place is held next time (home/room.js). */
@@ -172,7 +174,7 @@ async function challenge(mine, ms) {
 /* In more than one club: the one with something for you to do (an order you haven't sent, hours to approve), else the first; the
    dates of them all; and the hours of the first that asks for any (2026-12-26: only the first club by name was looked at). */
 export function clubToShow(clubs, lives) {
-  const all = clubs.slice(0, 4).map((c, i) => ({ c, l: lives[i] })), here = all.filter((x) => x.l?.ok);
+  const all = clubs.slice(0, MOST).map((c, i) => ({ c, l: lives[i] })), here = all.filter((x) => x.l?.ok);
   const pick = here.find((x) => (x.l.order && !x.l.order.sent) || x.l.to_approve > 0) || all[0], timed = pick.l?.hours ? pick : here.find((x) => x.l.hours);
   if (here.length < 2) return pick;
   return { c: pick.c, l: { ...(pick.l || {}), ok: true, coming: here.flatMap((x) => (x.l.coming || []).map((d) => ({ ...d, club: x.c.id }))), ...(timed && { hours: timed.l.hours, hoursOf: timed.c.id }) } };
@@ -180,18 +182,19 @@ export function clubToShow(clubs, lives) {
 /* The gold bar over your level: your title, and the year you were voted in for. Whether there was one is kept, so its place is
    held next time (home/room.js). */
 const SEAT = "skatelodge.homeseat.v1";
-function drawSeat(seat) {
+function drawSeat(seat, sure = true) {
   const a = $("hm-seat");
   a.hidden = !seat;
   a.replaceChildren();
   if (seat) {
     const title = titleOf(seat), years = yearsOf(seat.year);
     a.href = `/team${placeOf({ club: seat.club, view: "board" })}`;
-    a.classList.toggle("is-long", title.length > 19);
+    a.classList.toggle("is-long", title.length > 17);
     a.append(thing(picOf(seat), { cls: "hm-seat-pic" }), el("b", null, title), ...(years ? [el("span", null, years)] : []));
   }
   try {
-    seat ? localStorage.setItem(SEAT, "1") : localStorage.removeItem(SEAT);
+    if (seat) localStorage.setItem(SEAT, "1");
+    else if (sure) localStorage.removeItem(SEAT);
   } catch {
     /* no place held next time */
   }
@@ -281,12 +284,22 @@ export async function start(told, { fresh = false } = {}) {
   drawMessages(m);
   placed("msgs");
   if (m.chat) newestIn(m.chat.id).then((last) => last && user() === me && drawMessages(m, last)).catch(() => {});
-  if (!first) return noChallenge(), drawSeat(null), placed("chal"), show(null);
-  const [lives, x] = await Promise.all([Promise.all(clubs.slice(0, 4).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {})]);
+  if (!first) {
+    /* In no club any more: what this tab kept goes too, or the old title came back at every visit (the sweep, 2026-12-26). */
+    try {
+      sessionStorage.removeItem(KEPT);
+    } catch {
+      /* nothing kept */
+    }
+    return noChallenge(), drawSeat(null), placed("chal"), show(null);
+  }
+  const [lives, x] = await Promise.all([Promise.all(clubs.slice(0, MOST).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {})]);
   if (user() !== me) return;
-  const { c, l } = clubToShow(clubs, lives), seat = lives.some((x) => x?.ok) ? seatOf(clubs, lives) : kept()?.seat || null;
+  const { c, l } = clubToShow(clubs, lives), sure = lives.every((x) => x && !x.error), found = seatOf(clubs, lives), was = kept()?.seat || null;
+  /* A club that didn't answer may be the one with the title: what was kept stays until every one has said. */
+  const seat = found || (sure ? null : was && clubs.some((k) => k.id === was.club) ? was : null);
   show(c, l);
-  drawSeat(seat);
+  drawSeat(seat, sure);
   if (!x.r?.error) drawChallenge(x, { me, told });
   else placed("chal");
   keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, ...(x.r?.ok && { x }) });

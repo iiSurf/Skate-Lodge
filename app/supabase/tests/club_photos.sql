@@ -65,7 +65,7 @@ select pg_temp.want(not pg_temp.opens(4) and not pg_temp.ids() ? 'ph_a2', 'from 
 select pg_temp.want(not pg_temp.ok(public.report_club_photo(pg_temp.pic(4))), 'one that can''t be seen can''t be reported');
 do $$ begin perform public.owner_club_photo(pg_temp.pic(4)); raise exception 'TEST FAILED: only the owner opens one'; exception when insufficient_privilege then null; end $$;
 select pg_temp.act_as('a2');
-select pg_temp.want(pg_temp.opens(4) and (public.club_names(pg_temp.club()) -> 'photos' ->> 'waiting')::boolean and public.set_club_photo(pg_temp.club(), pg_temp.pic(5), pg_temp.shut()) ->> 'why' = 'waiting', 'no new one until it is looked at');
+select pg_temp.want(pg_temp.opens(4) and (public.club_names(pg_temp.club()) -> 'photos' ->> 'waiting')::boolean and (public.club_names(pg_temp.club()) -> 'photos' ->> 'hidden')::boolean and public.set_club_photo(pg_temp.club(), pg_temp.pic(5), pg_temp.shut()) ->> 'why' = 'waiting', 'no new one until it is looked at');
 select pg_temp.want(not pg_temp.ok(public.report_club_photo(pg_temp.pic(4))), 'not your own');
 select pg_temp.want(pg_temp.ok(public.drop_club_photo(pg_temp.club())) and pg_temp.rows() = 0, 'they can take it down');
 select pg_temp.act_as('a6');
@@ -81,7 +81,7 @@ select pg_temp.want(pg_temp.ok(public.report_club_photo(pg_temp.pic(6))), 'repor
 select pg_temp.act_as('a6');
 select pg_temp.want(pg_temp.ok(public.owner_club_photo_done(pg_temp.pic(6), false)), 'found fine');
 select pg_temp.act_as('a1');
-select pg_temp.want(pg_temp.opens(6) and pg_temp.ok(public.report_club_photo(pg_temp.pic(6))) and pg_temp.opens(6), 'and stays');
+select pg_temp.want(pg_temp.opens(6) and public.report_club_photo(pg_temp.pic(6)) @> '{"ok": true, "hidden": false}' and pg_temp.opens(6), 'and stays, and the page is told so');
 
 -- The president takes one down; a member can't.
 select pg_temp.act_as('a3');

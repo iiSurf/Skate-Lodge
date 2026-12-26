@@ -174,7 +174,7 @@ export function sheetOfOrders(list, people = [], names = new Map()) {
 /* ---------- words for what the database said no to ---------- */
 
 const NO = {
-  words: "Choose different words there.", kind: "Choose what kind of event it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
+  words: "Choose different words there.", word: "Choose different words there.", long: "Use 120 letters or fewer.", year: "That year's board can't be started now. Open this page again.", kind: "Choose what kind of event it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
   past: "That time has passed. Pick a later one.", many: "That's a lot of reminders. Take some off first.", people: "Check how many people, and how long each time is.",
   times: "Those times don't divide evenly. Change when it ends, or how long each time is.", taken: "Someone has already signed up, so the day and times can't change.",
   started: "That time has already started.", name: "Use a name, up to 30 letters.", full: "Someone just took the last spot. Pick another time.",

@@ -906,7 +906,8 @@ async function download() {
   const pics = all.club_life?.club_photos || [];
   for (let i = 0; i < pics.length; i += 12) {
     const some = pics.slice(i, i + 12), r = await (await import("./messages/api.js")).ask("faces", { ids: some.map((f) => f.id) });
-    for (const f of some) if (r?.ok && r.photos?.[f.id]) f.jpeg_base64 = r.photos[f.id];
+    if (!r?.ok) throw new Error("photos"); // a file is never quietly short
+    for (const f of some) if (r.photos?.[f.id]) f.jpeg_base64 = r.photos[f.id];
   }
   /* What you wrote, unlocked by the server (0054). Other people's messages are theirs. */
   all.messages = await (await import("./messages/api.js")).allMine();

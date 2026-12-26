@@ -22,7 +22,7 @@ export const yearsOf = (y) => (y ? `${y} to ${y + 1}` : null);
 
 /* My own place on a club's executive board: the first club that says so. */
 export function seatOf(clubs, lives) {
-  const i = clubs.slice(0, 4).findIndex((_, k) => lives[k]?.ok && lives[k].seat);
+  const i = clubs.findIndex((_, k) => lives[k]?.ok && lives[k].seat);
   return i < 0 ? null : { ...lives[i].seat, club: clubs[i].id };
 }
 
@@ -51,7 +51,9 @@ export function stepsOf(people, open = []) {
 /* ---------- a new board ---------- */
 
 /* The rows of the list: the president, every place, then anyone else on the board with a title of their own. who: a username or null. */
-export function draftOf(people) {
+export function draftOf(people, members = []) {
+  /* Someone with a place's title whose board job is off still has that place, or it said "Open" and could be given twice (the sweep, 2026-12-26). */
+  people = [...people, ...members.filter((m) => m.role !== "admin" && SEATS.some(([t]) => t === m.title) && !people.some((p) => p.username === m.username))];
   const left = people.filter((p) => !p.president), rows = [{ title: "President", president: true, who: people.find((p) => p.president)?.username || null }];
   for (const [title, , jobs, most] of SEATS) {
     for (let i = 0; i < most; i++) {

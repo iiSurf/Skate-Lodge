@@ -414,6 +414,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .jelly .ic { width: 26px; height: 26px; stroke-width: 2.3; }
 .jelly[data-pic]::after { content: ""; position: absolute; inset: 9.5%; background: url("/img/things.webp") var(--at) / 500% 600% no-repeat; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .jelly { color: var(--sq); background: color-mix(in srgb, var(--sq) 24%, var(--card)); }
+:root .jelly:is(.bd-thing, .bd-obj, .bd-cap, .bd-big, .hm-seat-pic)[data-pic] { background: none; } /* these stand on their own, with no square, in every theme */
 .jelly:is([data-c="ice"], [data-c="sessions"], [data-c="programs"], [data-c="club"], [data-c="shops"], [data-c="learn"]) { --sq: #dfe8ff; --ik: #1d4fd6; }
 .jelly:is([data-c="map"], [data-c="warmup"], [data-c="journal"], [data-c="trophies"], [data-c="account"]) { --sq: #e0f3ec; --ik: #0f6b5e; }
 .jelly:is([data-c="passport"], [data-c="jumplab"], [data-c="home"], [data-c="pond"], [data-c="privacy"]) { --sq: #efe6ff; --ik: #6a3fc4; }

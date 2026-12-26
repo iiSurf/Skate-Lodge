@@ -20,7 +20,7 @@ import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
 import { placeInTime } from "./team/model.js";
 import { todayISO, onNewDay, whenClear, wholeYears } from "./util.js";
-import { clubHead } from "./club/faces.js";
+import { clubHead, photoActs } from "./club/faces.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
 import { drawChallenge, clearChallenge } from "./challenge/club.js";
 import { clubNames, called, beside, inFull, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
@@ -409,7 +409,8 @@ function member(m, myRole) {
         return r?.ok ? `${full} is the president of ${name} now.` : null;
       },
     }] : [];
-    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current), note: extras.length ? "They aren't told if you remove, block or report them." : null }), `More for ${full}`);
+    extras.push(...photoActs({ club: id, who: m.username, held, president: myRole === "admin" }));
+    const dots = button("⋯", "btn btn--plain btn--small", () => openPersonMenu(m.username, dots, extras, { onDone: () => open(current), note: myRole === "admin" ? "They aren't told if you remove, block or report them." : null }), `More for ${full}`);
     row.append(dots);
   }
   return row;
@@ -969,6 +970,8 @@ $("leave").addEventListener("click", async () => {
 });
 
 start();
+/* Brought back from memory by Back: titles, photos and who is here may have changed on another page since. */
+addEventListener("pageshow", (e) => e.persisted && location.reload());
 /* Left open overnight: "Tomorrow", "Closes today" (by the club's own day), "asked today" (by this device's) and the challenge
    move on. */
 onNewDay(() => {

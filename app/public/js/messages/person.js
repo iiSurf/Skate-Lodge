@@ -4,7 +4,7 @@
    text only. */
 import { gameCall } from "../account/auto.js";
 import { clubNames, called, beside } from "../club/names.js";
-import { clubHead } from "../club/faces.js";
+import { clubHead, photoActs } from "../club/faces.js";
 import { openPersonMenu } from "../safety/menu.js";
 import { icon } from "../frame/icons.js";
 import { el, button, sheetOf } from "./el.js";
@@ -21,14 +21,19 @@ export function inOrder(people, held) {
 const place = (p) => (p.role !== "skater" || p.title ? pill(p) : null);
 
 /* Someone's card. gone(): they were blocked. open(chat): the chat to go to. */
-export function personCard(p, opener, { held, gone, open }) {
+export function personCard(p, opener, { club, president, held, gone, open }) {
   const s = sheetOf(opener, `${p.username}'s card`), face = el("a", "ms-card-pic"), name = el("h2", "ms-card-h", called(held, p.username)), under = el("p", "ms-card-u"), msg = el("p", "note");
   face.href = pageOf(p.username);
   face.setAttribute("aria-label", `${p.username}'s profile`);
   face.append(clubHead(p, held));
   under.append(...said([beside(held, p.username) && p.username, place(p), p.friend && "Friend"]));
   msg.setAttribute("role", "status");
-  const more = button(null, "ms-dots", () => openPersonMenu(p.username, more, [], { onDone: (what) => what === "block" && (s.close(), gone()) }), `More for ${p.username}`);
+  /* Reported or taken down: off this card, the row behind it and the next card. */
+  const down = () => {
+    held.photos.ids.delete(p.username);
+    for (const x of [face, opener]) x.querySelector(".pd-photo")?.remove();
+  };
+  const more = button(null, "ms-dots", () => openPersonMenu(p.username, more, photoActs({ club, who: p.username, held, president, down }), { note: president ? "They aren't told if you report or block them." : null, onDone: (what) => what === "block" && (s.close(), gone()) }), `More for ${p.username}`);
   more.append(icon("dots"));
   const big = (pic, words, press) => {
     const b = button(null, "btn ms-wide", async () => {
@@ -68,7 +73,7 @@ export async function drawPeople(box, club, { here, changed, open }) {
   if (!here()) return true;
   if (!r || r.error) return false;
   if (!r.ok) return r.why || "gone";
-  const all = inOrder(r.people, held), list = el("div", "lk-card ms-people"), msg = el("p", "note"), none = el("p", "ms-people-none", "Nobody by that name.");
+  const president = r.people.some((p) => p.me && p.role === "admin"), all = inOrder(r.people, held), list = el("div", "lk-card ms-people"), msg = el("p", "note"), none = el("p", "ms-people-none", "Nobody by that name.");
   msg.setAttribute("role", "status");
   /* Blocked: they go from the list where it is, so what's typed in "Find someone" and your place in it stay. */
   const gone = (row) => {
@@ -79,7 +84,7 @@ export async function drawPeople(box, club, { here, changed, open }) {
     changed();
   };
   const rows = all.map((p) => {
-    const words = el("span", "lk-words sf-who"), sub = el("small"), row = p.me ? el("div", "lk-ln ms-row") : button(null, "lk-ln ms-row", () => personCard(p, row, { held, gone: () => gone(row), open }));
+    const words = el("span", "lk-words sf-who"), sub = el("small"), row = p.me ? el("div", "lk-ln ms-row") : button(null, "lk-ln ms-row", () => personCard(p, row, { club, president, held, gone: () => gone(row), open }));
     sub.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p)]));
     words.append(el("b", null, called(held, p.username)), ...(sub.childNodes.length ? [sub] : []));
     row.append(clubHead(p, held), words);

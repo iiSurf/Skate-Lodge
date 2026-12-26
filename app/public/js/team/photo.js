@@ -8,11 +8,13 @@ import { el, button, hidden } from "../messages/el.js";
 import { gameCall } from "../account/auto.js";
 import { note, said } from "./parts.js";
 import { photoUrl, layPhoto } from "../club/faces.js";
+import { NO_NAMES } from "../club/names.js";
 import { beams } from "./board.js";
 import { no } from "./model.js";
 
 const SIDE = 320, MOST = 60000;
-const WHY = { age: "Photos are for members of 18 or over.", waiting: "Your last photo was reported. Once Skate Lodge has looked at it, you can put up another.", photos: "Photos are switched off for now." };
+const WHY = { age: "Photos are for members of 18 or over.", waiting: "Your last photo was reported. Once Skate Lodge has looked at it, you can put up another.", photos: "Photos are switched off for now.",
+  hidden: "Your photo was reported, so your club sees your skater for now. Once Skate Lodge has looked at it, you can put up another.", unseen: "Your photo is up, but it couldn't be shown here just now." };
 
 /* Where the picture sits in a square of `box`, zoomed: never a gap at an edge. at: the middle, from 0 to 1 across the picture. */
 export function place(w, h, box, zoom, at) {
@@ -24,6 +26,8 @@ export function place(w, h, box, zoom, at) {
 export async function photo(t) {
   const r = await t.call("club_board"), p = r?.people.find((x) => x.me);
   if (!r) return;
+  /* The names didn't come: asked once more, and never "it isn't here" for that (the sweep, 2026-12-26). */
+  if (t.held === NO_NAMES && (await t.fresh()) === NO_NAMES) return t.trouble();
   const held = t.held.photos, me = p || (await gameCall("club_roster", { p_club: t.club }).catch(() => null))?.members?.find((x) => x.me);
   if (!held?.can || !me) return t.away();
   const id = held.ids.get(me.username) || null, url = id ? await photoUrl(id) : null, msg = said();
@@ -35,7 +39,8 @@ export async function photo(t) {
   const pair = el("div", "bd-pair");
   for (const [words, mine] of [["In your club", true], ["Everywhere else", false]]) {
     const d = el("div", mine ? "is-gold" : null);
-    d.append(face(mine), el("b", null, words));
+    d.append(face(mine && !held.hidden), // reported: the club sees the skater
+       el("b", null, words));
     pair.append(d);
   }
   const file = el("input");
@@ -65,15 +70,15 @@ export async function photo(t) {
   };
   const empty = hidden("", "bd-add bd-add--big");
   empty.append(icon("photo"));
-  const two = el("div", "bd-tiles"), mine = option(Boolean(url), "My photo", url ? face(true) : empty, () => (url ? null : choose())), skater = option(!url, "My skater", face(false), async () => {
+  const two = el("div", "bd-tiles"), mine = option(Boolean(id), "My photo", url ? face(true) : empty, () => (id ? null : choose())), skater = option(!id, "My skater", face(false), async () => {
     if (!id) return;
     if (await t.save(skater, msg, "drop_club_photo", { p_club: t.club })) await t.fresh(), t.redraw("You show as your skater again.");
   });
   two.append(mine, skater);
   const change = button(null, "btn sf-wide", choose);
-  change.append(icon("photo"), url ? " Change photo" : " Add a photo");
+  change.append(icon("photo"), id ? " Change photo" : " Add a photo");
   if (held.waiting) change.disabled = mine.disabled = true;
-  t.draw({ title: "Your picture", scene: "show", back: "/club", hero: [beams(), pair], left: [el("h2", "bd-h", `In ${t.name}`), two, file, ...(held.waiting ? [note(WHY.waiting)] : []), msg, change, el("p", "note bd-mid", "Only your club sees your photo. It's gone when you leave.")] });
+  t.draw({ title: "Your picture", scene: "show", back: "/club", hero: [beams(), pair], left: [el("h2", "bd-h", `In ${t.name}`), two, file, ...(held.waiting ? [note(held.hidden ? WHY.hidden : WHY.waiting)] : id && !url ? [note(WHY.unseen)] : []), msg, change, ...(held.hidden ? [] : [el("p", "note bd-mid", "Only your club sees your photo. It's gone when you leave.")])] });
 }
 async function open(f) {
   if (!/^image\//.test(f.type) || f.size > 40e6) throw new Error("not a picture");
@@ -91,7 +96,7 @@ async function open(f) {
 
 /* Move it with a finger or the arrow keys, and make it bigger with the slider. */
 function crop(t, img, me) {
-  const view = el("canvas", "bd-crop-pic"), frame = el("div", "bd-crop"), zoom = el("input"), msg = said(), use = button("Use this photo", "btn sf-wide", send), row = el("div", "bd-zoom"), who = el("div", "lk-card bd-who"), small = el("canvas"), words = el("div");
+  const view = el("canvas", "bd-crop-pic"), frame = el("div", "bd-crop"), zoom = el("input"), msg = said(), use = button("Use this photo", "btn sf-wide", send), cancel = button("Cancel", "btn btn--plain sf-wide", () => t.redraw()), row = el("div", "bd-zoom"), who = el("div", "lk-card bd-who"), small = el("canvas"), words = el("div");
   let at = [0.5, 0.42], big = 1, from = null;
   view.width = view.height = 640;
   small.width = small.height = 128;
@@ -136,7 +141,7 @@ function crop(t, img, me) {
   zoom.addEventListener("input", () => ((big = Number(zoom.value)), draw()));
   async function send() {
     if (use.disabled) return;
-    use.disabled = true;
+    use.disabled = cancel.disabled = true; // it's on its way, and can't be called back
     msg.textContent = "";
     const c = el("canvas");
     c.width = c.height = SIDE;
@@ -150,17 +155,17 @@ function crop(t, img, me) {
       }
     }
     const r = b64 && (await ask("set-face", { club: t.club, id: crypto.randomUUID(), photo: b64 }).catch(() => null));
-    use.disabled = false;
+    use.disabled = cancel.disabled = false;
     if (!r?.ok) return (msg.textContent = b64 ? WHY[r?.why] || no(r?.why) : no("photo"));
     URL.revokeObjectURL(img.src);
     await t.fresh();
-    t.redraw("Your club sees your photo now.");
+    t.late("Your club sees your photo now."); // also when Back was pressed meanwhile: the page says what is true
   }
   frame.append(view, hidden("", "bd-mask"));
   row.append(hidden("–"), zoom, hidden("+"));
   words.append(el("b", null, t.who(me.username)), el("small", null, "How the club sees you"));
   who.append(small, words);
   draw();
-  t.draw({ title: "Your photo", scene: "show", back: ["photo"], hero: [beams()], left: [frame, row, who, msg, use, button("Cancel", "btn btn--plain sf-wide", () => t.redraw()), el("p", "note bd-mid", "Where and when it was taken is removed.")] });
+  t.draw({ title: "Your photo", scene: "show", back: ["photo"], hero: [beams()], left: [frame, row, who, msg, use, cancel, el("p", "note bd-mid", "Where and when it was taken is removed.")] });
   view.focus({ preventScroll: true });
 }

@@ -661,7 +661,7 @@ const peopleWords = (n) => `${n} ${n === 1 ? "person" : "people"}`;
 function dress() {
   if (now.thread) return head(chatTitle(chat), "Replies", placeOf({ chat: chat.id })), ($("ms-people").hidden = true);
   const f = friendOf(chat), all = roster?.chat === chat.id ? roster.people : [], n = chat.locked ? chat.people : all.length;
-  const sign = JSON.stringify([chat.id, chat.with, chat.name, chat.locked, n, f, all.length, Object.keys(people)]);
+  const sign = JSON.stringify([chat.id, chat.with, chat.name, chat.locked, n, f, all.length, Object.keys(people), [...(held.photos?.ids || [])]]);
   /* The faces are drawn again only when they change, so they don't blink. */
   const same = $("ms-jewel").sign === sign && $("ms-jewel").children.length, pic = [...$("ms-jewel").children], faces = [...$("ms-faces").children];
   head(chat.mate ? [mate.names.get(chat.with), chats?.clubs?.find((c) => c.id === chat.mate)?.name || "In your club"].filter(Boolean).join(" · ") : chat.with ? onWords(f?.on) || "Friend" : n ? peopleWords(n) : chat.club, chat.with || chat.name, "/messages");
@@ -728,7 +728,7 @@ function draw() {
     d.append(el("span", null, text));
     return d;
   };
-  const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), held.photos?.ids.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
+  const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), held.photos?.ids.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => [people[w], held.photos?.ids.get(w)])]), () => row(m, next));
   if (root) {
     for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
     if (shown.length) put("replies", String(replies), () => dayLine(repliesWords(replies)));

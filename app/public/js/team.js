@@ -68,15 +68,16 @@ function screen(at, mine, name) {
     async save(from, msg, what, args, { again = false } = {}) {
       if (from.disabled) return null;
       from.disabled = true;
-      t.why = null;
+      t.why = t.whom = null;
       msg.textContent = "";
       const r = await gameCall(what, args).catch(() => null);
       if (!r?.ok || again) from.disabled = false;
       if (r?.ok) return r;
-      t.why = r?.why || null;
+      [t.why, t.whom] = [r?.why || null, r?.username || null];
       msg.textContent = no(r?.why);
       return null;
     },
+    trouble: () => t.draw({ title: "Club", left: [el("p", "card", TROUBLE)] }),
     away: () => t.draw({ title: "Club", left: [el("p", "card", GONE)] }),
     /* Only from the screen that is still showing: a slow answer never pulls anyone back. words: said once it's drawn. */
     go(view, id = null, words = null, month = null, who = null) {
@@ -86,6 +87,8 @@ function screen(at, mine, name) {
       return show(false, words);
     },
     redraw: async (words = null) => (here() ? show(true, words) : null),
+    /* The same, for an answer that came after this screen was left for the one before it at the same address. */
+    late: async (words = null) => (placeOf(readPlace(location.hash)) === placeOf(at) ? show(true, words) : null),
     /* The same screen, by its new name: an order that has just been kept. */
     rename(id) {
       at.id = id;

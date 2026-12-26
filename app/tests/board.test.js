@@ -161,8 +161,63 @@ test("a title that saves and jobs that don't: trying again sends only the jobs",
   assert.equal(t.went, null);
   works = true;
   await save.click();
-  assert.deepEqual(globalThis.__called.map(([w]) => w), ["set_title", "set_jobs", "set_jobs"]);
+  assert.deepEqual(globalThis.__called.map(([w]) => w), ["club_roster", "set_title", "set_jobs", "club_roster", "set_jobs"]);
   assert.deepEqual(t.went.slice(0, 1), ["board"]);
+});
+
+test("what is saved is what was changed here, over what another device saved meanwhile", async () => {
+  const { newest } = await fresh("js/team/title.js");
+  const was = P("al", null, { board: false, purchaser: false, can_lock: false, on_team: false }), now = P("al", "Costume Lead", { board: true, purchaser: true, can_lock: false, on_team: false });
+  assert.deepEqual(newest(was, now, "", { board: false, purchaser: false, can_lock: true, on_team: false }), { title: "Costume Lead", jobs: { board: true, purchaser: true, can_lock: true, on_team: false } });
+  assert.equal(newest(was, now, "Treasurer", was).title, "Treasurer", "a title typed here wins");
+  assert.equal(newest(now, now, "", now).title, null, "and so does taking it away");
+});
+
+test("a position whose board job is off can be given it back, and only their jobs shows them as they are", async () => {
+  const { jobsFor } = await fresh("js/team/title.js"), n = SEATS.findIndex(([t]) => t === "Treasurer") + 1;
+  const off = P("al", "Treasurer", { board: false, purchaser: false, can_lock: false, on_team: false });
+  assert.equal(jobsFor(off, n).board, true);
+  assert.equal(jobsFor(off, n, true).board, false);
+  const members = [P("al", "Treasurer", { role: "skater", board: false }), P("bo", null, { role: "skater" })], b = await fresh("js/team/board.js");
+  const s = screen({ club_roster: () => ({ ok: true, role: "admin", members }) }, { view: "seat", id: n });
+  s.who = (u) => u;
+  await b.seatFor(s);
+  assert.match(s.drawn.left.map((x) => x.allText).join(" "), /al[\s\S]*bo/, "the one with the title can be picked for its place");
+  assert.equal(draftOf(BOARD.filter((p) => p.title !== "Treasurer"), members).find((r) => r.title === "Treasurer").who, "al", "and a new board starts with them in it");
+});
+
+test("only their jobs never takes away a title given since", async () => {
+  const { titleMenu } = await fresh("js/team/title.js");
+  const members = [P("al", "Activities Chair", { role: "skater", board: true, purchaser: false, on_team: false, can_lock: true })];
+  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members }), set_title: () => ({ ok: true }), set_jobs: () => ({ ok: true }) }, { view: "title", who: "al", id: NO_TITLE });
+  await titleMenu(t);
+  await t.drawn.left.map((n) => buttonNamed(n, /^Save$/)).find(Boolean).click();
+  assert.deepEqual(globalThis.__called.map(([w]) => w), ["club_roster"], "nothing was changed, so nothing is sent");
+});
+
+test("a title taken away while the jobs didn't save: Save never gives it back", async () => {
+  const { titleMenu } = await fresh("js/team/title.js");
+  let works = false;
+  const al = P("al", "Treasurer", { role: "skater", board: true, purchaser: false, on_team: false, can_lock: true });
+  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members: [{ ...al }] }), set_title: ({ p_title, p_can_lock }) => ((al.title = p_title || null), (al.can_lock = p_can_lock), { ok: true }), set_jobs: () => ({ ok: works }) }, { view: "title", who: "al", id: 3 });
+  await titleMenu(t);
+  const box = t.drawn.left.flatMap((n) => all(n)).find((n) => n.tagName === "INPUT" && n.type === "checkbox");
+  box.checked = false;
+  for (const fn of box.listeners.change) fn({ target: box });
+  await t.drawn.left.map((n) => buttonNamed(n, /^Take the title away$/)).find(Boolean).click();
+  assert.equal(al.title, null);
+  works = true;
+  await t.drawn.left.map((n) => buttonNamed(n, /^Save$/)).find(Boolean).click();
+  assert.equal(al.title, null);
+  assert.deepEqual(globalThis.__called.map(([w]) => w), ["club_roster", "set_title", "set_jobs", "club_roster", "set_jobs"]);
+});
+
+test("a new board that is refused says who it was, and can't be called back once it's on its way", () => {
+  const js = read("public/js/team/board.js");
+  assert.match(js, /t\.why === "who"\) no\.textContent = `\$\{t\.who\(t\.whom\)\} can't be given a place/);
+  assert.match(js, /cancel\.disabled = true;[^\n]*\n\s*const ok = await t\.save\(yes, no, "start_board"/);
+  assert.match(read("public/js/team.js"), /\[t\.why, t\.whom\] = \[r\?\.why \|\| null, r\?\.username \|\| null\]/);
+  for (const why of ["word", "year", "long"]) assert.notEqual(M.no(why), M.no("no such reason"), why);
 });
 
 /* ---------- Home ---------- */
@@ -181,4 +236,8 @@ test("the gold bar sits between the picture and the cards, holds its place only 
   assert.match(clear, /"skatelodge\.homeseat\.v1"/);
   assert.match(js, /"hm-level", "hm-seat"\]/);
   assert.equal(js.split('"seat")').length - 1 >= 3, true, "each way out lets go of its place");
+  /* One club that didn't answer never takes the title away or forgets its place. */
+  assert.match(js, /sure = lives\.every\(\(x\) => x && !x\.error\)/);
+  assert.match(js, /else if \(sure\) localStorage\.removeItem\(SEAT\)/);
+  assert.equal(seatOf(Array.from({ length: 6 }, (_, i) => ({ id: i })), Array.from({ length: 6 }, (_, i) => ({ ok: true, seat: i === 5 ? { title: "Fun" } : null })))?.club, 5, "the sixth club too");
 });
