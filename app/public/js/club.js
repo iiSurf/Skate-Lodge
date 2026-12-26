@@ -963,11 +963,20 @@ $("join").addEventListener("submit", (e) => {
 
 /* ---------- leaving ---------- */
 
+/* One request at a time: a second tap on the way out was refused, and said "You couldn't leave" after leaving. */
+let leaving = false;
 $("leave").addEventListener("click", async () => {
+  if (leaving) return;
   const c = clubs.find((x) => x.id === (club?.id ?? current)); // the one on the screen
   if (!c || !confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
   /* Refused (the president, while others are still in the club: second look, 2026-12-05): say why, and stay. */
-  const r = await gameCall("leave_club", { p_club: c.id });
+  leaving = true;
+  let r = null;
+  try {
+    r = await gameCall("leave_club", { p_club: c.id });
+  } finally {
+    leaving = false;
+  }
   if (!r || r.error || r.ok === false) {
     $("leave-msg").textContent = about(c, r?.why || (r?.error ? "Couldn't reach your account. Try again in a minute." : "You couldn't leave the club right now."));
     return;

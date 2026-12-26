@@ -150,7 +150,8 @@ button.lk-ln { cursor: pointer; } .skt-mini { flex: none; width: 58px; height: 2
 .sk-hm label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--mute); }
 .sk-hm input, .sk-other { font: inherit; font-weight: 700; color: var(--navy); min-height: 50px; width: 100%; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); text-align: center; }
 .sk-other { width: 5.5em; min-height: 40px; }
-.sk-none { margin: 0; padding: 18px; text-align: center; }
+.sk-none { display: grid; justify-items: center; gap: 11px; padding: 26px 22px 24px; text-align: center; } .sk-none .note { margin: 0; max-width: 30ch; text-wrap: balance; }
+.sk-shelf > .sk-none { grid-column: 1 / -1; border-radius: 30px; background: var(--card); box-shadow: var(--shadow); }
 .sk-more { border-top: 1px solid var(--line-soft); padding-top: 10px; }
 .btn.sk-danger { color: var(--coral); }
 .sk-x { flex: none; width: 40px; height: 40px; margin: 0 -8px 0 -4px; border: 0; border-radius: 50%; background: none; color: var(--mute); font: inherit; font-size: 1.35rem; font-weight: 500; line-height: 1; cursor: pointer; }

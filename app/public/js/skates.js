@@ -386,12 +386,20 @@ const gone = (label, run) => {
   x.setAttribute("aria-label", label);
   return x;
 };
+/* A part with nothing in it yet: its own small object and one short line. */
+function noneYet(what, words) {
+  const box = el("div", "sk-none"), pic = el("span", "jelly");
+  pic.dataset.c = pic.dataset.pic = what;
+  pic.setAttribute("aria-hidden", "true");
+  box.append(pic, el("p", "note", words));
+  return box;
+}
 function drawSharpenings() {
   const list = $("sharps");
   const all = [...skates.sharpenings].reverse();
   $("sharps-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet."));
+  if (!all.length) list.append(noneYet("skates", "None yet. Your next one shows here."));
   for (const s of all) {
     const row = el("div", "lk-ln"), words = el("span", "lk-words");
     const pair = skates.pairs.find((p) => p.id === s.pairId);
@@ -422,10 +430,11 @@ function bootPicture(color) {
 
 function drawShelf() {
   const { rows, total } = S.bootShelf(skates, sessions);
-  $("boots").hidden = !rows.length;
-  $("boots-total").textContent = `${S.hm(total)} in skates`;
+  $("boots").hidden = !rows.length && !skates.pairs.length;
+  $("boots-total").textContent = rows.length ? `${S.hm(total)} in skates` : "";
   $("row-boots").textContent = rows.length ? `${rows.length === 1 ? "1 pair" : `${rows.length} pairs`}, ${S.hm(total)}` : "None yet";
   $("new-boots").hidden = !skates.pairs.length;
+  if (!rows.length) return $("shelf").replaceChildren(noneYet("skates", "None yet. Add the boots you skate in."));
   $("shelf").replaceChildren(...rows.map((r) => {
     const b = btn("", `sk-pair${r.on ? " sk-pair--now" : ""}`, () => openBoot(r.boot));
     const words = el("span", "sk-pair-words");
@@ -531,7 +540,7 @@ function drawWork() {
   const all = S.workNewest(skates);
   $("work-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. Add when your boots are heat molded or punched out."));
+  if (!all.length) list.append(noneYet("skates", "None yet. Add when your boots are heat molded or punched out."));
   for (const w of all) {
     const row = el("div", "lk-ln"), words = el("span", "lk-words");
     words.append(el("span", "sr", `${dayWords(w.day)}: `), el("b", null, S.WORK_NAMES[w.kind]), el("small", null, [S.SIDE_NAMES[w.side], w.who, onWhich(w), yearOf(w.day)].filter(Boolean).join(" · ")));
@@ -595,7 +604,7 @@ function drawNotes() {
   const all = S.notesNewest(skates);
   $("notes-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. Add where they rub, pinch or lift."));
+  if (!all.length) list.append(noneYet("journal", "None yet. Add where they rub, pinch or lift."));
   for (const n of all) {
     const row = el("div", "lk-ln"), open = btn("", "sk-li-btn", () => openNote(n)), which = onWhich(n);
     /* Always the words as typed, as text. */

@@ -8340,3 +8340,15 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - Sessions, Practice, Ice, the report card and the club calendar were opened with the page's date moved to New Year's Eve and New Year's Day: all right.
 - What could a stranger do with this? Nothing new.
 - Verified: every test passes; measured again after the fixes. Safari in the simulator opened every page with no error of its own except two cancelled downloads on the pond as the test left the page.
+
+### 2026-12-26 (overnight): random taps on every page
+
+- A small program (kept outside the repository) taps and types at random on 30 pages of the app with made-up people, about 150 times a page, and reports any error, blank page, page wider than the screen, or "undefined" in the words. Four rounds, about 18,000 taps. It found:
+  - a fundraiser's time, tapped just as its page was left, broke with an error. Fixed in `js/team.js`;
+  - My boots could be a blank page for a pair with no boots kept. It says "None yet" with the button to add them;
+  - Leave club, tapped twice, said "You couldn't leave the club right now" after leaving. The second tap is not sent now;
+  - an event's name typed as one very long word ran off the side of a program's page. It wraps.
+- My skates' four empty parts show a small 3-D thing and one line, like the other empty cards.
+- The app's tests were run with the date set to December 27, New Year's Day, March 14 (the clocks change) and July 1, and with the phone in Tokyo and New York: all pass. The database's tests pass on the same dates, except two on July 1, where the test's own "yesterday" falls in the club's last year. The app is right there; the tests are not changed.
+- What could a stranger do with this? Nothing new.
+- Verified: `tests/night-taps.test.js` (4), every test passes, two rounds with nothing found after the fixes.

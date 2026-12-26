@@ -78,7 +78,7 @@ function screen(at, mine, name) {
       if (location.hash !== to) history.pushState(null, "", to);
       return show(false, words);
     },
-    redraw: (words = null) => (here() ? show(true, words) : null),
+    redraw: async (words = null) => (here() ? show(true, words) : null),
     /* The same screen, by its new name: an order that has just been kept. */
     rename(id) {
       at.id = id;

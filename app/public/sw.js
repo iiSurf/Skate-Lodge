@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "426cde628ef1";
+const VERSION = "64ec634d216e";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -463,11 +463,11 @@ const SUMS = {
   "/css/practice.css": "705cf5db4fd2c3e6",
   "/css/privacy.css": "55af4ae946130cf2",
   "/css/profile.css": "525602ba786c2886",
-  "/css/programs.css": "ec326a3afe973894",
+  "/css/programs.css": "d02586e6452c9f9d",
   "/css/rink.css": "f26e10f9f09a28b2",
   "/css/sessions.css": "1606b24af3b3b5e8",
   "/css/shows.css": "257b5b15875e0e61",
-  "/css/skates.css": "745a90f6758c40ad",
+  "/css/skates.css": "c5b00aee7190f9f9",
   "/css/skill.css": "e8affbedd8bdea12",
   "/css/team.css": "1b09ba6403a99ae5",
   "/css/tour.css": "9d034fd74674e9fb",
@@ -725,7 +725,7 @@ const SUMS = {
   "/js/challenge/logic.js": "423e9007b5170082",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
-  "/js/club.js": "b82424c454551382",
+  "/js/club.js": "f3463537a06b6b90",
   "/js/club/duo.js": "9f2587ed40e5f149",
   "/js/club/names.js": "454b3b127559aa2d",
   "/js/club/rink.js": "fd465e56ec59c751",
@@ -906,7 +906,7 @@ const SUMS = {
   "/js/shops/list.js": "8d937de1fe90f232",
   "/js/shops/logic.js": "53ffb96f02ae9439",
   "/js/shops/stars.js": "67b65edcd0117a65",
-  "/js/skates.js": "fff3686b6158c1f3",
+  "/js/skates.js": "a8e5795e9a3477a0",
   "/js/skates/blade.js": "adf06f6bbb2b6e76",
   "/js/skates/clock.js": "7d530159ba95f2bc",
   "/js/skates/edges.js": "b0bb8314bef76180",
@@ -944,7 +944,7 @@ const SUMS = {
   "/js/skill/you.js": "adabf6334d5268fa",
   "/js/start.js": "644b5b61726f2b04",
   "/js/start/name.js": "a7f6c895ff081cbf",
-  "/js/team.js": "c9654e572ad23154",
+  "/js/team.js": "306f81e40b8b70e3",
   "/js/team/approve.js": "5b7a976fa80c78ae",
   "/js/team/calendar.js": "78428ff5bb252545",
   "/js/team/came.js": "241f0271c47be334",
