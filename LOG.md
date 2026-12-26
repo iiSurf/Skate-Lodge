@@ -8360,3 +8360,11 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - 17 pages opened with seven kinds of damaged saved data (cut off, wrong kind, empty): all open, with nothing blank or "undefined".
 - What could a stranger do with this? Nothing new.
 - Verified: every test passes (1,699), pictures at 820 by 1100 and 844 by 390 before and after.
+
+### 2026-12-26 (overnight): tick boxes and round choices in one look
+
+- Every box to tick and round choice on every page was still the browser's own drawing. They are drawn once now (`css/frame.css`): rounded, in the theme's color, with a small pop when ticked (none with Reduce Motion, and the browser's own in high contrast mode). The choices in Delete my data, Report and the age question are filled cards like the rink map's, not outlines.
+- Lengths of time read the same on Practice, Sessions and a coach's student page: "1h 10m", where one page said "1 h 10 min" and another "70 min".
+- "ISU 2026-27" had a dash between numbers and Privacy had "24 December 2026". They say "ISU 2026 to 2027" and "December 24, 2026".
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes; looked at in Aurora, Neon, Night ice and Candy.

@@ -475,6 +475,18 @@ dialog:is(.bell-sheet, .sg-dlg, .tr-sheet, .all-sheet)[open]::backdrop { animati
 .lk-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 6px 11px; }
 .lk-h h2, h2.lk-h { font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
 .lk-h :is(a, button) { flex: none; display: inline-flex; align-items: center; min-height: 32px; margin: -5px 0; padding: 0; border: 0; background: none; color: var(--blue-deep); font: 650 0.97rem/1.2 var(--font); text-decoration: none; cursor: pointer; }
+/* Boxes to tick and round choices, drawn once for every page: they were the browser's own (2026-12-26). */
+:where(input[type="checkbox"], input[type="radio"]) { width: 24px; height: 24px; }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *) { appearance: none; -webkit-appearance: none; flex: none; position: relative; box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--mute) 62%, var(--card)); border-radius: 8px; background: var(--card); cursor: pointer; transition: background 0.16s, border-color 0.16s; }
+input[type="radio"]:not(.sr) { border-radius: 50%; }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *):checked { border-color: var(--solid); background: var(--solid); }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { content: ""; position: absolute; inset: 0; margin: auto; opacity: 0; scale: 0.5; transition: opacity 0.16s, scale 0.2s cubic-bezier(0.3, 1.5, 0.5, 1); }
+input[type="checkbox"]:not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { top: -14%; width: 28%; height: 56%; border: solid var(--on-solid, #fff); border-width: 0 2.6px 2.6px 0; rotate: 42deg; }
+input[type="radio"]:not(.sr)::after { width: 44%; height: 44%; border-radius: 50%; background: var(--on-solid, #fff); }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *):checked::after { opacity: 1; scale: 1; }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *):disabled { opacity: 0.5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *), :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { transition: none; } }
+@media (forced-colors: active) { :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *) { appearance: auto; -webkit-appearance: auto; } :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { content: none; } }
 /* A short word is easy to miss with a cold thumb: the tap reaches past it, 46 tall, and halfway to the next one. */
 .lk-h :is(a, button) { position: relative; } .lk-h :is(a, button)::after { content: ""; position: absolute; inset: -7px -10px; }
 .lk-card { background: var(--card); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }

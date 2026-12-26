@@ -6,6 +6,7 @@ import { tonightWords } from "./tonight.js";
 import { icon, playIcon } from "../frame/icons.js";
 import { cardHref } from "../skill/link.js";
 import { STAR_NAMES } from "./log.js";
+import { hm } from "../sessions/model.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -106,10 +107,10 @@ export function skillLine(s, i, { said = "", planned = false, onAdd, focus }) {
 export function lastLine(sessions, today) {
   const s = [...(sessions || [])].filter((x) => x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (!s) return null;
-  const d = new Date(s.date + "T12:00:00"), date = el("span", "lk-date"), bar = el("span", "lk-bar"), words = el("span", "lk-words"), h = Math.floor(s.minutes / 60), m = s.minutes % 60;
+  const d = new Date(s.date + "T12:00:00"), date = el("span", "lk-date"), bar = el("span", "lk-bar"), words = el("span", "lk-words");
   date.append(el("small", null, d.toLocaleDateString(undefined, { weekday: "short" })), String(d.getDate()));
   bar.dataset.k = "last";
-  words.append(el("b", null, "Last session"), el("small", null, [s.rink?.name, [h && `${h} h`, m && `${m} min`].filter(Boolean).join(" ")].filter(Boolean).join(", ")));
+  words.append(el("b", null, "Last session"), el("small", null, [s.rink?.name, s.minutes > 0 && hm(s.minutes)].filter(Boolean).join(", ")));
   const n = s.entries.length, parts = [date, bar, words];
   if (n) parts.push(el("span", "lk-end", `${n} ${n === 1 ? "skill" : "skills"}`));
   return parts;

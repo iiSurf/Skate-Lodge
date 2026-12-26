@@ -18,6 +18,7 @@ import { readFirstDay, DEFAULT_LEVEL } from "./firstday/model.js";
 import { explainNeed } from "./account/need.js";
 import { todayIn } from "./schedule.js";
 import { addDays, weekKey, onNewDay } from "./util.js";
+import { hm } from "./sessions/model.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -145,7 +146,7 @@ async function openStudent(name, { again = false } = {}) {
     mark.setAttribute("aria-hidden", "true");
     mark.append(el("small", null, at.toLocaleDateString(undefined, { month: "short" })), String(at.getDate()));
     words.append(el("span", "sr", day(d.date)));
-    if (d.minutes != null) words.append(el("b", null, `${d.minutes} min${d.sessions > 1 ? ` · ${d.sessions} sessions` : ""}`));
+    if (d.minutes != null) words.append(el("b", null, `${hm(d.minutes)}${d.sessions > 1 ? ` · ${d.sessions} sessions` : ""}`));
     for (const k of d.skills || []) {
       const l = el("span", "ch-skill"), stars = k.stars ? el("span", "ch-stars", "★".repeat(k.stars)) : null;
       l.append(el("span", null, skillName(k.skill)));

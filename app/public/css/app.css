@@ -387,8 +387,8 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sf-done-tick { width: 56px; height: 56px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-size: 28px; font-weight: 800; margin: 10px auto 0; }
 .sf-sheet .sf-done-tick + .sf-title { text-align: center; }
 .sf-reasons { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-.sf-reason { display: flex; gap: 10px; align-items: center; padding: 13px 14px; border: 2px solid transparent; border-radius: 18px; background: var(--floor); font-weight: 650; cursor: pointer; }
-.sf-reason:has(input:checked) { border-color: var(--solid); background: var(--blue-soft); }
+.sf-reason { display: flex; gap: 12px; align-items: center; min-height: 54px; padding: 11px 15px; border-radius: 20px; background: var(--chip); font-weight: 650; cursor: pointer; }
+.sf-reason:has(input:checked) { box-shadow: 0 0 0 3px var(--solid); }
 .sf-reason input { width: 20px; height: 20px; accent-color: var(--solid); }
 .sf-note { width: 100%; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); font: inherit; font-size: 1rem; padding: 10px 14px; color: var(--navy); resize: none; }
 .sf-count { text-align: right; margin: -4px 0 0; font-size: 0.8rem; }
@@ -480,14 +480,14 @@ dialog.sg-dlg::backdrop { background: rgba(14, 35, 71, 0.45); }
 .btn--red { background: #c8402f; border-color: #c8402f; color: #fff; }
 .btn--red:disabled { opacity: 0.45; cursor: not-allowed; }
 .age-opts { display: grid; gap: 8px; margin-top: 8px; }
-.age-opt { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); font-weight: 700; cursor: pointer; }
-.age-opt:has(:checked) { border-color: var(--blue); background: var(--blue-soft); }
+.age-opt { display: flex; gap: 12px; align-items: center; min-height: 56px; padding: 8px 16px; border-radius: 20px; background: var(--chip); font-weight: 700; cursor: pointer; }
+.age-opt:has(:checked) { box-shadow: 0 0 0 3px var(--solid); }
 .age-opt input { width: 22px; height: 22px; margin: 0; accent-color: var(--solid); }
 .age-more { border: 0; padding: 0; margin: 0; min-width: 0; }
-.wipe-opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; cursor: pointer; }
-.wipe-opt:has(:checked) { border-color: var(--coral); background: var(--coral-soft); }
+.wipe-opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border-radius: 22px; padding: 14px 15px; background: var(--chip); cursor: pointer; }
+.wipe-opt:has(:checked) { background: var(--coral-soft); box-shadow: 0 0 0 3px var(--coral); } .wipe-opt { --solid: var(--coral); --on-solid: #fff; }
 .wipe-opt input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--coral); }
-.wipe-opt b { display: block; font-size: 1.05rem; }
+#wipe-choose { gap: 12px; } #wipe-choose > h2 { margin-bottom: 4px; } .sf-reasons > legend { margin-bottom: 9px; } .wipe-opt b { display: block; font-size: 1.05rem; }
 .wipe-list { margin: 0; padding-left: 20px; }
 .wipe-done { justify-items: center; text-align: center; padding-top: 28px; }
 .wipe-done svg { color: var(--blue); }
