@@ -8821,3 +8821,6 @@ name is made up. **Before photos go on:** the owner reads the law steps in `MESS
 a better looking hierarchy, and a better way to choose a year. **Drawn:** `design/our-board-2.jpg`. The president stands on a gold step with a vice president
 on each side; the Treasurer and both Co-Fundraisers share the next step, and the three chairs the last. The year is one big word over a line with six
 stops, Freshman to PhD. Not built.
+
+**Also asked:** a board member's title on their Home, like an award. **Drawn:** `design/home-title.jpg` (`design/home-title.mjs`), a gold step under their skater.
+What could a stranger do with this? Nothing: it's on that person's own Home only, and comes from the club's record, not from the phone. Not built.

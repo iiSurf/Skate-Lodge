@@ -1,0 +1,16 @@
+/* node design/home-title.mjs <folder with nf_hp_raw_pond_390.png, _rink_390, _pond_1280> : a board member's title on Home, into design/home-title.jpg.
+   Pictures of the real Home (made-up skater) with the gold step drawn on them. */
+import { createRequire } from "node:module"; import { readFileSync } from "node:fs"; import { fileURLToPath } from "node:url";
+const { chromium } = createRequire(new URL("../demo/package.json", import.meta.url))("playwright");
+const F = process.argv[2], uri = (n) => `data:image/png;base64,${readFileSync(`${F}/nf_hp_raw_${n}.png`).toString("base64")}`;
+const things = `data:image/webp;base64,${readFileSync(new URL("../app/public/img/things.webp", import.meta.url)).toString("base64")}`;
+const AT = { bake: [0, 100], star: [50, 100], skates: [50, 20] };
+const step = (t, pic, x, y, w, two) => `<div class="step ${two ? "two" : ""}" style="left:${x - w / 2}px;top:${y}px;width:${w}px"><i style="background-position:${AT[pic][0]}% ${AT[pic][1]}%"></i><b>${t}</b></div>`;
+const scr = (img, w, h, s) => `<div class="scr" style="width:${w}px;height:${h}px"><img src="${uri(img)}" width="${w}" height="${h}">${s}</div>`;
+const col = (t, u, s) => `<div><div class="cap"><b>${t}</b><span>${u}</span></div>${s}</div>`;
+const css = `*{box-sizing:border-box}body{margin:0;background:#c9d1ea;font-family:-apple-system,system-ui;color:#12162b;-webkit-font-smoothing:antialiased}#s{display:inline-block;padding:52px}.r{display:flex;gap:44px}.r+.r{margin-top:48px}.cap{margin:0 0 16px 8px}.cap b{display:block;font-size:26px;letter-spacing:-.035em}.cap span{font-size:17px;color:#46507a}
+.scr{position:relative;overflow:hidden;border-radius:44px;box-shadow:0 30px 70px rgba(25,35,90,.28)}.r+.r .scr{border-radius:22px}.scr img{display:block}
+.step{position:absolute;height:40px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 10px 6px;border-radius:14px 14px 10px 10px;background:linear-gradient(#fff6d8 0 4px,#ffe39a 4px,#f3b93f);box-shadow:inset 0 -5px 0 #cf9424,0 8px 20px rgba(8,10,50,.38);color:#442d00}.step b{font-size:16.5px;font-weight:760;letter-spacing:-.03em;white-space:nowrap}.step i{width:26px;height:26px;flex:none;background:url(${things}) 0 0/500% 600%;filter:drop-shadow(0 2px 3px rgba(80,50,0,.35))}.step.two b{font-size:14px;line-height:1.02;white-space:normal}`;
+const b = await chromium.launch({ channel: "chrome" }), p = await b.newPage({ viewport: { width: 1500, height: 1300 }, deviceScaleFactor: 1.5 });
+await p.setContent(`<style>${css}</style><div id="s"><div class="r">${col("On your pond", "Co-Fundraiser", scr("pond_390", 390, 844, step("Co-Fundraiser", "bake", 306, 405, 160)))}${col("On the night rink", "President", scr("rink_390", 390, 844, step("President", "star", 278, 405, 138)))}${col("The longest title", "It still fits", scr("pond_390", 390, 844, step("Recreational<br>Team Chair", "skates", 306, 405, 160, 1)))}</div><div class="r">${col("On a computer", "The same gold step", scr("pond_1280", 1280, 800, step("Co-Fundraiser", "bake", 988, 306, 164)))}</div></div>`);
+await p.waitForTimeout(400); await (await p.$("#s")).screenshot({ path: fileURLToPath(new URL("home-title.jpg", import.meta.url)), type: "jpeg", quality: 88 }); await b.close();
