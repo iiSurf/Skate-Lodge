@@ -51,6 +51,12 @@ export function noteSent(name, at, storage = globalThis.localStorage) {
   write({ ...s, sent: { ...s.sent, [name]: at } }, storage);
 }
 
+/* The account's time for a list, once this phone knows its own copy arrived; the list here may be newer already. */
+export function agree(name, at, storage = globalThis.localStorage) {
+  const s = read(storage);
+  write({ ...s, same: { ...(s.same ?? s.at), [name]: at } }, storage);
+}
+
 /* The account these times were last kept for (null: none yet, a phone never synced). */
 export const stampsUser = (storage = globalThis.localStorage) => read(storage).user;
 

@@ -238,3 +238,40 @@ test("new boots and new blades on one device stay on when the other logs a sharp
   put(b, K.sharpen(skates(b), "p1", { id: "s1", min: 10 }, clock.t)), await settle(a, b);
   for (const s of [skates(a), skates(b)]) assert.deepEqual([K.bootsOn(s, "p1").name, s.pairs[0].blades, s.pairs[0].startMin, s.sharpenings.length], ["New", "New", 0, 1]);
 });
+
+const goesUp = (t, op) => t === "aches" && op === "upsert";
+test("a sore spot taken off stays off when one answer is lost and the next try has no signal", async () => {
+  const { account, a, b } = await pair();
+  spot(a, "ankle"), await settle(a, b), spot(a, "ankle", "knee");
+  account.lost = goesUp, await a.sync().catch(() => {}), (account.lost = () => false);
+  next(), spot(a, "ankle");
+  account.fail = goesUp, await a.sync().catch(() => {}), (account.fail = () => false);
+  await settle(a, b);
+  assert.deepEqual([spotsOf(a), spotsOf(b)], ["ankle", "ankle"]);
+});
+
+test("after a fresh start, a phone with a slow clock keeps a sore spot added while the first was going up", async () => {
+  const { account, a, b } = await pair(-8 * MIN, 0);
+  account.tables.fresh_starts = [{ user_id: "u1", at: new Date(clock.t).toISOString() }];
+  /* Days after the fresh start: what's from before it is cleared, as it should be. */
+  const later = (...l) => change(a, SPOTS, "aches", { schema: 1, aches: l.map((x, i) => ({ date: `2026-12-2${i + 1}`, spot: x, side: "left" })), rest: [] });
+  clock.adv(1000), later("ankle");
+  let once = true;
+  account.before = async (t, op) => void (once && goesUp(t, op) && ((once = false), clock.adv(1000), later("ankle", "knee")));
+  await a.sync(), (account.before = async () => {});
+  assert.equal(once, false);
+  await settle(a, b);
+  assert.deepEqual([spotsOf(a), spotsOf(b)], ["ankle,knee", "ankle,knee"]);
+});
+
+test("two devices that changed a list in the very same millisecond end with the same list", async () => {
+  const { account, a, b } = await pair();
+  spot(a, "ankle"), await settle(a, b), spot(a, "ankle", "knee");
+  account.fail = goesUp, await a.sync().catch(() => {}), (account.fail = () => false);
+  spot(b, "ankle", "hip");
+  const at = JSON.parse(a.ls.getItem(St.STAMPS_KEY)).at.aches, o = JSON.parse(b.ls.getItem(St.STAMPS_KEY));
+  b.ls.setItem(St.STAMPS_KEY, JSON.stringify({ ...o, at: { ...o.at, aches: at } }));
+  await b.sync(), await settle(a, b);
+  assert.equal(spotsOf(a), spotsOf(b));
+  for (const s of ["ankle", "knee", "hip"]) assert.ok(spotsOf(a).includes(s), s);
+});

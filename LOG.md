@@ -8756,3 +8756,21 @@ date set to Monday, December 28 (the first challenge week) and January 4, and th
 **The order for going live is safe:** the pages that are live now work the same with migrations 0088 and 0089 in as without them, and the new
 pages work before they are in. The live pages do have two mistakes that tonight's version corrects: tapping quickly between fundraiser times
 throws an error, and My skates can end up empty. Not checked: Supabase itself.
+
+### 2026-12-26 (night, 67): the joined lists, reviewed a second time
+
+The same reviewer went over entry 64's fixes and found the four faults gone, and four rarer ones. Three are fixed, each with a test that fails
+without it:
+
+- Something taken off came back when one answer was lost and the next try had no signal.
+- After a fresh start, on a phone with a slow clock, a change made while the first was going up was lost.
+- Two devices that changed a list in the very same millisecond could stay different.
+
+When the account holds what this phone sent last, nobody else has changed it, so a newer list on the phone now simply goes on top.
+
+**Known and left:** on a phone whose clock is more than 5 minutes fast, something taken off right after a lost answer comes back. With three
+devices, wrong clocks and a pair of skates removed, the older boots or blades can come back on it. New blades on one device keep, but a new
+sharpening limit set on another at the same time goes back to the old one. After 300 sharpenings the later device's newest can drop off.
+
+Checked: 16,000 histories for sore spots (none lost), 1,500 with one device making changes (all right), 4,000 with two tabs at once (all right;
+774 were wrong before), 4,500 over all four lists with two and three devices. Not checked: real devices, and this last change by a third review.

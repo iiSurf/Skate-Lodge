@@ -20,7 +20,7 @@
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
 import * as P from "../program/plan.js";
-import { readStamps, readSame, readSent, noteSent, stamp, claimStamps, stampsUser } from "./stamps.js";
+import { readStamps, readSame, readSent, noteSent, agree, stamp, claimStamps, stampsUser } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
@@ -617,7 +617,12 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
        what that one had was gone (a phone with no signal at the rink; 2026-12-26). Both are kept, the later one's where they
        say different things about the same one. */
     const theirTime = row ? ms(row.updated_at) : 0, agreed = ms(same?.[name]);
-    const both = JOINED.has(name) && row && local && same && theirTime !== agreed && theirTime !== ms(sent[name]) && local !== agreed;
+    /* The account holds what this phone sent last: nobody else changed it since, so a newer list here goes on top, whatever
+       its clock says. (Two devices with the very same time and different lists are two changes.) */
+    const own = JOINED.has(name) && row && local && theirTime === ms(sent[name]) && !(local === theirTime && JSON.stringify(d.fromRow(row)) !== JSON.stringify(value));
+    const onTop = own && local !== theirTime && local !== agreed;
+    if (onTop) act = "push";
+    const both = JOINED.has(name) && row && local && same && theirTime !== agreed && !own && local !== agreed;
     if (both) {
       const theirs = d.fromRow(row);
       send = local > theirTime ? d.merge(value, theirs) : d.merge(theirs, value);
@@ -625,7 +630,7 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       act = all !== account ? "merge" : here === account && local === theirTime ? "none" : "pull"; // none: it went up, and only the answer was lost
     }
     if (act === "none" && row && local === theirTime && agreed !== local && sameStamp(name, local)) stamp(name, new Date(local).toISOString(), storage);
-    let from = both ? Math.max(local, theirTime) + 1 : local || (act === "merge" ? Math.max(Date.now(), ms(row.updated_at) + 1) : 0);
+    let from = both ? Math.max(local, theirTime) + 1 : onTop ? Math.max(local, theirTime + 1) : local || (act === "merge" ? Math.max(Date.now(), ms(row.updated_at) + 1) : 0);
     if (name === "settings" && row && act !== "merge") {
       const theirs = d.fromRow(row), base = act === "push" ? value : theirs, learned = cleanLearned([...theirs.learned, ...value.learned]);
       if (learned.length > base.learned.length) {
@@ -637,6 +642,8 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
     if (act === "push" || act === "merge") {
       const at = lift(from ? new Date(from).toISOString() : new Date().toISOString());
       const mine = act === "push" && JOINED.has(name) && sameStamp(name, local);
+      /* What went up last did arrive, so that's what the two last agreed on, should this one not arrive. */
+      if (mine && own && theirTime !== agreed) agree(name, new Date(theirTime).toISOString(), storage);
       if (mine) noteSent(name, safeTime(at), storage);
       const answer = await sb.from(d.table).upsert({ user_id: user, ...d.toRow(send), updated_at: safeTime(at) }, { onConflict: d.conflict || "user_id" }).select("updated_at");
       if (rowRefused(answer) || answer.error?.code === "54000") {
