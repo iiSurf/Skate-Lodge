@@ -721,10 +721,10 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ### The owner's notes while testing, 2026-12-26
 
-- [ ] A star on each shop's card. Starred shops sit at the top of Skate shops, and a second tap takes the star off. Kept in the skater's account, seen by nobody else (built 2026-12-26, `0087`, not live yet).
-- [ ] The team's name may be written "UW Figure Skating Team 26-27", so it has to fit everywhere (built 2026-12-26, not live yet).
-- [ ] The menus should be quicker: the pauses came from the 3-D skaters (built 2026-12-26, not live yet).
-- [ ] Music, Programs and Journal give their 10 XP on Explore (fixed 2026-12-26, not live yet).
+- [x] A star on each shop's card. Starred shops sit at the top of Skate shops, and a second tap takes the star off. Kept in the skater's account, seen by nobody else (built 2026-12-26, `0087`, live the same day).
+- [x] The team's name may be written "UW Figure Skating Team 26-27", so it has to fit everywhere (built 2026-12-26, live the same day).
+- [x] The menus should be quicker: the pauses came from the 3-D skaters (built 2026-12-26, live the same day).
+- [x] Music, Programs and Journal give their 10 XP on Explore (fixed 2026-12-26, live the same day).
 
 ## Suggested (waiting for a yes or no)
 
