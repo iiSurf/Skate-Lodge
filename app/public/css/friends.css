@@ -99,3 +99,5 @@
   .fr-page .fr-sub { max-width: none; font-size: 1.2rem; } .fr-page[data-mate] .rk-you { right: auto; left: 56%; height: 300px; }
   .fr-mate { grid-template-columns: 1fr 1fr; align-items: start; gap: var(--gap); } .fr-mate > #mate-msg { grid-column: 1 / -1; } .fr-mate > #mate-more { grid-row: span 2; } .fr-mate > #mate-jumps { grid-column: 1 / -1; order: 1; } .fr-jumps ul { grid-template-columns: repeat(7, minmax(0, 150px)); }
 }
+/* On an iPad upright the skater's name stands under the friend's, not in the middle (2026-12-26). */
+@media (min-width: 600px) and (max-width: 999.98px) { .fr-page .fr-sub { max-width: none; } }

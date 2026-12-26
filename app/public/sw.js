@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "760ab20afa15";
+const VERSION = "5b7ad609fc00";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -449,7 +449,7 @@ const SUMS = {
   "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "c8d33bbefb909cdf",
-  "/css/friends.css": "27a3a84a89fa04a9",
+  "/css/friends.css": "863a176a5ecdfbc2",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
   "/css/home.css": "cade9b19be7dfa11",
@@ -463,7 +463,7 @@ const SUMS = {
   "/css/practice.css": "d7458e998d2d6ad7",
   "/css/privacy.css": "11014dad2d2a4d0f",
   "/css/profile.css": "603168b928c689d6",
-  "/css/programs.css": "4d132dea4665c2db",
+  "/css/programs.css": "0b61b002a7c0c8d0",
   "/css/rink.css": "65233a9107ccdeea",
   "/css/sessions.css": "bb6609c0e890d191",
   "/css/shows.css": "257b5b15875e0e61",

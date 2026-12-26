@@ -8665,3 +8665,8 @@ the scale beside Hours a week read "8h, 5h, 3h", because thirds were rounded. It
 
 Also: on iPads and computers the letters of that chart no longer grow with it, and on an upright iPad By rink and By skates stand side by
 side. Looked at in pictures at 390, 834 and 1366 px.
+
+### 2026-12-26 (night, 59): the rarer screens on an iPad
+
+Eighteen of the rarer screens were looked at on an upright iPad. A friend's skater's name stood in the middle, not under theirs, and the
+letters on a program's music timeline were blown up. Both right now.

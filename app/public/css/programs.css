@@ -158,3 +158,5 @@
 @media (max-width: 359.98px) { .pg-page .top-in:has(h1[data-long="true"]) { flex-wrap: wrap; row-gap: 4px; } .pg-page .top-in:has(h1[data-long="true"]) .top-acts { margin-left: auto; } .pg-page .top-in:has(h1[data-long="true"]) .top-words { order: 1; flex: 1 0 100%; } }
 /* An iPad upright, or a phone on its side: two across (2026-12-26). */
 @media (min-width: 700px) and (max-width: 999.98px) { .pgms { grid-template-columns: 1fr 1fr; } }
+/* The timeline grows with an iPad; its small letters don't. */
+@media (min-width: 600px) and (max-width: 999.98px) { .pg-tl .pg-ruler { font-size: 6.4px; } .pg-tl .pg-lane, .pg-tl .pg-mom text { font-size: 5.8px; } }
