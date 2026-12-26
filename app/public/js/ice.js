@@ -22,8 +22,6 @@ export const KINDS = [
 export const KIND_IDS = KINDS.map((k) => k.id);
 export const kindName = (id) => (KINDS.find((k) => k.id === id) || KINDS[KINDS.length - 1]).name;
 
-export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-export const DAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const ICS_DAYS = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
 
 /* A few soft colors that tell rinks apart on the week page. */
@@ -106,8 +104,6 @@ export function sanitizeIceSession(s) {
   return { id, rinkId, kind: KIND_IDS.includes(s.kind) ? s.kind : "other", days, date, start: s.start, end: s.end, price, note: text(s.note, LIMITS.note), from, to, skip, every, imported: s.imported === true, pick: s.pick === true };
 }
 
-export const defaultIceView = () => ({ kinds: [], rinkIds: [], picksOnly: false });
-
 export function sanitizeIceView(v) {
   const src = v && typeof v === "object" ? v : {};
   return {
@@ -124,8 +120,6 @@ export function nextRinkColor(rinks) {
 }
 
 /* ---------- The week ---------- */
-
-export const weekDates = (weekStart) => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
 const occurrence = (s, date) => ({ key: `${s.id}@${date}`, sessionId: s.id, rinkId: s.rinkId, kind: s.kind, date, start: s.start, end: s.end, price: s.price, note: s.note, pick: s.pick });
 const byTime = (a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.rinkId.localeCompare(b.rinkId);

@@ -109,7 +109,6 @@ export function sessionFor(sessions, day, now = Date.now()) {
   const last = that.sort((a, b) => (firstSavedAt(a) < firstSavedAt(b) ? 1 : -1))[0], at = last && Date.parse(firstSavedAt(last)); // an old one changed since isn't the one just skated
   return last && now - at <= 6 * 3600000 && at <= now + 60000 ? last.id : null;
 }
-export const cleanPages = (list) => (Array.isArray(list) ? list.map(cleanPage).filter(Boolean) : []);
 
 /* Nothing answered and nothing written: such a page isn't kept. */
 export const isEmpty = (p) => !p || (!p.feel && !Object.keys(p.marks || {}).length && !String(p.words || "").trim() && !String(p.next || "").trim());

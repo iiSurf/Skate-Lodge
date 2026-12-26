@@ -140,7 +140,3 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   return { dress, draw, fit, show, close, aim };
 }
 
-/* Head and shoulders, for the ring on a profile. */
-export function headView(canvas, outfit) {
-  return skaterView(canvas, outfit, { cam: [0, 1.74, 1.45], look: [0, 1.7, 0], ry: 0.2, ice: false });
-}

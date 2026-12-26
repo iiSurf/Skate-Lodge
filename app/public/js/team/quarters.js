@@ -6,7 +6,7 @@ import { meter } from "../frame/meter.js";
 import { icon } from "../frame/icons.js";
 import { el, button, sheetOf } from "../messages/el.js";
 import { TERMS, dayShort, hm, hoursBig, hoursShort, typedMinutes, many, no } from "./model.js";
-import { note, input, seg, said, check, lengthBoxes, part, list, row, words, jelly, ends, soft, solid } from "./parts.js";
+import { note, input, seg, said, check, lengthBoxes, part, list, row, words, jelly, ends, solid } from "./parts.js";
 
 /* A day that looks like words, and opens the phone's own day picker. */
 const dayLine = (text, i) => {

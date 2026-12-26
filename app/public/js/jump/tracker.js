@@ -5,7 +5,6 @@ import { FilesetResolver, PoseLandmarker } from "/vendor/mediapipe-1.2.3/vision_
 import { checkedModel } from "./integrity.js";
 
 const BASE = "/vendor/mediapipe-1.2.3";
-export const CONNECTIONS = PoseLandmarker.POSE_CONNECTIONS;
 
 let landmarker = null, loading = null;
 const listeners = new Set();

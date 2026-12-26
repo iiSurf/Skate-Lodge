@@ -8473,3 +8473,8 @@ A second reviewer read these pages. Five were proved in Chrome, one by reading.
 - A board member's own waiting hours were counted as theirs to approve. Only someone else can, so they aren't.
 - What could a stranger do with this? Nothing new: each function keeps who may call it, checked against the database as it was before (the same permissions, and nothing else in it changed). That check also found my first copy of the homework function bringing back four old sentences, now right.
 - Verified: the proofs run again; all 71 database files; 0089 run twice; every page test, three of them new. Not verified: on Supabase itself.
+
+### 2026-12-26 (overnight): leftovers cleared out
+
+- Twenty small helpers no page, server function, tool or test used any more are gone. Before removing them I checked that none was meant to be called: two looked like a missed step (clearing the kept pictures, refusing a jump with an impossible date), and both are done elsewhere. Every file in `public/` is used.
+- Random taps on 25 pages, on a good signal and a bad one, after the night's fixes: no error. Every control has a visible ring for a keyboard. Every test passes.

@@ -34,7 +34,6 @@ const focusHeading = (id) => {
 };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const num = (input, max) => Math.max(0, Math.min(max, Math.round(Number(input.value)) || 0));
-const limitWords = (pair) => `${Math.round(pair.limitMin / 60)} h`;
 const pairName = (skates, p) => {
   const boots = S.bootsOn(skates, p.id)?.name;
   return [p.blades || `${S.KIND_NAMES[p.kind]} blades`, boots].filter(Boolean).join(" · ");

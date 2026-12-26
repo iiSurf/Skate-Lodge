@@ -82,7 +82,6 @@ export function cleanPoints(p) {
    2000, practice/log.js) and before 2100, and every saved or filmed time from 2000 to 2100. */
 const inRange = (iso) => typeof iso === "string" && iso >= "2000-01-01T00:00:00.000Z" && iso <= "2100-01-01T00:00:00.000Z";
 export const sessionFits = (s) => typeof s.date === "string" && s.date >= FIRST_DAY && s.date < "2100-01-01" && inRange(s.savedAt);
-export const jumpFits = (row) => inRange(row.saved_at);
 function filmedAt(when) {
   if (!when) return null;
   const d = new Date(when);

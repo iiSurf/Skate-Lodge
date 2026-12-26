@@ -13,9 +13,3 @@ export function cardButton(id, name) {
   a.setAttribute("aria-label", `See how it's done: ${name}`);
   return a;
 }
-/* The skill's own name, as the link. */
-export function cardName(id, name, words = name) {
-  const a = link(words, "sk-name", cardHref(id));
-  a.setAttribute("aria-label", `${words}: open its skill card`);
-  return a;
-}

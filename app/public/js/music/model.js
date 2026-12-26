@@ -3,7 +3,7 @@
    Pure, with no page code, so it can be tested. */
 
 import * as P from "../program/plan.js";
-import { addDays, daysBetween, weekKey } from "../util.js";
+import { addDays, weekKey } from "../util.js";
 
 export const MAX_FILE = 50 * 1024 * 1024;
 const AUDIO_EXT = /\.(mp3|m4a|aac|wav|aif|aiff|caf|mp4)$/i;
@@ -94,4 +94,3 @@ export function sinceWords(first, today) {
   return d.toLocaleDateString("en-US", sameYear ? { month: "long" } : { month: "long", year: "numeric" });
 }
 
-export const daysAgo = (day, today) => daysBetween(day, today);

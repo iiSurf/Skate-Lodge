@@ -42,10 +42,3 @@ export function getClient() {
   return made;
 }
 
-/* The signed-in user, or null. */
-export async function currentUser() {
-  const sb = await getClient();
-  if (!sb) return null;
-  const { data } = await sb.auth.getSession();
-  return data.session?.user || null;
-}
