@@ -8082,3 +8082,11 @@ Two more on the last look, both older than the challenge:
 **GitHub's first run failed, on a test and not on the app:** the new database test counted every stuffed animal on the database, and GitHub runs it right after the older challenge test, which leaves some behind. It now starts clean. It was missed because the local run in one long chain left both challenge tests out. The chain now reads its list from `ci.yml`, so it's always the same 66 files in the same order, and all pass.
 
 **Not checked:** a real iPhone; the live site signed in; accounts of 13 to 17; a paused club; a whole month of real weeks. The branch isn't merged, and `0084` hasn't been run in either Supabase project. It's best run before the first week starts on Monday, December 28.
+
+## 2026-12-25: the sweep of the club challenge is live
+
+**The owner:** ran `0084` and `ready.sql` in the testing project and the real one ("Both in"), and said "merge it". The branch `sweep5-fixes` is merged into `main` (`4271c20`).
+
+**Checked on the live site, signed out:** all 633 files match this computer's, and the front page, Club, the challenge, the pond, Home and the Wardrobe open with no errors.
+
+**Not checked:** signed in on the live site, and a real iPhone. The first real challenge week starts Monday, December 28. Look at the goal's numbers after about a month of real weeks.
