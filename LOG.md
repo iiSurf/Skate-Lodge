@@ -8830,3 +8830,13 @@ a trophy base, a prize ribbon, and a medal with the year. A fourth, gold letters
 
 **The title, moved:** the trophy, ribbon and medal took too much of the skater's ice, and the owner likes the gold tag more. `design/title-spots.jpg` shows it
 in the two places the owner named: under the words on the left, and as a bar between the picture and the cards. Not built.
+
+### 2026-12-26 (12:30 pm): building the board page, the title menu, the title on Home, and club photos
+
+**Decided:** the title on Home is a gold bar between the picture and the cards. The owner asked for everything drawn today to be built with overnight's care,
+then a pause before the big check, so they can change the effort first.
+
+**What could a stranger do with this?** Every part needs a membership, checked by the database each time. Someone inside could write something unkind on
+their board card (the blocked words, reporting, and the president can clear it), give themself a title (only the president can), or put up a harmful photo
+or one of somebody else (18 and over only, reported ones are hidden at once, the president can take one down, and the whole thing stays switched off until
+the owner has read the law steps). A new board is one save: it either all happens or none of it does, so a club is never left without a president.
