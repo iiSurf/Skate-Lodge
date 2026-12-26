@@ -8816,3 +8816,8 @@ A saved copy can't be stopped, and the page shouldn't suggest it can.
 
 **Drawn, not built:** `design/title-menu.jpg` and `design/club-photos.jpg` (both by `design/title-menu.mjs`). The people in the photos are drawn, and every
 name is made up. **Before photos go on:** the owner reads the law steps in `MESSAGES.md`, as for photos in channels.
+
+**Decided the same afternoon:** only accounts of 18 and over can add a photo of themselves. The board needed another drawing: both Co-Fundraisers on one level,
+a better looking hierarchy, and a better way to choose a year. **Drawn:** `design/our-board-2.jpg`. The president stands on a gold step with a vice president
+on each side; the Treasurer and both Co-Fundraisers share the next step, and the three chairs the last. The year is one big word over a line with six
+stops, Freshman to PhD. Not built.
