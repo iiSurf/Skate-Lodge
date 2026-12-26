@@ -8559,3 +8559,4 @@ What could a stranger do with this? Nothing: styles only. Checked in pictures. N
 
 - **Coach page** (read again, 48): one tap asked the account for a student's card twice, and a broken address in the link stopped the page.
   Both corrected, with a test.
+- Programs sit two across on an iPad held upright and a phone on its side (49). One rink filled the screen.
