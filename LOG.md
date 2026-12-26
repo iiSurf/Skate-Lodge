@@ -8746,3 +8746,13 @@ account's time never runs ahead). Not checked: two real devices, more than two d
 Random taps on the finished version typed a very long rink name with no spaces, and the top of that session pushed the whole page sideways. It
 wraps now, with a test. Checked with 80 letter names and 200 letter notes on 18 pages, phone and computer: none goes sideways. Safari on the
 iPhone simulator opened all 29 pages without a mistake (before this one line). Not checked: a real phone.
+
+### 2026-12-26 (night, 66): last checks before the report
+
+No code changed. About 65,000 random taps over 30 pages: phone, small phone, sideways, upright iPad, computer, a brand new skater, a coach,
+and a signal that drops a third of what is asked. The only mistake was the long rink name above. Every test on both sides also passes with the
+date set to Monday, December 28 (the first challenge week) and January 4, and the page tests with January 1.
+
+**The order for going live is safe:** the pages that are live now work the same with migrations 0088 and 0089 in as without them, and the new
+pages work before they are in. The live pages do have two mistakes that tonight's version corrects: tapping quickly between fundraiser times
+throws an error, and My skates can end up empty. Not checked: Supabase itself.
