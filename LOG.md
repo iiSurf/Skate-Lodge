@@ -8434,3 +8434,8 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
   - Keyboard and screen reader users lost their place when the list was read again every 30 seconds, after a reaction, and on Friends each minute.
 - What could a stranger do with this? Nothing new. The reviewer looked for late answers landing in the wrong chat, wrong unread counts and anything kept after signing out, and found none.
 - Verified: each proof run again after the fix; four new tests, which fail without the fixes; every test passes. Not on a real iPhone.
+
+### 2026-12-26 (overnight): a drawing of seventeen more stuffed animals
+
+- `design/stuffed-animals-next.jpg`, drawn by `design/toys/next.mjs` with the app's own kit. With the nine in the app that makes twenty six, half a year of weeks. Nothing is in the app: the owner looks first. The nine last until Sunday, February 28, 2027.
+- If yes: they move into `js/toy/plush.js` and to the end of the list, each is tried in the skater's arms, on the pond and in the toss, and their pictures are drawn.
