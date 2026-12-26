@@ -29,7 +29,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 .ss-row .lk-end { font-size: 1.18rem; font-weight: 720; letter-spacing: -0.035em; } .ss-row small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .ss-row .lk-date small { display: block; }
 .ss-older { justify-self: center; min-height: 44px; border: 0; background: none; font: inherit; font-weight: 700; color: var(--blue-deep); cursor: pointer; padding: 4px 12px; }
-.ss-none { display: grid; gap: 8px; padding: 24px 20px 20px; text-align: center; } .ss-none p { margin: 0 0 8px; color: var(--mute); }
+.ss-none .ss-two { width: 100%; max-width: 400px; margin-top: 5px; }
 .sg .lk-card { background: var(--floor); box-shadow: none; } .sg .lk-ln { cursor: pointer; } .sg .lk-end .ic { display: block; width: 18px; height: 18px; }
 
 /* One session. */

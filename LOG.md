@@ -8287,3 +8287,15 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 **Verified:** each fix has a test that fails without it, except the two session times (checked by running the review's own case, and by a check of the code). About 1,200 random runs of two devices, with wrong clocks and lost signal: no differences, nothing lost. All page tests: 1,698 run, 1,688 pass, 0 fail, 1 still to do, 9 skipped. All 35 page views in the iPhone simulator's Safari, before this round's changes.
 
 **Not verified:** two real devices, and a real phone that is full.
+
+### 2026-12-26 (overnight, round 12): a brand new skater's first pages, and larger text
+
+**Changed:**
+- The last plain message cards are in the new look, each with its 3-D picture: Which ice do you skate, No sessions yet, Sign in to start a club, Your ask is in, Sign in to add a friend, This pond isn't open to you, Your account is paused, and accounts not being available yet.
+- Sign up: the age question no longer touches its first answer, and "not available to you yet" is a heading.
+- Calendar: "September" pushed the next month arrow off the smallest phone. Now it fits.
+- With larger text on a small phone, the Wardrobe's tabs and the bar's "Practice" are no longer cut.
+
+**What could a stranger do with this?** Nothing: looks and words only.
+
+**Verified:** every page as a new skater on a phone, sign up to the end of the setup, and 43 page views with letters a quarter larger at 390 and 340 wide. All page tests pass.

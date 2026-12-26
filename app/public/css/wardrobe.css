@@ -16,7 +16,7 @@
 .wd-undo { flex: none; width: 58px; height: 58px; border: 0; border-radius: 50%; background: var(--card); color: var(--navy); box-shadow: var(--shadow); display: grid; place-items: center; cursor: pointer; } .wd-undo[hidden] { display: none; } .wd-undo .ic { width: 24px; height: 24px; }
 .wd-page main { padding-top: 48px; gap: 0; }
 .wd-msg { margin: 0 6px 14px; font-weight: 650; } .wd-msg:empty { display: none; }
-.wd-seg { display: flex; margin-bottom: 18px; }
+.wd-seg { display: flex; margin-bottom: 18px; } .wd-seg button { padding-inline: 6px; }
 .wd-sec:not(.is-on), .wd-sec > .lk-h { display: none; }
 
 /* A picture, with its name under it. */
@@ -60,7 +60,7 @@
 /* Your look, on a phone: the five parts along the foot of the picture, and Wear it always in reach. */
 .wd-tabs { display: flex; padding: 4px; } .wd-tabs[hidden] { display: none; }
 .rk-top > .wd-tabs { position: absolute; z-index: 4; left: max(13px, calc(50% - 280px)); right: max(13px, calc(50% - 280px)); bottom: 22px; }
-.wd-tabs button { flex: 1 1 auto; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-size: 0.95rem; cursor: pointer; } .wd-tabs button[aria-pressed="true"] { background: #fff; color: #12162b; } .wd-tabs button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.wd-tabs button { flex: 1 1 auto; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 99px; background: none; color: inherit; font: inherit; font-size: min(0.95rem, 4.6vw); cursor: pointer; } .wd-tabs button[aria-pressed="true"] { background: #fff; color: #12162b; } .wd-tabs button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .wd-back[hidden] { display: none; }
 @media (max-width: 999px) { .wd-page:not([data-view="clothes"]) h1 { font-size: 1.5rem; } }
 @media (max-width: 999px) {

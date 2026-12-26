@@ -116,7 +116,6 @@ main > #loading { min-height: 9rem; margin: 0; }
 .ic-soon { font-weight: 700; margin-bottom: 3px; }
 .ic-big { margin-left: -0.05em; font-size: clamp(3.7rem, 18vw, 4.6rem); font-weight: 760; letter-spacing: -0.055em; line-height: 0.9; font-variant-numeric: tabular-nums; } .ic-big small { margin-left: 0.3em; font-size: 0.3em; font-weight: 700; letter-spacing: -0.02em; opacity: 0.85; }
 .ic-pic { position: absolute; right: 6px; bottom: 6px; width: 40%; height: 88%; } .ic-pic img { width: 100%; height: 100%; object-fit: contain; object-position: 100% 100%; opacity: 0; transition: opacity 0.25s; } .ic-pic img.is-in { opacity: 1; }
-.ic-first { padding: 24px 22px; display: grid; gap: 10px; justify-items: center; text-align: center; } .ic-first :is(h2, p) { margin: 0; } .ic-first p { color: var(--mute); }
 .ir, .ir-rinks { list-style: none; margin: 0; padding: 0; }
 .ir-ln { position: relative; display: flex; align-items: center; } .ir-ln + .ir-ln::before, .ir-rinks li + li::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--line-soft); }
 .ir-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px; min-height: 66px; padding: 11px 0 11px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -153,9 +152,6 @@ dialog.sg-dlg.iw-card { padding: 18px max(16px, env(safe-area-inset-right)) calc
 .mi-head h2 { margin: 0; font-size: 1.2rem; }
 .linkish { background: none; border: 0; padding: 6px 0; font: inherit; font-weight: 800; color: var(--blue-deep); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .soon { display: inline-block; vertical-align: 2px; margin-left: 6px; font-size: 0.78rem; font-weight: 800; color: #fff; background: var(--red, #c8412f); border-radius: 99px; padding: 2px 8px; }
-.mi-first { text-align: center; display: grid; gap: 10px; justify-items: center; border-style: dashed; }
-.mi-first h2 { margin: 0; font-size: 1.15rem; }
-.mi-first p { margin: 0; color: var(--navy-2); }
 .mi-rinks-h { margin: 8px 6px 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
 .mi-rinks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
 .mi-rink { flex: none; width: 170px; scroll-snap-align: start; position: relative; display: grid; gap: 2px; grid-template-rows: auto auto 1fr; align-content: start; background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow); padding: 15px 15px 15px 30px; } .mi-rink::before { content: ""; position: absolute; left: 14px; top: 17px; width: 5px; height: 36px; border-radius: 9px; background: var(--rk, var(--blue)); } .mi-rink .note { margin: 0; }
@@ -483,7 +479,7 @@ dialog.sg-dlg::backdrop { background: rgba(14, 35, 71, 0.45); }
 /* The same red in every theme: the dark themes' coral is too pale for white words. */
 .btn--red { background: #c8402f; border-color: #c8402f; color: #fff; }
 .btn--red:disabled { opacity: 0.45; cursor: not-allowed; }
-.age-opts { display: grid; gap: 8px; }
+.age-opts { display: grid; gap: 8px; margin-top: 8px; }
 .age-opt { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); font-weight: 700; cursor: pointer; }
 .age-opt:has(:checked) { border-color: var(--blue); background: var(--blue-soft); }
 .age-opt input { width: 22px; height: 22px; margin: 0; accent-color: var(--solid); }

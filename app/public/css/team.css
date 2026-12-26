@@ -49,7 +49,7 @@
 .tm-sent { margin: 0; color: var(--mute); font-weight: 700; }
 
 .tm-monthbar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 1320px; margin: 12px auto 0; color: #fff; }
-.tm-monthbar b { font-size: 2.5rem; font-weight: 720; letter-spacing: -0.05em; line-height: 1; } .tm-monthbar small { font-size: 0.42em; font-weight: 650; letter-spacing: -0.01em; opacity: 0.85; } .tm-turns { display: flex; gap: 9px; }
+.tm-monthbar b { min-width: 0; font-size: min(2.5rem, 10.2vw); font-weight: 720; letter-spacing: -0.05em; line-height: 1; } .tm-monthbar small { font-size: 0.42em; font-weight: 650; letter-spacing: -0.01em; opacity: 0.85; } .tm-turns { flex: none; display: flex; gap: 9px; }
 .tm-turn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.17); color: #fff; cursor: pointer; } .tm-turn .ic { width: 22px; height: 22px; }
 .tm-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; padding: 14px 10px 12px; text-align: center; }
 .tm-week { padding-bottom: 3px; color: var(--mute); font-size: 0.82rem; font-weight: 650; } .tm-week span, .tm-chips { display: none; }

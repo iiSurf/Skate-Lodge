@@ -666,7 +666,8 @@ function renderMine(d, today, now) {
       <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose My Ice</button></div>
       ${list.length ? html`<div class="sessions">${list.map((s) => (s.shared ? sharedCard(s, cardCtx(s)) : sessionCard(s, cardCtx(s))))}</div>`
         : html`<section class="card empty"><p class="dim">Nothing in My Ice ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All Ice</button></p></section>`}`
-    : html`<section class="card mi-first">
+    : html`<section class="lk-card is-empty">
+      <span class="jelly" data-c="ice" data-pic="ice" aria-hidden="true"></span>
       <h2>Which ice do you skate?</h2>
       <p>Choose the rinks and kinds of ice you'd go to, and each day shows just those.</p>
       <button class="btn" type="button" data-act="choose">Choose My Ice</button>
@@ -744,7 +745,7 @@ function renderPhone(d, today, nowMin) {
     ${d.demo ? html`<p class="banner">Made up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     ${showNext ? nextCard(next, keyOf(next), ctx) : ""}
-    ${started ? html`<section class="lk-card ic-first"><h2>Which ice do you skate?</h2><p>Choose your rinks and kinds of ice, and each day shows just those.</p><button class="btn" type="button" data-act="choose">Choose My Ice</button></section>` : html`<section class="ir-sec" aria-labelledby="ir-h">
+    ${started ? html`<section class="lk-card is-empty"><span class="jelly" data-c="ice" data-pic="ice" aria-hidden="true"></span><h2>Which ice do you skate?</h2><p>Choose your rinks and kinds of ice, and each day shows just those.</p><button class="btn" type="button" data-act="choose">Choose My Ice</button></section>` : html`<section class="ir-sec" aria-labelledby="ir-h">
       <div class="lk-h"><h2 id="ir-h">${title}</h2><button type="button" data-act="${mine ? "choose" : "filters"}" ${mine ? "" : html`aria-expanded="${state.filtersOpen}" aria-controls="filter-panel"`} aria-label="${says}. ${mine ? "Choose My Ice" : "Filter"}">${says}${!mine && active ? " · filtered" : ""}</button></div>
       ${!mine && state.filtersOpen ? html`<div class="lk-card ir-filters stack" id="filter-panel">
         <div class="cluster"><button class="chip" type="button" data-act="${state.picksOnly ? "all" : "mine"}" data-id="picks" aria-pressed="${state.picksOnly}">★ My picks · ${all.filter((s) => isPick(keyOf(s))).length}</button>${active ? html`<button class="chip" type="button" data-act="clear">Clear</button>` : ""}</div>

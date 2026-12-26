@@ -177,9 +177,11 @@ function drawList() {
   main.classList.remove("is-cols");
   header("list", "Sessions", ...listHero());
   if (!log.sessions.length) {
-    const card = el("div", "lk-card ss-none"), acts = el("div", "ss-two");
+    const card = el("div", "lk-card is-empty ss-none"), acts = el("div", "ss-two"), pic = el("span", "jelly");
+    pic.dataset.c = pic.dataset.pic = "sessions";
+    pic.setAttribute("aria-hidden", "true");
     acts.append(link("Log one", "btn btn--plain", "/practice#log"), link("Home", "btn", "/home"));
-    card.append(el("h2", null, "No sessions yet"), el("p", null, "Start one on Home when you step on the ice."), acts);
+    card.append(pic, el("h2", null, "No sessions yet"), el("p", null, "Start one on Home when you step on the ice."), acts);
     main.replaceChildren(card);
     return;
   }
