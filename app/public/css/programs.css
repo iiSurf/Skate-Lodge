@@ -1,7 +1,7 @@
 /* The program planner (design/program-planner.html, approved by the owner 2026-12-06). Its look: design/new-look-more-gear.jpg,
    the owner's yes 2026-12-24. */
 
-:root { --pg-jump: #cf4f1a; --pg-spin: #7a4fd6; --pg-steps: #f0a92e; --pg-move: #14826f; }
+:root { --pg-jump: #c94b17; --pg-spin: #7a4fd6; --pg-steps: #f0a92e; --pg-move: #14826f; }
 .pg-page h1 { outline: none; }
 #main.pg { gap: 14px; padding-top: 18px; }
 .pg-says { margin: -4px 6px 0; } .pg-says:empty { display: none; } .pg-none { margin: 0; padding: 22px 20px; text-align: center; color: var(--mute); }

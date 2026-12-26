@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "7f367780c394";
+const VERSION = "426cde628ef1";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -446,9 +446,9 @@ const SUMS = {
   "/css/club.css": "ba85afe9995d6995",
   "/css/coach.css": "9813812222483e22",
   "/css/desktop.css": "a1b05f27742cf788",
-  "/css/firstday.css": "cfedb665f698ced7",
+  "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "1c2c8d9b1493efb3",
+  "/css/frame.css": "2024e9de95e763ac",
   "/css/friends.css": "928058f08e724a39",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
@@ -463,15 +463,15 @@ const SUMS = {
   "/css/practice.css": "705cf5db4fd2c3e6",
   "/css/privacy.css": "55af4ae946130cf2",
   "/css/profile.css": "525602ba786c2886",
-  "/css/programs.css": "41f213ed1c51dc3f",
-  "/css/rink.css": "d1c3d6ab0f88689a",
+  "/css/programs.css": "ec326a3afe973894",
+  "/css/rink.css": "f26e10f9f09a28b2",
   "/css/sessions.css": "1606b24af3b3b5e8",
   "/css/shows.css": "257b5b15875e0e61",
   "/css/skates.css": "745a90f6758c40ad",
-  "/css/skill.css": "a9a479c64534927e",
-  "/css/team.css": "4578663d13a29a20",
+  "/css/skill.css": "e8affbedd8bdea12",
+  "/css/team.css": "1b09ba6403a99ae5",
   "/css/tour.css": "9d034fd74674e9fb",
-  "/css/trophies.css": "36d67329007d98fe",
+  "/css/trophies.css": "cf6b7b74ee0f003d",
   "/css/wardrobe.css": "3098c059a6c936c2",
   "/css/warmup.css": "2cd439ad0c6ba078",
   "/css/week.css": "1eae2b556e696ded",

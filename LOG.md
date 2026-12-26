@@ -8330,3 +8330,13 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - `design/celebrations-new.jpg`: the scoreboard after a session, a new level and the "first landed" card with your own 3-D skater, beside how they are now. A drawing only, waiting for the owner.
 - What could a stranger do with this? Nothing: the page is the same for everyone and never repeats the address typed.
 - Verified: every test passes, two new; seen on a phone and a computer size. Not verified: that Vercel shows the page (from memory: it uses a 404.html in the published folder), which can be seen only once this is live.
+
+### 2026-12-26 (overnight): words and taps, measured
+
+- Every word on 32 pages measured against its background in all fifteen themes. Seven spots fell short of the usual 4.5 to 1 and are fixed: a month's days that belong to the next month, four of the rink tiles in setup, a jump's number in a program, the red "Turned early" under a wrong picture, and the gold cards of the level road in the three dark themes.
+- The small blue links beside a heading ("All", "Edit", "Add") and the back arrow took taps only on the letters themselves, 19 to 34 wide. They reach 39 to 132 wide and 45 tall now, and look the same.
+- Nothing is cut off, off the screen, or without a name for a screen reader on the same pages at 320 wide.
+- The local test server tells the browser to ask for each file again, as the live site does. Without that, Safari mixed an old file with a new one after an edit. Only local: the live site already did it.
+- Sessions, Practice, Ice, the report card and the club calendar were opened with the page's date moved to New Year's Eve and New Year's Day: all right.
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes; measured again after the fixes. Safari in the simulator opened every page with no error of its own except two cancelled downloads on the pond as the test left the page.

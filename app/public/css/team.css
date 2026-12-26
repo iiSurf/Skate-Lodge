@@ -54,7 +54,7 @@
 .tm-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; padding: 14px 10px 12px; text-align: center; }
 .tm-week { padding-bottom: 3px; color: var(--mute); font-size: 0.82rem; font-weight: 650; } .tm-week span, .tm-chips { display: none; }
 .tm-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 46px; min-width: 0; padding: 0; border: 0; border-radius: 15px; background: none; color: inherit; font: 660 1.04rem/1.1 var(--font); cursor: pointer; }
-.tm-day.is-out { color: var(--mute); opacity: 0.75; }
+.tm-day.is-out { color: var(--mute); opacity: 0.92; font-weight: 520; }
 .tm-day.is-today { background: var(--solid); color: var(--on-solid); }
 .tm-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--solid); } .tm-day.is-today[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--solid), inset 0 0 0 4.5px var(--on-solid); }
 .tm-dots { display: flex; gap: 3px; min-height: 6px; }

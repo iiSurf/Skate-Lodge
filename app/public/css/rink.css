@@ -49,7 +49,7 @@
 .rk-n[data-long="2"] { font-size: clamp(7rem, 36vw, 9rem); }
 /* Back, beside the page's name (design/new-look-more-*.jpg). A computer has the menu for that. */
 .wu-back, .rk-back { flex: none; display: grid; place-items: center; width: 34px; height: 44px; margin: 0 0 0 -10px; padding: 0; border: 0; background: none; color: #fff; text-decoration: none; cursor: pointer; } :is(.wu-back, .rk-back, .cl-back) .ic { width: 27px; height: 27px; }
-.rk-top .top-in:has(> :is(.wu-back, .rk-back)) { gap: 4px; } .top-in > :is(.wu-back, .rk-back) + .top-words { flex: 1; }
+:is(.wu-back, .rk-back) { position: relative; } :is(.wu-back, .rk-back)::before { content: ""; position: absolute; inset: -4px -4px -4px -14px; } .rk-top .top-in:has(> :is(.wu-back, .rk-back)) { gap: 4px; } .top-in > :is(.wu-back, .rk-back) + .top-words { flex: 1; }
 @media (min-width: 1000px) { a:is(.wu-back, .rk-back):not(.is-in) { display: none; } }
 :is(.wu-back, .rk-back)[hidden] { display: none; }
 @media (max-width: 999px) { .rk-band .rk-back:not([hidden]) + .top-words h1 { font-size: 1.62rem; } }

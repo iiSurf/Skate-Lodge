@@ -89,6 +89,8 @@ createServer(async (req, res) => {
   else if (!extname(file) && existsSync(file + ".html")) file += ".html";
   if (!existsSync(file) || !statSync(file).isFile()) return notFound(res);
   res.setHeader("Content-Type", TYPES[extname(file)] || "application/octet-stream");
+  /* As on Vercel: the browser asks again every time, so an old file is never mixed with a new one after an edit. */
+  res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   createReadStream(file).pipe(res);
 }).listen(port, "127.0.0.1", () => console.log(`Skate Lodge on http://127.0.0.1:${port} (store: ${process.env.SUPABASE_URL ? "Supabase" : "local file"})`));
 
