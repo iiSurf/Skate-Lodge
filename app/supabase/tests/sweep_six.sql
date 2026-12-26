@@ -114,6 +114,17 @@ select public.delete_my_account();
 reset role;
 select pg_temp.want(not exists (select 1 from public.homework where student = pg_temp.id('51')) and not exists (select 1 from public.cue_cards where student = pg_temp.id('51')) and not exists (select 1 from public.coach_clip_notes where student = pg_temp.id('51')), 'the skater''s own go with the skater');
 
+-- ---------- Double XP for a week's homework doesn't wait for homework the skater can't see ----------
+reset role;
+insert into public.homework (coach, student, skill_id, target_stars, week, put_away) values
+  (pg_temp.id('a1'), pg_temp.id('f3'), 'basic-1.march', 3, date_trunc('week', pg_temp.today())::date, false), (null, pg_temp.id('f3'), 'basic-1.dip', 3, date_trunc('week', pg_temp.today())::date, true);
+select pg_temp.act_as('f3');
+insert into public.practice_sessions (id, date, minutes, saved_at) values ('hw', pg_temp.today(), 60, now());
+insert into public.practice_entries (session_id, position, skill_id, stars) values ('hw', 0, 'basic-1.march', 3);
+select public.my_progress('hw') is not null;
+reset role;
+select pg_temp.want(exists (select 1 from public.double_earned where user_id = pg_temp.id('f3') and key like 'homework:%'), 'the week''s homework is done');
+
 -- ---------- skills that arrive days late ----------
 -- e1 and e2 skated the same. e1's skills reach the account four days on; e2's never do.
 select pg_temp.old_session(x, 'bare', 4, 60) from unnest(array['e1', 'e2']) x;
@@ -223,10 +234,15 @@ select pg_temp.want(pg_temp.blades('b1') = 60, 'only what came after the sharpen
 select pg_temp.act_as('b1');
 update public.practice_sessions set note = 'Fixed later', saved_at = now() where id in ('timed', 'typed');
 select pg_temp.want(pg_temp.blades('b1') = 60, 'fixing a note moves nothing onto fresh blades');
+-- Logged at nine with no signal, reached the account today, and changed after that: still from before the sharpening. Nobody sets the time.
+insert into public.practice_sessions (id, date, minutes, saved_at, skates_id) values ('offline', pg_temp.today() - 10, 45, (pg_temp.today() - 10 + time '09:00') at time zone 'America/Los_Angeles', 'p-1');
+update public.practice_sessions set note = 'Fixed later', saved_at = now(), first_saved_at = now() where id = 'offline';
+select pg_temp.want(pg_temp.blades('b1') = 60 and (select first_saved_at < now() - interval '9 days' from public.practice_sessions where id = 'offline'), 'nor one that synced late and was then changed');
+delete from public.practice_sessions where id = 'offline';
 -- Reached the account long after it was skated: the earlier of the two times.
 reset role;
 set session_replication_role = replica;
-update public.practice_sessions set first_synced_at = now(), saved_at = (date + time '09:00') at time zone 'America/Los_Angeles' where user_id = pg_temp.id('b1') and id = 'typed';
+update public.practice_sessions set first_saved_at = null, first_synced_at = now(), saved_at = (date + time '09:00') at time zone 'America/Los_Angeles' where user_id = pg_temp.id('b1') and id = 'typed';
 select pg_temp.want(pg_temp.blades('b1') = 60, 'nor does syncing late');
 -- A row with no first time kept, from before the account noted it.
 update public.practice_sessions set first_synced_at = null where user_id = pg_temp.id('b1') and id = 'typed';
@@ -252,6 +268,8 @@ select pg_temp.act_as('b2');
 insert into public.practice_sessions (id, date, minutes, saved_at, skates_id) values ('r2', pg_temp.today() - 3, 30, now(), 'p-1');
 update public.skates set pairs = pg_temp.pair(1240, 1150), updated_at = now();
 select pg_temp.want(pg_temp.rang('b2') = '1250 sent', 'no second one for a limit that was already passed');
+update public.skates set pairs = pg_temp.pair(1270, 1150), updated_at = now();
+select pg_temp.want(pg_temp.rang('b2') = '1250 sent', 'nor for one between the alert and what has been skated since');
 update public.skates set pairs = pg_temp.pair(1800, 1150), updated_at = now();
 insert into public.practice_sessions (id, date, minutes, saved_at, skates_id) values ('r3', pg_temp.today() - 3, 480, now(), 'p-1');
 select pg_temp.want(pg_temp.rang('b2') = '1250 sent', 'nor before the new limit');

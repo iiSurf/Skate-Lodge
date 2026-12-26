@@ -18,7 +18,7 @@ import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
 import { placeInTime } from "./team/model.js";
-import { todayISO, onNewDay } from "./util.js";
+import { todayISO, onNewDay, whenClear } from "./util.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
 import { drawChallenge, clearChallenge } from "./challenge/club.js";
 import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
@@ -257,9 +257,10 @@ async function open(id) {
   drawLife(id, () => current === id, r.members.length);
   drawRooms(id, () => current === id);
   /* No challenge here (it's switched off, or not in the database yet): its address shows the club. */
-  drawChallenge(id, () => current === id, { none: () => at === "challenge" && (history.replaceState(null, "", location.pathname), view()) });
+  challengeOf(id);
   view();
 }
+const challengeOf = (id) => drawChallenge(id, () => current === id, { none: () => at === "challenge" && (history.replaceState(null, "", location.pathname), view()) });
 
 /* The band: the club's logo beside its name, and three faces from its list. Only what this member's list already shows. */
 let marked = null;
@@ -966,10 +967,12 @@ $("leave").addEventListener("click", async () => {
 });
 
 start();
-/* Left open overnight: "Tomorrow", "Closes today" (by the club's own day) and "asked today" (by this device's) move on. */
+/* Left open overnight: "Tomorrow", "Closes today" (by the club's own day), "asked today" (by this device's) and the challenge
+   move on. */
 onNewDay(() => {
   if (!club) return;
   if (at === "asks") drawAsks();
   const { id } = club;
+  whenClear().then(() => current === id && challengeOf(id));
   return drawLife(id, () => current === id, club.members.length, { again: true });
 }, () => `${todayISO()} ${placeInTime(Date.now()).day}`);

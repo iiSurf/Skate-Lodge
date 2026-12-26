@@ -194,8 +194,10 @@ function showTarget(today) {
 const lastJump = () => void import("./home/jump.js").then((m) => m.showJump(localWorn())).catch(() => {});
 
 let drawnDay = ""; // the phone's own day, when Home was last drawn whole
-async function start() {
+async function start({ fresh = false } = {}) {
   const now = new Date(), day = todayISO(now), skatedToday = readLog().sessions.some((s) => s.date === day);
+  /* A new week: the account's count for the last one isn't this week's, even while there's no signal to ask again. */
+  if (drawnDay && monday(drawnDay, 0) !== monday(day, 0)) facts.week = null;
   drawnDay = day;
   $("hm-note-words").textContent = noteOfDay(day, notesForToday(WORDS.any.lines, skatedToday));
   if (!lastNext) {
@@ -207,7 +209,7 @@ async function start() {
   showTarget(day);
   rings();
   skater();
-  askClub();
+  askClub(fresh);
   lastJump();
   await loadIce();
 }
@@ -305,7 +307,7 @@ addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
   worn = localWorn(); // dressed again in Wardrobe, or with another buddy (sweep 4, 2026-12-25)
   showBuddy({ fresh: true }).catch(() => {});
-  start();
+  start({ fresh: true }); // a chat just read, or a session just saved, is asked about again
 });
 /* The newest message is here now, a friend's words too: signed out or someone else, in another tab, and it's gone (review, 2026-12-24). */
 onlyFor("Home", () => {});

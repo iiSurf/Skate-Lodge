@@ -8090,3 +8090,38 @@ Two more on the last look, both older than the challenge:
 **Checked on the live site, signed out:** all 633 files match this computer's, and the front page, Club, the challenge, the pond, Home and the Wardrobe open with no errors.
 
 **Not checked:** signed in on the live site, and a real iPhone. The first real challenge week starts Monday, December 28. Look at the goal's numbers after about a month of real weeks.
+
+## 2026-12-25: the sixth sweep, over the whole app
+
+**The owner:** "lets scan through again and see if we are truly are bug free and logical error free. This is like a mini game to see how many things can still be found."
+
+**The score: 55 found, all fixed.** Seven readers searched the whole app and found 40 separate bugs, each confirmed by two others. Reviewing the fixes turned up 10 more, 4 of them made by the fixes. Looking at pictures of the narrowest phones turned up 5. About 20 smaller ones of the same kinds were fixed along the way. None let anyone see something private or do something they shouldn't.
+
+**What saved something wrong, or lost something:**
+- When a coach deleted their account, the homework and cue cards they'd sent disappeared, and the XP earned for that homework was taken back. They now stay, with no name on them.
+- A session half saved when the signal dropped, then finished days later, lost all its XP. Now only the late part earns nothing.
+- Off the ice, on a Practice page left open overnight, saved to the day before.
+- The note written for one jump was also saved on the next one.
+- Pausing the jog in the warm up and tapping Next saved about 1 minute instead of about 7.
+- On a computer, the Music room could show one program and play another's music. "Remove all music" left the open one playing.
+
+**What showed something wrong:**
+- Pages left open past midnight kept yesterday's "today", or last week's rings: Home, Practice, Sessions, Warm up, chats, the journal, the club's pages and more. They now share one small helper that notices a new day (`onNewDay` in `js/util.js`).
+- With blades due, Home was wider than the phone and slid sideways.
+- Home kept a moved session's old time, and forgot "I'm going" when its sheet was opened again.
+- Home, Practice and Sessions counted the week differently.
+- The time to sharpen could ring hours early, or not again after the limit was raised. A session changed later could land on fresh blades. It now goes by when a session was first saved.
+- Fundraisers said "45 of 10", gave hours to people with none to do, and "You came" to someone who hadn't.
+- And smaller ones: a coach's old card showing only a weekday, two turn counts for one jump, an order from another device looking empty, unread numbers that stayed or came back, a white letter on a light picture.
+
+**What the review of the fixes found:** the journal put the cursor back at the start at midnight; a morning session became the day's last when its note was changed; a friend's page and the list behind it disagreed; Home showed last week's count with no signal, and an old chat count after Back; Programs lost a half typed moment when another device synced; the club challenge didn't move on overnight; Double XP waited for homework the skater couldn't see; a raised sharpening limit that was already passed rang at once; and blade time was wrong for a session that synced late and was then changed.
+
+**What the pictures found:** on the narrowest phones (320 wide, also a small iPhone with its display zoomed) the titles "Messages", "Passport", "Trophies" and "Sessions" were cut in two, as were rink names under their stamps and "Showcase" in Music, and Practice's ten dots took two lines. At 360 wide, common on Android, the club's own name read "Skatin g". A script now looks for words cut in two; it found no others on any page at 390, or in any of the fifteen themes. Long usernames and web addresses still break, since they have no better place to.
+
+**What could a stranger do with this?** Nothing new. `0085` gives no one a new function to call or a new table to read. Homework that outlives its coach shows no name, and someone who takes that coach's old username gets nothing. Skaters can't set the time a session was first saved, or take off the mark that a skill came late.
+
+**The database:** one new file, `0085_sweep_six.sql`, and a new `ready.sql` (106 checks). The pages work with the database as it is until it's run, but the homework, late XP and sharpening fixes need it.
+
+**Checked:** every app test (1,632 run, 1,622 pass, 9 skipped, 1 still to do from before, none failing). All 67 database tests in GitHub's order, and the sweep tests each on a fresh database (the one known failure stays, about guessing invite codes while signed out). `0085` runs twice safely. The reviewers' own cases, run again, no longer happen. The review's page tests fail on the code from before. All 29 pages open in the iPhone simulator with no errors and nothing wider than the screen.
+
+**Not checked:** a real iPhone; the live site signed in; `0085` on Supabase itself. It adds a step to deleting an account, so after running it on the testing project, delete a made-up account there before running it on the real one. **Not repaired:** a session that already lost its XP to a dropped signal can't be told from one changed late on purpose. This sweep doesn't prove nothing is left.

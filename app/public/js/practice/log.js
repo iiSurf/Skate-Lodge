@@ -133,12 +133,14 @@ export function cleanLog(raw) {
   return log;
 }
 
-/* Sessions are kept in the order they were skated (by date, then the time saved), not the order saved: a session logged
-   late for an earlier day goes in its place, as in the account (bug hunt, 2026-12-04). Only the order changes, after
+/* Sessions are kept in the order they were skated (by date, then the time first saved, so fixing a note doesn't make a
+   morning session the day's last), not the order saved: a session logged late for an earlier day goes in its place, as in
+   the account (bug hunt, 2026-12-04). Only the order changes, after
    the limit is applied, so the same sessions are kept as before. */
 function bySkated(a, b) {
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-  return a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : 0;
+  const x = firstSavedAt(a), y = firstSavedAt(b);
+  return x < y ? -1 : x > y ? 1 : 0;
 }
 
 export const totalTries = (tries) => (tries ? OUTCOMES.reduce((n, k) => n + tries[k], 0) : 0);

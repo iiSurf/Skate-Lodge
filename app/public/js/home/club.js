@@ -242,7 +242,7 @@ export async function start(told, { fresh = false } = {}) {
     drawLevel(p);
     told({ week: p.week, goal: p.goal });
   }).catch(() => {}).finally(() => placed("level"));
-  const chats = await askOnce("chats", () => gameCall("my_chats")).catch(() => null);
+  const chats = await askOnce("chats", () => gameCall("my_chats"), fresh ? { ms: 0 } : {}).catch(() => null);
   if (!chats || chats.error || user() !== me) return void placed("club", "msgs", "chal");
   const c = chats.clubs?.[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
   drawMessages(m);

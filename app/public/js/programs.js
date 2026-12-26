@@ -1066,11 +1066,24 @@ addEventListener("pageshow", async (ev) => {
   await loadPages();
   if (!document.querySelector(".pg-stroke")) render();
 });
+/* A stroke, music or a sheet is under way, or something is half typed. */
+function midway() {
+  const at = document.activeElement;
+  return Boolean(state.playing || document.querySelector("dialog[open], .pg-stroke") || $("mom-at")?.value || $("mom-text")?.value || (main.contains(at) && at.matches("input:not([type=range]), textarea, select")));
+}
+/* Drawn again once they're done. The list itself is already the new one, so nothing saved meanwhile puts the old one back. A
+   program that's gone doesn't wait: there is nothing left to type into. */
+let waiting = 0;
+function drawWhenClear() {
+  clearTimeout(waiting);
+  if (midway() && (!state.cur || state.list.some((p) => p.id === state.cur))) return void (waiting = setTimeout(drawWhenClear, 1500));
+  readHash();
+  render();
+}
 /* Left open overnight: "tomorrow" for an event, today's journal page and the last two weeks move on. Not mid-stroke, while it
    plays, or over a sheet or something half typed. */
 onNewDay(() => {
-  const at = document.activeElement;
-  if (state.playing || document.querySelector("dialog[open], .pg-stroke") || $("mom-at")?.value || $("mom-text")?.value || (main.contains(at) && at.matches("input:not([type=range]), textarea, select"))) return false;
+  if (midway()) return false;
   state.practice = readPractice();
   render();
 });
@@ -1079,7 +1092,6 @@ autoSync({
   onChanged: async () => {
     state.list = load();
     await loadPages();
-    readHash();
-    if (!document.querySelector(".pg-stroke")) render();
+    drawWhenClear();
   },
 });

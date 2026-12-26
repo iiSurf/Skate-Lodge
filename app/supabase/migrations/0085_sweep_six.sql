@@ -114,6 +114,36 @@ begin
 end;
 $$;
 
+-- As in 0080, but homework that was put away is not waited for: the skater can't see it, so they couldn't finish the week.
+create or replace function public.claim_double(p_uid uuid, p_items public.xp_item[], p_state jsonb)
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  today date := public.la_today();
+  saturday date := date_trunc('month', today)::date + ((6 - extract(dow from date_trunc('month', today))::integer + 7) % 7);
+  waiting text[];
+  k text;
+begin
+  select array_agg(x.key order by x.day, x.key) into waiting from (
+    select 'week:' || to_char(date_trunc('week', r.v::date), 'YYYY-MM-DD') as key, r.v::date as day from jsonb_array_elements_text(p_state -> 'ring_days') r(v)
+    union all select 'level:' || l.level, l.day from public.level_days(p_state) l where l.level % 5 = 0
+    union all select 'rink:' || i.ref, i.day from unnest(p_items) i where i.kind = 'stamp' and i.eligible
+    union all select 'homework:' || to_char(h.week, 'YYYY-MM-DD'), max(i.day) from public.homework h left join unnest(p_items) i on i.kind = 'homework' and i.ref = h.id::text
+      where h.student = p_uid and not h.put_away group by h.week having bool_and(i.ref is not null)
+    union all select 'saturday:' || to_char(saturday, 'YYYY-MM'), saturday
+      where exists (select 1 from public.profiles p where p.id = p_uid and (p.created_at at time zone 'America/Los_Angeles')::date <= saturday)
+  ) x where x.day between today - 14 and today and not exists (select 1 from public.double_earned d where d.user_id = p_uid and d.key = x.key);
+  if waiting is null then
+    return;
+  end if;
+  -- One at a time, and beside use_fresh_ice and apply_change, which hold the same row.
+  perform 1 from public.profiles p where p.id = p_uid for update;
+  foreach k in array waiting loop
+    exit when public.double_held(p_uid) >= 3 or public.double_this_week(p_uid) >= 3;
+    insert into public.double_earned (user_id, key) values (p_uid, k) on conflict do nothing;
+  end loop;
+end;
+$$;
+
 -- ---------- 2. skills that arrive late, for a session that arrived in time ----------
 -- Set here and never by a skater: a late skill is kept and shown like any other, and earns nothing.
 alter table public.practice_entries add column if not exists late boolean not null default false;
@@ -283,7 +313,53 @@ returns TABLE(id bigint, done_day date) language sql stable security definer set
 $$;
 
 -- ---------- 3 and 4. the time to sharpen ----------
--- As in 0030. A session with no end time counts from when it was first saved, as near as the account knows it: every edit moves saved_at.
+-- When a session was first saved: an edit moves saved_at, and one logged with no signal reaches the account hours later. Set here and
+-- never by a skater. Sessions already here have none until their next change, which keeps the time from before it.
+alter table public.practice_sessions add column if not exists first_saved_at timestamptz;
+
+create or replace function public.stamp_row_facts()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  here boolean := false;
+begin
+  if tg_table_name = 'practice_sessions' then
+    here := new.rink_id is not null and exists (
+      select 1 from public.checkins c join public.rinks k on k.id = c.rink_id
+      where c.user_id = new.user_id and c.rink_id = new.rink_id and public.rink_day(c.at, k.time_zone) = new.date
+        and c.at >= now() - interval '4 hours'); -- (second look, 2026-12-05)
+  end if;
+  if tg_op = 'INSERT' then
+    new.first_synced_at := now();
+    if tg_table_name = 'practice_sessions' then
+      new.checked_in := here;
+      new.first_saved_at := least(new.saved_at, now());
+    end if;
+  else
+    new.first_synced_at := old.first_synced_at;
+    if tg_table_name = 'practice_sessions' then
+      new.first_saved_at := coalesce(old.first_saved_at, least(old.first_synced_at, old.saved_at));
+      -- Worked out again only when the rink or the day changes; a session sent again unchanged keeps its flag.
+      new.checked_in := case when (new.rink_id, new.date) is distinct from (old.rink_id, old.date) then here else old.checked_in end;
+      -- A change to what earns, after the window: the session earns nothing from now on.
+      if (new.minutes, new.date, new.rink_id) is distinct from (old.minutes, old.date, old.rink_id) and now() >= public.window_end(least(old.date, new.date)) then -- the earlier of the two days (sweep 08-a)
+        insert into public.late_sessions (user_id, session_id) values (old.user_id, old.id) on conflict do nothing;
+      end if;
+    end if;
+    -- A change to what a Jump Lab result earns, after its day's window: it earns nothing from now on (second look, 2026-12-05).
+    if tg_table_name = 'jump_results' then
+      if (new.jump, new.level, new.outcome, new.filmed_at) is distinct from (old.jump, old.level, old.outcome, old.filmed_at)
+         and now() >= public.window_end(least(
+               (coalesce(old.filmed_at, old.first_synced_at, old.saved_at) at time zone 'America/Los_Angeles')::date,
+               (coalesce(new.filmed_at, new.first_synced_at, new.saved_at) at time zone 'America/Los_Angeles')::date)) then -- (sweep 08-d)
+        insert into public.late_jumps (user_id, jump_id) values (old.user_id, old.id) on conflict do nothing;
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+-- As in 0030. A session with no end time counts from when it was first saved.
 create or replace function public.blade_minutes(u uuid, p jsonb, sharps jsonb)
 returns integer language sql stable security definer set search_path = '' as $$
   with c as (select public.blade_cut(p, sharps) as cut)
@@ -291,14 +367,17 @@ returns integer language sql stable security definer set search_path = '' as $$
     select sum(ps.minutes) from public.practice_sessions ps
     where ps.user_id = u and ps.skates_id = p ->> 'id' and ps.minutes > 0
       and (ps.date > (c.cut ->> 'day')::date
-        or (ps.date = (c.cut ->> 'day')::date and coalesce(ps.ended_at, least(ps.first_synced_at, ps.saved_at)) > (c.cut ->> 'at')::timestamptz))), 0))::integer
+        or (ps.date = (c.cut ->> 'day')::date and coalesce(ps.ended_at, ps.first_saved_at, least(ps.first_synced_at, ps.saved_at)) > (c.cut ->> 'at')::timestamptz))), 0))::integer
   from c;
 $$;
 
 create or replace trigger sharpen_after_session after insert or update of minutes, date, skates_id, saved_at, ended_at on public.practice_sessions
   for each row execute function public.sharpen_after_session();
 
--- As in 0030, and a limit raised above what the last alert said rings once more when it's reached.
+-- The most skated past a limit so far on this sharpening: only a limit above that rings again, so raising it to a number already
+-- passed is quiet, as on the page.
+alter table public.sharpen_alerts add column if not exists seen integer;
+-- As in 0030, and a limit raised above what has been skated so far rings once more when it's reached.
 create or replace function public.sharpen_check(u uuid, only_pair text DEFAULT NULL::text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
@@ -315,8 +394,11 @@ begin
     if m >= (p ->> 'limitMin')::integer then
       insert into public.sharpen_alerts as a (user_id, pair_id, cut_at, minutes)
         values (u, p ->> 'id', (public.blade_cut(p, rec.sharpenings) ->> 'at')::timestamptz, least(m, 100000))
-        on conflict (user_id, pair_id, cut_at) do update set minutes = excluded.minutes, at = now(), pushed_at = null
-          where (p ->> 'limitMin')::integer > a.minutes;
+        on conflict (user_id, pair_id, cut_at) do update set seen = greatest(a.seen, a.minutes, excluded.minutes),
+          minutes = case when (p ->> 'limitMin')::integer > coalesce(a.seen, a.minutes) then excluded.minutes else a.minutes end,
+          at = case when (p ->> 'limitMin')::integer > coalesce(a.seen, a.minutes) then now() else a.at end,
+          pushed_at = case when (p ->> 'limitMin')::integer > coalesce(a.seen, a.minutes) then null else a.pushed_at end
+          where excluded.minutes > coalesce(a.seen, a.minutes);
     end if;
   end loop;
   -- At most 30 kept for each skater: the oldest go.

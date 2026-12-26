@@ -491,18 +491,21 @@ addEventListener("storage", (ev) => {
 onNewDay(async (now, was) => {
   if (document.querySelector("dialog[open]")) return false;
   await flush();
-  const box = writing() ? document.activeElement.id : "", y = scrollY;
-  if (state.page && state.day === was && !J.isEmpty(state.page)) {
-    history.replaceState(null, "", hashFor({ v: state.view === "write" ? "write" : "", el: state.el || "" }));
-    if (state.view === "write" && !state.el) {
-      nameWrite();
-      main.querySelector('[data-act="save"]').textContent = saveWords();
-      return;
-    }
-  } else readHash();
+  const at = document.activeElement, box = writing() ? at.id : "", caret = [at?.selectionStart, at?.selectionEnd], y = scrollY;
+  const words = state.page && !J.isEmpty(state.page), yesterdays = words && state.day === was;
+  if (yesterdays) history.replaceState(null, "", hashFor({ v: state.view === "write" ? "write" : "", el: state.el || "" }));
+  if (words && state.view === "write" && !state.el) {
+    nameWrite();
+    main.querySelector('[data-act="save"]').textContent = saveWords();
+    return;
+  }
+  if (!yesterdays) readHash();
   render();
   scrollTo(0, y);
-  if (box) $(box)?.focus({ preventScroll: true });
+  const again = box && $(box);
+  if (!again) return;
+  again.focus({ preventScroll: true });
+  if (typeof caret[0] === "number") again.setSelectionRange?.(...caret);
 });
 
 async function start() {

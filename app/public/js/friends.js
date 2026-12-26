@@ -327,6 +327,7 @@ const again = () => {
 /* On a friend's own page only that line changes: "Online now" stayed all night (the sweep, 2026-12-25). */
 async function stillOn() {
   const name = mateFor, d = await gameCall("my_friends").catch(() => null), p = d?.friends?.find((f) => f.username === name);
+  if (d?.friends && !d.error) data = d; // the list says the same when they go back to it
   if (p && name === mateFor && !$("mate").hidden) drawOn(p.on);
 }
 setInterval(again, 60000);

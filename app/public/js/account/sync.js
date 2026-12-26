@@ -113,7 +113,7 @@ export function sessionFromRows(row, entries) {
     skates: row.skates_id || "", timed: row.timed === true,
     ...(row.started_at && row.ended_at ? { startedAt: row.started_at, endedAt: row.ended_at } : {}),
     /* When the account first had it, kept only when that was before it was last saved (cleanLog). */
-    ...(row.first_synced_at ? { firstSaved: row.first_synced_at } : {}),
+    ...(row.first_saved_at || row.first_synced_at ? { firstSaved: row.first_saved_at || row.first_synced_at } : {}),
     rink: row.rink_id || row.rink_name ? { id: row.rink_id || "other", name: row.rink_name || "" } : null,
     entries: entries.sort((a, b) => a.position - b.position).map((e) => {
       const hasTries = OUTCOMES.some((k) => e[COL[k]] !== null && e[COL[k]] !== undefined);
