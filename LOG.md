@@ -8253,3 +8253,4 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
   - At 320: Music's program page was wider than the screen; "Norther n Lights" broke mid word; Skill card's four steps didn't fit; Explore's +10s and the trophies' ×23s poked out of their cards; the two levels under your XP wrapped.
   - On a computer: the calendar's labels are whole words on two lines ("Team practice", not "Team …"); Learn's two columns start at the same height.
   - Journal's list shows each program's own picture, the same one Music has, in place of one icon for all.
+- **Ninth group.** Trophies' Double XP sheet was wider than a 320 screen, so its button and third coin were cut at the right. Every sheet was measured again after the fix. A drawing for the owner's yes, not built: Edit profile's charms and backgrounds as 3-D things (`design/charms.jpg`, ROADMAP Suggested). Checked: every page test (1,673 run, 0 failed).
