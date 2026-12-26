@@ -607,7 +607,7 @@ function drawStats() {
   const y = (min) => 130 - (110 * min) / (top * 60);
   const grid = svg("g", { class: "ss-grid" });
   const labels = svg("g", { class: "ss-axis" });
-  for (const h of [top, (top * 2) / 3, top / 3].map((v) => Math.round(v))) {
+  for (const h of M.chartLines(top)) {
     grid.append(svg("line", { x1: 22, y1: y(h * 60), x2: 330, y2: y(h * 60) }));
     const t = svg("text", { x: 0, y: y(h * 60) + 4 });
     t.textContent = `${h}h`;

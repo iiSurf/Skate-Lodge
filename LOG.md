@@ -8657,3 +8657,8 @@ pages work with the old database and old pages with the new one.
   week sheet are right.
 - Small: Sessions' statistics button always stands before the bell; a time in Team orders keeps its am or pm beside it.
 - Safari on the simulator opened all 29 pages without an error. Not checked: a real phone.
+
+### 2026-12-26 (night, 58): five years of records, and an even scale
+
+With 1,500 sessions on the phone and a processor slowed four times, every page still draws with no pause over 0.2 seconds. Found on the way:
+the scale beside Hours a week read "8h, 5h, 3h", because thirds were rounded. It goes in even steps now (a test).

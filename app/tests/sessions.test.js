@@ -238,6 +238,7 @@ test("Your ice time: total, usual length, 12 weeks, by rink, by skates, and sess
   assert.deepEqual(st.lengths.map((g) => g.count), [0, 1, 1, 2, 0, 1]);
   assert.equal(st.usualWords, "usually 1h 15m to 1h 30m");
   assert.equal(M.chartTop(st.week), 4);
+  for (const [top, lines] of [[2, [2, 1]], [4, [4, 2]], [6, [6, 4, 2]], [8, [8, 4]], [10, [8, 4]], [12, [12, 8, 4]], [30, [30, 20, 10]]]) assert.deepEqual(M.chartLines(top), lines, "even steps");
 });
 
 test("the Sessions page: its own look, as text only, nothing moving, reached from Practice and the All sheet", () => {

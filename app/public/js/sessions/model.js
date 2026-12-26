@@ -275,3 +275,8 @@ export function iceStats(sessions, today, { weeks = 12, pairName = (id) => id } 
 
 /* A chart's top line: the next even number of hours above the busiest week, at least 2. */
 export const chartTop = (week) => Math.max(2, Math.ceil(Math.max(0, ...week.map((w) => w.minutes)) / 120) * 2);
+/* The lines across it, one to three, in even steps from the ice up: thirds, rounded, read "8h, 5h, 3h" (2026-12-26). */
+export const chartLines = (top) => {
+  const step = [1, 2, 4, 5, 10, 20, 50].find((n) => top / n <= 3) || Math.ceil(top / 3);
+  return Array.from({ length: Math.floor(top / step) }, (_, i) => (i + 1) * step).reverse();
+};
