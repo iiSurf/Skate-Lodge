@@ -8196,3 +8196,19 @@ Also, taking a star off a far shop no longer loses a keyboard's or VoiceOver's p
 **Changed (words only, `js/review.js`):** "Its members can wear all ten UW Figure Skating outfits at any level" and "Skaters under 18 can join and chat before it has four members", and the questions that go with them.
 
 **Also:** the owner ran `0086`, `0087` and `ready.sql` in both projects and says both are in.
+
+## 2026-12-26: starred shops, quicker pages and the rest are live, and the old Supabase keys are off
+
+**Live:** merge `012e1b8`, after GitHub's tests passed. All 636 files on the live site match the ones here, and the pages opened signed out show no errors.
+
+**The old keys:** the owner disabled the legacy `anon` and `service_role` keys in both projects. Checked first: every server file that uses the secret key refuses the old kind, and the live site hands out the new publishable key. Afterwards the owner signed out and in, and Messages, Home and Club worked.
+
+**Not checked:** the new version signed in on a real iPhone.
+
+## 2026-12-26: Vercel builds only the live version
+
+**Why:** Vercel wrote that the free 10 GB of deployment storage is used up. It keeps a full copy of the site for every push, about 46 MB each, for 30 days, and there were about 370 pushes in that time (counted from our own history, not from Vercel's usage page). Over the limit it deletes older copies at once and can refuse new ones; the live copy and the last three live versions stay. Skaters' records are in Supabase and aren't part of this.
+
+**Changed (the owner: "Yes, stop them"):** `app/vercel.json` has `git.deploymentEnabled`: `main` is built and other branches aren't. The copies of test branches weren't used: checks run on this Mac, in the simulator, and in GitHub's tests.
+
+**Not checked yet:** that Vercel skips a branch whose name has a slash in it. Its page doesn't say, so both `*` and `**` are listed.

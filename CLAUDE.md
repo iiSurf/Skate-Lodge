@@ -12,7 +12,7 @@ The owner said "start building" on 2026-11-22. Build in the order of `BUILD.md`,
 - Run it locally with `node app/tools/dev.mjs`, which serves the site and the functions on 127.0.0.1. Without Supabase settings it keeps data in a local file under `app/.data/` (ignored by Git). With the testing project's settings: `doppler run --config dev -- node tools/dev.mjs` from `app/`.
 - After changing anything in `app/public/` or `app/vercel.json`, run `npm run sw` in `app/`. It rewrites each page's modulepreload lines (every module the page imports, `tools/preload.mjs`) and the list of files the phone keeps (in `public/sw.js`) and its version, so phones pick up the change. If you forget, a test fails and Vercel refuses the deploy.
 - Secrets live in Doppler, never in a file. There are no `.env` files, not even ignored ones, and no example settings file. The code reads settings by name from the environment only.
-- Work on a branch per phase (`phase-1`, ...), merged to `main` when the phase is done and checked. `main` deploys to https://skate-lodge.vercel.app (Vercel, root directory `app`).
+- Work on a branch per phase (`phase-1`, ...), merged to `main` when the phase is done and checked. `main` deploys to https://skate-lodge.vercel.app (Vercel, root directory `app`). Vercel builds only `main` (`git.deploymentEnabled` in `app/vercel.json`), to stay inside its free storage.
 
 ## Where things are
 
