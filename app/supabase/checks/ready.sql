@@ -679,10 +679,10 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_policy where polrelid = to_regclass('public.shop_stars') and polname in ('own shop stars', 'ready: shop stars')$q$) = 2
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'start_fresh' and p.prosrc like '%public.shop_stars%'$q$) = 1),
   (111, 'An animal won in two clubs is still tossed after leaving one (0088)',
-    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_challenge' and p.prosrc like '%joined <= t.week + 6%'$q$) = 1),
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_challenge' and p.prosrc like '%public.my_role(t.club_id) is null%'$q$) = 1),
   (112, 'Club calendar, hours and team: approved hours stay approved, a moved reminder is new again (0089)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'tidy_club_life' and p.prosrc like '%delete from public.fundraiser_places%')
       or (p.proname = 'move_reminders' and p.prosrc like '%public.inbox_read%') or (p.proname = 'set_team' and p.prosrc like '%m.board or m.purchaser%')
-      or (p.proname = 'add_hours' and p.prosrc like '%public.school_year%') or (p.proname = 'on_member_gone_life' and p.prosrc like '%public.stamp_cards%'))$q$) = 5)
+      or (p.proname = 'add_hours' and p.prosrc like '%public.school_year(public.la_today() - 60)%') or (p.proname = 'my_hours' and p.prosrc like '%public.la_today() - 60%') or (p.proname = 'on_member_gone_life' and p.prosrc like '%public.stamp_cards%'))$q$) = 6)
 ) as t(n, what, ok)
 order by n;

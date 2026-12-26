@@ -8389,3 +8389,13 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - A program's Watch and Journal views no longer end with a line about base values.
 - What could a stranger do with this? Nothing.
 - Verified: 37 pages looked at 1010 and 1024 wide; with Reduce Motion on, nothing moves on 23 pages (no animation and no drawing loop); every test passes. Not on a real iPad.
+
+### 2026-12-26 (overnight): the two waiting database files reviewed, three corrections before anyone runs them
+
+- A separate reviewer read `0088` and `0089` against the functions they replace: nothing lost (who may call, checks, locks, limits, grants), safe to run twice, safe while the old pages are live. Three things corrected here, before the owner has run either:
+  - `0089` would have refused late June's volunteer hours from July 1 on, though they still count for the spring until the tidy at the end of August. They are taken in now, as today. Only a school year already tidied away is refused. The page's first day matches.
+  - What still waits from the spring now shows on the skater's own hours page in July and August, under "Last school year". It was with the board and nowhere on their own page.
+  - `0088` also tosses an animal in the other club while the first club is paused, not only after leaving it.
+- Left as it is: on August 30 the tidy also takes last spring's fundraiser times that nobody ever approved, the same night it takes hours sent in by hand.
+- What could a stranger do with this? Nothing new: my_hours still answers only about the one asking, and the toss only about their own animal.
+- Verified: both new database tests with the new cases; all 71 files on today's date and August 30, 2027 (0 failed); on June 30 and July 1, 2027 three checks fail in older tests, from the tests' own made-up dates, as they did before; both files run twice; every page test. The owner runs `0088`, `0089`, then `ready.sql` (rows to 112).

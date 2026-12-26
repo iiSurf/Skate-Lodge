@@ -45,6 +45,13 @@ select public.leave_club(pg_temp.club('Left Club'));
 select pg_temp.want(jsonb_array_length(public.club_challenge(pg_temp.club('Stay Club')) -> 'open') = 1, 'the other club tosses it after leaving');
 select pg_temp.act_as('a4');
 select pg_temp.want(jsonb_array_length(public.club_challenge(pg_temp.club('Stay Club')) -> 'open') = 0, 'nothing changes for someone still in both');
+-- The first is paused: the other tosses it until it's back.
+reset role;
+update public.clubs set status = 'paused' where name = 'Left Club';
+select pg_temp.act_as('a4');
+select pg_temp.want(jsonb_array_length(public.club_challenge(pg_temp.club('Stay Club')) -> 'open') = 1, 'the other club tosses it while the first is paused');
+reset role;
+update public.clubs set status = 'approved' where name = 'Left Club';
 
 -- Another club that hasn't won, or that they joined afterwards, never tosses it.
 reset role;

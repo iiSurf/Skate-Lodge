@@ -1,4 +1,4 @@
--- Five errors in a club's calendar, hours and team (the overnight bug hunt, 2026-12-26). Run after 0088. Safe while the old pages are live,
+-- Six errors in a club's calendar, hours and team (the overnight bug hunt, 2026-12-26). Run after 0088. Safe while the old pages are live,
 -- and safe to run twice. Every function keeps its name, what it takes and who may call it.
 
 -- 1. Approved fundraiser hours stay approved: the nightly tidy keeps a time's place no longer than its hours (from 0061).
@@ -78,7 +78,7 @@ begin
 end;
 $$;
 
--- 4. Volunteer hours from before this school year are refused, not lost (from 0060).
+-- 4. Volunteer hours from a school year that's already tidied away are refused, not lost (from 0060).
 create or replace function public.add_hours(p_club bigint, p_what text, p_day date, p_minutes integer)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -92,8 +92,9 @@ begin
   if v is null then
     return jsonb_build_object('ok', false, 'why', 'words');
   end if;
-  -- Hours are kept by the school year, July to June: a day before this one began was taken in, shown to nobody but the board, then deleted.
-  if p_day is null or p_day not between greatest(public.la_today() - 200, make_date(public.school_year(public.la_today()), 7, 1)) and public.la_today() then
+  -- Hours are kept for their school year, July to June, and two months more (tidy_club_life): a day from before that was taken in,
+  -- then deleted the same night. Late June's can still be sent in during July and August, and count for the spring.
+  if p_day is null or p_day not between greatest(public.la_today() - 200, make_date(public.school_year(public.la_today() - 60), 7, 1)) and public.la_today() then
     return jsonb_build_object('ok', false, 'why', 'day');
   end if;
   if p_minutes is null or p_minutes not between 1 and 1440 then
@@ -128,5 +129,38 @@ begin
   delete from public.club_feeds f where f.club_id = old.club_id and f.user_id = old.user_id;
   delete from public.orders_sent s using public.club_orders o where o.id = s.order_id and o.club_id = old.club_id and s.user_id = old.user_id and o.closes_at > now();
   return null;
+end;
+$$;
+
+-- 6. In July and August, hours from the spring that still wait for the board show on your own list (from 0068).
+create or replace function public.my_hours(p_club bigint)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  j record;
+  yr integer := public.school_year(public.la_today());
+begin
+  perform public.ready_or_stop();
+  select * into j from public.my_jobs(p_club);
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  return jsonb_build_object('ok', true, 'president', j.role = 'admin', 'board', j.board, 'on_team', j.on_team, 'today', public.la_today(), 'now', (public.quarter_now(p_club)).term,
+    'to_approve', case when j.board then public.hours_to_look_at(p_club) end,
+    'quarters', coalesce((select jsonb_agg(jsonb_build_object('term', q.term, 'starts', q.starts, 'ends', q.ends, 'needed', q.needed, 'served', h.served, 'waiting', h.waiting,
+        'finish', (select jsonb_build_object('day', f.day, 'xp', 150, 'needed', f.needed) from public.paid_finishes(me) f where f.year = yr and f.term = q.term and f.club_id = p_club)) order by q.starts)
+      from public.club_quarters q cross join lateral public.minutes_of(p_club, me, q.starts, q.ends) h where q.club_id = p_club and q.year = yr), '[]'::jsonb),
+    -- The whole school year; the page shows one quarter of it at a time.
+    'list', coalesce((select jsonb_agg(to_jsonb(x) order by x.day desc, x."from" desc nulls last, x.what) from (
+      select h.id, h.what, h.day, h.state, h.asked, h.minutes, public.name_of(h.decided_by) as by, h.note, h.fundraiser_id is null and h.slot is null as own,
+          (select f.starts + make_interval(mins => f.each * h.slot) from public.club_fundraisers f where f.id = h.fundraiser_id) as "from",
+          (select f.starts + make_interval(mins => f.each * (h.slot + 1)) from public.club_fundraisers f where f.id = h.fundraiser_id) as until
+        from public.club_hours h where h.club_id = p_club and h.user_id = me
+          and (public.school_year(h.day) = yr or (h.state = 'waiting' and public.school_year(h.day) >= public.school_year(public.la_today() - 60)))
+      union all
+      select null, f.name, f.day, 'waiting', f.each, 0, null, null, false, f.starts + make_interval(mins => f.each * p.slot), f.starts + make_interval(mins => f.each * (p.slot + 1))
+        from public.fundraiser_places p join public.club_fundraisers f on f.id = p.fundraiser_id
+        where p.user_id = me and f.club_id = p_club and public.slot_from(f, p.slot + 1) <= now()
+          and not exists (select 1 from public.club_hours z where z.fundraiser_id = f.id and z.slot = p.slot and z.user_id = me)) x), '[]'::jsonb));
 end;
 $$;

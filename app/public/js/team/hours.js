@@ -4,7 +4,7 @@ import { gameCall } from "../account/auto.js";
 import { el, button } from "../messages/el.js";
 import { icon, thing } from "../frame/icons.js";
 import { goldLine, justYou, rink, finishScene, seenFinish, sawFinish } from "../club/rink.js";
-import { termWord, dayShort, dayMonth, clock, span, hm, hoursBig, hoursShort, typedMinutes, firstHoursDay, many, no } from "./model.js";
+import { termWord, dayShort, dayMonth, clock, span, hm, hoursBig, hoursShort, typedMinutes, firstHoursDay, yearStart, many, no } from "./model.js";
 import { card, small, note, pill, line, field, input, seg, said, lengthBoxes, part, list, row, words, dayRow, jelly, ends, soft, solid } from "./parts.js";
 import { approveList } from "./approve.js";
 
@@ -35,10 +35,12 @@ let term = null;
 export async function hours(t) {
   const [r, sales] = await Promise.all([t.call("my_hours"), gameCall("club_fundraisers_list", { p_club: t.club }).catch(() => null)]);
   if (!r) return;
-  const q = r.quarters.find((x) => x.term === term) || r.quarters.find((x) => x.term === r.now), within = (x, k) => x.day >= k.starts && x.day <= k.ends, mine = q ? r.list.filter((x) => within(x, q)) : r.list, rest = q ? r.list.filter((x) => !r.quarters.some((k) => within(x, k))) : [];
+  /* In July and August, what still waits from the spring comes along, in a part of its own (my_hours, 0089). */
+  const july = yearStart(t.today()), own = r.list.filter((x) => x.day >= july), before = r.list.filter((x) => x.day < july);
+  const q = r.quarters.find((x) => x.term === term) || r.quarters.find((x) => x.term === r.now), within = (x, k) => x.day >= k.starts && x.day <= k.ends, mine = q ? own.filter((x) => within(x, q)) : own, loose = q ? own.filter((x) => !r.quarters.some((k) => within(x, k))) : [];
   /* Just finished: the finish line first, once. */
   if (q?.finish && q.term === r.now && q.served >= q.needed && !seenFinish(quarterKey(t, q))) return t.go("finish");
-  const msg = said(), team = r.on_team && q && q.needed > 0, left = team ? Math.max(0, q.needed - q.served) : 0, given = q ? q.served : r.list.reduce((n, x) => n + x.minutes, 0), waiting = q ? q.waiting : r.list.reduce((n, x) => n + (x.state === "waiting" ? x.asked : 0), 0);
+  const msg = said(), team = r.on_team && q && q.needed > 0, left = team ? Math.max(0, q.needed - q.served) : 0, given = q ? q.served : own.reduce((n, x) => n + x.minutes, 0), waiting = q ? q.waiting : own.reduce((n, x) => n + (x.state === "waiting" ? x.asked : 0), 0);
   const see = team && !left && q.finish && t.link("See the finish line", "finish", null, "hr-pill");
   see && see.prepend(icon("trophy"));
   const hero = [rink(), left ? big(hoursBig(left), "left to volunteer") : team ? big(hoursBig(q.needed), "done") : big(hoursBig(given), q ? `this ${q.term}` : "this year"), see,
@@ -59,7 +61,8 @@ export async function hours(t) {
       r.on_team && !q && note("This quarter's hours haven't been set yet. The board or the president sets them."), board,
       part("Earn more", link("Fundraisers", "fundraisers"), coming.length ? list(...coming.map((f) => saleRow(t, f))) : note(sales?.can_run ? "No fundraisers yet. Make the first one." : "No fundraisers coming up."))],
     right: [part("So far", link("Add", "add-hours"), mine.length ? list(...mine.map(entry)) : note("Nothing yet. A time you take at a fundraiser shows here once it's over."), msg),
-      rest.length > 0 && part("Not in a quarter", null, list(...rest.map(entry)), note("These days aren't in any quarter, so they don't count toward one yet."))] });
+      loose.length > 0 && part("Not in a quarter", null, list(...loose.map(entry)), note("These days aren't in any quarter, so they don't count toward one yet.")),
+      before.length > 0 && part("Last school year", null, list(...before.map(entry)))] });
 }
 
 /* The finish line: opened by itself once, the first time your hours page finds the quarter done, and from there whenever you like. */

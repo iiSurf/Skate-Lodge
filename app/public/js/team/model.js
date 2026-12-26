@@ -94,13 +94,16 @@ export const closesShort = (moment, now = Date.now()) => {
   return `${daysTo(placeInTime(now).day, p.day) < 7 ? weekday(p.day) : dayLong(p.day)}, ${clock(p.time)}`;
 };
 
-/* When each kind of reminder rings (lead_at in the database): 7 in the morning, or on the day itself an hour before
-   something that starts before 8. */
-/* The first day volunteer hours can be sent in for: July 1, when the school year starts, or 200 days ago (add_hours, 0089). */
+/* July 1, the day a date's school year starts. */
+export const yearStart = (day) => `${day.slice(5, 7) < "07" ? day.slice(0, 4) - 1 : day.slice(0, 4)}-07-01`;
+/* The first day volunteer hours can be sent in for: 200 days ago, or the start of the oldest school year still kept. A year's
+   hours are kept two months past its end, so late June's can be sent in during July and August (add_hours, 0089). */
 export const firstHoursDay = (today) => {
-  const july = `${today.slice(5, 7) < "07" ? today.slice(0, 4) - 1 : today.slice(0, 4)}-07-01`, back = plusDays(today, -200);
+  const july = yearStart(plusDays(today, -60)), back = plusDays(today, -200);
   return july > back ? july : back;
 };
+/* When each kind of reminder rings (lead_at in the database): 7 in the morning, or on the day itself an hour before
+   something that starts before 8. */
 export const LEADS = [["week", "A week before", 7], ["day", "The day before", 1], ["morning", "That morning", 0]];
 export const morningOf = (day, at) => (at && at.slice(0, 5) < "08:00" ? new Date(Date.parse(momentOf(day, at)) - 3600000).toISOString() : momentOf(day, "07:00"));
 

@@ -59,9 +59,9 @@ begin
   waiting := coalesce((select jsonb_agg(jsonb_build_object('week', t.week, 'giant', t.giant, 'picked', t.picked_at is not null, 'skaters', c.skaters) order by t.week)
     from public.toys_won t join public.club_weeks c on c.club_id = p_club and c.week = t.week
     where t.user_id = me and (t.picked_at is null or (t.giant and t.giant_seen_at is null))
-      -- Kept for another club that won the same week, and they've left that one: it's tossed here, or it never would be.
+      -- Kept for another club that won the same week, and they've left that one, or it's paused: it's tossed here, or it never would be.
       and (t.club_id = p_club or (c.won_at is not null and joined <= t.week + 6
-        and not exists (select 1 from public.club_members g where g.user_id = me and g.club_id = t.club_id)))), '[]'::jsonb);
+        and public.my_role(t.club_id) is null))), '[]'::jsonb);
   if few then
     return jsonb_build_object('ok', true, 'today', today, 'week', this_week, 'small', true, 'open', waiting);
   end if;

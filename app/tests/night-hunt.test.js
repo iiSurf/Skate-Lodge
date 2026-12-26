@@ -194,13 +194,15 @@ test("on the smallest phones: Music's two settings fit side by side, and Journal
   assert.match(css("frame.css"), /\.mr-thumb \{/, "in the shared styles, so both pages have it");
 });
 
-test("volunteer hours can be sent in from July 1, or 200 days back, whichever is later, as the account does (0089)", async () => {
+test("volunteer hours can be sent in for 200 days back, but never for a school year already tidied away, as the account does (0089)", async () => {
   const { firstHoursDay } = await import("../public/js/team/model.js");
   assert.equal(firstHoursDay("2026-12-26"), "2026-07-01");
   assert.equal(firstHoursDay("2027-06-30"), "2026-12-12");
-  assert.equal(firstHoursDay("2027-07-01"), "2027-07-01");
+  assert.equal(firstHoursDay("2027-07-01"), "2026-12-13", "late June's still count in July and August");
+  assert.equal(firstHoursDay("2027-08-29"), "2027-02-10");
+  assert.equal(firstHoursDay("2027-08-30"), "2027-07-01", "the night the last school year is tidied away");
   assert.match(src("team/hours.js"), /min: firstHoursDay\(t\.today\(\)\)/);
-  assert.match(readFileSync(new URL("../supabase/migrations/0089_club_life_hunt.sql", import.meta.url), "utf8"), /not between greatest\(public\.la_today\(\) - 200, make_date\(public\.school_year\(public\.la_today\(\)\), 7, 1\)\)/);
+  assert.match(readFileSync(new URL("../supabase/migrations/0089_club_life_hunt.sql", import.meta.url), "utf8"), /not between greatest\(public\.la_today\(\) - 200, make_date\(public\.school_year\(public\.la_today\(\) - 60\), 7, 1\)\)/);
 });
 
 test("approving two times of one skater counts times, not people", () => {

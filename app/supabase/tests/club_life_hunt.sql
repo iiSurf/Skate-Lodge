@@ -60,11 +60,11 @@ select pg_temp.want(not pg_temp.team('a2') and pg_temp.team('a3'), 'off the team
 select public.set_team(pg_temp.club(), array['hn_a2', 'hn_a3']);
 select pg_temp.want(not pg_temp.team('a2') and pg_temp.team('a3'), 'but not put on across one');
 
--- 4. Hours from before July 1 are refused with a word about the day; the first day of the year, and today, are fine.
+-- 4. Hours from a school year already tidied away are refused with a word about the day; the first day of the oldest kept, and today, are fine.
 select pg_temp.act_as('a4');
-select pg_temp.want(public.add_hours(pg_temp.club(), 'Food bank', pg_temp.year_start(pg_temp.today()) - 1, 60) ->> 'why' = 'day', 'before this school year');
-select pg_temp.want((public.add_hours(pg_temp.club(), 'Food bank', greatest(pg_temp.year_start(pg_temp.today()), pg_temp.today() - 200), 60) ->> 'ok')::boolean and (public.add_hours(pg_temp.club(), 'Clean up', pg_temp.today(), 60) ->> 'ok')::boolean, 'in it');
-select pg_temp.want(jsonb_array_length(public.my_hours(pg_temp.club()) -> 'list') = 2, 'and what was taken in is shown');
+select pg_temp.want(public.add_hours(pg_temp.club(), 'Food bank', pg_temp.year_start(pg_temp.today() - 60) - 1, 60) ->> 'why' = 'day', 'before the oldest year kept');
+select pg_temp.want((public.add_hours(pg_temp.club(), 'Food bank', greatest(pg_temp.year_start(pg_temp.today() - 60), pg_temp.today() - 200), 60) ->> 'ok')::boolean and (public.add_hours(pg_temp.club(), 'Clean up', pg_temp.today(), 60) ->> 'ok')::boolean, 'in it');
+select pg_temp.want(jsonb_array_length(public.my_hours(pg_temp.club()) -> 'list') = 2, 'and what was taken in is shown, the spring''s in July and August too');
 
 -- 5. Someone with a time is removed: the chat with that fundraiser's card reads it again.
 reset role;
