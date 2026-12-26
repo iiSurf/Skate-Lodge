@@ -32,19 +32,24 @@ const keptList = () => {
 /* The place used last on this phone. */
 export const lastPlace = () => cleanPlace(read(LAST));
 
-export async function rinkList() {
-  let rinks = keptList();
-  try {
-    const res = await fetch("/api/week");
-    if (res.ok) {
-      const d = await res.json();
-      rinks = (d.rinks || []).map((r) => cleanPlace({ id: r.id, name: r.name })).filter(Boolean);
-      write(LIST, rinks);
+/* Asked for once by a page, however many of its parts show the rinks; again if it didn't load. */
+let asked = null;
+export function rinkList() {
+  asked ||= (async () => {
+    try {
+      const res = await fetch("/api/week");
+      if (res.ok) {
+        const d = await res.json(), rinks = (d.rinks || []).map((r) => cleanPlace({ id: r.id, name: r.name })).filter(Boolean);
+        write(LIST, rinks);
+        return rinks;
+      }
+    } catch {
+      /* offline: the kept list */
     }
-  } catch {
-    /* offline: the kept list */
-  }
-  return rinks;
+    asked = null;
+    return keptList();
+  })();
+  return asked;
 }
 
 /* Puts the list in the <select> with a place chosen: one of the rinks, "Another rink…" with its name, or "Not at a rink". */

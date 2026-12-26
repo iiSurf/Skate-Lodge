@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "a58eca62be1a";
+const VERSION = "18455d2472a7";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -859,7 +859,7 @@ const SUMS = {
   "/js/passport/here.js": "7ca098c20a51b292",
   "/js/passport/moment.js": "f6ae068eb2a4a247",
   "/js/passport/stamps.js": "0a29fe5f60639d08",
-  "/js/place.js": "095942b5847848bb",
+  "/js/place.js": "fad1e82c011c10bd",
   "/js/pond.js": "f7ed7e65971f1169",
   "/js/pond/faces.js": "8c4bb84ed51e7ac2",
   "/js/pond/figures.js": "6f1a803ac8960adb",
@@ -875,7 +875,7 @@ const SUMS = {
   "/js/practice/punch.js": "7d34a7bb9b68ed53",
   "/js/practice/punchcard.js": "8bef04796399a169",
   "/js/practice/room.js": "c6c4b6b02f10ebd5",
-  "/js/practice/skills.js": "0d5b33d7fe905fe2",
+  "/js/practice/skills.js": "0411aba450e7d3c4",
   "/js/practice/stars.js": "9b54fbcffd5ea1df",
   "/js/practice/tonight.js": "75318b514e6ad87d",
   "/js/practice/weekcard.js": "5a11c9b87da94dc2",

@@ -8443,3 +8443,8 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 ### 2026-12-26 (overnight): a drawing of the Reports page
 
 - `design/reports-new.jpg` (by `design/reports-new.mjs`): the owner's own page in the app's look, for a phone and a computer. How many things to look at, four tiles, a card for each skater, club and video with two buttons, and the clubs' settings behind a tap. Every tool the page has today stays. Not built: it waits for the owner's yes.
+
+### 2026-12-26 (overnight): Practice asked for everything twice
+
+- Measured what nine pages load. Practice asked for all fifteen skill lists twice and the rinks twice; Home and Find did the same for the skill lists once both were used. Each is read once now and shared, and asked for again only if it didn't load: 17 fewer requests on every visit to Practice.
+- Verified: the requests counted again in Chrome, a new test, and every test passes.

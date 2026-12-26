@@ -44,3 +44,21 @@ test("a second copy iCloud made of a file never reaches phones: the list refuses
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("the skill lists are read once however many parts of a page ask, and again after a time they didn't load", async () => {
+  let up = false, asks = 0;
+  globalThis.fetch = async (u) => {
+    asks++;
+    if (!up) throw new TypeError("no signal");
+    return { json: async () => (u.endsWith("index.json") ? { lists: [{ file: "a.json" }] } : { id: "a", program: "A", group: "G", levels: [{ id: "one", name: "One", skills: [{ id: "a.b", name: "B", cat: "jump" }] }] }) };
+  };
+  const { loadSkills } = await import("../public/js/practice/skills.js?once");
+  await assert.rejects(loadSkills());
+  up = true;
+  asks = 0;
+  const [x, y] = await Promise.all([loadSkills(), loadSkills()]);
+  assert.equal(asks, 2);
+  assert.equal(x, y);
+  assert.equal((await loadSkills()).skills.get("a.b").name, "B");
+  assert.equal(asks, 2);
+});
