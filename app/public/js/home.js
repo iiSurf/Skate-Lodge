@@ -117,6 +117,8 @@ function lastShown() {
 const firstDay = () => !Object.values(doneNow()).some(Boolean);
 const readLog = () => cleanLog(readJSON("skatelodge.practice.v1", null));
 
+/* The schedules didn't come: what's coming up is your club's dates alone, which waited for them for good (2026-12-26). */
+const noIce = () => signedIn() && void (club ||= import("./home/club.js")).then((m) => m.iceComing([], new Map(), todayIn(ZONE))).catch(() => {});
 /* Draws your next ice from what has come. part: the account's answers aren't here yet, so "none" isn't said while they could
    still bring one. */
 function drawNext({ part = false } = {}) {
@@ -129,6 +131,7 @@ function drawNext({ part = false } = {}) {
   if (!next && got.weeks.length < 2) {
     lastNext = null;
     heroIs({ failed: true }, { first: false, picked: onPick });
+    noIce();
     return skater();
   }
   const rink = (next && rinks.get(next.rinkId)) || { name: "A rink" }, picked = Boolean(next && isPick(keyOf(next)));
@@ -247,6 +250,7 @@ async function loadIce() {
     if (got?.starts[0] === starts[0]) return drawNext();
     lastNext = null;
     heroIs({ failed: true }, { first: false, picked: onPick });
+    noIce();
     skater();
   }
 }

@@ -7,6 +7,25 @@
    A plain script, loaded before the page's modules on every page, so it's listening before anything can be tapped.
    Only buttons, only the last tap, only real taps (never one made by a script), and only before the page is ready;
    links work on their own and are left alone. */
+/* A browser told to block all of a site's data throws when its storage is even asked for, and most pages stopped there. They get
+   one that is empty and keeps nothing instead, so everything opens, and says it isn't saving (2026-12-26). */
+(function () {
+  if (typeof window === "undefined") return;
+  ["localStorage", "sessionStorage"].forEach(function (name) {
+    try {
+      window[name].getItem("");
+    } catch (e) {
+      var none = Object.create({ key: function () { return null; }, getItem: function () { return null; }, removeItem: function () {}, clear: function () {}, setItem: function () { throw new Error("Nothing is kept here."); } });
+      Object.defineProperty(none, "length", { value: 0 });
+      try {
+        Object.defineProperty(window, name, { value: none, configurable: true });
+      } catch (x) {
+        /* the page does what it can */
+      }
+    }
+  });
+})();
+
 (function () {
   var ready = false;
   var held = null;

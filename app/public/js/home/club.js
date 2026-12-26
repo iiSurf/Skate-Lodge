@@ -58,7 +58,7 @@ export function comingUp({ ice = [], rinks = new Map(), club = null, today, most
   const mine = ice.map((s) => ({ day: s.date, at: toMin(s.start), title: kindName(s.kind), small: rinks.get(s.rinkId)?.name || "", end: fmtTime(s.start).toLowerCase(), kind: "ice", href: "/" }));
   const ours = (club?.coming || []).filter((c) => (c.last_day || c.day) >= today).map((c) => ({
     day: c.day < today ? today : c.day, at: c.at ? toMin(c.at.slice(0, 5)) : -1, title: c.title, small: c.place || (c.what === "order" ? "Order closes" : kindWord(c.kind)), end: c.at ? clubClock(c.at) : "", kind: c.what === "order" ? "order" : c.kind || "other",
-    href: `/team${placeOf({ club: club.id, view: c.what === "order" ? "order" : c.what === "fundraiser" ? "fundraiser" : "date", id: c.ref })}`,
+    href: `/team${placeOf({ club: c.club || club.id, view: c.what === "order" ? "order" : c.what === "fundraiser" ? "fundraiser" : "date", id: c.ref })}`,
   }));
   /* A skater who follows a kind of ice has some every day: the club's next dates still get two places. */
   return [...mine.slice(0, Math.max(1, most - Math.min(2, ours.length))), ...ours].sort((a, b) => (a.day === b.day ? a.at - b.at : a.day < b.day ? -1 : 1)).slice(0, most);
@@ -168,6 +168,14 @@ async function challenge(mine, ms) {
   const clubs = mine.slice(0, 4).map(({ id }) => ({ id })), all = await Promise.all(clubs.map(async ({ id }) => ({ id, clubs, r: await askChallenge(id, ms) })));
   return all.find((x) => waits(x.r)) || all.find((x) => x.r?.ok && !x.r.small) || all.find((x) => x.r?.ok) || all[0];
 }
+/* In more than one club: the one with something for you to do (an order you haven't sent, hours to approve), else the first; the
+   dates of them all; and the hours of the first that asks for any (2026-12-26: only the first club by name was looked at). */
+export function clubToShow(clubs, lives) {
+  const all = clubs.slice(0, 4).map((c, i) => ({ c, l: lives[i] })), here = all.filter((x) => x.l?.ok);
+  const pick = here.find((x) => (x.l.order && !x.l.order.sent) || x.l.to_approve > 0) || all[0], timed = pick.l?.hours ? pick : here.find((x) => x.l.hours);
+  if (here.length < 2) return pick;
+  return { c: pick.c, l: { ...(pick.l || {}), ok: true, coming: here.flatMap((x) => (x.l.coming || []).map((d) => ({ ...d, club: x.c.id }))), ...(timed && { hours: timed.l.hours, hoursOf: timed.c.id }) } };
+}
 /* What this tab keeps for the next visit. */
 const keep = (k) => {
   try {
@@ -229,7 +237,7 @@ export async function start(told, { fresh = false } = {}) {
     if (day) drawComing();
     c ? drawClub(c, l) : noClub();
     placed("club");
-    told({ club: c || null, hours: l?.ok && l.hours ? { club: c.id, ...l.hours } : null });
+    told({ club: c || null, hours: l?.ok && l.hours ? { club: l.hoursOf || c.id, ...l.hours } : null });
   };
   const old = kept();
   if (old) {
@@ -244,13 +252,17 @@ export async function start(told, { fresh = false } = {}) {
   }).catch(() => {}).finally(() => placed("level"));
   const chats = await askOnce("chats", () => gameCall("my_chats"), fresh ? { ms: 0 } : {}).catch(() => null);
   if (!chats || chats.error || user() !== me) return void placed("club", "msgs", "chal");
-  const c = chats.clubs?.[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
+  /* With Messages switched off for everyone, that answer has no clubs in it, and Home said "Join or start a club" (2026-12-26). */
+  const clubs = chats.clubs || (await gameCall("my_clubs").catch(() => null))?.clubs || null;
+  if (!clubs || user() !== me) return void placed("club", "msgs", "chal");
+  const first = clubs[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
   drawMessages(m);
   placed("msgs");
   if (m.chat) newestIn(m.chat.id).then((last) => last && user() === me && drawMessages(m, last)).catch(() => {});
-  if (!c) return noChallenge(), placed("chal"), show(null);
-  const [l, x] = await Promise.all([life(c.id, fresh ? { ms: 0 } : {}), challenge(chats.clubs, fresh ? { ms: 0 } : {})]);
+  if (!first) return noChallenge(), placed("chal"), show(null);
+  const [lives, x] = await Promise.all([Promise.all(clubs.slice(0, 4).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {})]);
   if (user() !== me) return;
+  const { c, l } = clubToShow(clubs, lives);
   show(c, l);
   if (!x.r?.error) drawChallenge(x, { me, told });
   else placed("chal");

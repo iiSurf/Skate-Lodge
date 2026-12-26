@@ -220,11 +220,13 @@ export function safeCell(v) {
   return /[",;\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/* The whole log as a spreadsheet (CSV), one row per skill per session. `skill(id)` gives { name, level, list, cat }. */
+/* The whole log as a spreadsheet (CSV), one row per skill per session, and one for a session with no skills: those were left out,
+   with their minutes and note (2026-12-26). `skill(id)` gives { name, level, list, cat }. */
 export function toCSV(log, skill) {
   const head = ["date", "rink", "minutes_on_ice", "list", "level", "skill", "type", ...OUTCOMES.map((k) => k.replace(/-/g, "_")), "tries", "stars", "target", "target_met", "note", "session_note"];
   const rows = [head.join(",")];
   for (const s of log.sessions) {
+    if (!s.entries.length) rows.push([s.date, s.rink ? s.rink.name : "", s.minutes, ...Array(head.length - 4).fill(""), s.note].map(safeCell).join(","));
     for (const e of s.entries) {
       const k = skill(e.skillId) || {};
       const met = targetMet(e);

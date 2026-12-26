@@ -50,7 +50,7 @@ export async function wipe({ kind, word, code = "", verify, remote, quiet = (f) 
 
 /* ---------- the sheet ---------- */
 
-/* deps.kinds(): "account" or "phone"; deps.counts(kind); deps.notMine(): this phone's log was never moved into this
+/* deps.kinds(): "account" or "phone"; deps.paused(): closed by the owner; deps.counts(kind); deps.notMine(): this phone's log was never moved into this
    account; deps.run(kind, word, code): wipe()'s answer; deps.download(); deps.closed(kind): after the last screen. */
 export function setUpWipe(deps) {
   const $ = (id) => document.getElementById(id);
@@ -95,6 +95,8 @@ export function setUpWipe(deps) {
       finished = false;
       dlg.showModal();
       if (deps.kinds() === "phone") check("phone");
+      /* A paused account can only be deleted: the database refuses starting fresh and the download (2026-12-26). */
+      else if (deps.paused?.()) check("account");
       else {
         for (const r of document.querySelectorAll('#wipe [name="wipe-kind"]')) r.checked = false;
         picked = null;

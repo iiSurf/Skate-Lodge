@@ -243,3 +243,78 @@ test("on every page, whatever asks for the account comes after the account's lib
   }
   assert.match(await read("public/js/account/client.js"), /made = null;\s+trouble = "off";/);
 });
+
+test("in two clubs, Home shows the one with something to do, and the dates of both", async () => {
+  const { clubToShow } = await import("../public/js/home/club.js");
+  const clubs = [{ id: 1, name: "Aspen" }, { id: 2, name: "Birch" }];
+  const quiet = { ok: true, coming: [{ ref: 3, day: "2026-12-30" }], to_approve: null, order: null, hours: null }, busy = { ok: true, coming: [{ ref: 5, day: "2026-12-28" }], to_approve: 3, order: null, hours: { needed: 600 } };
+  const both = clubToShow(clubs, [quiet, busy]);
+  assert.equal(both.c.name, "Birch");
+  assert.deepEqual(both.l.coming.map((x) => x.club), [1, 2]);
+  assert.equal(both.l.hoursOf, 2);
+  const calm = clubToShow(clubs, [{ ...quiet, order: { sent: true } }, { ...quiet, hours: { needed: 5 } }]);
+  assert.deepEqual([calm.c.name, calm.l.hoursOf], ["Aspen", 2], "nothing to do: the first, with the hours of the one that asks for them");
+  assert.deepEqual(clubToShow([clubs[0]], [quiet]), { c: clubs[0], l: quiet });
+  assert.equal(clubToShow(clubs, [null, null]).c.name, "Aspen");
+  assert.match(await read("public/js/home.js"), /const noIce = [^\n]+iceComing\(\[\]/);
+});
+
+test("an outfit belongs to the account it was saved in: not the next person's on the same phone", async () => {
+  const had = globalThis.localStorage, box = Object.create({ getItem(k) { return Object.hasOwn(this, k) ? this[k] : null; }, setItem(k, v) { this[k] = String(v); }, removeItem(k) { delete this[k]; } });
+  const who = (u) => (u ? box.setItem("sb-x-auth-token", JSON.stringify({ user: { id: u }, access_token: "a.b.c" })) : box.removeItem("sb-x-auth-token"));
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: box });
+  try {
+    const O = await import("../public/js/skill/outfit.js"), { storedSession } = await import("../public/js/frame/cloud.js"), mine = { ...O.DEFAULT, jacket: "#e98fb5" };
+    who("alder");
+    assert.equal(storedSession()?.user, "alder");
+    O.saveLocal(mine);
+    assert.equal(O.localOutfit().jacket, "#e98fb5");
+    who("birch");
+    assert.equal(O.localOutfit(), null, "the next person starts with their own");
+    who(null);
+    O.saveLocal(mine);
+    who("birch");
+    assert.equal(O.localOutfit().jacket, "#e98fb5", "made with no account, it comes along");
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: had });
+  }
+});
+
+test("the practice log's spreadsheet has every session, also one with no skills", async () => {
+  const { toCSV } = await import("../public/js/practice/log.js");
+  const rows = toCSV({ sessions: [{ date: "2026-12-20", minutes: 75, rink: { name: "Kent" }, entries: [], note: "Three run-throughs" }] }, () => null).trim().split("\r\n");
+  assert.equal(rows.length, 2);
+  assert.match(rows[1], /^2026-12-20,Kent,75,,.*,Three run-throughs$/);
+  assert.equal(rows[1].split(",").length, rows[0].split(",").length);
+});
+
+test("starting a club: the name waits for its own email when signing up gave no answer, and never keeps the email", async () => {
+  const { keepStart, waitingStart, START_WAIT } = await import("../public/js/start/name.js");
+  const m = new Map(), phone = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+  keepStart("Night Blades", null, { phone, email: "Kim@Example.com" });
+  assert.doesNotMatch(m.get(START_WAIT), /example/i);
+  assert.equal(waitingStart("u1", { phone, email: "kim@example.com" }), "Night Blades");
+  assert.equal(waitingStart("u2", { phone, email: "lee@example.com" }), null);
+  assert.equal(waitingStart("u2", { phone }), null);
+});
+
+test("a theme alone isn't something to move into an account", async () => {
+  const { recordCounts } = await import("../public/js/account/records.js");
+  const m = new Map([["skatelodge.look.v1", "candy"], ["skatelodge.seasonmonth.v1", "7"], ["skatelodge.iceview.v1", "all"]]);
+  assert.deepEqual(recordCounts({ get length() { return m.size; }, key: (i) => [...m.keys()][i] ?? null, getItem: (k) => m.get(k) ?? null }, "2026-12-26"), { programs: 0, choices: 0 });
+});
+
+test("with a browser that blocks all site data, storage is empty instead of an error", async () => {
+  const js = await read("public/js/early.js"), win = { addEventListener() {} };
+  for (const k of ["localStorage", "sessionStorage"]) Object.defineProperty(win, k, { configurable: true, get() { throw new Error("SecurityError"); } });
+  new Function("window", "document", "navigator", js)(win, { addEventListener() {} }, { userAgent: "" });
+  assert.equal(win.localStorage.getItem("x"), null);
+  assert.equal(win.sessionStorage.length, 0);
+  assert.deepEqual(Object.keys(win.localStorage), []);
+  assert.throws(() => win.localStorage.setItem("x", "1"), "pages can tell it isn't kept");
+});
+
+test("a paused account goes straight to deleting it, the one thing the database allows", async () => {
+  assert.match(await read("public/js/account/wipe.js"), /else if \(deps\.paused\?\.\(\)\) check\("account"\)/);
+  assert.match(await read("public/js/account.js"), /paused: \(\) => Boolean\(me\?\.profile\.closed_at\)/);
+});

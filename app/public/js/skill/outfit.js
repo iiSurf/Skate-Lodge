@@ -46,9 +46,13 @@ export function clean(o) {
   return Object.keys(o).length === Object.keys(out).length ? out : null;
 }
 
-const KEY = "skatelodge.outfit.v1";
+/* Kept with whose it is, or nobody's when it was made with no account: the next person to sign in on a shared phone wore the
+   last one's clothes and hair (2026-12-26). Signed out, the last one stays, as the log does. */
+const KEY = "skatelodge.outfit.v1", OF_KEY = "skatelodge.outfitof.v1";
 export function localOutfit() {
   try {
+    const of = localStorage.getItem(OF_KEY), me = whose();
+    if (of && me && of !== me) return null;
     return clean(JSON.parse(localStorage.getItem(KEY) || "null"));
   } catch {
     return null;
@@ -56,7 +60,10 @@ export function localOutfit() {
 }
 export function saveLocal(o) {
   try {
+    const me = whose();
     localStorage.setItem(KEY, JSON.stringify(clean(o)));
+    if (me) localStorage.setItem(OF_KEY, me);
+    else localStorage.removeItem(OF_KEY);
     return true;
   } catch {
     return false;

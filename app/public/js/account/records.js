@@ -361,9 +361,10 @@ function drillSkills(storage) {
 }
 
 /* How much of this phone's own the "move it into your account?" question counts: programs, and the small records that
-   hold something. */
+   hold something. Settings aren't anyone's records: a theme alone, which "clear this device" keeps, asked about a log that wasn't
+   there, and "Not now" then kept the account's log off the device (2026-12-26). */
 export function recordCounts(storage = globalThis.localStorage, today = todayIn(ZONE)) {
-  const small = docs(storage, today).filter((d) => d.count !== false && d.has(d.read())).length + drillSkills(storage).filter((s) => cleanDrills(readJSON(storage, DRILLS_PREFIX + s, [])).length).length;
+  const small = docs(storage, today).filter((d) => d.name !== "settings" && d.count !== false && d.has(d.read())).length + drillSkills(storage).filter((s) => cleanDrills(readJSON(storage, DRILLS_PREFIX + s, [])).length).length;
   return { programs: readPrograms(storage).length, choices: small };
 }
 

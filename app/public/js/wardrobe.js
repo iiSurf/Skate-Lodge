@@ -9,7 +9,7 @@ import { turnIn } from "./frame/turn.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { icon } from "./frame/icons.js";
 import { todayIn } from "./schedule.js";
-import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, saveLocal, saveWorn, saveToy, holding, myOutfit } from "./skill/outfit.js";
+import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, localOutfit, saveLocal, saveWorn, saveToy, holding, myOutfit } from "./skill/outfit.js";
 import { HAIRS, BEARDS, EYES, SHADOWS, LIPS, CHEEKS, MAKEUPS, MAKEUP_KEYS, FACES, BEHINDS, behindOf, withLook, makeupOf } from "./skill/lookbook.js";
 import { SETS, setOf } from "./skill/setlist.js";
 import { toyOf, nameOfToy, theToy, picOfToy, prizeOn, oneEach } from "./toy/list.js";
@@ -75,8 +75,10 @@ const aimed = () => (!inLook() ? VIEWS.whole : wide.matches ? { cam: [0, 1.63, 1
 
 /* The name over them, and the button: of the stuffed animal while you're choosing one, else of the clothes. */
 let onToys = false;
+/* Dressed here before signing in: the account doesn't have it yet, so friends see the lodge's colors until it's worn (2026-12-26). */
+const unsent = () => signedIn && !onToys && !mine.serverOutfit && Boolean(localOutfit());
 function sayOn() {
-  const s = setOf(now.set), changed = !same(saved, now), no = locked(now.set) && now.set !== saved.set, can = !away && (!s || mine.canWear || now.set === saved.set);
+  const s = setOf(now.set), touched = !same(saved, now), changed = touched || unsent(), no = locked(now.set) && now.set !== saved.set, can = !away && (!s || mine.canWear || now.set === saved.set);
   const toy = toyOf(now.toy), clothed = !same(saved, { ...now, toy: saved.toy });
   $("wd-on").hidden = inLook() || inPic();
   $("wd-name").textContent = onToys ? (toy ? nameOfToy(toy) : "") : s ? s.name : "Your colors";
@@ -86,7 +88,7 @@ function sayOn() {
   b.disabled = busy || no || !can || !changed;
   b.dataset.state = no ? "no" : changed ? "new" : "on";
   b.hidden = onToys && !toys.length && !changed;
-  $("wd-undo").hidden = !changed;
+  $("wd-undo").hidden = !touched;
   $("wd-hat-in").checked = lookOf()?.hat !== "off";
 }
 

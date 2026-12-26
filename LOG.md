@@ -8581,3 +8581,27 @@ Also: Coach said "Coaching needs an account" to a signed in coach with no signal
 
 Checked: the reviewer's proofs run again (three sessions of three show; a deleted one leaves the account at once; ten pages say "Can't
 reach your account" six times of six).
+
+### 2026-12-26 (night, 52): shared phones, two clubs, blocked storage, and what gets lost
+
+The rest of the eighth reviewer's list, and one found while checking it. All proved first, all run again after:
+
+- **On a shared phone the next person wore the last one's clothes, skin and hair.** An outfit is now kept with whose it is
+  (`skatelodge.outfitof.v1`, cleared with the rest). One made with no account still comes along, and the Wardrobe's button now says "Wear
+  it" until the account has it, so friends see it too.
+- **After "Sign out and clear this device"** signing back in asked about a log that wasn't there, and "Not now" kept the account's log off
+  the device. A theme alone no longer counts as something to move.
+- **In two clubs,** Home shows the one with something for you to do, with the dates of both. With Messages switched off for everyone, Home
+  no longer says "Join or start a club" to a member.
+- **When the rink schedules can't load,** Home still shows your club's dates.
+- **A browser that blocks all site data** opened most pages to nothing. They open now, and say they aren't saving.
+- A paused account goes straight to deleting it: "Start fresh" and the download are refused by the database.
+- The practice log's spreadsheet has every session, also ones with no skills.
+- Starting a club: a lost answer at sign up or at the last step no longer loses its name.
+- The theme's label for screen readers no longer says "on this device".
+
+What could a stranger do with this? The name of a club being started waits for its own account: by its id, or, before that is known, by a
+short number made from its email. The email itself is never kept. The next person on a shared phone sees less of the last one than before.
+
+Checked: eight of the reviewer's proofs, seven new tests. Not checked: real Supabase. Left: on a phone with no room at all, the log comes
+down only after Profile is opened again; nothing is lost.

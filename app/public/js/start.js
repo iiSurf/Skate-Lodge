@@ -47,9 +47,10 @@ async function begin() {
   /* Signed in, but the code or the username is still to do: the account page has both. */
   if (!mine) return needWhy({ failed: false }) === "away" ? (view("other"), explainNeed({ failed: true })) : location.replace("/account");
   $("form-start").hidden = false;
-  const name = waitingStart(user.id);
+  const name = waitingStart(user.id, user);
   if (!name) return $("st-name").focus();
-  forgetStart();
+  /* Its answer was lost, and it went through: there it is. */
+  if (mine.clubs?.some((c) => c.name === name) || mine.asked?.name === name) return forgetStart(), location.replace("/club");
   $("st-name").value = name;
   startIt(name);
 }
@@ -64,6 +65,8 @@ async function startIt(name) {
   say("st-msg", "Starting your club…");
   const r = await gameCall("start_club", { p_name: name });
   starting = $("st-go").disabled = false;
+  /* Kept for another try only when no answer came. */
+  if (r?.ok || r?.why) forgetStart();
   if (!r?.ok) return say("st-msg", NO[r?.why] || "That didn't go through. Look on your Club page before you try again.");
   ringPush(); // the owner's phone, if alerts are on
   if (r.id) return location.replace(`/club#ready=${r.id}`);
@@ -161,10 +164,12 @@ $("form-new").addEventListener("submit", async (e) => {
       if (!got?.ok) return say("nu-msg", got?.why === "robot" ? "The robot check ran out. It's running again: wait for it, then tap Next." : got?.why === "full" || got?.why === "off" ? "No more clubs can start today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
       ticket = got.ticket;
     }
+    keepStart(name, null, { email });
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: { age_band: age, invite: ticket } } });
     if (error) {
       const lost = error.name === "AuthRetryableFetchError" && !error.status;
       if (!trouble(error, true)) ticket = null;
+      if (error.status && error.status !== 429 && error.status < 500) forgetStart();
       return say("nu-msg", lost ? "The answer didn't come back. Check your signal, then try signing in on the Profile page: your account may already be made." : error.status === 429 ? trouble(error, true) : trouble(error, true) ? "Can't reach Skate Lodge right now. Wait a minute, then try signing in on the Profile page: your account may already be made." : "That didn't work. If you already have an account, sign in on the Profile page, then start your club from there.");
     }
     keepStart(name, data?.user?.id);
