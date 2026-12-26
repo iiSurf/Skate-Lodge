@@ -353,7 +353,14 @@ function renderWhen() {
   /* The rinks' own day and clock, as on Home: a phone set to another time zone missed tonight's ice (2026-12-26). */
   const now = new Date(), day = todayIn("America/Los_Angeles", now), at = minutesIn("America/Los_Angeles", now), hm = `${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`;
   try {
-    next = JSON.parse(localStorage.getItem("skatelodge.picks.v1") || "[]").map((k) => String(k).split("|")).filter((k) => k[1] === day && k[2] > hm).map((k) => k[2]).sort()[0];
+    next = JSON.parse(localStorage.getItem("skatelodge.picks.v1") || "[]").map((k) => String(k).split("|")).filter((k) => k[1] === day && k[3] > hm).map((k) => k[2]).sort()[0];
+  } catch {}
+  /* The next ice Home has already found today, which counts My Ice as well as stars: the two pages said different times
+     (2026-12-26). Not when what chose it has been taken off since. */
+  try {
+    const k = JSON.parse(sessionStorage.getItem("skatelodge.nextice.v1") || "null"), n = k?.next;
+    const still = k?.picked && !k.starred || JSON.parse(localStorage.getItem("skatelodge.myice.v1") || "[]").includes(`${n?.rinkId}|${n?.kind}`);
+    if (n?.date === day && n.end > hm && still && !(next < n.start)) next = n.start;
   } catch {}
   $("pr-when").textContent = next ? `${next >= "17:00" ? "Tonight" : "Today"}, ${fmtTime(next).toLowerCase()}` : now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
 }

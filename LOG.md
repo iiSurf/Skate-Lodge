@@ -8493,3 +8493,9 @@ A third reviewer read the server functions, the calendar readers and the lock sc
 ### 2026-12-26 (overnight): the computer's week of ice starts at its first session
 
 On a computer the week always began at 6 am, so a skater whose ice is in the evening opened Ice on twelve empty hours, with every session below the screen. It now starts at the week's first session, and still shows at least eight hours. Looked at in a picture; the test covers early, evening and empty weeks. Not verified: a real computer signed in.
+
+### 2026-12-26 (overnight): Practice and Home agree on tonight's time
+
+- Home counts the ice you follow in My Ice as well as your stars; Practice counted only stars, so on the same evening one said 6:15 pm and the other 11:15 pm. Practice now says the time Home found, and also keeps saying it while that ice is on. Opened on its own, without Home first, it still knows only your stars.
+- On a computer the first visit's gold +10 XP sat on a heading in the Wardrobe. It pops over your skater now.
+- Verified: a new test, every test passes, and pictures at two widths.

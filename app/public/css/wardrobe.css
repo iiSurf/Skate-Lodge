@@ -88,6 +88,7 @@
   .wd-page .wd-on { padding: 0 28px; } .wd-on b { font-size: 1.35rem; }
   .rk-top > .wd-c { top: 70px; bottom: 60px; width: 100%; height: calc(100% - 130px); }
   .rk-top > .wd-go { left: 28px; right: 28px; bottom: 28px; } .rk-top > .wd-to, .rk-top > .wd-hat-sw { right: 28px; bottom: 108px; }
+  .wd-page .xp10-pop { left: calc(var(--side) + var(--stage) / 2); top: 74px; }
   .wd-page main { max-width: 1040px; padding: 28px 34px 30px; } .wd-page footer { max-width: 1040px; }
   .wd-seg, .rk-top > .wd-tabs { display: none; }
   .wd-page .wd-sec, .wd-page .wd-sec > .lk-h { display: block; } .wd-page .wd-sec + .wd-sec { margin-top: 28px; }

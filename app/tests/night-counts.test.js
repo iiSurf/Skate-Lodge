@@ -48,6 +48,20 @@ test("Practice looks for tonight's ice by the rinks' own clock, as Home does", (
   assert.match(f, /minutesIn\("America\/Los_Angeles", now\)/);
 });
 
+test("Practice says the time Home found for tonight: My Ice counts as well as stars, until it's taken off", async () => {
+  const s = src("practice.js"), f = s.slice(s.indexOf("function renderWhen()"), s.indexOf("function targetEditor"));
+  const say = (local, tab) => {
+    const box = {}, store = (o) => ({ getItem: (k) => (k in o ? JSON.stringify(o[k]) : null) });
+    new Function("$", "todayIn", "minutesIn", "fmtTime", "localStorage", "sessionStorage", f + "\nrenderWhen();")(() => box, () => "2026-12-26", () => 17 * 60, (t) => t, store(local), store(tab));
+    return box.textContent;
+  };
+  const star = { "skatelodge.picks.v1": ["kent|2026-12-26|23:15|23:59|freestyle"] };
+  const home = { "skatelodge.nextice.v1": { next: { rinkId: "brem", date: "2026-12-26", start: "18:15", end: "19:15", kind: "freestyle" }, picked: false, starred: false } };
+  assert.equal(say(star, {}), "Tonight, 23:15");
+  assert.equal(say({ ...star, "skatelodge.myice.v1": ["brem|freestyle"] }, home), "Tonight, 18:15");
+  assert.equal(say(star, home), "Tonight, 23:15", "taken out of My Ice since");
+});
+
 test("a date in another year says the year, and one star is one star", () => {
   assert.equal(longDay("2027-12-26", "2026-12-26"), "December 26, 2027");
   assert.equal(longDay("2026-12-26", "2026-12-26"), "December 26");
