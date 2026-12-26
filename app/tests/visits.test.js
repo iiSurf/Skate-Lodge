@@ -44,6 +44,10 @@ test("every page has a word the server and the database take", () => {
   for (const f of readdirSync(new URL("../public/", import.meta.url)).filter((x) => x.endsWith(".html"))) {
     const name = v.pageName(`/${f}`);
     if (!read(`public/${f}`).includes("/js/frame.js")) continue; // only a page with the menu counts itself
+    if (f === "404.html") { // an address that isn't there: the visit counts, and no page name is made up from it
+      assert.equal(name, null);
+      continue;
+    }
     assert.ok(name && v.COUNTED.has(`page:${name}`), `${f}: ${name}`);
   }
   for (const w of v.COUNTED) assert.match(w, /^[a-z]{1,12}(:[a-z]{1,12})?$/, "0064's own check");

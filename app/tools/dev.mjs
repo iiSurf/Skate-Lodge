@@ -94,6 +94,7 @@ createServer(async (req, res) => {
 
 function notFound(res) {
   res.statusCode = 404;
-  res.setHeader("Content-Type", "text/plain; charset=utf-8");
-  res.end("Not found");
+  /* The page the site shows for an address that isn't there, as on Vercel. */
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  createReadStream(join(pub, "404.html")).pipe(res);
 }

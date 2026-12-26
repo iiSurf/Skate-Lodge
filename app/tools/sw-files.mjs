@@ -4,6 +4,7 @@
 // fails the deploy (the one before stays live).
 //
 // The list is every file the site publishes, except:
+//   - 404.html: Vercel answers it as "404 Not Found", so a phone fetching it would give up on the whole new version;
 //   - sw.js itself, hidden files, and licence or notice text files, which the app never asks for;
 //   - the big libraries in ON_DEMAND (Jump Lab's body tracking, the 3D library, the 3D skater's shapes) and the ponds
 //     of the fourteen themes that aren't Aurora and the pictures of buddies, trophies and stuffed animals, which the phone keeps
@@ -22,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 export const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//, /^models\//, /^img\/ponds\//, /^img\/buddies\//, /^img\/trophies\//, /^img\/toys\//];
-const SKIP = [/^sw\.js$/, /(^|\/)\./, /\.(txt|md|map)$/i];
+const SKIP = [/^sw\.js$/, /^404\.html$/, /(^|\/)\./, /\.(txt|md|map)$/i];
 const NOT_KEPT = [/^icons\/[^/]+\.png$/, /^icon-512\.png$/];
 
 function walk(dir, base = "") {

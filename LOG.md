@@ -8323,3 +8323,10 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 ### 2026-12-26 (overnight): the week's sheet, drawn again
 
 - `design/week-sheet-new.jpg`: the four looks with the skater's own 3-D figure beside how they are now. A drawing only, waiting for the owner.
+
+### 2026-12-26 (overnight): a page for links that go nowhere, and a second drawing
+
+- An old or mistyped address showed the host's own bare error. `404.html` says "This page isn't here", with the menu and a way Home. It is left out of the files a phone keeps, on purpose: the host answers it as "404 Not Found", and one file that can't be fetched would stop a phone's whole update (tested).
+- `design/celebrations-new.jpg`: the scoreboard after a session, a new level and the "first landed" card with your own 3-D skater, beside how they are now. A drawing only, waiting for the owner.
+- What could a stranger do with this? Nothing: the page is the same for everyone and never repeats the address typed.
+- Verified: every test passes, two new; seen on a phone and a computer size. Not verified: that Vercel shows the page (from memory: it uses a 404.html in the published folder), which can be seen only once this is live.
