@@ -134,10 +134,10 @@ export const dropPhoto = (t, p) => ({ label: "Take down their photo", sub: "They
 
 /* ---------- my own card ---------- */
 
-/* One big word, and a line in the ice with a stop for each year: drag it, tap a stop, or use the arrows. value: 0 to 5, or null. */
+/* One big word, and a line in the ice with a stop for each year: drag it, tap a stop, or use the arrows. value: 0 to 5, null for no year, or undefined for one not picked yet, which is never saved as a year. */
 export function yearSlider(value, pick) {
-  const s = el("section", "lk-card bd-year"), top = el("div", "bd-year-top"), word = el("b"), line = el("div", "bd-line"), range = el("input"), ends = el("div", "bd-ends"), off = button("", "bd-off", () => set(now === null ? 0 : null));
-  let now = value;
+  const s = el("section", "lk-card bd-year"), top = el("div", "bd-year-top"), word = el("b"), line = el("div", "bd-line"), range = el("input"), ends = el("div", "bd-ends"), off = button("", "bd-off", () => set(now === null && !fresh ? 0 : null));
+  let now = value ?? null, fresh = value === undefined;
   const turn = (d, name, label) => {
     const b = button(null, "bd-turn", () => set(now === null ? 0 : now + d), label);
     b.append(icon(name));
@@ -158,17 +158,18 @@ export function yearSlider(value, pick) {
   s.append(top, line, ends, off);
   function set(n, tell = true) {
     now = n === null ? null : Math.min(YEARS.length - 1, Math.max(0, n));
+    if (tell) fresh = false;
     s.dataset.n = now === null ? "none" : now;
-    word.textContent = now === null ? "No year" : YEARS[now][1];
+    word.textContent = now !== null ? YEARS[now][1] : fresh ? "Pick one" : "No year";
     range.value = now ?? 0;
     range.setAttribute("aria-valuetext", word.textContent);
     less.disabled = now === 0;
     more.disabled = now === YEARS.length - 1;
-    off.textContent = now === null ? "Add my year" : "Not in school? Leave it out";
+    off.textContent = now === null && !fresh ? "Add my year" : "Not in school? Leave it out";
     [...line.querySelectorAll(".bd-dot")].forEach((d, i) => (d.className = `bd-dot${now !== null && i < now ? " is-past" : ""}${i === now ? " is-now" : ""}`));
     if (tell) pick(now);
   }
-  set(value, false);
+  set(now, false);
   return s;
 }
 export async function boardCard(t) {
@@ -177,7 +178,7 @@ export async function boardCard(t) {
   const p = r.mine;
   if (!p) return t.away();
   let year = YEARS.findIndex(([k]) => k === p.year), kind = p.kind || "fact";
-  if (year < 0) year = p.ask ? 0 : null;
+  if (year < 0) year = null;
   const hero = el("div", "bd-me"), who = el("div"), f = el("form", "stack"), about = el("textarea"), count = el("small"), field = el("label", "lk-card bd-box"), msg = said(), save = el("button", "btn sf-wide", "Save"), picks = el("div");
   who.append(el("b", null, firstName(t, p)), el("span", "bd-rib", titleOf(p)));
   hero.append(standing(t, p), who);
@@ -189,16 +190,17 @@ export async function boardCard(t) {
   about.addEventListener("input", tell);
   tell();
   field.append(about, count);
+  const hint = () => (about.placeholder = kind === "fact" ? "Something the club doesn't know yet" : "A moment you still talk about");
   const drawKinds = () => picks.replaceChildren(seg([["fact", "Fun fact"], ["memory", "Favorite team memory"]], kind, (v) => {
     kind = v;
     drawKinds();
-    about.placeholder = v === "fact" ? "Something the club doesn't know yet" : "A moment you still talk about";
+    hint();
     picks.querySelector('[aria-pressed="true"]').focus();
   }, "What it is"));
   drawKinds();
-  about.placeholder = "Something the club doesn't know yet";
+  hint();
   save.type = "submit";
-  f.append(el("h2", "bd-h", "Your year"), yearSlider(year, (n) => (year = n)), el("h2", "bd-h", "One thing about you"), picks, field, msg, save, el("p", "note bd-mid", "Only your club sees this."));
+  f.append(el("h2", "bd-h", "Your year"), yearSlider(year === null && p.ask ? undefined : year, (n) => (year = n)), el("h2", "bd-h", "One thing about you"), picks, field, msg, save, el("p", "note bd-mid", "Only your club sees this."));
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const w = about.value.replace(/\s+/g, " ").trim();
@@ -211,7 +213,7 @@ export async function boardCard(t) {
 
 /* A sheet with everyone in the club: pick(username or null). none: words for the last row, which leaves the place empty. */
 function chooser(t, opener, { title, members, now, none, pick }) {
-  const s = sheetOf(opener, title), find = el("input"), rows = el("div", "bd-pick"), h = el("h2", "sf-title", title), field = el("label", "field");
+  const s = sheetOf(opener, title), find = el("input"), rows = el("div", "bd-pick"), h = el("h2", "sf-title", title), field = el("label", "bd-find");
   find.type = "search";
   find.placeholder = "Find a name";
   find.setAttribute("aria-label", "Find a name");

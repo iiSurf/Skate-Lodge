@@ -41,11 +41,11 @@ select pg_temp.act_as('a6');
 select pg_temp.want(pg_temp.seen('a2') ->> 'title' = 'Treasurer' and not (pg_temp.seen('a2') ? 'can_lock') and not (pg_temp.seen('a2') ? 'ask'), 'a member sees the title and who runs orders, no more');
 select pg_temp.act_as('a7');
 select pg_temp.want(not pg_temp.ok(public.club_board(pg_temp.club())), 'not from outside');
--- My own row in my clubs says it, for the bar on Home.
+-- My own place, for the bar on Home.
 select pg_temp.act_as('a2');
-select pg_temp.want((public.my_clubs() -> 'clubs' -> 0 ->> 'board')::boolean and (public.my_clubs() -> 'clubs' -> 0 ->> 'seat_year')::integer = pg_temp.yr(), 'my clubs say I am on the board');
+select pg_temp.want(public.club_life(pg_temp.club()) -> 'seat' ->> 'title' = 'Treasurer' and (public.club_life(pg_temp.club()) -> 'seat' ->> 'year')::integer = pg_temp.yr(), 'my own title and its year');
 select pg_temp.act_as('a3');
-select pg_temp.want(not (public.my_clubs() -> 'clubs' -> 0 ->> 'board')::boolean, 'a title alone is not the board');
+select pg_temp.want(public.club_life(pg_temp.club()) -> 'seat' = 'null'::jsonb, 'a title alone is not the board');
 
 -- A card: only by its own person, only on the board, 120 letters, clean words.
 select pg_temp.want(not pg_temp.ok(public.set_board_card(pg_temp.club(), 'junior', 'fact', 'Hello')), 'not off the board');

@@ -231,6 +231,49 @@ async function loadShows() {
   }));
 }
 
+/* A member's own photo that someone in their club reported (0091). It's hidden from everyone until this is decided, and stays
+   closed here until it's asked for, which is written down. */
+async function loadFaces() {
+  const list = await gameCall("owner_club_photos").catch(() => null);
+  if (!Array.isArray(list)) return;
+  $("faces").hidden = !list.length;
+  $("faces-list").replaceChildren(...list.map((f) => {
+    const box = el("div", "stack rv-show"), who = el("p", null), note = el("p", "note", "Opening it is written down."), open = el("button", "btn btn--plain btn--small", "Open the photo"), acts = el("div", "cluster");
+    who.append(el("b", null, f.username), el("br"), el("span", "note", `${f.club} · reported ${day(f.at)}`));
+    note.setAttribute("role", "status");
+    open.type = "button";
+    open.addEventListener("click", async () => {
+      open.disabled = true;
+      const r = await ask("reported-face", { id: f.id }).catch(() => null);
+      open.disabled = false;
+      if (!r?.ok || !r.jpeg) return (note.textContent = "It couldn't be opened. It may be deleted already.");
+      const i = new Image(), url = pictureUrl(r.jpeg);
+      i.alt = "The reported photo";
+      i.className = "rv-photo";
+      i.src = url;
+      i.addEventListener("load", () => URL.revokeObjectURL(url));
+      open.replaceWith(i);
+      note.textContent = "Opened, and written down.";
+    });
+    const act = (label, sure, down) => {
+      const b = el("button", "btn btn--plain btn--small", label);
+      b.type = "button";
+      b.addEventListener("click", async () => {
+        if (!confirm(sure)) return;
+        b.disabled = true;
+        const r = await gameCall("owner_club_photo_done", { p_id: f.id, p_down: down }).catch(() => null);
+        if (r?.ok) return loadFaces();
+        b.disabled = false;
+        note.textContent = "That didn't go through. Try again in a minute.";
+      });
+      return b;
+    };
+    acts.append(act("Nothing wrong with it", `Show this photo to ${f.club} again?`, false), act("Take it down", `Take this photo down? ${f.username} can put up another.`, true));
+    box.append(who, open, acts, lawSteps("photo", () => gameCall("owner_keep_club_photo", { p_id: f.id }), note), note);
+    return box;
+  }));
+}
+
 /* New clubs wait here for a yes (SECURITY.md: a new club and its first president are approved by the owner). */
 async function loadClubs() {
   const list = await gameCall("club_requests");
@@ -375,6 +418,7 @@ $("pw-form").addEventListener("submit", (e) => {
 });
 
 load();
+loadFaces();
 loadClubs();
 loadPresidents();
 loadShows();

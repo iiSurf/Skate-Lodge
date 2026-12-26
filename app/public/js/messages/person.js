@@ -4,7 +4,7 @@
    text only. */
 import { gameCall } from "../account/auto.js";
 import { clubNames, called, beside } from "../club/names.js";
-import { headOf } from "../pond/heads.js";
+import { clubHead } from "../club/faces.js";
 import { openPersonMenu } from "../safety/menu.js";
 import { icon } from "../frame/icons.js";
 import { el, button, sheetOf } from "./el.js";
@@ -25,7 +25,7 @@ export function personCard(p, opener, { held, gone, open }) {
   const s = sheetOf(opener, `${p.username}'s card`), face = el("a", "ms-card-pic"), name = el("h2", "ms-card-h", called(held, p.username)), under = el("p", "ms-card-u"), msg = el("p", "note");
   face.href = pageOf(p.username);
   face.setAttribute("aria-label", `${p.username}'s profile`);
-  face.append(headOf(p));
+  face.append(clubHead(p, held));
   under.append(...said([beside(held, p.username) && p.username, place(p), p.friend && "Friend"]));
   msg.setAttribute("role", "status");
   const more = button(null, "ms-dots", () => openPersonMenu(p.username, more, [], { onDone: (what) => what === "block" && (s.close(), gone()) }), `More for ${p.username}`);
@@ -82,7 +82,7 @@ export async function drawPeople(box, club, { here, changed, open }) {
     const words = el("span", "lk-words sf-who"), sub = el("small"), row = p.me ? el("div", "lk-ln ms-row") : button(null, "lk-ln ms-row", () => personCard(p, row, { held, gone: () => gone(row), open }));
     sub.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p)]));
     words.append(el("b", null, called(held, p.username)), ...(sub.childNodes.length ? [sub] : []));
-    row.append(headOf(p), words);
+    row.append(clubHead(p, held), words);
     if (!p.me) {
       const can = el("span", "ms-can");
       can.append(icon("bubble"));

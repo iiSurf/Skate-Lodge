@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { POSITIONS } from "../public/js/team/seats.js";
 import { turnsOf, turnWords, rangeWords } from "../public/js/jump/tiles.js";
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
@@ -22,7 +23,7 @@ test("the half turn is said to come from the jump picked, and what Jump Lab real
 });
 
 test("each position fits the box and the database's rule for a title, and only fundraisers get the orders", () => {
-  const src = /export const POSITIONS = (\{.*\});/.exec(read("public/js/club.js"))[1], list = new Function(`return ${src}`)();
+  const list = POSITIONS;
   assert.deepEqual(Object.keys(list), ["VP of Internal Affairs", "VP of Operations", "Treasurer", "Co-Fundraiser", "Social Media Chair", "Activities Chair", "Recreational Team Chair"]);
   for (const t of Object.keys(list)) assert.ok(t.length <= 24 && /^[A-Za-z0-9][A-Za-z0-9 &/.'-]*$/.test(t), t);
   assert.deepEqual(Object.keys(list).filter((t) => list[t].includes("purchaser")), ["Co-Fundraiser"]);
@@ -35,10 +36,4 @@ test("an order is taken off only for someone who has left, by whoever runs order
   assert.match(sql, /o := public\.hold_order\(p_id\);/);
   assert.match(sql, /not exists \(select 1 from public\.club_members m where m\.club_id = o\.club_id and m\.user_id = p\.id\)/);
   assert.match(js, /r\.can_run && t\.link\("New order", "build"\)/, "members never see New order");
-});
-
-test("taking a title away never leaves the jobs a position had only just checked", () => {
-  const js = read("public/js/club.js");
-  assert.match(js, /const takeBack = \(\) => ours\.splice\(0\)\.forEach\(\(i\) => \(i\.checked = false\)\);/);
-  assert.match(js, /"Take the title away", "btn btn--plain sf-wide", \(e\) => \(takeBack\(\), send\(/);
 });

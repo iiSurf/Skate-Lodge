@@ -5,6 +5,8 @@
 .pd-ice { position: absolute; inset: 0; pointer-events: none; }
 .pd-st { position: absolute; font-size: 1.35rem; line-height: 1; transform: translate(-50%, -50%); }
 .pd-head { position: relative; display: inline-grid; flex: none; width: var(--hs, 56px); height: var(--hs, 56px); border-radius: 30%; }
+/* A member's own photo, laid over their skater inside their club (js/club/faces.js). */
+.pd-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: #fff; }
 .pd-head > * { grid-area: 1 / 1; }
 .pd-head > .sf-av { width: 100%; height: 100%; font-size: calc(var(--hs, 56px) * 0.4); border-radius: 30%; }
 .pd-head canvas { width: 100%; height: 100%; border-radius: 30%; background: var(--b, #cfe0ff); opacity: 0; }

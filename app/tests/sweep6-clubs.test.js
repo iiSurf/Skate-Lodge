@@ -37,7 +37,7 @@ function club(answers, { view = "calendar", id = null, month = null, mine = null
   globalThis.__answers = answers;
   const t = {
     at: { club: 1, view, id, month }, club: 1, name: "Edge Club", held: { mine, names: new Map() }, went: null, drawn: null,
-    who: (u, other = u) => other, small: () => "", full: (u) => u, first: firstWord, today: () => today, say() {}, away() {}, redraw: async () => null,
+    who: (u, other = u) => other, small: () => "", full: (u) => u, first: firstWord, head: () => new El("span"), today: () => today, say() {}, away() {}, redraw: async () => null,
     href: (v, i = null, m = null) => M.placeOf({ club: 1, view: v, id: i, month: m }),
     link: (text) => Object.assign(new El("a"), { _text: text }),
     call: async (what, args) => answers[what](args), save: async () => ({ id: 9 }), go: (...a) => (t.went = a), draw: (o) => (t.drawn = o),

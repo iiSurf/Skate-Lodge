@@ -13,11 +13,18 @@ export const SEATS = [
 ];
 export const POSITIONS = Object.fromEntries(SEATS.map(([t, , jobs]) => [t, jobs]));
 /* Past the positions, in the title menu's address: a title of their own, and no title at all. */
-export const OTHER = SEATS.length + 1, NO_TITLE = SEATS.length + 2;
+export const OTHER = SEATS.length + 1;
+export const NO_TITLE = SEATS.length + 2;
 export const picOf = (p) => (p.president ? "star" : SEATS.find(([t]) => t === p.title)?.[1] || "heart");
 export const titleOf = (p) => (p.president ? "President" : p.title || "Executive board");
 /* 2026: "2026 to 2027". */
 export const yearsOf = (y) => (y ? `${y} to ${y + 1}` : null);
+
+/* My own place on a club's executive board: the first club that says so. */
+export function seatOf(clubs, lives) {
+  const i = clubs.slice(0, 4).findIndex((_, k) => lives[k]?.ok && lives[k].seat);
+  return i < 0 ? null : { ...lives[i].seat, club: clubs[i].id };
+}
 
 export const YEARS = [["freshman", "Freshman"], ["sophomore", "Sophomore"], ["junior", "Junior"], ["senior", "Senior"], ["masters", "Master's"], ["phd", "PhD"]];
 export const yearWord = (y) => YEARS.find(([k]) => k === y)?.[1] || null;

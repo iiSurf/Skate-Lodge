@@ -1,0 +1,184 @@
+/* The executive board (0091; design/our-board-2.jpg, title-menu.jpg and title-spots.jpg, the owner's yes 2026-12-26): where
+   everyone stands, a new year's board, the title menu, my own card, and the gold bar on Home. The real page code on the
+   made-up browser of tests/sweep2-23-harness.mjs. Every name is made up. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { register } from "node:module";
+import { readFileSync } from "node:fs";
+import { HOOKS, STUBS, PUBLIC, El, makeDocument, makeWindow, buttonNamed } from "./sweep2-23-harness.mjs";
+import { SEATS, POSITIONS, OTHER, NO_TITLE, YEARS, picOf, titleOf, yearsOf, seatOf, openSeats, stepsOf, draftOf, seat, listOf } from "../public/js/team/seats.js";
+
+register("data:text/javascript," + encodeURIComponent(HOOKS), import.meta.url, { data: {
+  ...STUBS, auto: STUBS.auto.replace("async () => ({ ok: true })", "async (what, args) => (globalThis.__called?.push([what, args]), globalThis.__answers?.[what]?.(args) ?? null)"),
+} });
+El.prototype.querySelectorAll ||= () => [];
+const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
+const P = (username, title, more = {}) => ({ username, title, ...more });
+const BOARD = [P("pres", null, { president: true }), P("ops", "VP of Operations"), P("ada", "Co-Fundraiser", { purchaser: true }), P("bo", "Co-Fundraiser", { purchaser: false }), P("tre", "Treasurer"), P("in", "VP of Internal Affairs")];
+const names = (l) => l.map((p) => p?.username || (p?.open ? `open ${p.title}` : null));
+
+test("the president stands in the middle with a vice president on each side, and both Co-Fundraisers share a step", () => {
+  const s = stepsOf(BOARD);
+  assert.deepEqual(names(s.top), ["in", "pres", "ops"]);
+  assert.deepEqual(names(s.below), ["tre", "ada", "bo"]);
+  assert.equal(s.mid, true, "a phone puts the Treasurer between the two");
+  assert.equal(stepsOf(BOARD.filter((p) => p.username !== "bo")).mid, false);
+  assert.deepEqual(names(stepsOf([]).top), [null, null, null], "an empty club draws nothing and never throws");
+  const extra = stepsOf([...BOARD, P("cos", "Costume Lead"), P("none", null), P("vp", "Vice President of Fun")]);
+  assert.deepEqual(names(extra.below), ["tre", "ada", "bo", "cos", "vp", "none"], "a title of their own comes after the positions, no title last");
+  assert.equal(extra.below.length + extra.top.filter(Boolean).length, 9, "nobody is left out, whatever their title");
+});
+
+test("open places are the ones nobody has, two of them for Co-Fundraiser", () => {
+  assert.deepEqual(openSeats(BOARD).map((o) => o.title), ["Social Media Chair", "Activities Chair", "Recreational Team Chair"]);
+  assert.equal(openSeats([]).length, 8);
+  assert.equal(openSeats([P("ada", "Co-Fundraiser")]).filter((o) => o.title === "Co-Fundraiser").length, 1);
+  assert.equal(openSeats([1, 2, 3].map((n) => P(`f${n}`, "Co-Fundraiser"))).filter((o) => o.title === "Co-Fundraiser").length, 0, "three of them is fine");
+});
+
+test("a new board starts from this one: every place, extra titles kept, one place each", () => {
+  const rows = draftOf([...BOARD, P("cos", "Costume Lead")]);
+  assert.equal(rows.length, 10);
+  assert.deepEqual([rows[0].president, rows[0].who], [true, "pres"]);
+  assert.deepEqual(rows.at(-1), { title: "Costume Lead", who: "cos", purchaser: false, extra: true });
+  const at = rows.findIndex((r) => r.title === "Treasurer"), moved = seat(rows, at, "ada");
+  assert.equal(moved[at].who, "ada");
+  assert.equal(moved.filter((r) => r.who === "ada").length, 1, "they leave their old place");
+  assert.equal(moved[at].purchaser, false, "a Treasurer's usual jobs, not a Co-Fundraiser's");
+  const fund = rows.findIndex((r) => r.who === "bo");
+  assert.equal(seat(rows, fund, "new_one")[fund].purchaser, true, "someone new there gets the orders");
+  assert.equal(seat(rows, fund, "bo")[fund].purchaser, false, "someone who stays keeps the jobs they have");
+  assert.equal(seat(rows, fund, null)[fund].who, null);
+  const boss = seat(rows, 0, "tre"), list = listOf(boss);
+  assert.deepEqual(list[0], { username: "tre", president: true });
+  assert.equal(list.filter((x) => x.username === "tre").length, 1);
+  assert.ok(list.every((x) => x.username) && list.every((x) => x.president || typeof x.purchaser === "boolean"));
+  assert.ok(!list.some((x) => x.username === "pres"), "the old president is only on it if picked for a place");
+});
+
+test("words and pictures: each position its own, the year from its first half, and the database's six years", () => {
+  assert.equal(new Set(SEATS.map(([, pic]) => pic)).size, SEATS.length);
+  assert.deepEqual([titleOf({ president: true, title: "Treasurer" }), titleOf({ title: null }), titleOf({ title: "Fun" })], ["President", "Executive board", "Fun"]);
+  assert.deepEqual([picOf({ president: true }), picOf({ title: "Treasurer" }), picOf({ title: "Fun" })], ["star", "skill", "heart"]);
+  assert.deepEqual([yearsOf(2026), yearsOf(null)], ["2026 to 2027", null]);
+  const sql = read("supabase/migrations/0091_board_and_photos.sql");
+  assert.ok(sql.includes(`(${YEARS.map(([k]) => `'${k}'`).join(", ")})`), "the page and the database know the same years");
+  assert.deepEqual([OTHER, NO_TITLE], [SEATS.length + 1, SEATS.length + 2]);
+});
+
+/* ---------- the screens ---------- */
+
+const M = await import("../public/js/team/model.js");
+let loads = 0;
+const fresh = (path) => import(new URL(`${path}?b=${++loads}`, PUBLIC).href);
+function screen(answers, at, held = {}) {
+  makeWindow({ pathname: "/team" });
+  makeDocument();
+  globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+  globalThis.__answers = answers;
+  globalThis.__called = [];
+  const t = {
+    at: { club: 1, id: null, month: null, who: null, ...at }, club: 1, name: "Edge Club", held: { mine: null, names: new Map(), photos: null, ...held }, went: null, drawn: null, left: false, saved: [],
+    who: (u, other = u) => t.held.names.get(u) || other, small: (...x) => x.filter(Boolean).join(" · "), full: (u) => u, first: (n) => String(n).split(" ")[0], head: () => new El("span"), today: () => "2026-12-26", say() {},
+    away: () => (t.left = true), redraw: async () => null, fresh: async () => null, href: (v, i = null, m = null, who = null) => M.placeOf({ club: 1, view: v, id: i, month: m, who }), link: () => new El("a"),
+    call: async (what, args) => answers[what]?.(args) ?? null, save: async (_b, _m, what, args) => (t.saved.push([what, args]), { ok: true }), go: (...a) => (t.went = a), draw: (o) => (t.drawn = o),
+  };
+  return t;
+}
+const mine = (more) => ({ ok: true, club: "Edge Club", president: false, year: 2026, years: [2026], people: [{ ...P("me", "Treasurer"), me: true, seat_year: 2026, year: null, kind: null, words: null, ask: true, ...more }] });
+const all = (n, found = []) => (n && (found.push(n), (n.children || []).forEach((c) => all(c, found))), found);
+const formOf = (t) => t.drawn.left.flatMap((n) => all(n)).find((n) => n.tagName === "FORM");
+const submit = async (f) => { for (const fn of f.listeners?.submit || []) await fn({ preventDefault() {} }); };
+
+test("my card: a year nobody picked is never saved as Freshman", async () => {
+  const { yearSlider } = await fresh("js/team/board.js");
+  makeWindow({ pathname: "/team" });
+  makeDocument();
+  const told = [], s = yearSlider(undefined, (n) => told.push(n));
+  assert.match(s.allText, /Pick one/);
+  assert.equal(told.length, 0);
+  const js = read("public/js/team/board.js");
+  assert.match(js, /if \(year < 0\) year = null;/);
+  assert.match(js, /yearSlider\(year === null && p\.ask \? undefined : year/);
+  assert.match(yearSlider(null, () => {}).allText, /No year/);
+  assert.match(yearSlider(5, () => {}).allText, /PhD/);
+});
+
+test("someone not on the board has no card to fill in, and only the president makes a new board or gives a place", async () => {
+  const b = await fresh("js/team/board.js");
+  const none = screen({ club_board: () => ({ ...mine(), people: [P("pres", null, { president: true })] }) }, { view: "board-card" });
+  await b.boardCard(none);
+  assert.equal(none.left, true);
+  const roster = (role) => ({ ok: true, role, members: [{ ...P("me", null), me: true, role }, P("al", null, { role: "skater" })] });
+  for (const role of ["skater", "coach"]) {
+    const t = screen({ club_board: () => mine(), club_roster: () => roster(role) }, { view: "new-board" });
+    await b.newBoard(t);
+    assert.deepEqual([t.left, t.drawn], [true, null], role);
+    const s = screen({ club_roster: () => roster(role) }, { view: "seat", id: 3 });
+    await b.seatFor(s);
+    assert.deepEqual([s.left, s.drawn], [true, null], role);
+  }
+  const odd = screen({ club_roster: () => roster("admin") }, { view: "seat", id: 99 });
+  await b.seatFor(odd);
+  assert.equal(odd.left, true, "no such place");
+});
+
+test("picking a position switches on the board's jobs and its own; the one they have changes nothing", async () => {
+  const { jobsFor, placeNow } = await fresh("js/team/title.js");
+  const m = P("al", null, { board: false, purchaser: false, can_lock: false, on_team: true });
+  const fund = SEATS.findIndex(([t]) => t === "Co-Fundraiser") + 1, tre = SEATS.findIndex(([t]) => t === "Treasurer") + 1;
+  assert.deepEqual(jobsFor(m, fund), { board: true, purchaser: true, can_lock: true, on_team: true });
+  assert.deepEqual(jobsFor(m, tre), { board: true, purchaser: false, can_lock: true, on_team: true });
+  for (const n of [OTHER, NO_TITLE, null]) assert.deepEqual(jobsFor(m, n), { board: false, purchaser: false, can_lock: false, on_team: true }, `a title alone is only words (${n})`);
+  const has = P("bo", "Co-Fundraiser", { board: true, purchaser: false, can_lock: false, on_team: false });
+  assert.equal(jobsFor(has, fund).purchaser, false, "a job the president took away stays away");
+  assert.deepEqual([placeNow(m), placeNow(has), placeNow(P("x", "Costume Lead"))], [null, fund, OTHER]);
+});
+
+test("the title menu is the president's: anyone else, someone who left, and my own name go back", async () => {
+  const { titleMenu } = await fresh("js/team/title.js");
+  const members = [{ ...P("me", null), me: true, role: "admin" }, P("al", null, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false })];
+  for (const [role, who] of [["skater", "al"], ["coach", "al"], ["admin", "gone"], ["admin", "me"], ["admin", null]]) {
+    const t = screen({ club_roster: () => ({ ok: true, role, members }) }, { view: "title", who });
+    await titleMenu(t);
+    assert.deepEqual([t.left, t.drawn], [true, null], `${role} ${who}`);
+  }
+  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members }) }, { view: "title", who: "al" });
+  await titleMenu(t);
+  const tiles = t.drawn.left.flatMap((n) => all(n)).filter((n) => String(n.className).includes("bd-tile") && n.tagName === "BUTTON");
+  assert.equal(tiles.length, SEATS.length + 1, "each position, and a title of their own");
+});
+
+test("a title that saves and jobs that don't: trying again sends only the jobs", async () => {
+  const { titleMenu } = await fresh("js/team/title.js");
+  let works = false;
+  const members = [P("al", null, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false })];
+  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members }), set_title: () => ({ ok: true }), set_jobs: () => ({ ok: works }) }, { view: "title", who: "al", id: 3 });
+  await titleMenu(t);
+  const save = t.drawn.left.map((n) => buttonNamed(n, /^Make al Treasurer$/)).find(Boolean);
+  assert.ok(save, "the button says what it does");
+  await save.click();
+  assert.equal(t.went, null);
+  works = true;
+  await save.click();
+  assert.deepEqual(globalThis.__called.map(([w]) => w), ["set_title", "set_jobs", "set_jobs"]);
+  assert.deepEqual(t.went.slice(0, 1), ["board"]);
+});
+
+/* ---------- Home ---------- */
+
+test("the gold bar on Home: the first club that says I'm on its board, and nothing before the database can say", () => {
+  const clubs = [{ id: 1 }, { id: 2 }, { id: 3 }], seat2 = { president: false, title: "Treasurer", year: 2026 };
+  assert.deepEqual(seatOf(clubs, [{ ok: true, seat: null }, { ok: true, seat: seat2 }, { ok: true, seat: { president: true } }]), { ...seat2, club: 2 });
+  for (const lives of [[], [null, null, null], [{ ok: true }], [{ ok: false, seat: seat2 }]]) assert.equal(seatOf(clubs, lives), null);
+  assert.equal(seatOf([], []), null);
+});
+test("the gold bar sits between the picture and the cards, holds its place only for someone who had one, and is cleared with the account", () => {
+  const html = read("public/home.html"), js = read("public/js/home/club.js"), room = read("public/js/home/room.js"), clear = read("public/js/account/clear.js");
+  assert.ok(html.indexOf('id="hm-flip"') < html.indexOf('id="hm-seat"') && html.indexOf('id="hm-seat"') < html.indexOf('class="hm-two"'));
+  assert.match(html, /<a class="hm-seat" id="hm-seat" href="\/club" hidden>/);
+  assert.match(room, /if \(signedIn && read\("homeseat"\)\) room\.push\("seat"\);/);
+  assert.match(clear, /"skatelodge\.homeseat\.v1"/);
+  assert.match(js, /"hm-level", "hm-seat"\]/);
+  assert.equal(js.split('"seat")').length - 1 >= 3, true, "each way out lets go of its place");
+});

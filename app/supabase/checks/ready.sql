@@ -693,7 +693,7 @@ select what, coalesce(ok, false) as ok from (values
       and not has_table_privilege('anon', c.oid, 'select, insert, update, delete') and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete')$q$) = 3
     and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where not t.tgisinternal and t.tgname in ('on_seat', 'on_off_board') and t.tgrelid = to_regclass('public.club_members')$q$) = 2
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname in ('club_board', 'set_board_card', 'clear_board_card', 'report_board_card', 'start_board', 'set_club_photo', 'drop_club_photo', 'read_club_photos',
-        'report_club_photo', 'owner_club_photos', 'owner_club_photo', 'owner_keep_club_photo', 'owner_club_photo_done') or (p.proname = 'club_names' and p.prosrc like '%club_photo_ids%') or (p.proname = 'my_clubs' and p.prosrc like '%seat_year%'))
+        'report_club_photo', 'owner_club_photos', 'owner_club_photo', 'owner_keep_club_photo', 'owner_club_photo_done') or (p.proname = 'club_names' and p.prosrc like '%club_photo_ids%') or (p.proname = 'club_life' and p.prosrc like '%seat_year%'))
       and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 15)
 ) as t(n, what, ok)
 order by n;

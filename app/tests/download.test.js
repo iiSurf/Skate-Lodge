@@ -41,6 +41,8 @@ const THROUGH = {
   toys_won: "my_toys",
   /* The finish line (0068). */
   hour_finishes: "my_club_life",
+  /* My board card, and my own photo in a club (0091). */
+  club_board_cards: "my_club_life", club_photos: "my_club_life",
 };
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {
@@ -53,6 +55,7 @@ const LEFT_OUT = {
   message_photos: "files to look at, not data: the file says which of your messages had one", kept_photos: "kept because the law asks, and only then",
   order_pictures: "the club's: it holds who put the picture in", message_cards: "the words beside it come through /api/messages", club_fundraisers: "the club's, not the skater's: it holds who made it", club_orders: "the club's: it holds who made it and wrote how to pay",
   coach_show_reports: "your reports are in the file (account_reports)", coach_shows_held: "a reported video held for the owner to look at, then deleted", coach_show_links: "kept 3 hours, to count uploads that may still come",
+  club_photo_reports: "a reported photo held for the owner to look at, then deleted",
   message_reports: "a copy held with a report; your reports are in the file",
 };
 

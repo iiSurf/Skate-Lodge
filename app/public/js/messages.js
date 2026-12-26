@@ -6,6 +6,7 @@ import { gameCall, signedInAs } from "./account/auto.js";
 import { explainNeed } from "./account/need.js";
 import { onWords } from "./account/online.js";
 import { headOf } from "./pond/heads.js";
+import { clubHead } from "./club/faces.js";
 import { ringSweep } from "./coachclip/api.js";
 import { inTime, ringPush } from "./push.js";
 import { ask, readBack } from "./messages/api.js";
@@ -672,7 +673,7 @@ function dress() {
     const wrote = [...new Set(shown.map((m) => !m.gone && !m.official && !m.mine && m.from).filter(Boolean).reverse())].map((u) => inRoster(u) || personOf(u));
     const some = [...wrote, ...all.filter((p) => !p.me && !wrote.some((w) => w.username === p.username))].slice(0, 4);
     $("ms-jewel").replaceChildren(faceOf(chat));
-    $("ms-faces").replaceChildren(...(chat.with ? [] : some.map((p) => headOf(p))));
+    $("ms-faces").replaceChildren(...(chat.with ? [] : some.map((p) => clubHead(p, held))));
     $("ms-jewel").sign = sign;
   }
   $("ms-people").hidden = false;
@@ -727,7 +728,7 @@ function draw() {
     d.append(el("span", null, text));
     return d;
   };
-  const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
+  const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), held.photos?.ids.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
   if (root) {
     for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
     if (shown.length) put("replies", String(replies), () => dayLine(repliesWords(replies)));
@@ -785,7 +786,7 @@ function threadLink(m, inThread = false) {
   const a = el("a", "ms-thread"), faces = el("span", "lk-faces");
   a.href = placeOf({ chat: chat.id, thread: m.id });
   a.title = `Last ${shortWhen(m.replies.last)}`;
-  for (const w of m.replies.who || []) faces.append(headOf(personOf(w)));
+  for (const w of m.replies.who || []) faces.append(clubHead(personOf(w), held));
   a.append(faces, el("b", null, repliesWords(m.replies.n)));
   return a;
 }
@@ -795,7 +796,7 @@ function row(m, next, inThread = false) {
   const mine = Boolean(m.mine && !m.official), dm = Boolean(chat.with), plain = dm || mine;
   const r = el("div", `ms-m${dm ? " ms-dm" : ""}${mine ? " is-mine" : ""}${next ? " is-next" : ""}${m.official ? " is-club" : ""}`);
   const name = m.official ? clubName() : mine ? "You" : m.from && called(held, m.from), small = !m.official && !mine && m.from && beside(held, m.from);
-  const face = () => plain ? [] : [next || m.gone ? el("span", "ms-nohead") : m.official ? clubLogo() : headOf(personOf(m.from))];
+  const face = () => plain ? [] : [next || m.gone ? el("span", "ms-nohead") : m.official ? clubLogo() : clubHead(personOf(m.from), held)];
   const w = el("div", "ms-w");
   if (m.gone) {
     w.classList.add("ms-gone");
@@ -1051,7 +1052,7 @@ function tools() {
       b.append(picture, el("span", null, name), ...(draft.club === club ? [hidden("✓")] : []));
       return b;
     };
-    as.replaceChildren(one(false, headOf(personOf(me)), me), one(true, clubLogo(), clubName()));
+    as.replaceChildren(one(false, clubHead(personOf(me), held), me), one(true, clubLogo(), clubName()));
     as.sign = sign;
     if (had) as.querySelector('[aria-pressed="true"]').focus();
   }
@@ -1128,7 +1129,7 @@ async function pickName() {
       putWords(putIn(box.value, at - n.length - 1, at, `@${p.username} `));
       list.hidden = true;
     }, `@${p.username}, ${beside(held, p.username) ? `${called(held, p.username)}, ` : ""}${roleWords(p)}`);
-    b.append(headOf(p), el("span", null, called(held, p.username)), el("small", null, [beside(held, p.username), roleWords(p)].filter(Boolean).join(" · ")));
+    b.append(clubHead(p, held), el("span", null, called(held, p.username)), el("small", null, [beside(held, p.username), roleWords(p)].filter(Boolean).join(" · ")));
     return b;
   }));
 }

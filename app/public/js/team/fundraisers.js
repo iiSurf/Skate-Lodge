@@ -6,7 +6,6 @@ import { ask } from "../messages/api.js";
 import { openPersonMenu } from "../safety/menu.js";
 import { ringPush } from "../push.js";
 import { uid } from "../util.js";
-import { headOf } from "../pond/heads.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { dayBrief, clock, span, slotsOf, many, no, hoursBig, hoursShort, SMALL_CLUB } from "./model.js";
 import { duo } from "../club/duo.js";
@@ -66,7 +65,7 @@ export async function fundraiser(t) {
     const left = f.people - s.taken, key = `${f.id} ${s.n}`, wide = open === key, can = !s.mine && left > 0 && !s.started && !f.over, box = el("div", `tm-time${s.mine ? " is-mine" : ""}`), names = el("div", "tm-names"), more = s.taken - s.who.length;
     const [n, half] = clock(s.from).split(" "), at = el("b", "tm-at", n), faces = hidden("", "lk-faces"), told = [s.who.map((w) => t.who(w.username, w.name)).join(", "), more > 0 && (f.over ? many(more, "person", "people") : `${more} more`)].filter(Boolean).join(", ") || (s.taken ? many(s.taken, "person", "people") : "Nobody yet");
     at.append(el("small", null, ` ${half}`));
-    faces.append(...s.who.slice(0, 5).map((w) => headOf(w)));
+    faces.append(...s.who.slice(0, 5).map((w) => t.head(w)));
     const end = s.mine ? solid("Signed up") : s.started || f.over ? ends(f.over ? "" : "Started", "is-mute") : left ? soft(`${left} open`) : ends("Full", "is-mute");
     const top = row(at, s.taken ? (s.who.length ? faces : el("span", "tm-nobody", told)) : el("span", "tm-nobody", "Nobody yet"), end, { say: `${span(s.from, s.until)}: ${told}. ${end.textContent}`, run: () => {
       open = wide ? null : key;

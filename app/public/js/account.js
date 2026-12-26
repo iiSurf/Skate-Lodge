@@ -902,6 +902,12 @@ async function download() {
     /* So is what a coach's students wear and practiced, which they can stop showing at any time (0073; the separate review, 2026-12-24). */
     if (name === "my_students" && Array.isArray(data)) all[key] = data.map(({ username, since, club }) => ({ username, since, club }));
   }
+  /* Your own photo in a club (0091), the picture itself, unless photos are switched off or someone reported it. */
+  const pics = all.club_life?.club_photos || [];
+  for (let i = 0; i < pics.length; i += 12) {
+    const some = pics.slice(i, i + 12), r = await (await import("./messages/api.js")).ask("faces", { ids: some.map((f) => f.id) });
+    for (const f of some) if (r?.ok && r.photos?.[f.id]) f.jpeg_base64 = r.photos[f.id];
+  }
   /* What you wrote, unlocked by the server (0054). Other people's messages are theirs. */
   all.messages = await (await import("./messages/api.js")).allMine();
   return all;

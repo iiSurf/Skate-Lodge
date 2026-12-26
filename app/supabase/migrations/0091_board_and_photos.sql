@@ -486,24 +486,35 @@ begin
 end;
 $$;
 
--- As in 0064, with whether I'm on the board, and the year.
-create or replace function public.my_clubs()
-returns jsonb
-language plpgsql
-stable
-security definer
-set search_path = ''
-as $$
+-- As in 0068, with my own place on the board, for the gold bar on Home.
+create or replace function public.club_life(p_club bigint)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  j record;
+  q public.club_quarters;
+  today date := public.la_today();
 begin
   perform public.ready_or_stop();
-  return jsonb_build_object(
-    'clubs', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'role', m.role, 'title', m.title, 'my_name', m.name, 'board', m.board or m.role = 'admin', 'seat_year', m.seat_year) order by c.name)
-      from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and c.status = 'approved'), '[]'::jsonb),
-    'paused', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'my_name', m.name) order by c.name) from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and c.status = 'paused'), '[]'::jsonb),
-    'waiting', coalesce((select jsonb_agg(c.name order by c.name) from public.club_asks a join public.clubs c on c.id = a.club_id and c.status = 'approved'
-      where a.user_id = auth.uid() and not a.removed), '[]'::jsonb),
-    'asked', (select case when c.status in ('pending', 'declined') then jsonb_build_object('name', c.name, 'status', c.status) end
-      from public.clubs c where c.asked_by = auth.uid() order by c.asked_at desc limit 1));
+  select * into j from public.my_jobs(p_club);
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  q := public.quarter_now(p_club);
+  return jsonb_build_object('ok', true, 'president', j.role = 'admin', 'board', j.board, 'purchaser', j.purchaser, 'on_team', j.on_team, 'today', today,
+    'coming', coalesce((select jsonb_agg(to_jsonb(x) order by x.day, x.at nulls first, x.title) from (select * from public.club_days(p_club, today, today + 180) d
+        where d.what <> 'order' or exists (select 1 from public.club_orders o where o.id = d.ref and o.closes_at > now()) order by d.day, d.at nulls first, d.title limit 4) x), '[]'::jsonb),
+    'open', (select coalesce(sum(public.places_open(f)), 0) from public.club_fundraisers f where f.club_id = p_club and f.day >= today),
+    'fundraisers', (select count(*) from public.club_fundraisers f where f.club_id = p_club and f.day >= today),
+    'next', (select jsonb_build_object('name', x.name, 'day', x.day, 'at', coalesce(x.mine, x.starts), 'mine', x.mine is not null) from (
+        select f.*, (select min(f.starts + make_interval(mins => f.each * p.slot)) from public.fundraiser_places p where p.fundraiser_id = f.id and p.user_id = me and public.slot_from(f, p.slot + 1) > now()) as mine
+        from public.club_fundraisers f where f.club_id = p_club and public.slot_from(f, public.slots_in(f)) > now()) x order by x.mine is null, x.day, x.starts, x.id limit 1),
+    'seat', (select jsonb_build_object('president', m.role = 'admin', 'title', m.title, 'year', m.seat_year) from public.club_members m where m.club_id = p_club and m.user_id = me and (m.board or m.role = 'admin')),
+    'on_board', (select count(*) from public.club_members m join public.profiles u on u.id = m.user_id and u.closed_at is null where m.club_id = p_club and (m.board or m.role = 'admin')),
+    'hours', case when q.club_id is not null then (select jsonb_build_object('term', q.term, 'needed', q.needed, 'ends', q.ends, 'served', h.served, 'waiting', h.waiting) from public.minutes_of(p_club, me, q.starts, q.ends) h) end,
+    'to_approve', case when j.board then public.hours_to_look_at(p_club) end,
+    'order', (select jsonb_build_object('name', o.name, 'closes', o.closes_at, 'sent', exists (select 1 from public.orders_sent s where s.order_id = o.id and s.user_id = me))
+      from public.club_orders o where o.club_id = p_club and o.opened_at is not null and o.closes_at > now() order by o.closes_at limit 1));
 end;
 $$;
 

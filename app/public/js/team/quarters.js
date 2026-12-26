@@ -1,7 +1,6 @@
 /* Team hours: who sets a quarter's hours (the president or the executive board, never the skater: the owner, 2026-12-23), what is
    waiting for approval, and how far along everyone is (design/new-look-mix-hours.jpg, screen 4). The database checks all of it. */
 import { gameCall } from "../account/auto.js";
-import { headOf } from "../pond/heads.js";
 import { meter } from "../frame/meter.js";
 import { icon } from "../frame/icons.js";
 import { el, button, sheetOf } from "../messages/el.js";
@@ -93,7 +92,7 @@ export async function quarters(t) {
     const go = button("Approve", "lk-pill", async () => {
       if (await t.save(go, msg, "decide_hours", { p_club: t.club, p_items: [{ id: x.id, minutes: x.asked, was: null }] })) await t.redraw(`Approved. ${t.who(x.username)} has ${hoursShort(x.asked)} more.`);
     }, `Approve ${hm(x.asked)} for ${t.who(x.username)}, ${x.what}`);
-    return row(headOf(x), words(t.who(x.username), `${x.what}, ${hoursShort(x.asked)}`), go);
+    return row(t.head(x), words(t.who(x.username), `${x.what}, ${hoursShort(x.asked)}`), go);
   }), ...held.fundraisers.map((f) => row(jelly("heart", "jumplab"), words(f.name, many(f.n, "to look at", "to look at")), solid("Look"), { href: t.href("came", f.id) }))] : [];
   const count = held?.ok ? sent.length + held.fundraisers.reduce((n, f) => n + f.n, 0) : 0, all = t.link(`All ${count}`, "approve", null, "");
 
@@ -106,7 +105,7 @@ export async function quarters(t) {
     team.replaceChildren(...rows.map((p) => {
       const n = left(p), w = words(t.who(p.username), t.small(p.username, q && p.waiting ? `${hoursShort(p.waiting)} waiting` : null) || null);
       if (q?.needed) w.firstChild.after(meter((p.served / q.needed) * 100, n ? "gold" : "done", `${hm(p.served)} of ${hm(q.needed)}`));
-      return row(headOf(p), w, q ? (n || !q.needed ? ends(hoursShort(q.needed ? n : p.served)) : ends("Done", "is-done")) : null);
+      return row(t.head(p), w, q ? (n || !q.needed ? ends(hoursShort(q.needed ? n : p.served)) : ends("Done", "is-done")) : null);
     }));
   };
   people();

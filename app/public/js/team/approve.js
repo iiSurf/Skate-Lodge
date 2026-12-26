@@ -1,7 +1,6 @@
 /* The board's list of times: each with its minutes, which a tap corrects, and one button that approves them all
    (design/club-life.jpg, screen 9). Nobody can approve their own; the database refuses it too. */
 import { icon } from "../frame/icons.js";
-import { headOf } from "../pond/heads.js";
 import { el, button, sheetOf } from "../messages/el.js";
 import { hm, typedMinutes } from "./model.js";
 import { card, note, said, field, input, lengthBoxes } from "./parts.js";
@@ -26,7 +25,7 @@ export function approveList(t, people, none) {
       w.append(el("small", null, r.sub));
       if (r.was !== null && r.by) w.append(el("small", null, `${r.was ? "Approved" : "Decided"} by ${t.who(r.by)}${r.why ? `: ${r.why}` : ""}`));
       const text = r.min ? hm(r.min) : none;
-      d.append(headOf(r), w);
+      d.append(t.head(r), w);
       if (r.me) d.append(el("span", "tm-pill", r.was === null ? "Yours" : text));
       else {
         const b = button(text, `tm-pill tm-open ${r.min ? (changed ? "is-warn" : "is-good") : ""}`, () => fix(r, b), `${r.title}: ${text}. Correct it`);
