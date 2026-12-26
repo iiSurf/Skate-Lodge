@@ -8824,3 +8824,6 @@ stops, Freshman to PhD. Not built.
 
 **Also asked:** a board member's title on their Home, like an award. **Drawn:** `design/home-title.jpg` (`design/home-title.mjs`), a gold step under their skater.
 What could a stranger do with this? Nothing: it's on that person's own Home only, and comes from the club's record, not from the phone. Not built.
+
+**The title's tag, drawn again:** the owner found the gold step not good enough yet; it looked like a button. `design/title-awards.jpg` has three in its place:
+a trophy base, a prize ribbon, and a medal with the year. A fourth, gold letters carved in the ice, looked like a sticker and was left out. Not built.
