@@ -8489,3 +8489,7 @@ A third reviewer read the server functions, the calendar readers and the lock sc
 - Turning lock screen alerts back on could save an address the push service had said is gone: the switch said On and nothing came. A fresh address is asked for now.
 - What could a stranger do with this? Nothing new. The clip checks are the same ones, on the same bytes.
 - Verified: the reviewer's proofs run again, four new tests, every test passes. Not verified: a real rink's calendar, real storage, a real phone.
+
+### 2026-12-26 (overnight): the computer's week of ice starts at its first session
+
+On a computer the week always began at 6 am, so a skater whose ice is in the evening opened Ice on twelve empty hours, with every session below the screen. It now starts at the week's first session, and still shows at least eight hours. Looked at in a picture; the test covers early, evening and empty weeks. Not verified: a real computer signed in.

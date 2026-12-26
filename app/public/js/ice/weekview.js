@@ -9,14 +9,12 @@ import { kindName, fmtRange, fmtTime, toMin } from "../ice.js";
 export const HOUR = 44; // pixels
 const LANES = 3;
 
-/* The hours shown: 6 am to 10 pm, and wider when a session is earlier or later. */
+/* The hours shown: from the week's first session to 10 pm, wider when one is later, and eight hours at least. It was always
+   from 6 am, so a week of evening ice opened on twelve empty hours, with every session below the screen (2026-12-26). */
 export function hoursFor(sessions) {
-  let from = 6, to = 22;
-  for (const s of sessions) {
-    from = Math.min(from, Math.floor(toMin(s.start) / 60));
-    to = Math.max(to, Math.ceil(endOf(s) / 60));
-  }
-  return { from, to };
+  if (!sessions.length) return { from: 6, to: 22 };
+  const to = Math.max(22, ...sessions.map((s) => Math.ceil(endOf(s) / 60)));
+  return { from: Math.min(to - 8, ...sessions.map((s) => Math.floor(toMin(s.start) / 60))), to };
 }
 /* A session that ends at midnight or after is drawn to midnight. */
 const endOf = (s) => {
