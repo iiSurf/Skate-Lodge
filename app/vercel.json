@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "main": true, "*": false, "**": false } },
   "framework": null,
   "buildCommand": "node tools/preload.mjs --check && node tools/sw-files.mjs --check",
   "outputDirectory": "public",
