@@ -608,3 +608,5 @@ dialog.lp-sheet { max-width: 620px; } .lp-sheet .bell-in { max-height: 85dvh; ov
 [data-cov="north"] { background: linear-gradient(160deg, #0d1240, #3340b5 58%, #1fb99b); } [data-cov="light"] { background: linear-gradient(160deg, #5aa5da, #3f7ce0 55%, #323ca8); } [data-cov="snow"] { background: linear-gradient(160deg, #e58a63, #cf4a70 55%, #7a3fd4); }
 [data-cov="sea"] { background: linear-gradient(160deg, #0b3b46, #127a8a 55%, #52c7a5); } [data-cov="rose"] { background: linear-gradient(160deg, #4a1248, #a33b72 56%, #ef9a7a); } [data-cov="gold"] { background: linear-gradient(160deg, #3a1d5e, #8a4fc0 50%, #e9ad4a); }
 .mr-thumb { flex: none; position: relative; width: 66px; height: 66px; border-radius: 19px; overflow: hidden; } .mr-thumb img { position: absolute; left: 50%; bottom: 3px; translate: -50% 0; height: 88%; width: auto; opacity: 0; } .mr-thumb img.is-in { opacity: 1; }
+/* A scene that fills the phone has no corners to round (2026-12-26). */
+@media (max-width: 599px) { dialog:is(.tour, .moment, .eg, .ah, .wk, .ms-big) { border-radius: 0; } }
