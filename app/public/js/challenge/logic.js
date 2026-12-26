@@ -43,14 +43,15 @@ export function tell(r) {
   if (r.won) return { at: "won", ...same, big: "Won!", unit: "", title: "Now a giant one", bar: Math.min(99, percentOf(r.points, top)), gold: true, toGo: Math.max(1, Math.ceil(top - r.points)) };
   return { at: "on", ...same, big: String(percentOf(r.points, r.goal)), unit: "%", title: `Win ${theToy(toy)}`, bar: percentOf(r.points, r.goal), gold: false, toGo: Math.max(1, r.goal - r.points) };
 }
-/* What's still to be shown to them, in order: { kind: "toss" | "giant" | "miss", week, toy, ... }. A near miss only when nothing was won. */
+/* What's still to be shown to them, in order: { kind: "toss" | "giant" | "miss", week, toy, ... }. A near miss only when nothing
+   was won, this week either: its animal is already theirs then. In a club that went down to three, what was won before is still shown. */
 export function endsOf(r) {
-  if (!r?.ok || r.small || r.starts) return [];
+  if (!r?.ok || r.starts) return [];
   const open = (Array.isArray(r.open) ? r.open : []).filter((o) => toyOf(o.week)), out = [];
   for (const o of open) {
     if (!o.picked) out.push({ kind: "toss", week: o.week, toy: toyOf(o.week), skaters: o.skaters });
     if (o.giant) out.push({ kind: "giant", week: o.week, toy: toyOf(o.week), skaters: o.skaters });
   }
-  if (!out.length && r.missed && toyOf(r.missed.week)) out.push({ kind: "miss", week: r.missed.week, toy: toyOf(r.missed.week), skaters: r.missed.skaters, usual: r.missed.usual, percent: Math.min(99, Math.max(0, r.missed.percent)), next: toyOf(r.week) });
+  if (!out.length && !r.won && !r.small && r.missed && toyOf(r.missed.week)) out.push({ kind: "miss", week: r.missed.week, toy: toyOf(r.missed.week), skaters: r.missed.skaters, usual: r.missed.usual, percent: Math.min(99, Math.max(0, r.missed.percent)), next: toyOf(r.week) });
   return out;
 }

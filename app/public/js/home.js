@@ -145,6 +145,8 @@ function onPick(k, on) {
    its place to the next one (sweep 3, 2026-12-23). */
 function tick() {
   if (document.visibilityState === "hidden") return;
+  /* So are your club and its challenge, when you come back to a Home left open: the app on a phone stays open for days (the sweep, 2026-12-25). */
+  if (!toSetup && clubAt && (Date.now() - clubAt > 600000 || clubDay !== todayIn(ZONE))) askClub(true);
   /* The schedule itself is asked for again every ten minutes, and each minute while it couldn't load (sweep 4, 2026-12-25). */
   if (loads && Date.now() - askedAt > (iceFailed ? 50000 : 600000)) return void loadIce();
   if (!lastNext) return drawHero();
@@ -237,8 +239,10 @@ async function loadIce() {
 }
 
 /* What's coming up, your club and your level: signed in, asked once the page itself is drawn. */
-let club = null;
+let club = null, clubAt = 0, clubDay = "";
 function askClub(fresh = false) {
+  clubAt = Date.now();
+  clubDay = todayIn(ZONE);
   club ||= import("./home/club.js");
   club.then((m) => m.start((t) => {
     if (t.held) return skater(), void glide().catch(() => {}); // the stuffed animal they just picked up

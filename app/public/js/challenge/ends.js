@@ -11,14 +11,27 @@ import { lanterns } from "./lanterns.js";
 import { lanternsFor } from "./logic.js";
 import { picture } from "./card.js";
 
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches, wide = () => matchMedia("(min-width: 1000px)").matches;
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches, WIDE = "(min-width: 1000px), (orientation: landscape) and (max-height: 500px)", wide = () => matchMedia(WIDE).matches; // a computer, or a phone on its side
+
+/* The database is told it was shown. What Home kept for its next visit still has it waiting (home/club.js, KEPT): that goes at once,
+   however they leave from here. */
+const seen = async (what, week) => {
+  const r = await gameCall("challenge_seen", { p_what: what, p_week: week }).catch(() => null);
+  try {
+    const k = r && !r.error && JSON.parse(sessionStorage.getItem("skatelodge.homeclub.v1") || "null");
+    if (k) sessionStorage.setItem("skatelodge.homeclub.v1", JSON.stringify({ ...k, x: null }));
+  } catch {
+    /* nothing kept */
+  }
+  return r;
+};
 
 /* ends: from logic.js, endsOf(). Gives { held } once it's closed: whether something was picked up. */
 export function showEnds(ends, opener = null) {
   return new Promise((done) => {
-    const d = el("dialog", "ch-end"), scene = el("div", "ch-scene"), canvas = el("canvas"), string = el("div"), say = el("div", "ch-say"), snow = el("div", "ch-snow"), said = el("p", "ch-said");
+    const d = el("dialog", "ch-end"), scene = el("div", "ch-scene"), string = el("div"), say = el("div", "ch-say"), snow = el("div", "ch-snow"), said = el("p", "ch-said");
     const dressed = knowsWorn() ? Promise.resolve(localWorn()) : myOutfit(gameCall).then((o) => o.worn).catch(localWorn);
-    let i = 0, show = null, held = false, plain = false;
+    let canvas = el("canvas"), i = 0, show = null, held = false, plain = false;
     d.setAttribute("aria-label", "Club challenge");
     canvas.setAttribute("aria-hidden", "true");
     snow.setAttribute("aria-hidden", "true");
@@ -56,7 +69,7 @@ export function showEnds(ends, opener = null) {
         const go = button("Pick yours up", "btn", async () => {
           go.disabled = true;
           /* With a weak signal, or none, there's a way out: it waits to be picked up. */
-          const leave = () => !later.isConnected && go.isConnected && go.before(later), wait = setTimeout(leave, 3000), r = await gameCall("challenge_seen", { p_what: "toy", p_week: e.week }).catch(() => null);
+          const leave = () => !later.isConnected && go.isConnected && go.before(later), wait = setTimeout(leave, 3000), r = await seen("toy", e.week);
           clearTimeout(wait);
           go.disabled = false;
           if (!d.open) return void (r?.ok && saveToy(e.week));
@@ -73,24 +86,58 @@ export function showEnds(ends, opener = null) {
         const later = button("Later", "ch-more ch-later", () => d.close());
         words("We did it!", `${e.skaters} of us skated. ${manyToys(e.toy)} for everyone!`, go);
       } else if (e.kind === "giant") {
-        gameCall("challenge_seen", { p_what: "giant", p_week: e.week }).catch(() => null);
+        seen("giant", e.week);
         words("Giant!", `${e.skaters} of us skated. This one sits on your pond.`, button("Give it a hug", "btn", () => {
           step("squeeze", e);
           words("Best week", "It's waiting on your pond.", link("See your pond", "/pond"), button(ends[i + 1] ? "Next" : "Done", "btn", next));
         }));
       } else {
-        gameCall("challenge_seen", { p_what: "miss", p_week: e.week }).catch(() => null);
+        seen("miss", e.week);
         const then = el("div", "ch-next");
         then.append(picture(e.next, false, 420), el("b", null, `This week: ${aToy(e.next)}`));
         words("So close", `${e.percent}% there. Your XP is still yours.`, then, button("Let's go", "btn", next));
       }
     }
+    /* The skater's scene, drawn for this shape of window; turning the phone draws it again. */
+    let tries = 0, spare = 1;
+    const scenery = () => {
+      const mine = ++tries, on = canvas, late = () => !d.isConnected || mine !== tries;
+      /* Turned before this was ready: the newer one draws, and this one never touches its canvas. */
+      Promise.all([import("./show.js"), dressed]).then(([m, outfit]) => (late() ? null : m.stage(on, { outfit, wide: wide(), still }))).then((s) => {
+        if (!s || late()) return s?.stop();
+        show = s;
+        show.step(d.dataset.step, ends[i]);
+        rest();
+        d.classList.add("is-in");
+      }).catch(() => {
+        if (late()) return;
+        if (spare-- > 0) return anew(); // once more, on a canvas of its own
+        plain = true;
+        step(d.dataset.step, ends[i]);
+      });
+    };
+    const anew = () => {
+      show?.stop();
+      show = null;
+      d.classList.remove("is-in");
+      const old = canvas;
+      canvas = el("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      if (old.isConnected) old.replaceWith(canvas);
+      scenery();
+    };
+    const turned = () => {
+      lights(ends[i]);
+      if (!plain && ends.some((e) => e.kind !== "miss")) anew();
+    };
+    const shape = matchMedia(WIDE);
     const fit = () => show?.fit(), rest = () => show?.run(!still() && document.visibilityState === "visible");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     d.addEventListener("close", () => {
       removeEventListener("resize", fit);
       document.removeEventListener("visibilitychange", rest);
       motion.removeEventListener("change", rest);
+      shape.removeEventListener("change", turned);
       show?.stop();
       show = null;
       d.remove();
@@ -100,31 +147,26 @@ export function showEnds(ends, opener = null) {
     document.body.append(d);
     d.showModal();
     play();
-    if (ends.some((e) => e.kind !== "miss")) Promise.all([import("./show.js"), dressed]).then(([m, outfit]) => m.stage(canvas, { outfit, wide: wide(), many: Math.max(...ends.map((e) => e.skaters || 0)), still })).then((s) => {
-      if (!d.isConnected) return s.stop();
-      show = s;
-      addEventListener("resize", fit);
-      document.addEventListener("visibilitychange", rest);
-      motion.addEventListener("change", rest);
-      show.step(d.dataset.step, ends[i]);
-      rest();
-      d.classList.add("is-in");
-    }).catch(() => {
-      plain = true;
-      if (d.isConnected) step(d.dataset.step, ends[i]);
-    });
+    addEventListener("resize", fit);
+    document.addEventListener("visibilitychange", rest);
+    motion.addEventListener("change", rest);
+    shape.addEventListener("change", turned);
+    if (ends.some((e) => e.kind !== "miss")) scenery();
   });
 }
-/* Shown by itself once in a tab, and never over something else or while they're on the ice. */
+/* Shown by itself once in a tab, and never over something else or while they're on the ice. Right after a win, no near miss of another
+   week: that waits for the next visit. */
 const SHOWN = "skatelodge.toss.v1";
+let won = 0; // when
 export const mayShow = (ends) => {
   try {
-    return ends.length > 0 && document.visibilityState === "visible" && !document.querySelector("dialog[open]") && !localStorage.getItem("skatelodge.clock.v1") && sessionStorage.getItem(SHOWN) !== `${ends[0].kind}|${ends[0].week}`;
+    return ends.length > 0 && !(Date.now() - won < 432e5 && ends[0].kind === "miss") && document.visibilityState === "visible" && !document.querySelector("dialog[open]") && !localStorage.getItem("skatelodge.clock.v1") && sessionStorage.getItem(SHOWN) !== `${ends[0].kind}|${ends[0].week}`;
   } catch {
     return false;
   }
 };
 export const wasShown = (ends) => {
+  if (ends[0]?.kind === "toss" || ends[0]?.kind === "giant") won = Date.now();
   try {
     sessionStorage.setItem(SHOWN, `${ends[0].kind}|${ends[0].week}`);
   } catch {

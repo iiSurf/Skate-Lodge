@@ -43,8 +43,8 @@ function two(t, r) {
   return box;
 }
 function prize(t, r) {
-  const w = el("div"), get = t.at === "won" || t.at === "giant" ? (r.mine?.skated ? "It's yours, in the Wardrobe." : "Skate by Sunday to get one.") : "Skate this week to get one.";
-  w.append(el("p", "ch-k", "The prize"), el("h2", null, nameOfToy(t.toy)), el("p", null, `Your skater holds it, hugs it and spins with it. ${t.at === "soon" || t.at === "small" ? "Everyone who skates gets one." : get}`));
+  const w = el("div"), get = t.at === "won" || t.at === "giant" ? (r.mine?.skated ? "It's yours, in the Wardrobe." : "Skate by Sunday to get one.") : r.mine?.skated ? "You get one if we win." : "Skate this week to get one if we win.";
+  w.append(el("p", "ch-k", "The prize"), el("h2", null, nameOfToy(t.toy)), el("p", null, `Your skater holds it, hugs it and spins with it. ${t.at === "soon" || t.at === "small" ? "If the club gets there, everyone who skated gets one." : get}`));
   return card("ch-prize", picture(t.toy, false, 420), w);
 }
 /* The ones they've won, newest first; a wide window has room for next week's too. */

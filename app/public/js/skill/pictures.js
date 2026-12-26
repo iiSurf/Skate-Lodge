@@ -11,7 +11,7 @@ import { STAND } from "./heads.js";
 import { COVERS } from "./covers.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
-const DRAWN = 5; // one more whenever a picture is drawn differently, so the kept ones are drawn again
+const DRAWN = 6; // one more whenever a picture is drawn differently, so the kept ones are drawn again
 export const MOVING = 2; // the same for the moving ones (moving.js), whose names have a ~
 
 /* The moment that shows a skill best, where it isn't the usual one, and the side it's seen from. */
@@ -114,7 +114,7 @@ async function kept(id, outfit) {
 async function keep(id, outfit, blob) {
   const key = keyOf(id, outfit), url = URL.createObjectURL(blob);
   urls.set(key, url);
-  const store = await open();
+  const store = blob.plain ? null : await open();
   await store?.put(key, new Response(blob, { headers: { "content-type": blob.type } })).catch(() => {});
   return url;
 }
@@ -161,7 +161,7 @@ export async function picturesIn(shelf, list) {
       if (!urls.has(key)) {
         const blob = await booth.take(sceneOf(id), outfit);
         urls.set(key, URL.createObjectURL(blob));
-        await store?.put(key, new Response(blob, { headers: { "content-type": blob.type } })).catch(() => {});
+        if (!blob.plain) await store?.put(key, new Response(blob, { headers: { "content-type": blob.type } })).catch(() => {});
       }
       if (img.dataset.pic === key) show(img, urls.get(key));
     }

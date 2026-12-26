@@ -59,6 +59,12 @@ main.pd-page { position: relative; z-index: 2; max-width: 560px; display: grid; 
 .pn .pd-st7 { left: 8%; bottom: 24%; font-size: 1.5rem; } .pn .pd-st8 { left: 93%; bottom: 25%; font-size: 1.5rem; } .pn .pd-st9 { left: 31%; bottom: 12%; } .pn .pd-st10 { left: 74%; bottom: 12.5%; } .pn .pd-st11 { left: 18%; bottom: 29%; font-size: 1.35rem; } .pn .pd-st12 { left: 84%; bottom: 30%; font-size: 1.35rem; }
 [data-at="friend"] .pn .pd-st1 { left: 50%; bottom: 14%; } [data-at="friend"] .pn .pd-st2 { left: 52%; bottom: 23%; font-size: 1.6rem; } [data-at="friend"] .pn .pd-st3 { left: 8%; bottom: 13%; } [data-at="friend"] .pn .pd-st4 { left: 94%; bottom: 14%; } [data-at="friend"] .pn .pd-st5 { left: 45%; bottom: 29%; font-size: 1.4rem; } [data-at="friend"] .pn .pd-st6 { left: 57%; bottom: 30%; font-size: 1.4rem; }
 [data-at="friend"] .pn .pd-st7 { left: 7%; bottom: 23%; } [data-at="friend"] .pn .pd-st8 { left: 95%; bottom: 24%; } [data-at="friend"] .pn .pd-st9 { left: 44%; bottom: 19%; } [data-at="friend"] .pn .pd-st10 { left: 58%; bottom: 18.5%; } [data-at="friend"] .pn .pd-st11 { left: 12%; bottom: 30%; font-size: 1.35rem; } [data-at="friend"] .pn .pd-st12 { left: 90%; bottom: 31%; font-size: 1.35rem; }
+/* With a giant stuffed animal on your own pond, the ones it would sit on lie to the left. */
+@media (max-width: 599px) {
+  [data-giant] .pn .pd-st2 { left: 39%; bottom: 23%; font-size: 1.6rem; } [data-giant] .pn .pd-st4 { left: 19%; bottom: 22.5%; font-size: 1.6rem; } [data-giant] .pn .pd-st6 { left: 38%; bottom: 30%; font-size: 1.35rem; }
+  [data-giant] .pn .pd-st8 { left: 6%; bottom: 17.5%; } [data-giant] .pn .pd-st10 { left: 7%; bottom: 31%; font-size: 1.35rem; } [data-giant] .pn .pd-st12 { left: 28%; bottom: 33%; font-size: 1.25rem; }
+}
+@media (min-width: 600px) { [data-giant] .pn .pd-st1.pd-st.pd-st { left: 90%; bottom: 4.5%; } [data-giant] .pn .pd-st3.pd-st.pd-st { left: 94%; bottom: 14%; } [data-giant] .pn .pd-st10.pd-st.pd-st { left: 61.5%; bottom: 9%; } }
 @media (min-width: 600px) {
   .pn .pd-st.pd-st { font-size: 1.8rem; } .pd-top .pn-in { --h: 800; --pic: var(--pond-wide); } .pd-top .pd-figs { left: 45%; width: 55%; }
   .pn .pd-st1.pd-st { left: 78.8%; bottom: 7%; } .pn .pd-st2.pd-st { left: 68%; bottom: 5.5%; } .pn .pd-st3.pd-st { left: 79.5%; bottom: 17%; } .pn .pd-st4.pd-st { left: 66%; bottom: 17%; } .pn .pd-st5.pd-st { left: 91%; bottom: 20%; } .pn .pd-st6.pd-st { left: 60%; bottom: 20%; }

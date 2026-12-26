@@ -42,7 +42,7 @@ const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", d
 /* An invite scanned from a QR arrives after # (never sent to a server): only an exact code is taken (friends/code.js). */
 const fromLink = joinFromHash(location.hash);
 const justMade = +(/^#ready=([1-9][0-9]{0,14})$/.exec(location.hash)?.[1] || 0); // from Start a club
-const toChallenge = location.hash === "#challenge"; // from Home and the Wardrobe
+const itsClub = +(/^#challenge=([1-9][0-9]{0,14})$/.exec(location.hash)?.[1] || 0), toChallenge = location.hash === "#challenge" || itsClub > 0; // from Home, with which club, and the Wardrobe
 if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
 if (fromLink) keepClubCode(fromLink);
 
@@ -78,6 +78,7 @@ async function start() {
   }
   const kept = waitingClubCode();
   if (kept) return meet(kept.code, kept.here);
+  if (mine.clubs?.some((c) => c.id === itsClub)) current = itsClub;
   if (toChallenge && mine.clubs?.length) history.replaceState(null, "", `${location.pathname}#challenge`);
   show(mine);
 }
@@ -254,7 +255,7 @@ async function open(id) {
   drawLife(id, () => current === id, r.members.length);
   drawRooms(id, () => current === id);
   /* No challenge here (it's switched off, or not in the database yet): its address shows the club. */
-  drawChallenge(id, () => current === id).then((is) => !is && current === id && at === "challenge" && (history.replaceState(null, "", location.pathname), view()));
+  drawChallenge(id, () => current === id, { none: () => at === "challenge" && (history.replaceState(null, "", location.pathname), view()) });
   view();
 }
 

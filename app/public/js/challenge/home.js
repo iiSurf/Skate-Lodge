@@ -15,9 +15,9 @@ export async function open(opener, redo) {
 export function drawMini(a, r, redo) {
   const t = tell(r);
   ends = endsOf(r);
-  a.hidden = !t || t.at === "small";
-  if (a.hidden) return a.replaceChildren(), false;
   const won = ends[0]?.kind === "toss" ? ends[0].toy : null;
+  a.hidden = !t || (t.at === "small" && !won);
+  if (a.hidden) return a.replaceChildren(), false;
   fillMini(a, t, won);
   a.onclick = won ? (e) => (e.preventDefault(), open(a, redo)) : null;
   return true;

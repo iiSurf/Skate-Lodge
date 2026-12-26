@@ -112,3 +112,83 @@ test("the toss lands in a tumble, never in upright rows (the owner, 2026-12-25),
     for (const { x, z } of all) assert.ok(Math.abs(x) >= 0.5 || z <= 3.6, "one lands on the skater");
   }
 });
+
+/* The sweep of 2026-12-25: what it found in the pages, each so it stays fixed. */
+const js = (p) => read(`public/js/${p}`);
+test("a near miss never comes in a week that's already won, and what was won still shows in a club gone small", () => {
+  const missed = { week: "2026-12-28", percent: 88 }, open = [{ week: "2026-12-28", giant: false, skaters: 4, picked: false }];
+  assert.deepEqual(ch.endsOf({ ...week, won: true, missed }), []);
+  assert.deepEqual(ch.endsOf({ ok: true, small: true, open }).map((e) => [e.kind, e.toy]), [["toss", "teddy"]]);
+  assert.match(js("challenge/home.js"), /a\.hidden = !t \|\| \(t\.at === "small" && !won\)/);
+  assert.match(js("challenge/ends.js"), /!\(Date\.now\(\) - won < 432e5 && ends\[0\]\.kind === "miss"\)/, "nor straight after the toss");
+});
+
+test("the week's and the season's sheet wait for the toy toss, and count as seen only once shown", async () => {
+  const listeners = [], open = { addEventListener: (_, f) => listeners.push(f) }, had = globalThis.document;
+  let on = open;
+  globalThis.document = { querySelector: () => on };
+  try {
+    const { whenClear } = await import("../public/js/util.js");
+    let clear = false;
+    const done = whenClear().then(() => (clear = true));
+    await new Promise((r) => setTimeout(r, 5));
+    assert.equal(clear, false);
+    on = null;
+    listeners[0]();
+    await done;
+    assert.equal(clear, true);
+  } finally {
+    globalThis.document = had;
+  }
+  for (const [f, key, show] of [["season/weekopen.js", "W.WEEK_SEEN_KEY", "game/weeksheet.js"], ["season/open.js", "Z.SEEN_KEY", "game/seasonsheet.js"]]) {
+    const s = js(f);
+    assert.match(s, /first: first && \(async \(\) => \(await whenClear\(\), first\(\)\)\)/, f);
+    assert.match(js(show), /await ensureStyles\(\);\n {2}await first\?\.\(\);[^\n]*\n(?: {2}const [^\n]*\n)* {2}return new Promise/, "and nothing is waited for between that and opening");
+    assert.ok(s.includes(`() => storage.setItem(${key}`), f);
+  }
+});
+
+test("the Wardrobe: choosing an animal never keeps a locked set, and a list that didn't load says so", () => {
+  const s = js("wardrobe.js");
+  assert.match(s, /toy: week, set: locked\(now\.set\) \? saved\.set : now\.set/);
+  assert.ok(s.indexOf("if (toysFailed)") < s.indexOf("if (!toys.length)"));
+  assert.match(s, /toysFailed = !theirs\?\.ok/);
+});
+
+test("Home: what was picked up isn't offered again from what the tab kept, a page left open asks again, and two clubs both count", () => {
+  const s = js("home/club.js");
+  assert.ok(s.indexOf("keep({ ...old, x: null })") < s.indexOf("await challenge(clubs, { ms: 0 })"));
+  assert.match(s, /all\.find\(\(x\) => waits\(x\.r\)\) \|\| all\.find\(\(x\) => x\.r\?\.ok && !x\.r\.small\)/);
+  assert.match(s, /if \(!c\) return noChallenge\(\)/);
+  assert.match(js("home.js"), /Date\.now\(\) - clubAt > 600000 \|\| clubDay !== todayIn\(ZONE\)/);
+  assert.match(js("challenge/club.js"), /Date\.now\(\) - askedAt > 600000/);
+});
+
+test("a picture drawn without its animal isn't kept, and giant ones stay clear of friends' stickers", () => {
+  assert.match(js("skill/booth.js"), /outfit\.toy && !toy\) blob\.plain = true/);
+  assert.match(js("skill/pictures.js"), /const store = blob\.plain \? null : await open\(\)/);
+  assert.match(js("skill/pictures.js"), /if \(!blob\.plain\) await store\?\.put/);
+  assert.match(js("pond.js"), /document\.body\.dataset\.giant = "on"/);
+  assert.match(read("public/css/pond.css"), /\[data-giant\] \.pn \.pd-st10/);
+});
+
+test("Pixel and Night Ice keep their own darker card, and a phone on its side gets the wide scene", () => {
+  const css = read("public/css/challenge.css");
+  for (const t of ["pixel", "nightice"]) assert.ok(css.includes(`:root[data-theme="${t}"]:not([data-theme="aurora"]) { --ch-b`), t);
+  assert.match(css, /\(orientation: landscape\) and \(max-height: 500px\)/);
+  assert.match(js("challenge/ends.js"), /\(orientation: landscape\) and \(max-height: 500px\)/);
+});
+
+test("on a friend's pond the two buddies stand side by side, never inside each other (the simulator, 2026-12-25)", () => {
+  const s = js("pond/figures.js"), size = +/near \? (0\.\d+) : 0\.62/.exec(s)[1], x = +/near \? side \* (0\.\d+)/.exec(s)[1];
+  assert.ok(x >= 0.5 * size, "room for one a whole unit wide, as the narwhal is"); // most are 0.35 to 0.5 each way
+});
+
+test("turning the phone before the scene is ready never lets the old one near the new one's canvas, and what's shown leaves Home's copy (the review, 2026-12-25)", () => {
+  const s = js("challenge/ends.js");
+  assert.match(s, /const mine = \+\+tries, on = canvas, late =/);
+  assert.match(s, /late\(\) \? null : m\.stage\(on,/);
+  assert.equal(s.match(/gameCall\("challenge_seen"/g).length, 1, "always through seen()");
+  assert.ok(js("home/club.js").includes('KEPT = "skatelodge.homeclub.v1"') && s.includes('"skatelodge.homeclub.v1", JSON.stringify({ ...k, x: null })'));
+  assert.match(js("club.js"), /none: \(\) => at === "challenge"/);
+});

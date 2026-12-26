@@ -143,3 +143,8 @@ export function keepFocus(root, heading) {
     }, 60);
   }, true);
 }
+
+/* Nothing else is on top: waits for each open dialog to close, so a sheet that opens by itself never covers one. */
+export async function whenClear() {
+  for (let d; (d = document.querySelector("dialog[open]")); ) await new Promise((done) => d.addEventListener("close", done, { once: true }));
+}

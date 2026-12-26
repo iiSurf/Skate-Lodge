@@ -6,7 +6,7 @@ import { bigCard } from "./card.js";
 import { drawPage } from "./page.js";
 import { tell, endsOf } from "./logic.js";
 
-let r = null, whose = null;
+let r = null, whose = null, askedAt = 0, again = null;
 const $ = (id) => document.getElementById(id);
 export function clearChallenge() {
   r = whose = null;
@@ -14,11 +14,15 @@ export function clearChallenge() {
   $("challenge-card").replaceChildren();
   $("challenge").replaceChildren();
 }
-/* Gives whether there's a challenge to open. */
-export async function drawChallenge(club, still, { fresh = true } = {}) {
+/* Back on a page left open: asked again after ten minutes, as the database counts. */
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && whose && Date.now() - askedAt > 600000 && again?.());
+/* Gives whether there's a challenge to open. none: run when there isn't, or no longer. */
+export async function drawChallenge(club, still, { fresh = true, none } = {}) {
   if (whose !== club) clearChallenge();
   whose = club;
+  again = () => still() && whose === club && drawChallenge(club, still, { none });
   if (fresh || !r) {
+    askedAt = Date.now();
     const got = await gameCall("club_challenge", { p_club: club }).catch(() => null);
     if (!still() || whose !== club) return false;
     if (got?.error && r) return true; // no signal: what's here stays
@@ -26,7 +30,7 @@ export async function drawChallenge(club, still, { fresh = true } = {}) {
   }
   const t = tell(r), box = $("challenge-card");
   box.hidden = !t;
-  if (!t) return box.replaceChildren(), false;
+  if (!t) return box.replaceChildren(), none?.(), false;
   box.replaceChildren(bigCard(t, r, "#challenge", isWide()));
   drawPage($("challenge"), r, isWide());
   const ends = endsOf(r);
@@ -34,7 +38,7 @@ export async function drawChallenge(club, still, { fresh = true } = {}) {
     if (!still() || !m.mayShow(ends)) return;
     m.wasShown(ends);
     await m.showEnds(ends, $("club-h"));
-    if (still()) drawChallenge(club, still);
+    if (still()) drawChallenge(club, still, { none });
   }).catch(() => {});
   return true;
 }

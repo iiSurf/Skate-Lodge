@@ -8023,3 +8023,62 @@ Also fixed from it: a week with under four members was counted later and shown; 
 **Checked:** every app test (1,575 run, 1,565 pass, 9 skipped, 1 still to do from before, none failing); the club challenge's database test and the list of what skaters may call. Looked at: all nine from the front, side and back, in all four holds, the toss moving with 17 and 26 on the phone and 17 on the computer, a friend's pond on both. The toss still runs at 60 pictures a second on this Mac.
 
 **Not checked:** a real iPhone; the toss with each of the other eight animals; other themes with the new animals.
+
+## 2026-12-25: the weekly club challenge is live
+
+**The owner:** ran `0083` and `ready.sql` in the testing project and the real one ("Both in"), and said "merge it". The branch `club-challenge` is merged into `main` (`bab4445`), which also brings the clearer words on volunteer hours.
+
+**Checked:** GitHub's checks on the branch passed (app, database and access tests). After the merge, all 633 files on the live site are the same as ours, and Home, Club, the challenge, Wardrobe and the pond open signed out without errors.
+
+**Not checked:** the challenge on the live site signed in; a real iPhone. The first week starts Monday, December 28, with the teddy bear. The toss shows as soon as the club reaches its goal, so the first real one can come during that week.
+
+## 2026-12-25: a sweep of the club challenge, and a walk through it in the iPhone simulator (branch `sweep5-fixes`)
+
+**The owner:** "Okay time to sweep through for any bugs or logical errors for the latest changes made and afterwards to run simulator to check for anything off or strange."
+
+**What the sweep found:** 26 things, each proved by a second look, none of which let anyone see something private. All are fixed.
+
+In the database (`0084_club_challenge_sweep.sql`, safe to run twice, and safe while the old pages are live):
+- A club's first week had its goal raised by people who joined after that week was over.
+- "So close" could reach somebody who wasn't a member that week.
+- "It's yours" could show a moment before the animal was really theirs.
+- A club that went down to three members couldn't pick up what it had already won.
+
+On the pages:
+- The week's sheet, or the season's, could open on top of the toy toss. It now waits for it, and counts as seen only once shown.
+- Choosing an animal in the Wardrobe could quietly try to save an outfit that's still locked.
+- An animal picked up could be offered again on the next visit. A list of animals that didn't load said "Win the teddy bear" instead of saying so.
+- Home left open for days never asked for the challenge again. It does now, after ten minutes or on a new day.
+- A skater in two clubs saw only the first one's challenge. The one with something to pick up comes first, and the card opens that club.
+- "So close" could come in a week already won, or straight after the toss.
+- The number of animals tossed didn't follow the week being shown.
+- With the phone on its side the winning screens had no skater. They now use the wide picture.
+- On shorter iPhones the words "So close" were white on white snow.
+- The giant elephant's ear and moose's antlers went through your skater. Friends' stickers lay behind the giant one on your own pond.
+- Pixel and Night Ice lost their darker card. On narrow phones the title ran into the bell.
+- A picture drawn without its animal, on a weak signal, was kept. "This quarter" on the hours card was wrong in the winter break, so it names the term.
+
+**Found in the simulator:** on a friend's pond the two blade buddies stood partly inside each other. They're a little smaller there and stand apart, measured against all 24.
+
+Two more on the last look, both older than the challenge:
+- "Take a look around", the first screen of the tour, was a mess with the phone on its side: the words ran under the camera and off the bottom, and the button covered the skater. The words and button are now on the left and the skater on the right. "You're in!" shares the fix.
+- On the night rink a mint patch showed on the hip of light trousers, like a second piece of clothing. It was the blue-green light from behind. That light is now a softer, paler blue, so every skater drawn at night looks slightly different at the edges, and phones draw their kept pictures again.
+
+**A separate review of the fixes:** two fresh readers tried to break them, one the database file, one the pages, and replayed what they found. Each of these is fixed, and their own cases, run again, no longer happen:
+- In a club's first week, removing someone could make the goal easier, and the change told the club exactly how much XP was theirs. It could also turn a finished week into a win. The goal no longer goes down within a week. This was in `0083` too, and every club's first week starts Monday, December 28.
+- A session dated the Monday after could win the week before it.
+- Someone starting fresh at the very same moment could have been given an animal by what they had before. The order is now right. This one can't be raced for real here, only read.
+- In a club that won and then went down to three, someone who skated after that didn't get theirs.
+- Turning the phone while the toss was still loading left a white block, or no skater.
+- The week's sheet could still slip in over the toss while its styles loaded.
+- Leaving by "All your stuffed animals" could offer the same animal again. The challenge's page stayed open after the challenge was switched off. A win on a page left open for days hid the next week's near miss.
+
+**What could a stranger do with this?** Nothing new. The two functions keep their checks and who may call them.
+
+**Known and left:** a club of four that reaches its goal, that nobody looks at, and that a member then leaves, isn't counted for that week.
+
+**Checked:** every app test (1,583 run, 1,573 pass, 9 skipped, 1 still to do from before, none failing), 8 of them new; 89 database tests on a real Postgres (the one known failure in an old test stays, about guessing invite codes while signed out). In the simulator (iPhone 18 Pro, Safari, made-up people): the toss, picking up, turning the phone in the middle, the giant one and its hug, the near miss, Home holding the new animal, choosing another in the Wardrobe, both ponds, the challenge, Club, Practice, Trophies, Messages, Friends and the profile, and all 29 pages opened one after another with no errors and nothing wider than the screen.
+
+**GitHub's first run failed, on a test and not on the app:** the new database test counted every stuffed animal on the database, and GitHub runs it right after the older challenge test, which leaves some behind. It now starts clean. It was missed because the local run in one long chain left both challenge tests out. The chain now reads its list from `ci.yml`, so it's always the same 66 files in the same order, and all pass.
+
+**Not checked:** a real iPhone; the live site signed in; accounts of 13 to 17; a paused club; a whole month of real weeks. The branch isn't merged, and `0084` hasn't been run in either Supabase project. It's best run before the first week starts on Monday, December 28.

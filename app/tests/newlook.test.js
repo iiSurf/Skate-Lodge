@@ -191,6 +191,6 @@ test("themes: every page background ends in a layer of its own, and nothing pick
 test("the Club page's hours card says what it counts before how many (the owner, 2026-12-25)", () => {
   const js = readFileSync(new URL("../public/js/team/doors.js", import.meta.url), "utf8");
   assert.match(js, /"Your volunteer hours"/);
-  assert.match(js, /" left this quarter"/);
+  assert.match(js, /" left" : ""\} this \$\{h\.term\}/);
   assert.doesNotMatch(js, /" to go"/, "\"2½ h to go\" alone didn't say hours of what");
 });

@@ -6,7 +6,7 @@ import * as Z from "./model.js";
 import { readLog } from "../skates/store.js";
 import { readPrograms } from "../account/records.js";
 import { loadSkills } from "../practice/skills.js";
-import { todayISO } from "../util.js";
+import { todayISO, whenClear } from "../util.js";
 
 /* The month this skater's season starts: theirs, or July. */
 export function readMonth(storage = globalThis.localStorage) {
@@ -27,7 +27,8 @@ const names = async () => {
   return (id) => skills?.skills.get(id)?.name.split(" (")[0] || id.split(".").pop().replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 };
 
-export async function openSeason(season, today = todayISO()) {
+/* first: as in weekopen.js. */
+export async function openSeason(season, today = todayISO(), first = null) {
   const log = readLog();
   let programs = [];
   try {
@@ -40,6 +41,7 @@ export async function openSeason(season, today = todayISO()) {
   const auto = import("../account/auto.js").catch(() => null);
   const to = today < season.end ? today : season.end;
   await showSeasonSheet({
+    first: first && (async () => (await whenClear(), first())), // the toy toss may have opened while this was asked for
     season, totals,
     best: momentWords(Z.bestMoment(totals), skillName),
     who: auto.then((m) => m?.myName()).catch(() => null),
@@ -56,8 +58,7 @@ export function maybeShowSeason(storage = globalThis.localStorage) {
     if (!season) return false;
     setTimeout(() => {
       if (document.querySelector("dialog[open]") || document.hidden) return;
-      storage.setItem(Z.SEEN_KEY, season.start);
-      openSeason(season, today).catch(() => {});
+      openSeason(season, today, () => storage.setItem(Z.SEEN_KEY, season.start)).catch(() => {});
     }, 1200);
     return true;
   } catch {
