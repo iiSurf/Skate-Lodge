@@ -112,7 +112,7 @@ function writeLog(next) {
 /* ---------- the header ---------- */
 
 /* The chart button, first in the top bar, before the frame's cloud and You. */
-const statsBtn = link("", "top-btn", "#stats");
+const statsBtn = link("", "top-btn ss-stats-btn", "#stats");
 statsBtn.setAttribute("aria-label", "Your ice time: stats");
 statsBtn.append(mark("chart"));
 statsBtn.firstChild.setAttribute("class", "ic");

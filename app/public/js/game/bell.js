@@ -88,7 +88,7 @@ async function start() {
   btn.append(dot);
   /* After the page's own button (Start, Choose My Ice), whichever of the two came first: they swapped places from one
      visit to the next (the night of 2026-12-26). */
-  const own = band.querySelector(".top-go, .iw-choose");
+  const own = band.querySelector(".top-go, .iw-choose, .ss-stats-btn");
   if (own) own.after(btn);
   else band.prepend(btn);
   /* The account whose inbox the bell holds now. */

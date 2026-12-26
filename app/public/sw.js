@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "8346889c025d";
+const VERSION = "63163a42e9e9";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -777,7 +777,7 @@ const SUMS = {
   "/js/friends/same.js": "c84774300fb0d74e",
   "/js/from-coach.js": "e5d5aaef254ae955",
   "/js/game/badges.js": "5ec6377e8e5a8e03",
-  "/js/game/bell.js": "9522e7dce3a27de5",
+  "/js/game/bell.js": "7280271421352689",
   "/js/game/cases.js": "f8c22e1972ddff2c",
   "/js/game/double.js": "ac22acfc0c7c20db",
   "/js/game/gifts.js": "c7f3be9c3ad64cee",
@@ -899,7 +899,7 @@ const SUMS = {
   "/js/season/open.js": "34c0b133eeacb2fb",
   "/js/season/week.js": "843741ac5d3350ea",
   "/js/season/weekopen.js": "57a2aac1137b291b",
-  "/js/sessions.js": "2403d5ebf647ba9f",
+  "/js/sessions.js": "e2dc49090ca761e8",
   "/js/sessions/model.js": "0374934e96cadb6d",
   "/js/shared.js": "f81b290a102b4084",
   "/js/shops.js": "5745a7eb8c53c384",
