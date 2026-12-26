@@ -293,5 +293,5 @@ test("the last eight weeks name a month once, where it starts, so the names can'
   assert.match(src, /label: i === 7 \? "Now" : i && month\(all\[i - 1\]\.from\) === month\(w\.from\) \? "" : month\(w\.from\)/);
 });
 test("the bell comes after the page's own button, whichever is there first", () => {
-  assert.match(page("js/game/bell.js"), /querySelector\("\.top-go, \.iw-choose"\);\s*if \(own\) own\.after\(btn\);\s*else band\.prepend\(btn\);/);
+  assert.match(page("js/game/bell.js"), /querySelector\("\.top-go, \.iw-choose, \.ss-stats-btn"\);\s*if \(own\) own\.after\(btn\);\s*else band\.prepend\(btn\);/);
 });

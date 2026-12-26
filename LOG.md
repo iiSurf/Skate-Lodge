@@ -8648,3 +8648,12 @@ A tenth reviewer read only what tonight changed. None of this was ever live:
 
 The reviewer also compared all 14 functions in 0088 and 0089 with their live versions and found only the changes meant, and read that new
 pages work with the old database and old pages with the new one.
+
+### 2026-12-26 (night, 57): a before and after of every page, both orders of going live, and New Year
+
+- Every page was set beside its version from before the night, on a phone and a computer: nothing changed that wasn't meant to.
+- The new pages were run on the database without 0088 and 0089, and the old pages on the database with them: 15 views each, no errors.
+- The app was opened on a pretend December 28 (the first challenge week), December 31, January 1 and January 4: weeks, days left and the
+  week sheet are right.
+- Small: Sessions' statistics button always stands before the bell; a time in Team orders keeps its am or pm beside it.
+- Safari on the simulator opened all 29 pages without an error. Not checked: a real phone.
