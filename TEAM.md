@@ -15,6 +15,9 @@
 | Order clothes | Yes | Yes | Yes | Yes |
 | Make an order, move its deadline, see everyone's choices, mark who has paid | | | Yes | Yes |
 | Tick who came to a calendar event (never yourself) | | Yes | | Yes |
+| See the executive board's page, and someone's card | Yes | Yes | Yes | Yes |
+| Write a card (only your own) | | Yes | | Yes |
+| Give a title and jobs, start a new year's board, clear someone's card | | | | Yes |
 
 A title is only words, so it gives no powers. The president ticks "Executive board" and "Team purchaser" for a member, beside the title. Picking one of the board's positions checks its boxes in that form (Co-Fundraiser: both), and the president can change them before saving (2026-12-26).
 
@@ -27,6 +30,8 @@ A title is only words, so it gives no powers. The president ticks "Executive boa
 - **On a phone's calendar.** Each member can have one private link per club that their phone's calendar follows (`/api/club-dates`). It gives the club's name, and what, when and where, never who signed up. They can replace it or turn it off, and it stops when they leave. Any one date can also be added by itself, as a copy.
 - **Team orders.** Women's and men's pages, each item with a picture, sizes and a price; then a total and the purchaser's own words about paying. **Skate Lodge never takes or holds money.** A choice can be changed until the deadline, then it's locked. The purchaser can move the deadline later, which opens it again.
 
+- **The executive board's page** (`0091`, 2026-12-26; `design/our-board-2.jpg`). Everyone the president has given the board's job stands on a step of ice, the president on the gold one. Their card says their title, the year they were voted in for, their year in school, and one fun fact or team memory. A new year's board is one save: the old jobs stop and the new ones start in the same moment, or nothing changes. Someone who stays is asked for a fresh card. Their title also shows in a gold bar on their own Home.
+- **Your picture** (`0091`; `design/club-photos.jpg`). A member of 18 or over can show their own photo in the club in place of their skater. **Built, and switched off** with the photos in channels, until the owner has read the law steps in `MESSAGES.md`.
 - **Who came.** Once a calendar event is over, the board ticks who came. At a fundraiser, the times the board approves count. Each skater gets 40 XP, for one event a day, and it counts toward six trophies (`0061_club_rewards.sql`).
 - **Someone who has left.** Whoever runs orders can take their order off, never a member's. If they had paid, that stays on the list until it's marked as given back, or the order clears 14 days after it closes (`0090`).
 - **Paid.** The purchaser or president ticks who has paid. It's only their note: Skate Lodge can't see the club's account. The amount is kept with the tick, so an order changed later shows what's still owed.
@@ -51,6 +56,10 @@ A stranger can do nothing: every part needs a membership, checked by the databas
 | Reading a lock screen | Alerts say only that something on the club's calendar is coming up |
 | Staying after being removed | Every part checks membership each time |
 | Making up events to collect XP | A club needs four members. Nobody ticks themself. One event a day gives XP, only once it's over, and only for people who were members then. Ticks close after 14 days |
+| Writing something unkind on their board card | The blocked-word check, a limit of 120 characters, reporting, and the president can clear it. The president can't write one for them |
+| Staying on the board after the vote | A new board takes every old job away in the same save |
+| Leaving a club with no president | A new board can't be saved without exactly one, who is a member |
+| Putting up a harmful photo, or one of somebody else | 18 and over only, checked by the database. A reported one is hidden from everyone at once, and they can't add another until the owner has looked. The president can take one down. A saved copy or a screenshot can't be stopped |
 | Marking their own order as paid | Only the purchaser and president can. If they mark their own, the president sees it in the club's history |
 | Naming a club after UW Figure Skating for the clothes | A switch only the owner has decides it, never a name |
 

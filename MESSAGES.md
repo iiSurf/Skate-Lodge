@@ -99,6 +99,12 @@ Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). Wh
 | Using up everyone's photo space | A limit for one person (about 40 MB), one club (125 MB) and the whole site (250 MB) |
 | Claiming to be on the board | Only the president gives a title, and "President" can't be given at all |
 
+## A member's own photo (built 2026-12-26, switched off)
+
+Drawn in `design/club-photos.jpg`. The pieces: `app/supabase/migrations/0091_board_and_photos.sql`, `set-face`, `faces` and `reported-face` in `app/server/messages.js`, `js/club/faces.js` and `js/team/photo.js`. It uses the same switch as photos in channels.
+
+It shows in the club's pages, its channels and its member list. A direct message shows the skater, also between two clubmates. Each photo is 320 by 320, at most 60 KB, cleaned like a channel photo, and locked to its club: moved to another club, it doesn't open. The database picks which ones each person may see, and nothing of them is kept on a phone. All photos of this kind together may use about 40 MB. A reported one is hidden at once and waits on Reports, with the same steps as below. One the owner found fine can't be hidden again by reporting it again.
+
 ## If someone reports a photo of a child being abused
 
 Read on 2026-12-22 from US law (18 U.S.C. 2258A, at law.cornell.edu) and missingkids.org. **This isn't legal advice.**

@@ -8840,3 +8840,22 @@ then a pause before the big check, so they can change the effort first.
 their board card (the blocked words, reporting, and the president can clear it), give themself a title (only the president can), or put up a harmful photo
 or one of somebody else (18 and over only, reported ones are hidden at once, the president can take one down, and the whole thing stays switched off until
 the owner has read the law steps). A new board is one save: it either all happens or none of it does, so a club is never left without a president.
+
+**Built (12:30 to 12:45 pm), all on the branch `overnight-polish`. Nothing is pushed, live, or run on Supabase:**
+- **The board's page:** everyone on steps of ice, the president on the gold one, both Co-Fundraisers on one level. Tapping someone opens their card, with what to ask them about.
+- **Your own card:** your year on a slider, and one fun fact or team memory.
+- **A new board** each year, in one save.
+- **Title and jobs,** redrawn: a picture for each position, then its jobs as switches. On a computer both show at once.
+- **The gold title bar on Home,** between the picture and the cards, on both tops and on a computer.
+- **Your picture in the club,** for 18 and over: add, move, zoom, or go back to your skater. It shows on the club's pages, in its channels and its member list. Reported ones wait on the Reports page. It's switched off.
+- "Download everything" has the card and the photo, and the Privacy page explains both.
+
+**Found while looking and fixed:** someone who never touched the year slider was saved as a freshman. Some skaters' arms reached into the person beside them. "Pick
+your year" ran past its card, and the box to find a name had no style. On a computer the title menu was squeezed into one column.
+
+**Checked:** 1,788 page tests (0 failed; one still waits for a drawing) and 74 database files. 17 of the page tests are new. `0091` runs twice safely, and `ready.sql` finds nothing
+missing. Every new screen was looked at on a phone (320 and 390 wide), a tablet and a computer, and a script went through adding a photo and starting a
+whole new board in a real browser. About 4,500 random taps as the president, a board member and a fuller board: no errors.
+
+**Not checked:** a real iPhone, two real accounts, and no separate review yet of who may do what or of the photos. That is part of the big check, which waits
+for the owner. The app was only ever run against a copy of the database on this computer.
