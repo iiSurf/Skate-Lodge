@@ -80,3 +80,8 @@
 }
 /* A sideways iPad, or a narrow window (2026-12-26). */
 @media (min-width: 1000px) and (max-width: 1239.98px) { .wu-page .rk-you { left: 38%; height: 246px; } .wu-page .rk-you2 { left: 62%; } }
+
+/* The smallest phones: Stop was cut off at the edge (2026-12-26). */
+@media (max-width: 350px) {
+  .wu-acts { grid-template-columns: 48px minmax(0, 1fr) 48px 48px; gap: 8px; } .wu-run[data-count] .wu-acts { grid-template-columns: 48px minmax(0, 1fr) 48px; } .wu-round { min-height: 48px; }
+}

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "f6cb8803d5c8";
+const VERSION = "d5b59cb07700";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -452,12 +452,12 @@ const SUMS = {
   "/css/friends.css": "27a3a84a89fa04a9",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
-  "/css/home.css": "b17c0e00baf63138",
+  "/css/home.css": "cade9b19be7dfa11",
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "9c202a59b7bf85fa",
   "/css/messages.css": "02061f0888fbe5d5",
-  "/css/music.css": "c441c4bdcd3fe1ac",
+  "/css/music.css": "95db0a8f65ed9a4b",
   "/css/passport.css": "f980b7a0a99061c6",
   "/css/pond.css": "878047911927634e",
   "/css/practice.css": "d7458e998d2d6ad7",
@@ -473,7 +473,7 @@ const SUMS = {
   "/css/tour.css": "574993871f323c1e",
   "/css/trophies.css": "c19c7469fd6b5a8e",
   "/css/wardrobe.css": "533c630f6e0fc306",
-  "/css/warmup.css": "1ed2a70b09388b04",
+  "/css/warmup.css": "0b4273f381f11324",
   "/css/week.css": "1eae2b556e696ded",
   "/css/you.css": "be581bfc258e1317",
   "/data/skills/adaptive-badges.json": "2c85f52fe9346c39",

@@ -8545,3 +8545,14 @@ What could a stranger do with this? Nothing new: `/#rink=` takes only a rink alr
 
 Checked: the reviewer's own proofs run again, five new tests, and pictures. Not checked: a real iPhone's number pad (from memory that it
 has no colon), and a real clip of a waltz jump.
+
+### 2026-12-26 (night, 47): a phone on its side, and the smallest phones
+
+Every page looked at on a phone held sideways (844 by 390) and on the smallest phone (320 by 568), with the full screen moments running.
+
+- **Music room, sideways:** Pause, Undo and Back 5 s were below the screen while marking. The time and music now sit on the left, what to
+  tap or skate on the right, and the controls are always in view. The countdown and a run-through too.
+- **Warm up, smallest phones:** Stop was cut off at the edge.
+- **Home while a session runs:** "Cancel it" was nearly invisible over the snow. It has the dark glass a computer already had.
+
+What could a stranger do with this? Nothing: styles only. Checked in pictures. Not checked on a real phone.
