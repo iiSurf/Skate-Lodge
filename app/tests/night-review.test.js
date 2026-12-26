@@ -219,3 +219,17 @@ test("warm up: the second of a double tap doesn't skip a move, and a paused rout
   assert.equal(w.match(/if \(tooSoon\(\)\) return;/g).length, 2);
   assert.match(w, /t\.paused \|\| W\.counted\(r\.steps\[t\.i\]\) \? 12 : 1/);
 });
+
+test("Coach: a tap opens a student once, and a broken address shows every student", async () => {
+  const c = await read("public/js/coach.js"), f = c.slice(c.indexOf("function route()"), c.indexOf("function show(to_"));
+  const run = (hash, student, view) => {
+    const did = [];
+    new Function("location", "document", "find", "student", "openStudent", "show", `${f}\nroute();`)({ hash }, { body: { dataset: { view } } }, (n) => (n === "larkloop" ? { username: n } : null), student,
+      (n) => did.push(n), (v) => did.push(v));
+    return did.join();
+  };
+  assert.equal(run("#larkloop", null, "home"), "larkloop");
+  assert.equal(run("#larkloop", "larkloop", "one"), "", "already open");
+  assert.equal(run("#larkloop", "larkloop", "watch"), "larkloop", "back from a jump");
+  assert.equal(run("#%", null, "home"), "home");
+});

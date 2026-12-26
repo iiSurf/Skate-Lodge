@@ -101,7 +101,15 @@ const landed = (n, of) => {
 /* ---------- one student: #their_name ---------- */
 
 function route() {
-  const s = find(decodeURIComponent(location.hash.slice(1)));
+  let name = "";
+  try {
+    name = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    /* a broken address: every student */
+  }
+  const s = find(name);
+  /* One tap is heard twice (popstate, then hashchange), and asked the account for the same card twice (2026-12-26). */
+  if (s && student === s.username && document.body.dataset.view === "one") return;
   if (s) return openStudent(s.username);
   show("home");
 }

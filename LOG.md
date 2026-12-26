@@ -8556,3 +8556,6 @@ Every page looked at on a phone held sideways (844 by 390) and on the smallest p
 - **Home while a session runs:** "Cancel it" was nearly invisible over the snow. It has the dark glass a computer already had.
 
 What could a stranger do with this? Nothing: styles only. Checked in pictures. Not checked on a real phone.
+
+- **Coach page** (read again, 48): one tap asked the account for a student's card twice, and a broken address in the link stopped the page.
+  Both corrected, with a test.
