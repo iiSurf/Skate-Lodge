@@ -119,6 +119,8 @@ export async function punchChoice(box, rink) {
 
 /* ---------- the card on Practice ---------- */
 
+const keyed = (c, what, b) => ((b.dataset.key = `${c.id}|${what}`), b);
+
 /* Every change is made to the cards kept now, not to the copy drawn: another tab, or Home's End session, may have used a
    punch since (sweep 3, 2026-12-23). */
 export function mountPunch() {
@@ -129,7 +131,15 @@ export function mountPunch() {
     data = readPunch();
     draw();
   };
+  /* The button just used is drawn again, so the focus goes to the new one, or to the one now in its place (2026-12-26). */
   function draw() {
+    const all = () => [...$("punch-list").querySelectorAll("button")], from = all(), n = from.indexOf(document.activeElement), key = from[n]?.dataset.key;
+    cards();
+    if (n < 0) return;
+    const now = all();
+    (now.find((b) => b.dataset.key === key) || now[Math.min(n, now.length - 1)] || $("pc-add")?.querySelector("summary"))?.focus({ preventScroll: true });
+  }
+  function cards() {
     const now = today();
     const warn = warnings(data, now, rinkName);
     $("punch-warn").replaceChildren(...warn.map((w) => el("p", "note warn", w)));
@@ -144,13 +154,13 @@ export function mountPunch() {
       row.append(top, el("span", s.warn ? "note warn" : "note", statusWords(c, now)));
       row.append(el("span", "note", `Bought ${longDay(c.bought, now)}${c.price != null ? ` · ${money(c.price)}` : ""}`));
       const acts = el("div", "cluster");
-      if (c.kind === "punch" && !s.done) acts.append(button("Used one punch", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
-      if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(button("Undo a punch", "btn btn--plain btn--small", () => save(punch(readPunch(), c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`));
-      acts.append(button("Remove", "btn btn--plain btn--small", () => {
+      if (c.kind === "punch" && !s.done) acts.append(keyed(c, "use", button("Used one punch", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`)));
+      if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(keyed(c, "undo", button("Undo a punch", "btn btn--plain btn--small", () => save(punch(readPunch(), c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`)));
+      acts.append(keyed(c, "remove", button("Remove", "btn btn--plain btn--small", () => {
         if (!confirm(`Remove this ${c.kind === "pass" ? "pass" : "punch card"} at ${rinkName(c.rink)}, here and in your account?`)) return;
         save(removeCard(readPunch(), c.id));
         $("punch-msg").textContent = "Removed.";
-      }, `Remove the card at ${rinkName(c.rink)}`));
+      }, `Remove the card at ${rinkName(c.rink)}`)));
       row.append(acts);
       return row;
     }) : []));

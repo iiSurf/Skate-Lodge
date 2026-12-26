@@ -8460,3 +8460,16 @@ A separate reviewer read these pages and proved each one in Chrome.
 - Explore's count and Ice's stars were old after Back. Trophies lost the keyboard's place after picking a trail or a move. Wardrobe's arrow from Your look left one dead Back press.
 - What could a stranger do with this? Nothing new: less of the last skater is left behind.
 - Verified: the reviewer's proofs run again, all right; Ice with a missing week looked at on a phone and a computer; four new tests; every test passes. Not verified: a real phone.
+
+### 2026-12-26 (overnight): six mistakes on the club, coach and practice pages
+
+A second reviewer read these pages. Five were proved in Chrome, one by reading.
+
+- **A lost answer saved the same thing twice** (homework, fundraisers, calendar dates, orders, things on an order): the signal dropped after the save, the page said it didn't go through, and trying again made a second one. The database now answers with the first one. Added to `0089_club_life_hunt.sql`, which nobody has run yet, so it's still one file for the owner.
+- An order's item saved without its picture didn't show on the page, so it was added again. It shows, however the sheet is closed.
+- Approving someone's hours put back a half set quarter without a word. What's typed stays until it's saved.
+- **Late ice that crosses midnight** was treated as a clock left on, offering the planned minutes and dropping the times. Only past 4 hours is, now.
+- Practice kept losing the keyboard's place after "Used one punch" and after removing a sore spot.
+- A board member's own waiting hours were counted as theirs to approve. Only someone else can, so they aren't.
+- What could a stranger do with this? Nothing new: each function keeps who may call it, checked against the database as it was before (the same permissions, and nothing else in it changed). That check also found my first copy of the homework function bringing back four old sentences, now right.
+- Verified: the proofs run again; all 71 database files; 0089 run twice; every page test, three of them new. Not verified: on Supabase itself.

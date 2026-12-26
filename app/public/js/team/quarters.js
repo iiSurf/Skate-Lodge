@@ -27,15 +27,19 @@ const dayLine = (text, i) => {
   return l;
 };
 let term = null, byName = false;
+/* A quarter half set stays when the screen is drawn again: approving someone's hours put back the old hours and days
+   without a word (2026-12-26). */
+let half = null;
 export async function quarters(t) {
   const [r, held] = await Promise.all([t.call("team_hours", { p_term: term }), gameCall("hours_waiting", { p_club: t.club }).catch(() => null)]);
   if (!r) return;
   const q = r.quarter, msg = said(), year = r.year, pick = seg(TERMS, r.term, (v) => ((term = v), t.redraw()), "Quarter");
   /* Usual days for a quarter that isn't set yet, for whoever sets it to change. */
   const usual = { autumn: [`${year}-09-24`, `${year}-12-11`], winter: [`${year + 1}-01-04`, `${year + 1}-03-19`], spring: [`${year + 1}-03-29`, `${year + 1}-06-11`] }[r.term];
-  let needed = q ? q.needed : 600;
+  const mine = `${t.club}|${year}|${r.term}`, was = half?.of === mine ? half : null;
+  let needed = was ? was.needed : q ? q.needed : 600;
   const setter = () => {
-    const f = el("form", "lk-card tm-set"), top = el("div", "tm-each"), number = button(null, "tm-eachn", () => typeIt(number)), from = input("date", q?.starts || usual[0], { need: true }), by = input("date", q?.ends || usual[1], { need: true }), save = el("button", "btn sf-wide", "Save");
+    const f = el("form", "lk-card tm-set"), top = el("div", "tm-each"), number = button(null, "tm-eachn", () => typeIt(number)), from = input("date", was?.from || q?.starts || usual[0], { need: true }), by = input("date", was?.by || q?.ends || usual[1], { need: true }), save = el("button", "btn sf-wide", "Save");
     save.type = "submit";
     const step = (name, way, say) => {
       const b = button(null, "tm-step", () => {
@@ -52,7 +56,9 @@ export async function quarters(t) {
       number.setAttribute("aria-label", `${hm(needed)} each skater. Type it`);
       less.disabled = needed <= 0;
       /* Nothing to save until something is different. */
-      save.hidden = Boolean(q) && needed === q.needed && from.value === q.starts && by.value === q.ends;
+      const [w0, w1, w2] = q ? [q.needed, q.starts, q.ends] : [600, ...usual], same = needed === w0 && from.value === w1 && by.value === w2;
+      save.hidden = Boolean(q) && same;
+      half = same ? null : { of: mine, needed, from: from.value, by: by.value };
     };
     const typeIt = (opener) => {
       const s = sheetOf(opener, "Hours for each skater"), g = el("form", "stack"), [boxes, h, m] = lengthBoxes(needed), wrong = said(), ok = el("button", "btn sf-wide", "Use this");
@@ -74,7 +80,7 @@ export async function quarters(t) {
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       save.focus({ preventScroll: true }); // an iPhone leaves it in the date
-      if (await t.save(save, msg, "set_quarter", { p_club: t.club, p_term: r.term, p_starts: from.value, p_ends: by.value, p_needed: needed })) await t.redraw("Saved.");
+      if (await t.save(save, msg, "set_quarter", { p_club: t.club, p_term: r.term, p_starts: from.value, p_ends: by.value, p_needed: needed })) (half = null), await t.redraw("Saved.");
     });
     draw();
     return f;
@@ -82,13 +88,14 @@ export async function quarters(t) {
   const read = () => (q ? list(row(null, words("Each skater"), ends(hoursShort(q.needed))), row(null, words("Starts"), ends(dayShort(q.starts))), row(null, words("Done by"), ends(dayShort(q.ends)))) : note("The president hasn't set this quarter yet."));
 
   /* What waits: a skater's own entry is one tap; a fundraiser opens its list of who came. */
-  const waits = held?.ok ? [...held.sent.map((x) => {
-    const go = x.me ? soft("Yours") : button("Approve", "lk-pill", async () => {
+  const sent = held?.ok ? held.sent.filter((x) => !x.me) : []; // your own is someone else's to approve, so it isn't counted here
+  const waits = held?.ok ? [...sent.map((x) => {
+    const go = button("Approve", "lk-pill", async () => {
       if (await t.save(go, msg, "decide_hours", { p_club: t.club, p_items: [{ id: x.id, minutes: x.asked, was: null }] })) await t.redraw(`Approved. ${t.who(x.username)} has ${hoursShort(x.asked)} more.`);
     }, `Approve ${hm(x.asked)} for ${t.who(x.username)}, ${x.what}`);
     return row(headOf(x), words(t.who(x.username), `${x.what}, ${hoursShort(x.asked)}`), go);
   }), ...held.fundraisers.map((f) => row(jelly("heart", "jumplab"), words(f.name, many(f.n, "to look at", "to look at")), solid("Look"), { href: t.href("came", f.id) }))] : [];
-  const count = held?.ok ? held.sent.length + held.fundraisers.reduce((n, f) => n + f.n, 0) : 0, all = t.link(`All ${count}`, "approve", null, "");
+  const count = held?.ok ? sent.length + held.fundraisers.reduce((n, f) => n + f.n, 0) : 0, all = t.link(`All ${count}`, "approve", null, "");
 
   /* Everyone on the team: most left first, or by name. */
   const team = el("div", "lk-card"), order = button("", null, () => ((byName = !byName), people()));

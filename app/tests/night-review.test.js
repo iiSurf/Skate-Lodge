@@ -99,3 +99,19 @@ test("a page with one skater's things clears when the sign-in changes, and is re
     assert.ok(s.includes('addEventListener("pageshow", (e) => e.persisted && location.reload())'), f);
   }
 });
+
+test("a quarter's hours half set stay when the screen is drawn again, and your own time isn't counted as yours to approve", async () => {
+  const s = await read("public/js/team/quarters.js");
+  assert.match(s, /half = same \? null : \{ of: mine/);
+  assert.match(s, /\(half = null\), await t\.redraw\("Saved\."\)/);
+  assert.match(s, /held\.sent\.filter\(\(x\) => !x\.me\)/);
+});
+
+test("a thing saved without its picture shows on the order however the sheet is closed", async () => {
+  assert.match(await read("public/js/team/orders.js"), /addEventListener\("close", \(\) => behind && \(keep\(\), t\.redraw\(\)\)\)/);
+});
+
+test("saving the same thing twice, as when an answer is lost, makes one (0089)", async () => {
+  const sql = await read("supabase/migrations/0089_club_life_hunt.sql");
+  assert.equal(sql.match(/-- The same one again: a double tap/g).length, 5);
+});

@@ -1,4 +1,4 @@
--- Six errors in a club's calendar, hours and team (the overnight bug hunt, 2026-12-26). Run after 0088. Safe while the old pages are live,
+-- Eight errors in a club's calendar, hours and team (the overnight bug hunt, 2026-12-26). Run after 0088. Safe while the old pages are live,
 -- and safe to run twice. Every function keeps its name, what it takes and who may call it.
 
 -- 1. Approved fundraiser hours stay approved: the nightly tidy keeps a time's place no longer than its hours (from 0061).
@@ -162,5 +162,312 @@ begin
         from public.fundraiser_places p join public.club_fundraisers f on f.id = p.fundraiser_id
         where p.user_id = me and f.club_id = p_club and public.slot_from(f, p.slot + 1) <= now()
           and not exists (select 1 from public.club_hours z where z.fundraiser_id = f.id and z.slot = p.slot and z.user_id = me)) x), '[]'::jsonb));
+end;
+$$;
+
+-- 7. The signal drops after a save and before its answer: trying again made a second one. The first one is the answer now
+-- (give_homework from 0059 with 0075's words; the others from 0060 and 0061).
+create or replace function public.give_homework(p_student text, p_skill text, p_target_landed integer, p_target_of integer, p_target_stars integer, p_week date)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  st uuid := public.account_of(p_student);
+  this_week date := date_trunc('week', (now() at time zone 'America/Los_Angeles'))::date;
+  v_club bigint;
+begin
+  perform public.ready_or_stop();
+  if st is null or not public.linked_coach(me, st) then
+    return jsonb_build_object('ok', false, 'why', 'Not your student.');
+  end if;
+  if p_week is null or p_week not in (this_week, this_week + 7) or not public.is_skill(p_skill) -- a skill from the lists (second look, 2026-12-05)
+     or (p_target_landed is null) <> (p_target_of is null) or (p_target_landed is not null and p_target_stars is not null)
+     or p_target_landed not between 1 and 99 or p_target_of not between 1 and 99 or p_target_landed > p_target_of
+     or p_target_stars not between 1 and 5 then
+    return jsonb_build_object('ok', false, 'why', 'Check the skill, the target and the week.');
+  end if;
+  -- A jump's log line has tries and no stars, any other skill's has stars and no tries (bug hunt PR-5).
+  if (p_target_landed is not null and not public.is_jump_skill(p_skill)) or (p_target_stars is not null and public.is_jump_skill(p_skill)) then
+    return jsonb_build_object('ok', false, 'why', 'That target doesn''t fit this skill. Jumps use a number landed out of tries, other skills use stars.');
+  end if;
+  -- One at a time per skater, so sending several at once can't pass a daily limit.
+  perform pg_advisory_xact_lock(hashtextextended('limits:' || me::text, 0));
+  -- The same one again: a double tap, or the answer to the first got lost on the way.
+  if exists (select 1 from public.homework h where h.coach = me and h.student = st and h.skill_id = p_skill and h.week = p_week and (h.target_landed, h.target_of, h.target_stars) is not distinct from (p_target_landed::smallint, p_target_of::smallint, p_target_stars::smallint)
+      and h.made_at > now() - interval '2 minutes') then
+    return jsonb_build_object('ok', true);
+  end if;
+  if (select count(*) from public.homework h where h.student = st and h.coach = me and h.week >= this_week) >= 10 then
+    return jsonb_build_object('ok', false, 'why', 'You''ve given this student 10 homework items for these two weeks, which is the most.');
+  end if;
+  if not public.safety_try('homework', 60) then
+    return jsonb_build_object('ok', false, 'why', 'You''ve reached today''s limit. Try again tomorrow.');
+  end if;
+  insert into public.homework (coach, student, skill_id, target_landed, target_of, target_stars, week)
+    values (me, st, p_skill, p_target_landed, p_target_of, p_target_stars, p_week);
+  select l.club_id into v_club from public.coach_links l where l.coach = me and l.student = st;
+  perform public.club_log(v_club, 'gave homework to ' || public.name_of(st));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+create or replace function public.save_fundraiser(p_club bigint, p_id bigint, p_name text, p_place text, p_details text, p_day date, p_from time, p_until time, p_each integer, p_people integer)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_name text := public.clean_line(p_name, 60);
+  v_place text := public.clean_line(p_place, 80);
+  v_details text := nullif(trim(coalesce(p_details, '')), '');
+  f public.club_fundraisers;
+  v_id bigint := p_id;
+  mins integer := (extract(epoch from (p_until - p_from)) / 60)::integer;
+begin
+  perform public.ready_or_stop();
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  if not public.is_board(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  if v_name is null or v_place is null or (v_details is not null and public.clean_words(v_details, 300) is null) then
+    return jsonb_build_object('ok', false, 'why', 'words');
+  end if;
+  if p_people is null or p_people not between 1 and 50 or p_each is null or p_each not between 15 and 480 then
+    return jsonb_build_object('ok', false, 'why', 'people');
+  end if;
+  if p_day is null or p_day not between public.la_today() and public.la_today() + 400 then
+    return jsonb_build_object('ok', false, 'why', 'day');
+  end if;
+  if mins is null or mins <= 0 or mins % p_each <> 0 or mins / p_each > 48 then
+    return jsonb_build_object('ok', false, 'why', 'times');
+  end if;
+  -- The same one again: a double tap, or the answer to the first got lost on the way.
+  if p_id is null then
+    select x.id into v_id from public.club_fundraisers x where x.club_id = p_club and x.made_by = auth.uid() and x.made_at > now() - interval '2 minutes' and (x.name, x.place, x.day, x.starts, x.ends, x.each, x.people) = (v_name, v_place, p_day, p_from, p_until, p_each, p_people)
+      and x.details is not distinct from public.clean_words(v_details, 300) order by x.id limit 1;
+    if v_id is not null then
+      return jsonb_build_object('ok', true, 'id', v_id);
+    end if;
+  end if;
+  if not public.safety_try('fundraiser', 40) or (p_id is null and (select count(*) from public.club_fundraisers x where x.club_id = p_club and x.day >= public.la_today()) >= 60) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  if p_id is null then
+    insert into public.club_fundraisers (club_id, name, place, details, day, starts, ends, each, people, made_by)
+      values (p_club, v_name, v_place, public.clean_words(v_details, 300), p_day, p_from, p_until, p_each, p_people, auth.uid()) returning id into v_id;
+  else
+    select * into f from public.club_fundraisers x where x.id = p_id and x.club_id = p_club for update;
+    if not found or f.day < public.la_today() then
+      return jsonb_build_object('ok', false);
+    end if;
+    if (f.day, f.starts, f.ends, f.each) is distinct from (p_day, p_from, p_until, p_each) and exists (select 1 from public.fundraiser_places p where p.fundraiser_id = p_id)
+       or p_people < (select coalesce(max(n), 0) from (select count(*) n from public.fundraiser_places p where p.fundraiser_id = p_id group by p.slot) z) then
+      return jsonb_build_object('ok', false, 'why', 'taken');
+    end if;
+    update public.club_fundraisers x set name = v_name, place = v_place, details = public.clean_words(v_details, 300), day = p_day, starts = p_from, ends = p_until, each = p_each, people = p_people where x.id = p_id;
+    perform public.move_reminders('fundraiser', p_id, f.day, f.starts);
+    perform public.stamp_cards(p_id);
+  end if;
+  perform public.club_log(p_club, case when p_id is null then 'made the fundraiser ' else 'changed the fundraiser ' end || v_name);
+  return jsonb_build_object('ok', true, 'id', v_id);
+end;
+$$;
+
+create or replace function public.save_club_date(p_club bigint, p_id bigint, p_kind text, p_title text, p_day date, p_last date, p_at time, p_place text, p_details text)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_title text := public.clean_line(p_title, 60);
+  v_place text := nullif(trim(coalesce(p_place, '')), '');
+  v_details text := nullif(trim(coalesce(p_details, '')), '');
+  was public.club_dates;
+  v_id bigint := p_id;
+begin
+  perform public.ready_or_stop();
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  if public.my_role(p_club) is distinct from 'admin' or not public.in_club_life(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  if p_kind is null or p_kind not in ('fundraiser', 'bonding', 'registration', 'collegiate', 'practice', 'competition', 'other') then
+    return jsonb_build_object('ok', false, 'why', 'kind');
+  end if;
+  if v_title is null or (v_place is not null and public.clean_line(v_place, 80) is null) or (v_details is not null and public.clean_words(v_details, 500) is null) then
+    return jsonb_build_object('ok', false, 'why', 'words');
+  end if;
+  if p_day is null or p_day not between public.la_today() - 400 and public.la_today() + 730 or (p_last is not null and (p_last < p_day or p_last > p_day + 31)) then
+    return jsonb_build_object('ok', false, 'why', 'day');
+  end if;
+  -- The same one again: a double tap, or the answer to the first got lost on the way.
+  if p_id is null then
+    select d.id into v_id from public.club_dates d where d.club_id = p_club and (d.kind, d.title, d.day) = (p_kind, v_title, p_day) and (d.last_day, d.at, d.place, d.details) is not distinct from (nullif(p_last, p_day), p_at, public.clean_line(v_place, 80), public.clean_words(v_details, 500)) order by d.id limit 1;
+    if v_id is not null then
+      return jsonb_build_object('ok', true, 'id', v_id);
+    end if;
+  end if;
+  if not public.safety_try('date', 150) or (p_id is null and (select count(*) from public.club_dates d where d.club_id = p_club) >= 1000) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  if p_id is null then
+    insert into public.club_dates (club_id, kind, title, day, last_day, at, place, details)
+      values (p_club, p_kind, v_title, p_day, nullif(p_last, p_day), p_at, public.clean_line(v_place, 80), public.clean_words(v_details, 500)) returning id into v_id;
+  else
+    select * into was from public.club_dates d where d.id = p_id and d.club_id = p_club for update;
+    if not found then
+      return jsonb_build_object('ok', false);
+    end if;
+    if exists (select 1 from public.club_visits v where v.what = 'date' and v.ref = p_id) then
+      if (p_kind, p_day, nullif(p_last, p_day)) is distinct from (was.kind, was.day, was.last_day) then
+        return jsonb_build_object('ok', false, 'why', 'ticked');
+      end if;
+      update public.club_visits v set title = v_title where v.what = 'date' and v.ref = p_id;
+    end if;
+    update public.club_dates d set kind = p_kind, title = v_title, day = p_day, last_day = nullif(p_last, p_day), at = p_at, place = public.clean_line(v_place, 80), details = public.clean_words(v_details, 500) where d.id = p_id;
+    perform public.move_reminders('date', p_id, was.day, was.at);
+  end if;
+  perform public.club_log(p_club, case when p_id is null then 'added ' else 'changed ' end || v_title || ' on the calendar');
+  return jsonb_build_object('ok', true, 'id', v_id);
+end;
+$$;
+
+create or replace function public.save_order(p_club bigint, p_id bigint, p_name text, p_closes timestamptz, p_pay text, p_open boolean default false)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_name text := public.clean_line(p_name, 60);
+  v_pay text := nullif(trim(e' \n\t' from coalesce(p_pay, '')), '');
+  o public.club_orders;
+  v_id bigint := p_id;
+begin
+  perform public.ready_or_stop();
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  if not public.is_purchaser(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  if v_name is null then
+    return jsonb_build_object('ok', false, 'why', 'words');
+  end if;
+  if v_pay is not null then
+    v_pay := public.clean_words(v_pay, 600);
+    if v_pay is null then
+      return jsonb_build_object('ok', false, 'why', 'pay');
+    end if;
+  end if;
+  if p_closes is null or p_closes > now() + interval '200 days' then
+    return jsonb_build_object('ok', false, 'why', 'day');
+  end if;
+  -- The same one again: a double tap, or the answer to the first got lost on the way.
+  if p_id is null then
+    select x.id into v_id from public.club_orders x where x.club_id = p_club and x.made_by = auth.uid() and x.made_at > now() - interval '2 minutes' and x.opened_at is null and x.cleared_at is null and x.name = v_name and x.closes_at = p_closes and x.pay is not distinct from v_pay order by x.id limit 1;
+    if v_id is not null then
+      return jsonb_build_object('ok', true, 'id', v_id);
+    end if;
+  end if;
+  if not public.safety_try('order', 150) or (p_id is null and (select count(*) from public.club_orders x where x.club_id = p_club and x.cleared_at is null) >= 40) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  if p_id is null then
+    if p_closes <= now() then
+      return jsonb_build_object('ok', false, 'why', 'day');
+    end if;
+    insert into public.club_orders (club_id, name, closes_at, pay, pay_by, pay_at, made_by)
+      values (p_club, v_name, p_closes, v_pay, case when v_pay is not null then auth.uid() end, case when v_pay is not null then now() end, auth.uid()) returning id into v_id;
+    return jsonb_build_object('ok', true, 'id', v_id);
+  end if;
+  select * into o from public.club_orders x where x.id = p_id and x.club_id = p_club and x.cleared_at is null for no key update;
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  -- The page sends the minute; "Close now" keeps the seconds. The same minute is the same time.
+  if date_trunc('minute', p_closes) = date_trunc('minute', o.closes_at) then
+    p_closes := o.closes_at;
+  end if;
+  if (p_closes is distinct from o.closes_at or (coalesce(p_open, false) and o.opened_at is null)) and p_closes <= now() then
+    return jsonb_build_object('ok', false, 'why', 'day');
+  end if;
+  if coalesce(p_open, false) and not exists (select 1 from public.order_items i where i.order_id = p_id) then
+    return jsonb_build_object('ok', false, 'why', 'empty');
+  end if;
+  -- Who wrote the words about paying, and when, is always the last person who changed them.
+  update public.club_orders x set name = v_name, closes_at = p_closes, pay = v_pay, pay_by = case when v_pay is distinct from o.pay then auth.uid() else o.pay_by end,
+    pay_at = case when v_pay is distinct from o.pay then now() else o.pay_at end, opened_at = case when coalesce(p_open, false) then coalesce(o.opened_at, now()) else o.opened_at end where x.id = p_id;
+  if o.opened_at is null and coalesce(p_open, false) then
+    perform public.club_log(p_club, 'opened the order ' || v_name);
+  elsif o.opened_at is not null then
+    if v_pay is distinct from o.pay then
+      perform public.club_log(p_club, 'changed how to pay for ' || v_name);
+    end if;
+    if p_closes is distinct from o.closes_at then
+      perform public.club_log(p_club, 'moved when ' || v_name || ' closes to ' || to_char(p_closes at time zone 'America/Los_Angeles', 'FMMonth FMDD, FMHH12:MI am'));
+      perform public.move_reminders('order', p_id, (o.closes_at at time zone 'America/Los_Angeles')::date, (o.closes_at at time zone 'America/Los_Angeles')::time, o.closes_at > now());
+    end if;
+  end if;
+  return jsonb_build_object('ok', true, 'id', p_id);
+end;
+$$;
+
+create or replace function public.save_order_item(p_order bigint, p_item bigint, p_side text, p_name text, p_cents integer, p_sizes text[])
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  o public.club_orders;
+  v_name text := public.clean_line(p_name, 50);
+  v_sizes text[];
+  v_id bigint := p_item;
+begin
+  perform public.ready_or_stop();
+  o := public.hold_order(p_order);
+  if o.id is null or p_side is null or p_side not in ('women', 'men') then
+    return jsonb_build_object('ok', false);
+  end if;
+  if v_name is null then
+    return jsonb_build_object('ok', false, 'why', 'words');
+  end if;
+  if p_cents is null or p_cents not between 0 and 200000 then
+    return jsonb_build_object('ok', false, 'why', 'price');
+  end if;
+  select array_agg(z.s order by z.n) into v_sizes from (select trim(s) as s, min(n) as n from unnest(p_sizes[1:20]) with ordinality u(s, n) where trim(s) <> '' group by trim(s)) z;
+  if v_sizes is null or cardinality(v_sizes) > 12 or exists (select 1 from unnest(v_sizes) s where s !~ '^[A-Za-z0-9][A-Za-z0-9 ./-]{0,7}$' or public.clean_line(s, 8) is null) then
+    return jsonb_build_object('ok', false, 'why', 'sizes');
+  end if;
+  -- The same one again: a double tap, or the answer to the first got lost on the way.
+  if p_item is null then
+    select i.id into v_id from public.order_items i where i.order_id = p_order and (i.side, i.name, i.cents, i.sizes) = (p_side, v_name, p_cents, v_sizes) order by i.id limit 1;
+    if v_id is not null then
+      return jsonb_build_object('ok', true, 'id', v_id);
+    end if;
+  end if;
+  if not public.safety_try('order', 150) or (p_item is null and (select count(*) from public.order_items i where i.order_id = p_order) >= 40) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  if p_item is null then
+    insert into public.order_items (order_id, side, name, cents, sizes) values (p_order, p_side, v_name, p_cents, v_sizes) returning id into v_id;
+  else
+    if exists (select 1 from public.order_choices k where k.item_id = p_item) then
+      return jsonb_build_object('ok', false, 'why', 'ordered');
+    end if;
+    update public.order_items i set side = p_side, name = v_name, cents = p_cents, sizes = v_sizes where i.id = p_item and i.order_id = p_order;
+    if not found then
+      return jsonb_build_object('ok', false);
+    end if;
+  end if;
+  return jsonb_build_object('ok', true, 'id', v_id);
+end;
+$$;
+
+-- 8. What waits for a board member leaves out their own time, which only someone else may approve (from 0060).
+create or replace function public.hours_waiting(p_club bigint)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.ready_or_stop();
+  if not public.is_board(p_club) then
+    return jsonb_build_object('ok', false);
+  end if;
+  return jsonb_build_object('ok', true,
+    'fundraisers', coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'name', f.name, 'day', f.day, 'n', x.n) order by f.day desc) from public.club_fundraisers f cross join lateral (
+        select count(*) n from public.fundraiser_places p join public.profiles u on u.id = p.user_id and u.closed_at is null where p.fundraiser_id = f.id and p.user_id <> auth.uid() and public.slot_from(f, p.slot + 1) <= now()
+          and not exists (select 1 from public.club_hours z where z.fundraiser_id = f.id and z.slot = p.slot and z.user_id = p.user_id)) x
+      where f.club_id = p_club and f.day >= public.la_today() - 200 and x.n > 0), '[]'::jsonb),
+    'sent', coalesce((select jsonb_agg(jsonb_build_object('id', h.id, 'what', h.what, 'day', h.day, 'asked', h.asked, 'username', u.username, 'colour', u.avatar_colour, 'outfit', u.outfit, 'wearing', u.wearing, 'me', h.user_id = auth.uid()) order by h.day, h.id)
+      from (select x.* from public.club_hours x join public.club_members m on m.club_id = p_club and m.user_id = x.user_id join public.profiles v on v.id = x.user_id and v.closed_at is null
+        where x.club_id = p_club and x.state = 'waiting' order by x.day, x.id limit 200) h
+      join public.profiles u on u.id = h.user_id), '[]'::jsonb));
 end;
 $$;

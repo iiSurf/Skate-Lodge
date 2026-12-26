@@ -357,7 +357,7 @@ export async function build(t) {
 
 function itemSheet(t, orderId, side, i, opener, allowed, keep) {
   const s = sheetOf(opener, i ? `Change ${i.name}` : "Add an item"), f = el("form", "stack"), name = input("text", i?.name, { max: 50, need: true, place: "Crewneck, purple" }), price = input("text", i ? money(i.cents).slice(1) : "", { max: 8, mode: "decimal", need: true, place: "42" }), sizes = input("text", i ? i.sizes.join(", ") : "XS, S, M, L, XL", { max: 120, need: true }), file = input("file"), msg = said(), save = el("button", "btn sf-wide", "Save"), show = el("div", "tm-pickpic");
-  let itemId = i?.id || null, picture = null, preview = null;
+  let itemId = i?.id || null, picture = null, preview = null, behind = false; // behind: saved, and the page under this sheet doesn't show it yet
   file.accept = "image/*";
   file.hidden = true;
   save.type = "submit";
@@ -382,6 +382,7 @@ function itemSheet(t, orderId, side, i, opener, allowed, keep) {
     save.disabled = false;
   });
   const done = async () => {
+    behind = false;
     s.close();
     keep();
     await t.redraw();
@@ -394,6 +395,7 @@ function itemSheet(t, orderId, side, i, opener, allowed, keep) {
     const r = await t.save(save, msg, "save_order_item", { p_order: orderId, p_item: itemId, p_side: side, p_name: name.value, p_cents: cents, p_sizes: typedSizes(sizes.value) }, { again: true });
     if (!r) return;
     itemId = r.id;
+    behind = true;
     if (picture) {
       save.disabled = true;
       const p = await ask("order-picture", { item: itemId, picture });
@@ -406,4 +408,6 @@ function itemSheet(t, orderId, side, i, opener, allowed, keep) {
     if (await t.save(e.currentTarget, msg, "remove_order_item", { p_item: i.id })) done();
   }));
   s.fill(el("h2", "ms-more", `${side === "women" ? "Women's" : "Men's"} page`), f);
+  /* Saved, but not its picture, and the sheet closed another way: the page showed no item, and it was added again (2026-12-26). */
+  f.closest("dialog").addEventListener("close", () => behind && (keep(), t.redraw()));
 }

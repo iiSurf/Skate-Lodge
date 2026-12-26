@@ -984,17 +984,19 @@ function renderAches() {
      showing only "×" (simulator run, 2026-12-13); now a small button beside the words, its spoken name saying which. */
   const from = addDays(now, -13);
   const recent = aches.aches.map((a, i) => [a, i]).filter(([a]) => a.date >= from).reverse();
-  $("aches-list").replaceChildren(...(recent.length ? recent.map(([a, i]) => {
+  $("aches-list").replaceChildren(...(recent.length ? recent.map(([a, i], k) => {
     const row = el("div", "lk-ln");
     const day = new Date(a.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     const words = el("span", "lk-words");
     words.append(el("b", null, acheWords(a).replace(/^./, (c) => c.toUpperCase())), el("small", null, day));
     row.append(words,
-      button("Remove", "lk-pill lk-pill--soft", () => {
+      tag(button("Remove", "lk-pill lk-pill--soft", () => {
         const all = latestAches();
         const at = all.aches.findIndex((x) => x.date === a.date && x.spot === a.spot && x.side === a.side && (x.session || null) === (a.session || null));
-        saveAches(removeAche(all, at));
-      }, `Remove ${acheWords(a)}, ${day}`));
+        /* The one now in its place gets the focus, or the one above it, or the first rest day (2026-12-26). */
+        focusNext = recent.length > 1 ? `ache|${Math.min(k, recent.length - 2)}` : `rest|${restChoices(now)[0]}`;
+        keepFocus(() => saveAches(removeAche(all, at)));
+      }, `Remove ${acheWords(a)}, ${day}`), `ache|${k}`));
     return row;
   }) : []));
   $("rest-days").replaceChildren(...restChoices(now).map((d, k) => {

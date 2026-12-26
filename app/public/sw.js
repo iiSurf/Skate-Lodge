@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "ea70a5e37483";
+const VERSION = "31748fdc8b1f";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -866,14 +866,14 @@ const SUMS = {
   "/js/pond/heads.js": "203c84e96cc93d9d",
   "/js/pond/lake.js": "f62cdbcffef70f64",
   "/js/pond/stickers.js": "890ecafa2166cd72",
-  "/js/practice.js": "b2b6672844bcaff6",
+  "/js/practice.js": "b6c957d483be038f",
   "/js/practice/aches.js": "44ae6309153bdd62",
   "/js/practice/cheer.js": "4a47fa6c9e85285b",
   "/js/practice/list.js": "4af726d8497f4410",
   "/js/practice/log.js": "5baebf070351d059",
   "/js/practice/picker.js": "3f96d4a9aa2b3d40",
   "/js/practice/punch.js": "7d34a7bb9b68ed53",
-  "/js/practice/punchcard.js": "8bef04796399a169",
+  "/js/practice/punchcard.js": "44aa9904fee49e40",
   "/js/practice/room.js": "c6c4b6b02f10ebd5",
   "/js/practice/skills.js": "0411aba450e7d3c4",
   "/js/practice/stars.js": "9b54fbcffd5ea1df",
@@ -908,7 +908,7 @@ const SUMS = {
   "/js/shops/stars.js": "67b65edcd0117a65",
   "/js/skates.js": "a8e5795e9a3477a0",
   "/js/skates/blade.js": "adf06f6bbb2b6e76",
-  "/js/skates/clock.js": "7d530159ba95f2bc",
+  "/js/skates/clock.js": "92b284751c8b31f8",
   "/js/skates/edges.js": "b0bb8314bef76180",
   "/js/skates/model.js": "1f34d9d3c7fffda4",
   "/js/skates/store.js": "f06b663a5a655725",
@@ -954,10 +954,10 @@ const SUMS = {
   "/js/team/hours.js": "80320cf6ec1b197a",
   "/js/team/ics.js": "a29885e16a23b173",
   "/js/team/model.js": "f48d7ce674b717d4",
-  "/js/team/orders.js": "85f5ce4745e7d4b9",
+  "/js/team/orders.js": "674acfbee4637291",
   "/js/team/parts.js": "0bcc7085c09a1dc8",
   "/js/team/phone.js": "1f5ff4419c7af257",
-  "/js/team/quarters.js": "d0ba927f0667b5f6",
+  "/js/team/quarters.js": "4fb19158f22d478e",
   "/js/tour.js": "dfb44717b6e8f568",
   "/js/tour/bits.js": "18e88f3c942787a7",
   "/js/tour/plan.js": "c2deacd913dc2d88",

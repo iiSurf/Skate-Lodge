@@ -85,3 +85,50 @@ delete from auth.users where id = pg_temp.id('a3');
 select pg_temp.want(not exists (select 1 from public.fundraiser_places p where p.fundraiser_id = pg_temp.sale('Car Wash')), 'an account that is deleted gives its time back');
 delete from public.clubs where name = 'Hunt Club';
 select pg_temp.want(not exists (select 1 from public.club_fundraisers f where f.name = 'Car Wash'), 'the club is gone');
+
+-- 7. The same thing saved twice, as when the answer to the first got lost: one of each. Something different is a second one.
+create function pg_temp.lines() returns bigint language sql security definer as $$ select count(*) from public.homework h where h.coach = pg_temp.id('a1') $$;
+insert into public.clubs (name, status, asked_by, checked_at) values ('Hunt Club', 'approved', pg_temp.id('a1'), now());
+insert into public.club_members (club_id, user_id, role, since) select pg_temp.club(), pg_temp.id(x), case x when 'a1' then 'admin' else 'skater' end, now() - interval '80 days' from unnest(array['a1', 'a2', 'a4']) x;
+select pg_temp.act_as('a1');
+do $$
+declare c bigint := pg_temp.club(); d date := pg_temp.today() + 12; x jsonb; y jsonb; o bigint;
+begin
+  x := public.save_club_date(c, null, 'bonding', 'Twice Dinner', d, null, '18:30', null, null);
+  y := public.save_club_date(c, null, 'bonding', 'Twice Dinner', d, null, '18:30', null, null);
+  perform pg_temp.want((x ->> 'ok')::boolean and x = y, 'the same date is the same one');
+  perform pg_temp.want(public.save_club_date(c, null, 'bonding', 'Twice Dinner', d, null, '19:30', null, null) ->> 'id' <> x ->> 'id', 'another time is another date');
+  x := public.save_fundraiser(c, null, 'Twice Sale', 'Union', null, d, '10:00', '12:00', 60, 2);
+  y := public.save_fundraiser(c, null, 'Twice Sale', 'Union', null, d, '10:00', '12:00', 60, 2);
+  perform pg_temp.want((x ->> 'ok')::boolean and x = y, 'the same fundraiser is the same one');
+  perform pg_temp.want(public.save_fundraiser(c, null, 'Twice Sale', 'Union', null, d, '10:00', '12:00', 60, 3) ->> 'id' <> x ->> 'id', 'another size is another one');
+  x := public.save_order(c, null, 'Twice Order', d::timestamptz, null);
+  y := public.save_order(c, null, 'Twice Order', d::timestamptz, null);
+  perform pg_temp.want((x ->> 'ok')::boolean and x = y, 'the same order is the same one');
+  o := (x ->> 'id')::bigint;
+  x := public.save_order_item(o, null, 'women', 'Crewneck', 4500, array['S', 'M']);
+  y := public.save_order_item(o, null, 'women', 'Crewneck', 4500, array['S', 'M']);
+  perform pg_temp.want((x ->> 'ok')::boolean and x = y, 'the same thing on it is the same one');
+  perform pg_temp.want(public.save_order_item(o, null, 'men', 'Crewneck', 4500, array['S', 'M']) ->> 'id' <> x ->> 'id', 'the other page is another');
+end $$;
+reset role;
+insert into public.coach_links (coach, student, club_id) values (pg_temp.id('a1'), pg_temp.id('a4'), pg_temp.club());
+select pg_temp.act_as('a1');
+do $$
+declare wk date := date_trunc('week', pg_temp.today())::date;
+begin
+  if not (public.give_homework('hn_a4', 'pre-free-skate.waltz-jump', 3, 5, null, wk) ->> 'ok')::boolean then raise exception 'TEST FAILED: homework'; end if;
+  perform pg_temp.want((public.give_homework('hn_a4', 'pre-free-skate.waltz-jump', 3, 5, null, wk) ->> 'ok')::boolean and pg_temp.lines() = 1, 'the same homework once');
+  perform pg_temp.want((public.give_homework('hn_a4', 'pre-free-skate.waltz-jump', 4, 5, null, wk) ->> 'ok')::boolean and pg_temp.lines() = 2, 'another target is another line');
+end $$;
+
+-- 8. A board member's own fundraiser time isn't theirs to look at.
+reset role;
+insert into public.club_fundraisers (club_id, name, place, day, starts, ends, each, people, made_by) values (pg_temp.club(), 'Own Sale', 'Union', pg_temp.today() - 1, '10:00', '12:00', 60, 2, pg_temp.id('a1'));
+insert into public.fundraiser_places (fundraiser_id, slot, user_id) values (pg_temp.sale('Own Sale'), 0, pg_temp.id('a1'));
+select pg_temp.act_as('a1');
+select pg_temp.want(not exists (select 1 from jsonb_array_elements(public.hours_waiting(pg_temp.club()) -> 'fundraisers') f where f ->> 'name' = 'Own Sale'), 'your own time isn''t yours to look at');
+reset role;
+insert into public.fundraiser_places (fundraiser_id, slot, user_id) values (pg_temp.sale('Own Sale'), 1, pg_temp.id('a2'));
+select pg_temp.act_as('a1');
+select pg_temp.want((select (f ->> 'n')::integer = 1 from jsonb_array_elements(public.hours_waiting(pg_temp.club()) -> 'fundraisers') f where f ->> 'name' = 'Own Sale'), 'someone else''s is');
