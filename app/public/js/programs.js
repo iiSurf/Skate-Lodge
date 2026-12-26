@@ -929,11 +929,19 @@ const showErr = (id, words) => { const n = $(id); if (n) (n.textContent = words,
 
 /* ---------- taps ---------- */
 
+/* The taps that need no program open. */
+const NO_PROGRAM = new Set(["open", "home", "view", "new", "kind", "create", "close"]);
+
 function onClick(ev) {
   const b = ev.target.closest("[data-act]");
   if (!b) return;
   const act = b.dataset.act, id = b.dataset.id;
   const p = cur();
+  /* Deleted on another device while it, or a sheet about it, was open here (2026-12-26): back to the list. */
+  if (!p && !NO_PROGRAM.has(act)) {
+    for (const d of document.querySelectorAll("dialog[open]")) d.close();
+    return go(null);
+  }
   switch (act) {
     case "open": return go(id);
     case "home": return go(null);

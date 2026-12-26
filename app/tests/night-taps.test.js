@@ -24,3 +24,9 @@ test("a long word typed as an event's name wraps in the program's header", () =>
 test("team pages: drawing again after leaving the view still answers, so what waits on it doesn't break", () => {
   assert.match(read("js/team.js"), /redraw: async \(words = null\) => \(here\(\) \? show\(true, words\) : null\)/);
 });
+
+test("Programs: a tap about a program that's gone goes back to the list, whatever the tap", () => {
+  const js = read("js/programs.js"), taps = js.slice(js.indexOf("function onClick(ev)"));
+  assert.match(js, /const NO_PROGRAM = new Set\(\["open", "home", "view", "new", "kind", "create", "close"\]\)/);
+  assert.ok(taps.indexOf("if (!p && !NO_PROGRAM.has(act))") < taps.indexOf("switch (act)"));
+});
