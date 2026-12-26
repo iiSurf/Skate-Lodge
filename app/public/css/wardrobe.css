@@ -103,3 +103,5 @@
   .wd-page[data-view="picture"] .rk-top { --rk: auto; } .rk-top > .wd-big { inset: 0; } .wd-big canvas { width: 300px; height: 300px; }
   .wd-page[data-view="picture"] main { max-width: 720px; padding-top: 34px; } .wd-poses { gap: 22px; padding: 24px; } .wd-poses .wd-pic b { font-size: 0.98rem; } .wd-behinds { gap: 16px; padding: 24px; }
 }
+/* The smallest phones: the skater stands below the title and the bell, not behind them (2026-12-26). */
+@media (max-width: 379.98px) { .rk-top > .wd-c { top: 44px; height: calc(100% - 58px); } }

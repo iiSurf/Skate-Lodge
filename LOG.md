@@ -8610,3 +8610,8 @@ down only after Profile is opened again; nothing is lost.
 
 Under 360 px wide, a program's long name now has its own full line below the buttons. It used to break inside a word ("Midsumm / er").
 Looked at in pictures at 320 px, before and after.
+
+### 2026-12-26 (night, 54): the skater below the words on small phones
+
+In the Wardrobe on phones under 380 px wide the skater's hat covered the set's name and the bell, and on the tour's first screen it covered
+the end of "around" at 320 px. The skater stands lower now. Looked at in pictures at 320, 360 and 375 px.
