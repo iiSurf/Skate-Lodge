@@ -8705,3 +8705,20 @@ One fault, in 6 of the 40,000: an edit whose answer was lost went again stamped 
 device meanwhile. It goes a moment after its own time now, and none of the 40,000 does it (a test, which fails without the fix).
 
 Left on purpose: when every skill is taken off a session on one device while the other never heard that its skills arrived, the skills stay.
+
+### 2026-12-26 (night, 63): lists changed on two devices are put together
+
+**What could a stranger do with this?** Nothing: the same lists, to the same account. One more time is kept on the phone for each list
+(when it was last the same as the account's), inside the record of times that "Sign out and clear this phone" already removes.
+
+Your skates (sharpenings, boot work, fit notes), sore spots and rest days, punch cards and warm-ups went by "the later one wins whole". A
+phone with no signal at the rink that added a sore spot replaced the account's list, and what another device had added since was gone. Run
+through 16,000 made-up histories of two devices, the old rule lost something in most of them. Now a list changed on both sides since the two
+were last the same is put together, the later one's version where both say something about the same thing. In 32,000 histories nothing was
+lost, and both devices always ended the same.
+
+This follows the owner's choice for run-throughs (2026-12-12: put together, not replaced). **The cost:** something taken off a list comes back
+if another device changed the same list in between; it can be taken off again. Starred ice, My Ice, settings and starred shops keep the
+later one, because taking a star off is a choice too. A phone coming from the version before this keeps the old rule for its first sync.
+
+Checked: 3 new tests (two fail without the rule), all 1,758 page tests. Not checked: two real devices.

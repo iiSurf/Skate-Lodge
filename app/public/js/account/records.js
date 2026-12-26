@@ -20,7 +20,7 @@
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
 import * as P from "../program/plan.js";
-import { readStamps, stamp, claimStamps, stampsUser } from "./stamps.js";
+import { readStamps, readSame, stamp, claimStamps, stampsUser } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
@@ -181,6 +181,8 @@ export function docAction(local, remote, has) {
   return "none";
 }
 
+/* Lists a skater adds to at the rink: changed on two devices, they're put together. */
+const JOINED = new Set(["skates", "aches", "punch", "warmup"]);
 export const cleanPickKeys = (list, today) => keptPicks((Array.isArray(list) ? list : []).filter((k) => typeof k === "string" && PICK.test(k)), today);
 export const cleanChoiceKeys = (list) => [...new Set((Array.isArray(list) ? list : []).filter((k) => typeof k === "string" && CHOICE.test(k)))].slice(0, 200);
 export const cleanDrills = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => Number.isInteger(n) && n >= 0 && n <= 39))].slice(0, 40).sort((a, b) => a - b);
@@ -560,7 +562,7 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
 
   /* The small records. */
   onStep?.("Saving your choices to your account…");
-  const stamps = readStamps(storage, user);
+  const stamps = readStamps(storage, user), same = readSame(storage, user);
   const small = [];
   records.forEach((d, i) => {
     if (d.optional && tableMissing(answers[i].error)) return;
@@ -606,7 +608,19 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
        takes them, and a later time, so it reaches every device. The second device's list used to replace the first's. */
     /* Two lists put together are later than both: with this device's own slow clock on them, the other device's older list
        looked newer, went up whole, and took what this one had brought (2026-12-26). */
-    let from = local || (act === "merge" ? Math.max(Date.now(), ms(row.updated_at) + 1) : 0);
+    /* Changed here and on another device since the two were last the same: the later one used to replace the other, and
+       what that one had was gone (a phone with no signal at the rink; 2026-12-26). Both are kept, the later one's where they
+       say different things about the same one. */
+    const theirTime = row ? ms(row.updated_at) : 0, agreed = ms(same?.[name]);
+    const both = JOINED.has(name) && row && local && same && theirTime !== agreed && local !== agreed;
+    if (both) {
+      const theirs = d.fromRow(row);
+      send = local > theirTime ? d.merge(value, theirs) : d.merge(theirs, value);
+      const [all, account, here] = [send, theirs, value].map((v) => JSON.stringify(v));
+      act = all !== account ? "merge" : here === account && local === theirTime ? "none" : "pull"; // none: it went up, and only the answer was lost
+    }
+    if (act === "none" && row && local === theirTime && agreed !== local) stamp(name, new Date(local).toISOString(), storage);
+    let from = both ? Math.max(local, theirTime) + 1 : local || (act === "merge" ? Math.max(Date.now(), ms(row.updated_at) + 1) : 0);
     if (name === "settings" && row && act !== "merge") {
       const theirs = d.fromRow(row), base = act === "push" ? value : theirs, learned = cleanLearned([...theirs.learned, ...value.learned]);
       if (learned.length > base.learned.length) {

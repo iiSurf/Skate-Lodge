@@ -718,3 +718,54 @@ test("two devices' lists put together stay together when the joining device's cl
   await sync(sb, b);
   assert.deepEqual([spots(a), spots(b), sb.tables.aches[0].aches.length], ["ankle,knee", "ankle,knee", 2], "the first device's older list took the joined one's place");
 });
+
+/* Sore spots on two devices. at: minutes from the start, so every change has its own time. */
+async function spotsOn() {
+  const A = await import("../public/js/practice/aches.js"), sb = account(), a = new Store(), b = new Store(), began = Date.now();
+  const has = (s) => (JSON.parse(s.getItem(A.ACHES_KEY) || "null")?.aches || []).map((x) => x.spot).sort().join();
+  const set = (s, spots, at) => {
+    s.setItem(A.ACHES_KEY, JSON.stringify(A.cleanAches({ aches: spots.map((spot, i) => ({ date: `2026-12-0${i + 1}`, spot, side: "left", session: null })), rest: [] })));
+    const o = JSON.parse(s.getItem(STAMPS_KEY) || '{"user":null,"at":{}}');
+    s.setItem(STAMPS_KEY, JSON.stringify({ ...o, at: { ...o.at, aches: new Date(began + at * 60000).toISOString() } })); // as stamp() leaves it
+  };
+  set(a, ["ankle"], 0);
+  await sync(sb, a, { firstTime: true });
+  await sync(sb, b, { firstTime: true });
+  return { sb, a, b, has, set };
+}
+
+test("sore spots added on two devices since they last agreed are all kept, whichever syncs first", async () => {
+  for (const first of ["a", "b"]) {
+    const { sb, a, b, has, set } = await spotsOn();
+    set(a, ["ankle", "knee"], 10), set(b, ["ankle", "hip"], 20); // both at the rink with no signal
+    for (const s of first === "a" ? [a, b, a] : [b, a, b]) await sync(sb, s);
+    assert.deepEqual([has(a), has(b), sb.tables.aches[0].aches.length], ["ankle,hip,knee", "ankle,hip,knee", 3], `${first} first`);
+  }
+});
+
+test("a sore spot taken off stays off when nothing else changed, on both devices and after an answer that never came", async () => {
+  const { sb, a, b, has, set } = await spotsOn();
+  set(a, [], 10);
+  await sync(sb, a), await sync(sb, b), await sync(sb, a);
+  assert.deepEqual([has(a), has(b)], ["", ""]);
+  /* It reached the account, but this phone never heard: the next sync notes that the two are the same. */
+  set(a, ["shin", "back"], 20);
+  sb.tables.aches[0] = { ...sb.tables.aches[0], aches: JSON.parse(a.getItem("skatelodge.aches.v1")).aches, updated_at: readStamps(a, "u1").aches };
+  await sync(sb, a);
+  set(a, ["shin"], 30);
+  await sync(sb, a), await sync(sb, b);
+  assert.deepEqual([has(a), has(b)], ["shin", "shin"]);
+});
+
+test("a phone updated from the version before this keeps the later list at its first sync, and joins from then on", async () => {
+  const { sb, a, b, has, set } = await spotsOn();
+  const old = JSON.parse(b.getItem(STAMPS_KEY));
+  delete old.same;
+  b.setItem(STAMPS_KEY, JSON.stringify(old));
+  set(a, [], 10);
+  await sync(sb, a), await sync(sb, b);
+  assert.equal(has(b), "", "what was taken off elsewhere doesn't come back with the update");
+  set(a, ["foot"], 20), set(b, ["hip"], 30);
+  await sync(sb, a), await sync(sb, b), await sync(sb, a);
+  assert.deepEqual([has(a), has(b)], ["foot,hip", "foot,hip"]);
+});
