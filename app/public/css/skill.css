@@ -79,3 +79,4 @@
 .sk-drill span { flex: 1; font-weight: 700; }
 .sk-drill small { display: block; font-weight: 400; color: var(--mute); }
 .sk-drill .sk-where { flex: none;  font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--blue-soft); color: var(--blue-deep); }
+@media (max-width: 350px) { .sk-steps { gap: 2px; } .sk-steps button { padding-inline: 7px; font-size: 0.88rem; } }

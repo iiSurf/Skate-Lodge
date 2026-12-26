@@ -95,3 +95,4 @@
 /* A window wider than a phone gets the wide picture; its skaters are on the right, so it's cut from the left. */
 @media (min-width: 600px) { .pn-bud { --m: 28.14%; --bx: 65.7%; --by: 4.8%; } .pn-in { --w: 2428; --h: 800; --pic: var(--pond-wide); --u: 27.19%; --x: 72.8%; --y: 6.2%; left: auto; right: -1px; translate: none; } .pn-pal { --u: 24.98%; --x: 85%; --y: 9.5%; } }
 @media (max-width: 599.98px) { .pn-pal { display: none; } }
+@media (max-width: 350px) { .rk-band .rk-back:not([hidden]) + .top-words h1 { font-size: 1.28rem; } }

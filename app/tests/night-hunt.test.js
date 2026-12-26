@@ -186,3 +186,10 @@ test("two animals waiting: closing the second doesn't open it again", async () =
     globalThis.localStorage = had;
   }
 });
+
+test("on the smallest phones: Music's two settings fit side by side, and Journal shows each program's own picture", () => {
+  const css = (f) => readFileSync(new URL(`../public/css/${f}`, import.meta.url), "utf8");
+  assert.match(css("music.css"), /@media \(max-width: 350px\) \{ \.mr-steps \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\); \}/);
+  assert.match(src("journal.js"), /\$\{thumb\(i\)\}/);
+  assert.match(css("frame.css"), /\.mr-thumb \{/, "in the shared styles, so both pages have it");
+});

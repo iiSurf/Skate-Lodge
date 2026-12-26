@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "1dc78ca6efc2";
+const VERSION = "3a9048d0deb4";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -448,7 +448,7 @@ const SUMS = {
   "/css/desktop.css": "e81eeeddcff02b14",
   "/css/firstday.css": "cfedb665f698ced7",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "b7c22d18821b53ac",
+  "/css/frame.css": "75e4a399572d9e35",
   "/css/friends.css": "928058f08e724a39",
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
@@ -457,21 +457,21 @@ const SUMS = {
   "/css/jumplab.css": "0e395475c9efb46a",
   "/css/map.css": "9c202a59b7bf85fa",
   "/css/messages.css": "02061f0888fbe5d5",
-  "/css/music.css": "2bc5ea10de54d7a0",
+  "/css/music.css": "3cc4b4511e356bd1",
   "/css/passport.css": "e54e80732a996485",
   "/css/pond.css": "878047911927634e",
   "/css/practice.css": "705cf5db4fd2c3e6",
   "/css/privacy.css": "55af4ae946130cf2",
   "/css/profile.css": "525602ba786c2886",
   "/css/programs.css": "41f213ed1c51dc3f",
-  "/css/rink.css": "dd90022741af02a5",
+  "/css/rink.css": "d1c3d6ab0f88689a",
   "/css/sessions.css": "7cd1c9b7f325fcbb",
   "/css/shows.css": "257b5b15875e0e61",
   "/css/skates.css": "f7232f31e1e33e5f",
-  "/css/skill.css": "9e0c044b5c4f8077",
-  "/css/team.css": "e8ac75fa37db5d28",
-  "/css/tour.css": "c87e6db280df30e6",
-  "/css/trophies.css": "5b370c8b843e55c6",
+  "/css/skill.css": "0de9f9178dcabcd5",
+  "/css/team.css": "57ebccd026ce3ef4",
+  "/css/tour.css": "9d034fd74674e9fb",
+  "/css/trophies.css": "618da44b7eaa40a2",
   "/css/wardrobe.css": "2cc7fff88db79c81",
   "/css/warmup.css": "2cd439ad0c6ba078",
   "/css/week.css": "db7a9c4e4be0fb4d",
@@ -684,7 +684,7 @@ const SUMS = {
   "/img/welcome-spiral.webp": "371670c099cad7fa",
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
   "/": "195055cf876187dc",
-  "/journal": "052a912af622d213",
+  "/journal": "7f6cec3badfa2404",
   "/js/account.js": "8bab5cc0b99ecc47",
   "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
@@ -809,7 +809,7 @@ const SUMS = {
   "/js/ice/follow.js": "58c05caec0c36d77",
   "/js/ice/phone.js": "eb167e591455354a",
   "/js/ice/weekview.js": "986026d31c175789",
-  "/js/journal.js": "a7fb5f89b8f17079",
+  "/js/journal.js": "902df5d5dad94d99",
   "/js/journal/look.js": "633f8171f189cdde",
   "/js/journal/model.js": "e1404b915f21d294",
   "/js/journal/store.js": "a3746bc00a9e0c40",

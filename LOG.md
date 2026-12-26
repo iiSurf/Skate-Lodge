@@ -8249,3 +8249,7 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
   - The Reports page showed its "Forgotten password" box to anyone who opened its address. The database always refused everyone but the owner; now the box is hidden too.
   - What could a stranger do with this? Nothing new: every change shows less or keeps a way to stop, and 0088 only ever answers a skater about their own animal, in a club they belong to.
   - Checked: `tests/night-hunt.test.js` (10 tests), every page test, all 70 database files in order, 0088 run twice, and every page opened in the iPhone simulator's Safari with no error and nothing wider than the screen. Not checked: two real devices at once.
+- **Eighth group, the smallest phones and the computer.** Every page and inner view was measured for anything wider than the screen, at 320 and 390 wide, sideways, in the normal theme and in Pixel (whose letters are widest).
+  - At 320: Music's program page was wider than the screen; "Norther n Lights" broke mid word; Skill card's four steps didn't fit; Explore's +10s and the trophies' ×23s poked out of their cards; the two levels under your XP wrapped.
+  - On a computer: the calendar's labels are whole words on two lines ("Team practice", not "Team …"); Learn's two columns start at the same height.
+  - Journal's list shows each program's own picture, the same one Music has, in place of one icon for all.

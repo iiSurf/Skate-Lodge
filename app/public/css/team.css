@@ -212,9 +212,9 @@ body[data-scene="finish"] main { position: relative; z-index: 1; padding-top: 0;
   /* The month says what's on each day (design/new-look-more-desk.jpg). */
   .tm-monthbar { justify-content: flex-start; gap: 28px; margin-top: 4px; } .tm-monthbar b { font-size: 3.1rem; }
   .tm-month { gap: 6px; padding: 16px 14px; } .tm-week { padding-left: 9px; text-align: left; } .tm-week span { display: inline; }
-  .tm-day { align-items: stretch; justify-content: flex-start; gap: 4px; min-height: 96px; padding: 9px 7px; border-radius: 16px; background: color-mix(in srgb, var(--solid) 5%, var(--card)); text-align: left; } .tm-day.is-out { background: none; }
-  .tm-num { padding-left: 3px; } .tm-dots { display: none; } .tm-chips { display: grid; gap: 3px; min-width: 0; }
-  .tm-chip, .tm-chip-more { display: block; overflow: hidden; padding: 3px 7px; border-radius: 8px; background: #56607c; color: #fff; font-size: 0.81rem; font-weight: 660; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+  .tm-day { align-items: stretch; justify-content: flex-start; gap: 4px; min-height: 96px; padding: 9px 5px; border-radius: 16px; background: color-mix(in srgb, var(--solid) 5%, var(--card)); text-align: left; } .tm-day.is-out { background: none; }
+  .tm-num { padding-left: 5px; } .tm-dots { display: none; } .tm-chips { display: grid; gap: 3px; min-width: 0; }
+  .tm-chip, .tm-chip-more { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 3px 4px; border-radius: 7px; background: #56607c; color: #fff; font-size: 0.73rem; font-weight: 660; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: break-word; }
   .tm-chip-more { background: none; color: var(--mute); padding-block: 0; } .tm-day.is-today .tm-chip-more { color: inherit; } .tm-day.is-today .tm-chip { background: #fff; color: #12162b; }
   .tm-c-fundraiser { background: #a05c00; } .tm-c-bonding { background: #c93470; } .tm-c-registration, .tm-c-order { background: #c03a2a; } .tm-c-collegiate { background: #1f45ff; } .tm-c-practice { background: #6a3fc6; } .tm-c-competition { background: #a62467; }
   .tm-items { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }

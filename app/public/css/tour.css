@@ -97,7 +97,7 @@ dialog.tr-hi:not([open]) { display: none; }
 .ln-all h2 { margin: 0 6px 11px; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
 @media (min-width: 1000px) {
   .ln-now { max-width: 1320px; margin-top: 2px; } .ln-n b { font-size: 8rem; } .ln-you { right: auto; left: 52%; bottom: 14px; height: 252px; } .ln-go { display: inline-flex; margin-left: auto; min-height: 56px; padding-inline: 28px; border-radius: 28px; } .ln-low { display: none; }
-  .ln-main { max-width: 1320px; } .ln-all { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; } .ln-rest { padding-top: calc(1.32rem * 1.2 + 14px); }
+  .ln-main { max-width: 1320px; } .ln-all { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; } .ln-rest { align-self: end; }
 }
 
 /* ---------- Explore: every page, lit once you've been ---------- */
@@ -117,3 +117,4 @@ dialog.tr-hi:not([open]) { display: none; }
   .ex-all { grid-template-columns: 1fr 1fr; gap: 26px 28px; align-items: start; } .ex-all .lk-tools { grid-template-columns: repeat(5, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .tour-hole { transition: none !important; } .tr-you img.is-in { animation: none; } }
+@media (max-width: 350px) { .ex-ten { left: auto; right: -3px; padding: 2px 6px; font-size: 0.74rem; } }

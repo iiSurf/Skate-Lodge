@@ -171,3 +171,5 @@ dialog.tr-sheet::backdrop { background: var(--scrim, rgba(14, 35, 71, 0.45)); }
 @media (min-width: 1000px) and (max-width: 1239.98px) {
   .tr-over { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .tr-next { padding: 22px 24px; } .tr-next > b { max-width: 62%; font-size: 2.3rem; } .tr-next-art { right: 4px; width: 214px; height: 214px; } .tr-side .tr-tile b { font-size: 1.02rem; white-space: nowrap; }
 }
+@media (max-width: 350px) { .tr-xp .tr-ends { gap: 6px; } .tr-xp .tr-ends span { font-size: 0.82rem; letter-spacing: -0.02em; white-space: nowrap; } .tr-next > b { font-size: 1.9rem; } .tr-next-art { width: 196px; height: 196px; } }
+@media (max-width: 350px) { .tr-x { left: auto; right: 0; min-width: 34px; padding: 3px 7px; font-size: 0.92rem; } }
