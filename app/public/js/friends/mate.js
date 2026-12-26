@@ -125,7 +125,7 @@ export function drawMate({ c, whole }, { still, gone }) {
   $("mate-cups").hidden = true;
   drawJumps([]);
 
-  const since = friend ? row("heart", `Friends since ${new Date(c.since).toLocaleDateString(undefined, { month: "long", day: "numeric" })}`) : null;
+  const since = friend ? row("heart", `Friends since ${new Date(c.since).toLocaleDateString(undefined, { month: "long", day: "numeric", ...(new Date(c.since).getFullYear() !== new Date().getFullYear() && { year: "numeric" }) })}`) : null;
   $("mate-more").replaceChildren(...(since ? [since] : []));
   $("mate-more").hidden = !since;
   if (friend) drawShare(name, { still, say });

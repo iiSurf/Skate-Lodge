@@ -16,6 +16,7 @@ import { picturesIn, yourPictures, OUTS } from "./skill/pictures.js";
 import { icon } from "./frame/icons.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { onlyFor } from "./friends/same.js";
+import { once } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const PENDING = "skatelodge.friendcode.v1";
@@ -44,7 +45,8 @@ const avatar = (p) => {
    address is cleaned at once. */
 const fromLink = codeFromHash(location.hash);
 let mateFor = /^#u=([a-z0-9_]{3,20})$/.exec(location.hash)?.[1] || null; // a friend's page, opened from Home, a pond or Club
-if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+/* from: kept with this page, so Back from their pond opens them again, not the list (2026-12-26). */
+if (location.hash) history.replaceState(mateFor ? { ...history.state, from: mateFor } : history.state, "", location.pathname + location.search);
 try {
   if (fromLink) sessionStorage.setItem(PENDING, fromLink);
 } catch {}
@@ -73,15 +75,21 @@ async function start() {
   draw();
   shares();
   /* A friend asked for by a link, or the one that was open before a reload or a visit to a pond. */
-  mateFor ||= history.state?.mate || null;
+  mateFor ||= history.state?.mate || history.state?.from || null;
   if (mateFor) openMate(mateFor, false);
   tellOnce($("tell")).catch(() => {});
 }
 
 /* The scanned code stays in the tab until use_friend_code answers, yes or a real no: with no answer (the signal
    dropped), it is kept, and the button tries it again (sweep, 2026-12-13). */
+let lost = false; // a try whose answer never came may have made you friends (2026-12-26)
 async function useCode(code) {
-  const r = await gameCall("use_friend_code", { p_code: code });
+  let r = await gameCall("use_friend_code", { p_code: code });
+  if (lost && r && !r.error && !r.ok && r.why === "code") {
+    const had = new Set((data?.friends || []).map((f) => f.username)), now = await gameCall("my_friends").catch(() => null), made = now?.friends?.find((f) => !had.has(f.username));
+    if (made) r = { ok: true, username: made.username, colour: made.colour };
+  }
+  lost = !r || Boolean(r.error);
   $("result").hidden = false;
   if (!r || r.error) {
     $("result-av").replaceWith(Object.assign(avatar({ username: "?" }), { id: "result-av" }));
@@ -268,7 +276,7 @@ async function openMate(name, push = true) {
   if (mine !== asked) return; // another friend, or Back, came after
   opening = false;
   if (!m.ok) {
-    if (history.state?.mate) history.replaceState(null, "");
+    if (history.state?.mate || history.state?.from) history.replaceState(null, "");
     closeMate(true);
     return say(m.gone ? `${name} isn't a friend or a clubmate any more.` : m.limit ? "That's the most profiles for today. Try again tomorrow." : "That didn't open. Try again in a minute.");
   }
@@ -295,6 +303,7 @@ function closeMate(fromBack = false) {
   if (!fromBack && history.state?.mate) return history.back(); // popstate closes it
   if (!fromBack && fromClub) return location.assign("/club"); // back to where this page was opened from
   const name = mateFor;
+  if (history.state?.from) history.replaceState(null, "");
   mateFor = null;
   asked++;
   delete document.body.dataset.mate;
@@ -393,14 +402,21 @@ $("add").addEventListener("click", () => {
 
 /* ---------- my code ---------- */
 
-$("show-code").addEventListener("click", () => showCode($("show-code")));
+const askCode = once(async (from) => {
+  try {
+    await showCode(from);
+  } catch {
+    say("Your code couldn't be opened. Check your signal and try again.");
+  }
+});
+$("show-code").addEventListener("click", () => askCode($("show-code")));
 {
   const j = el("span", "jelly"), w = el("span", "lk-words");
   j.dataset.c = "ice";
   j.append(icon("qr"));
   w.append(el("b", null, "My code"), el("small", null, "A friend scans it"));
   $("code-card").replaceChildren(j, w);
-  $("code-card").addEventListener("click", () => showCode($("code-card")));
+  $("code-card").addEventListener("click", () => askCode($("code-card")));
 }
 
 async function showCode(opener) {

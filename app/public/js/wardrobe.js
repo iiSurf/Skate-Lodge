@@ -8,6 +8,7 @@ import { gameCall } from "./account/auto.js";
 import { turnIn } from "./frame/turn.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { icon } from "./frame/icons.js";
+import { onlyFor } from "./friends/same.js";
 import { todayIn } from "./schedule.js";
 import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, localOutfit, saveLocal, saveWorn, saveToy, holding, myOutfit } from "./skill/outfit.js";
 import { HAIRS, BEARDS, EYES, SHADOWS, LIPS, CHEEKS, MAKEUPS, MAKEUP_KEYS, FACES, BEHINDS, behindOf, withLook, makeupOf } from "./skill/lookbook.js";
@@ -528,5 +529,7 @@ async function start() {
   $("wd-msg").textContent = away ? "Your account can't be reached right now. Try again when you have signal." : blocked ? "Your account can't keep this yet, so it stays on this device." : "";
 }
 start();
+/* Someone else signed in in another tab: one tap here changed the new skater's account (2026-12-26). */
+onlyFor("Wardrobe", () => {});
 /* Back to a page the phone kept whole: asked again, as on the profile. */
 addEventListener("pageshow", (e) => e.persisted && location.reload());

@@ -318,3 +318,22 @@ test("a paused account goes straight to deleting it, the one thing the database 
   assert.match(await read("public/js/account/wipe.js"), /else if \(deps\.paused\?\.\(\)\) check\("account"\)/);
   assert.match(await read("public/js/account.js"), /paused: \(\) => Boolean\(me\?\.profile\.closed_at\)/);
 });
+
+test("someone else signed in in another tab: every page that saves to the account starts again for them", async () => {
+  for (const [f, title] of [["profile", "Edit profile"], ["pond", "Your pond"], ["map", "Rink map"], ["wardrobe", "Wardrobe"]]) assert.ok((await read(`public/js/${f}.js`)).includes(`onlyFor("${title}", () => {})`), f);
+});
+
+test("a check in whose answer was lost never says nobody sees you, and Just me always ends older sharing", async () => {
+  const js = await read("public/js/map.js");
+  assert.match(js, /unsure = !p \|\| Boolean\(p\.error\);\s+said = unsure \? `[^`]*friends may see you/);
+  assert.match(js, /\$\("rm-nobody"\)\.hidden = mode !== "none" \|\| unsure;/);
+  assert.match(js, /textContent = unsure \? "We couldn't tell if sharing started/);
+  assert.match(js, /const ended = await gameCall\("end_presence"\);/);
+});
+
+test("a friend code whose answer was lost: the next try looks at who is a friend now, before saying it didn't work", async () => {
+  const js = await read("public/js/friends.js");
+  assert.match(js, /if \(lost && r && !r\.error && !r\.ok && r\.why === "code"\)/);
+  assert.match(js, /lost = !r \|\| Boolean\(r\.error\);/);
+  assert.match(js, /mateFor \? \{ \.\.\.history\.state, from: mateFor \} : history\.state/, "Back from their pond opens them again");
+});

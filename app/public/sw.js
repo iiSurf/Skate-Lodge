@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "73e5c9ccd8bd";
+const VERSION = "eb3c9e837ad5";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -496,7 +496,7 @@ const SUMS = {
   "/first-day": "b5f9d8d97679c14b",
   "/fonts/atkinson-next-italic-latin.woff2": "6e221fe2869a755f",
   "/fonts/atkinson-next-latin.woff2": "1e4cea71d75ec427",
-  "/friends": "78900a62edcc2832",
+  "/friends": "93d8b2b43e69520b",
   "/home": "1e9bbaa21c27b46f",
   "/icon-192.png": "eb40f9284e5f21a4",
   "/icons/black.webmanifest": "dc113e2c513eb0ff",
@@ -768,11 +768,11 @@ const SUMS = {
   "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
-  "/js/friends.js": "8b57a7ba7867c137",
+  "/js/friends.js": "de9f22729069afd3",
   "/js/friends/choices.js": "b5f5e4e3f6add38d",
   "/js/friends/code.js": "da2c571e7f88847c",
   "/js/friends/jumps.js": "b3b71aafbc19cc68",
-  "/js/friends/mate.js": "af20d6d863acea8a",
+  "/js/friends/mate.js": "f9acb0ecfcd1a5e4",
   "/js/friends/qr.js": "6b610cb4a8d92d18",
   "/js/friends/same.js": "c84774300fb0d74e",
   "/js/from-coach.js": "e5d5aaef254ae955",
@@ -830,7 +830,7 @@ const SUMS = {
   "/js/jumplab.js": "b4a0d0fe6b589c1e",
   "/js/learn.js": "a0491684b63b52e6",
   "/js/look.js": "a900c152505dad95",
-  "/js/map.js": "fa0eebe7cbb7faf2",
+  "/js/map.js": "074614ddb9d94584",
   "/js/map/ground.js": "33b1fc87d751ef9b",
   "/js/map/ice.js": "acd6d723c949f338",
   "/js/map/layout.js": "1433d5525bfc077f",
@@ -860,7 +860,7 @@ const SUMS = {
   "/js/passport/moment.js": "f6ae068eb2a4a247",
   "/js/passport/stamps.js": "0a29fe5f60639d08",
   "/js/place.js": "fad1e82c011c10bd",
-  "/js/pond.js": "573a0ea4b8c1820f",
+  "/js/pond.js": "ccb5e5bed6034ccf",
   "/js/pond/faces.js": "8c4bb84ed51e7ac2",
   "/js/pond/figures.js": "6f1a803ac8960adb",
   "/js/pond/heads.js": "203c84e96cc93d9d",
@@ -882,7 +882,7 @@ const SUMS = {
   "/js/practice/wide.js": "def7d0dc5072228f",
   "/js/privacy.js": "4e77200a8570624f",
   "/js/probe.js": "6c8c874ef5331392",
-  "/js/profile.js": "b1e3edb3b14db6f5",
+  "/js/profile.js": "49ff90c7bbb61d0e",
   "/js/profile/art.js": "44afc4ab0a47f986",
   "/js/program/plan.js": "dbaef8f52c523710",
   "/js/programs.js": "c5f04c074f889750",
@@ -969,7 +969,7 @@ const SUMS = {
   "/js/trophies.js": "2a884592deb333f2",
   "/js/util.js": "67f5be858cc1ff95",
   "/js/videos.js": "3c39e1dd0101b42b",
-  "/js/wardrobe.js": "b5e2666eba3123cb",
+  "/js/wardrobe.js": "1dab23af7fb8e071",
   "/js/warmup.js": "a8649ddc2ccdb622",
   "/js/warmup/model.js": "5c4efce428b13eea",
   "/js/week.js": "e9374955d567c10e",
@@ -977,7 +977,7 @@ const SUMS = {
   "/jumplab": "fe63495a99f95b70",
   "/learn": "7fd5d1faff14a67f",
   "/manifest.webmanifest": "810ef9f01dd856f7",
-  "/map": "3bcb540400d8f992",
+  "/map": "75e031039aecd47b",
   "/messages": "fe5bcdd133d043b5",
   "/models/looks/braids-hat.bin": "30f18bd29d2f3561",
   "/models/looks/braids.bin": "d909a4756721eee6",
@@ -1020,11 +1020,11 @@ const SUMS = {
   "/models/sound.bin": "aa728f1dad546e1f",
   "/music": "cc32f0edb359d85e",
   "/passport": "b6ef7a157c5ad024",
-  "/pond": "73b64d813e9be87f",
+  "/pond": "81f52e65c5fa5d6f",
   "/practice": "f7d827c16737ca3d",
   "/privacy": "65c787e3c0873bed",
   "/probe": "c3128cb001c339ba",
-  "/profile": "34ad044a4e94456a",
+  "/profile": "09e8bc7d63033fde",
   "/programs": "ef91c45ce9c85938",
   "/review": "62a0ebf88f2c50a8",
   "/sessions": "83d4085a3b662a8a",
@@ -1041,7 +1041,7 @@ const SUMS = {
   "/vendor/qrcode-generator-2.0.4/qrcode.mjs": "ea91d7118a539528",
   "/vendor/supabase-js-2.119.0/supabase.js": "a867edbcfb029370",
   "/vendor/three-0.160.0/three.module.min.js": "3e690ac7d180b0aa",
-  "/wardrobe": "7aa0c80cb179f70f",
+  "/wardrobe": "884f0c9740c1269e",
   "/warmup": "5c57817c9a1800fb"
 };
 // END FILES

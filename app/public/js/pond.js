@@ -16,6 +16,7 @@ import { toyOf } from "./toy/list.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { icon } from "./frame/icons.js";
 import { onNewDay, once } from "./util.js";
+import { onlyFor } from "./friends/same.js";
 import { todayIn } from "./schedule.js";
 
 const $ = (id) => document.getElementById(id);
@@ -218,7 +219,9 @@ function pick(id, mark, msg) {
   msg.textContent = "";
   mark();
   saving = saving.then(async () => {
-    const want = clean(next.outfit), r = next.canStand ? await gameCall("set_outfit", { p_outfit: want }).catch(() => null) : { ok: true };
+    /* On what the account wears by now, so clothes changed on another device since this page opened stay (2026-12-26). */
+    const worn = next.canStand ? clean((await gameCall("my_outfit").catch(() => null))?.outfit) : null;
+    const want = clean(worn ? put(worn) : next.outfit), r = next.canStand ? await gameCall("set_outfit", { p_outfit: want }).catch(() => null) : { ok: true };
     if (r?.ok && (saveLocal(want) || next.canStand)) return (kept = next), void (turn === picks && (msg.textContent = "Saved."));
     if (turn !== picks) return; // another was tapped since: that one is what counts (sweep 4, 2026-12-25)
     mine = kept;
@@ -265,5 +268,7 @@ function dressed() {
 
 /* Back to a page the phone kept whole: asked again, so someone who signed out leaves nothing behind. */
 addEventListener("pageshow", (e) => e.persisted && location.reload());
+/* Someone else signed in in another tab: one tap here changed the new skater's account (2026-12-26). */
+onlyFor("Your pond", () => {});
 if (friend) visit();
 else own();

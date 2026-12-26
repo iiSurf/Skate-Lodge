@@ -8615,3 +8615,22 @@ Looked at in pictures at 320 px, before and after.
 
 In the Wardrobe on phones under 380 px wide the skater's hat covered the set's name and the bell, and on the tour's first screen it covered
 the end of "around" at 320 px. The skater stands lower now. Looked at in pictures at 320, 360 and 375 px.
+
+### 2026-12-26 (night, 55): two people on one computer, and answers lost on the map
+
+From a ninth reviewer (friends, map, profile and the server), each proved first and run again after:
+
+- **Someone else signing in in another tab:** Edit profile, the pond, the Rink map and the Wardrobe kept the last skater's page, and one tap
+  there changed the new skater's account. They start again now, like the other pages.
+- **The Rink map** said "just you, nobody sees you" when the signal went before the answer to sharing, though friends could see them. It
+  says it can't tell, and looks every 10 seconds until it can. "Just me" always ends older sharing now, also when it was started on
+  another device.
+- **A friend code** that worked while the answer got lost said "That code didn't work" on the next try. It looks at your friends first.
+- **Edit profile** said "Saved." when an earlier tap hadn't been. It says one didn't save and shows what the account has.
+- Back from a friend's pond opens the friend again, not the list. A pose saves onto what the account wears by now, so clothes changed on
+  another device stay. "Friends since" has the year once it isn't this year. Two quick taps on My code open one sheet.
+
+What could a stranger do with this? Nothing new is asked, kept or shown. The map only ever says more plainly that someone may be seen.
+
+Checked: the reviewer's proofs, three new tests, all 1,750 page tests. Read by the reviewer with nothing found: block and report, the
+inbox, alerts, the server's parts, and the SQL for friends, ponds, the map and check ins. Not checked: a real phone, real Supabase.
