@@ -8125,3 +8125,74 @@ Two more on the last look, both older than the challenge:
 **Checked:** every app test (1,632 run, 1,622 pass, 9 skipped, 1 still to do from before, none failing). All 67 database tests in GitHub's order, and the sweep tests each on a fresh database (the one known failure stays, about guessing invite codes while signed out). `0085` runs twice safely. The reviewers' own cases, run again, no longer happen. The review's page tests fail on the code from before. All 29 pages open in the iPhone simulator with no errors and nothing wider than the screen.
 
 **Not checked:** a real iPhone; the live site signed in; `0085` on Supabase itself. It adds a step to deleting an account, so after running it on the testing project, delete a made-up account there before running it on the real one. **Not repaired:** a session that already lost its XP to a dropped signal can't be told from one changed late on purpose. This sweep doesn't prove nothing is left.
+
+## 2026-12-25: the sixth sweep is live
+
+**The owner:** ran `0085` and `ready.sql` in the testing project and the real one ("Both in"), and said "merge it". The branch `sweep6-fixes` is merged into `main` (`7064890`).
+
+**Checked on the live site, signed out:** all 633 files match this computer's, and the front page, Club, the challenge, the pond, Home and the Wardrobe open. Home sometimes prints "Transition was aborted" in the browser's console when it sends a new visitor on to setup: the browser drops its fade, and the page is fine. GitHub's tests passed on the branch.
+
+**Not checked:** signed in on the live site, and a real iPhone. Deleting an account on Supabase itself after `0085`; it was tested on this computer (below).
+
+**Afterwards:** in the real project the owner ran `ready.sql`, then `0085`, then `ready.sql` again. That did no harm: `ready.sql` only counts things, so the first run would have said false for row 108.
+
+**Deleting an account, tested in the iPhone simulator** (the owner's idea; made-up people, a local copy of the database with `0085`): a coach who had sent homework, a cue card and a clip note deleted their account with the button on Profile. The account went, the student kept all three with no name on them, and Practice says "Homework from a past coach". A refused code deleted nothing and said so. Deleting as Supabase's dashboard does, with a role that can't touch homework itself, works too.
+
+**Found (fixed in the next entry):** when a skater adds a coach's note to tonight's plan, the coach's username is copied into the plan, and that copy stays after the coach's account is gone. The privacy page says what the coach sent stays "without their name".
+
+## 2026-12-26: a coach's name leaves their students' plans with their account
+
+**The owner:** "Yes, fix it". On the branch `plan-coach-name`, not live yet.
+
+**What changed:** "Add to tonight's plan" on a coach's note copies the coach's username into the plan. `0086_plan_coach_name.sql` takes it out when the coach's account is deleted, and from plans that still name a coach already gone. The cues stay. A phone with an older copy can't put it back, and drops the name after one or two syncs. No page changed. `ready.sql` has a new row, 109.
+
+**What could a stranger do with this?** Nothing new. A plan keeps a coach's name only if that coach is linked with the skater, or has a clip or a note of theirs. A stranger's name and a made-up one give the same result, so it can't be used to find out who has an account.
+
+**A separate review** found nothing serious. One guard was added: a badly formed number in a plan from before `0067` could have stopped a coach from deleting their account.
+
+**Left as they are:** the phone keeps one hidden copy of the plan before the last change, never shown or sent, until the next change replaces it. A plan saved at the very moment the coach's account goes could keep the name until it's saved again. Older than this: a friend request keeps the username of someone who has since deleted their account (`friend_asks`, not shown to other skaters as far as was read).
+
+**Checked:** 68 database tests in GitHub's order, the new one alone too, `0086` run twice, and every app test, 1 of them new.
+
+**Not checked:** `0086` on Supabase itself.
+
+## 2026-12-26: the owner's notes while testing: starred shops, a long club name, slow menus, and three pages with no XP
+
+**Asked:** a star on each shop that brings it to the top; whether "UW Figure Skating Team 26-27" fits; why the menus feel slow and drop frames; why Music, Programs and Journal never give their 10 XP; how the UW clothes unlock for the whole team; and what to do with the two older side sessions. On the branch `plan-coach-name`, not live yet.
+
+**Three pages with no XP:** Music, Programs and Journal were the only pages that didn't load the account library, so they couldn't tell the account they had been opened. They also couldn't save to the account while open, though they were written to: changes went up only when another page was opened. Each loads it now, and a test checks every page on Explore.
+
+**Slow menus:** the owner was right, it was the 3-D. Measured on this computer's Chrome, slowed to a quarter speed: pages with no 3-D never stood still, and pages with it stood still for 0.1 to 0.5 seconds. Causes: the 3-D library made the page wait while it checked its own code; the small faces on Club and Messages were drawn again on every visit; and each small picture threw away what the next one needed. Now the check is off, the page goes on while the graphics chip gets ready, and small pictures are kept on the device (`js/pond/faces.js`), by what's worn and never by whose they are. "Sign out and clear this device" removes them.
+
+Time stood still on a second visit, before and after: Club 96 to 0 ms, Messages 157 to 0, Trophies 94 to 0, Wardrobe 259 to 12, Home 171 to 71. Practice, Ice and Friends were already 0. A first visit still draws, so it still pauses a little.
+
+**A long club name:** it fit everywhere but the top of the Club page on a phone, where it stood five lines tall. A long name has its own line there now, and "26-27" never breaks in two.
+
+**Starred shops:** `0087_shop_stars.sql`, `js/shops/stars.js`. Kept on the device at once and in the account. Under Near me and All, a starred shop shows even when it's far; under Sharpening and Fitting, only if it does that. The page follows the shop to its new place. `ready.sql` has a new row, 110.
+
+**What could a stranger do with this?** Nothing: only the skater can read or change their stars, nothing is counted, and the database takes only shops' ids, up to 100.
+
+**The clothes:** nothing to build. On the Reports page, marking the club as checked asks whether to unlock every outfit for its members; after that it's a tick box under Clubs.
+
+**A separate review** (another agent, with its own scripts) found four real problems in this work, all fixed, the first three with tests:
+
+1. A skater drawn while their hair file or the model couldn't be fetched was kept on the device that way for good. Only a complete picture is kept now.
+2. The small pictures of friends and clubmates stayed on the device after signing out. They go now, with the other pictures of other people.
+3. On Programs, a change made in the moment after a sync brought another device's version down replaced that version. Each change starts from what's kept now.
+4. A sync could draw Programs again under a moving finger and lose the move. It waits now.
+
+Also, taking a star off a far shop no longer loses a keyboard's or VoiceOver's place.
+
+**Checked:** every app test, 69 database tests in GitHub's order, `0087` run twice, and in the iPhone simulator with made-up people: the three pages light up on Explore, a star brings its shop to the top and is still there after leaving the page, and the long name fits.
+
+**Not checked:** a real iPhone's speed, the live site signed in, and `0086` and `0087` on Supabase itself.
+
+## 2026-12-26: clearer words on two of the owner's club switches
+
+**Asked:** the owner read "Every outfit is unlocked for its members" as every piece of clothing in the app, and couldn't tell what "Channels work from the first member (others need four)" meant.
+
+**Found:** the first switch already does what the owner wants. It opens only the ten UW Figure Skating sets, which are the only clothes that unlock by level, for members of that one club.
+
+**Changed (words only, `js/review.js`):** "Its members can wear all ten UW Figure Skating outfits at any level" and "Skaters under 18 can join and chat before it has four members", and the questions that go with them.
+
+**Also:** the owner ran `0086`, `0087` and `ready.sql` in both projects and says both are in.

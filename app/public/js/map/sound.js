@@ -3,6 +3,7 @@
    (view.js), from what the database sent. Drag to look round, pinch or scroll to come closer. It's drawn only while
    something moves, so it rests the battery; with Reduce Motion nothing moves by itself. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick } from "../skill/quick.js";
 import { GRID, spot, bend, hash, noise, fbm, ss, standing, unpack, heightAt } from "./ground.js";
 import { glowTex, glow, beam, round, band, sky, drop } from "./shapes.js";
 
@@ -127,7 +128,7 @@ const MOST = { x: [-34, 36], z: [-24, 60], k: [0.5, 1.35] }, keep = (v, [a, b]) 
 /* rinks: [{ id, lat, lng, color }]. onMove(places, moving) is called with where each rink is on the picture, in CSS pixels:
    Map(id -> { x, y, top }). Gives { light(ids), go(id), fly(id, at), back(), fit(), close() }. */
 export async function soundView(canvas, rinks, { onMove, start = null } = {}) {
-  const data = await ground(), r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  const data = await ground(), r = quick(new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }));
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(43, 1, 1, 600), stand = standing(rinks), places = new Map(), sheet = aurora();
   s.background = sky([[0, "#04061c"], [0.08, "#0a1040"], [0.2, "#1c2b84"], [0.34, "#3550c4"], [1, "#3550c4"]]);

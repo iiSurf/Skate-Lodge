@@ -867,7 +867,7 @@ $("signout-clear").addEventListener("click", async () => {
    may see, homework and cue cards, and a coach's own students), blocks, picks and "Count me", Double XP, the inbox
    with its schedule alerts, and the reports this skater sent that are still open (0021's my_reports). The file held the
    tables only (bug hunt, 2026-12-04). */
-const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "password_notices", "club_waits"];
+const DOWNLOAD_TABLES = ["profiles", "practice_plans", "practice_sessions", "practice_entries", "jump_results", "rink_stamps", "office_logs", "weekly_goals", "reported_sessions", "inbox_read", "programs", "journal_pages", "ice_picks", "my_ice_choices", "skill_drills", "phone_settings", "skates", "aches", "punch_cards", "warmups", "first_day", "fresh_starts", "week_picks", "shop_stars", "password_notices", "club_waits"];
 /* The order each table is read in, by what makes a row one of a kind: pages of 1,000 without an order can miss a row or
    hold it twice (sweep 3, 2026-12-23). The rest are one row a skater. */
 const DOWNLOAD_ORDER = { practice_sessions: ["id"], practice_entries: ["session_id", "position"], jump_results: ["id"], rink_stamps: ["rink_id"], office_logs: ["id"], weekly_goals: ["from_week"], reported_sessions: ["session_id"], inbox_read: ["key"], programs: ["id"], journal_pages: ["program_id", "day"], skill_drills: ["skill_id"], password_notices: ["id"], club_waits: ["club_id"] };
@@ -876,9 +876,9 @@ const DOWNLOAD_CALLS = [["pages_opened", "my_pages_opened"], ["online_and_pond",
 async function download() {
   const all = { app: "Skate Lodge", exportedAt: new Date().toISOString() };
   for (const t of DOWNLOAD_TABLES) {
-    /* The first-day record (0045) when you started fresh (0048) and picks for next week (0050), one row each: left out, not failed, on a database
+    /* The first-day record (0045) when you started fresh (0048) picks for next week (0050) and starred shops (0087), one row each: left out, not failed, on a database
        that doesn't have them yet. */
-    if (t === "first_day" || t === "fresh_starts" || t === "week_picks") {
+    if (t === "first_day" || t === "fresh_starts" || t === "week_picks" || t === "shop_stars") {
       const r = await sb.from(t).select("*").range(0, 9);
       if (r.error && (r.error.code === "PGRST205" || r.error.code === "42P01")) continue;
       if (r.error) throw new Error(r.error.message);

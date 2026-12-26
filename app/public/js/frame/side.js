@@ -215,7 +215,7 @@ async function ask(parts, user, kept) {
     if (facts.picture) return;
     const { gameCall } = await import("../account/auto.js");
     /* Your skater's head, drawn once for this tab, then kept as a small picture. */
-    const [{ myOutfit }, { portraits }, { behindOf }] = await Promise.all([import("../skill/outfit.js"), import("../pond/figures.js"), import("../skill/lookbook.js")]);
+    const [{ myOutfit }, { portraits }, { behindOf }] = await Promise.all([import("../skill/outfit.js"), import("../pond/faces.js"), import("../skill/lookbook.js")]);
     const mine = await myOutfit(gameCall), canvas = document.createElement("canvas");
     if (!mine?.worn) return;
     await portraits([{ canvas, outfit: mine.worn }]);

@@ -5,6 +5,7 @@
    window. /skill alone lists every card. Text goes on the page as text only. */
 
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick } from "./skill/quick.js";
 import { skater, pose } from "./skill/skater.js";
 import { loadModel, softSkater, poseSoft } from "./skill/soft.js";
 import { looksReady } from "./skill/looks.js";
@@ -315,7 +316,7 @@ function stage() {
 }
 function build() {
   const canvas = $("stage");
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const r = quick(new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }));
   r.setPixelRatio(Math.min(2, devicePixelRatio));
   r.toneMapping = THREE.ACESFilmicToneMapping;
   /* Hidden, the canvas has no width of its own: it keeps the size it had, and is sized again when its tab shows. It went
@@ -528,7 +529,7 @@ function mistakes() {
   }));
 }
 function still(c, change, view) {
-  const r = new THREE.WebGLRenderer({ canvas: c, antialias: true });
+  const r = quick(new THREE.WebGLRenderer({ canvas: c, antialias: true }));
   const s = new THREE.Scene();
   s.background = new THREE.Color(0xffffff);
   s.add(new THREE.HemisphereLight(0xffffff, 0xaac0d6, 1.5));

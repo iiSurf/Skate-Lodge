@@ -1,6 +1,7 @@
 /* One skater on a small stage of ice, in an outfit (as drawn in design/outfit.html): the editor's turning skater, and the
    head and shoulders in a profile's ring. It turns slowly only when asked, and stands still with Reduce Motion. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick, settle } from "./quick.js";
 import { skater, pose, POSES } from "./skater.js";
 import { loadModel, softSkater, poseSoft } from "./soft.js";
 import { looksReady, hasLook } from "./looks.js";
@@ -8,7 +9,7 @@ import { looksReady, hasLook } from "./looks.js";
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0, 4.3], look = [0, 0.9, 0], spin = false, drag = false, ry = 0.5, ice = true, night = false } = {}) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const r = quick(new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }));
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const s = new THREE.Scene();
   /* By day, or like the arena at night in booth.js, a little brighter so a color looks like itself. The
@@ -27,7 +28,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
   camera.position.set(...cam);
   camera.lookAt(...look);
-  let sk = null, toy = null, H = null, turn = ry, facing = 0, held = null, running = false, model, wearing = outfit;
+  let sk = null, toy = null, H = null, turn = ry, facing = 0, held = null, running = false, model, warm = false, closed = false, wearing = outfit;
 
   /* Hidden, it keeps the size it had: canvas.width is already multiplied for a sharp screen, so going by it again
      doubled the picture at every turn of the phone (the separate review, 2026-12-22). */
@@ -41,6 +42,7 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
     camera.updateProjectionMatrix();
   };
   const draw = () => {
+    if (!warm) return;
     if (sk) sk.root.rotation.y = turn + facing;
     r.render(s, camera);
   };
@@ -115,14 +117,22 @@ export function skaterView(canvas, outfit, { stance = POSES.stand, cam = [0, 1.0
   fit();
   const resized = () => { fit(); draw(); };
   addEventListener("resize", resized);
-  loadModel().then((m) => { model = m; dress(wearing); });
+  loadModel().then(async (m) => {
+    model = m;
+    dress(wearing);
+    await settle(r, s, camera);
+    if (closed) return;
+    warm = true;
+    draw();
+  });
   if (spin && !reduce()) {
     running = true;
     requestAnimationFrame(tick);
   }
   /* A browser keeps only a few 3-D pictures at once, so one that's done with is given back. */
   const close = () => {
-    running = false;
+    running = warm = false;
+    closed = true;
     removeEventListener("resize", resized);
     r.dispose();
     r.forceContextLoss();

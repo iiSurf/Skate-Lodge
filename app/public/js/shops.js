@@ -5,10 +5,12 @@
 
 import { SHOPS } from "./shops/list.js";
 import { SERVICES, CERTS, cleanShop, sortShops, filterShops, myRinks, milesWords, driveWords, dollars, sharpenedHere, siteOk, nameOk } from "./shops/logic.js";
+import { STARS_KEY, cleanStars, withStar, starredFirst } from "./shops/stars.js";
 import { el, btn, sheet, choices } from "./skates/ui.js";
 import { readSkates, readLog } from "./skates/store.js";
 import { getClient } from "./account/client.js";
-import { gameCall, signedInAs } from "./account/auto.js";
+import { gameCall, signedInAs, autoSync, syncSoon } from "./account/auto.js";
+import { stamp } from "./account/stamps.js";
 import { icon, thing } from "./frame/icons.js";
 
 const $ = (id) => document.getElementById(id);
@@ -158,9 +160,34 @@ function head(shop, i, more) {
   return top;
 }
 
+/* A star puts the shop at the top of the page, here and on the skater's other devices. */
+const stars = () => cleanStars(read(STARS_KEY));
+function starButton(shop) {
+  const on = stars().includes(shop.id), b = btn("", "sh-star", () => {
+    try {
+      localStorage.setItem(STARS_KEY, JSON.stringify(withStar(stars(), shop.id, !on)));
+    } catch {
+      return; // nothing can be kept here
+    }
+    stamp("shopstars");
+    syncSoon();
+    draw();
+    /* The page goes along with the shop, to its new place. */
+    const now = document.querySelector(`.sh-star[data-id="${shop.id}"]`);
+    (now || document.querySelector(".sh-star"))?.focus({ preventScroll: true }); // a far shop goes from Near me with its star
+    now?.closest(".sh-card").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  b.dataset.id = shop.id;
+  b.setAttribute("aria-pressed", String(on));
+  b.setAttribute("aria-label", `Star ${shop.name}`);
+  b.append(icon("star"));
+  return b;
+}
+
 function shopCard(shop, lastShop, i) {
   const card = el("article", "lk-card sh-card");
   const top = head(shop, i, [sharpenedHere(shop, lastShop) && "You sharpened here last", !shop.listed && "Suggested by skaters"].filter(Boolean));
+  top.append(starButton(shop));
   if (signedInAs()) {
     const wrong = btn("", "sh-wrong", () => reportSheet(shop));
     wrong.setAttribute("aria-label", `Something's wrong with ${shop.name}`);
@@ -186,8 +213,8 @@ function draw() {
     a.href = "/";
     $("sh-rinks").append(a, " to see the nearest first.");
   }
-  $("sh-list").replaceChildren(...shown.map((s, i) => shopCard(s, lastShop, i)));
-  if (!shown.length) $("sh-list").append(el("p", "lk-card sk-none note", all.length ? "None here yet. Try All, or suggest one you know." : "No shops yet. Suggest one you know."));
+  $("sh-list").replaceChildren(...starredFirst(sorted, shown, stars(), filter).map((s, i) => shopCard(s, lastShop, i)));
+  if (!$("sh-list").children.length) $("sh-list").append(el("p", "lk-card sk-none note", all.length ? "None here yet. Try All, or suggest one you know." : "No shops yet. Suggest one you know."));
   drawWaiting();
 }
 
@@ -338,3 +365,6 @@ $("sh-filters").replaceWith(f.g);
   /* None near your rinks: every shop, not a big nought. */
   if (filter === "near" && $("sh-n").textContent === "0") f.g.querySelector('[data-v="all"]').click();
 })();
+
+/* Stars made on another device. */
+if (signedInAs()) autoSync({ onChanged: draw });

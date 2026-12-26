@@ -282,8 +282,8 @@ async function loadPresidents() {
       });
       return line;
     };
-    const line = toggle("Channels work from the first member (others need four)", c.open_small, "owner_small_club", `Open ${c.name}'s channels from the first member? An adult and someone under 18 could then be the only two in them.`);
-    const sets = toggle("Every outfit is unlocked for its members", c.all_sets, "owner_club_sets");
+    const line = toggle("Skaters under 18 can join and chat before it has four members", c.open_small, "owner_small_club", `Open ${c.name} to skaters under 18 before it has four members? An adult and someone under 18 could then be the only two in them.`);
+    const sets = toggle("Its members can wear all ten UW Figure Skating outfits at any level", c.all_sets, "owner_club_sets");
     name.type = "text";
     name.maxLength = 20;
     name.required = true;
@@ -314,7 +314,7 @@ async function loadPresidents() {
 /* Asked the moment a club is checked or approved, so its outfits aren't forgotten: the app never goes by a club's name,
    since anyone could type one (0061). */
 async function askSets(c) {
-  if (!confirm(`Unlock every outfit for everyone in ${c.name}, now and later? You can change this any time under Clubs.`)) return;
+  if (!confirm(`Let everyone in ${c.name} wear all ten UW Figure Skating outfits at any level, now and later? You can change this any time under Clubs.`)) return;
   const r = await gameCall("owner_club_sets", { p_club: c.id, p_on: true }).catch(() => null);
   if (!r?.ok) alert("The outfits didn't unlock. Tick the box under Clubs to try again.");
 }

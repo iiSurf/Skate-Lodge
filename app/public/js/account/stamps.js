@@ -9,7 +9,7 @@
    this phone" removes it (account/clear.js). */
 
 export const STAMPS_KEY = "skatelodge.stamps.v1";
-const NAME = /^(plan|picks|myice|settings|skates|aches|punch|warmup|firstday|weekpicks|drills:[a-z0-9.-]{1,120})$/;
+const NAME = /^(plan|picks|myice|settings|skates|aches|punch|warmup|firstday|weekpicks|shopstars|drills:[a-z0-9.-]{1,120})$/;
 const MAX = 600;
 
 function read(storage) {

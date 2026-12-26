@@ -50,9 +50,10 @@ const state = {
 
 /* ---------- storage ---------- */
 
+let seen = null; // the kept programs, as this page last read or wrote them
 function load() {
   try {
-    const t = localStorage.getItem(KEY);
+    const t = (seen = localStorage.getItem(KEY));
     return P.cleanPrograms(t ? JSON.parse(t)?.programs : []);
   } catch {
     return [];
@@ -60,7 +61,9 @@ function load() {
 }
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ schema: 1, programs: state.list }));
+    const t = JSON.stringify({ schema: 1, programs: state.list });
+    localStorage.setItem(KEY, t);
+    seen = t;
     state.msg = "";
     /* Signed in, the account gets it a moment later (account/records.js); signed out, it stays on this phone. */
     syncSoon();
@@ -68,7 +71,18 @@ function save() {
     state.msg = "This device is out of room, so the last change wasn't kept.";
   }
 }
-const cur = () => state.list.find((p) => p.id === state.cur) || null;
+/* A sync brings another device's changes down a moment before it says so, and this page's older list, saved in that moment,
+   put them back (the separate review, 2026-12-26). So the open program is always the one that's kept now. A save that
+   failed for lack of room isn't lost by this: then what's kept hasn't changed. */
+function catchUp() {
+  try {
+    const t = localStorage.getItem(KEY);
+    if (t && t !== seen) state.list = load();
+  } catch {
+    /* no storage: the list here is all there is */
+  }
+}
+const cur = () => (catchUp(), state.list.find((p) => p.id === state.cur) || null);
 function change(next, { keepUndo = true } = {}) {
   const p = cur();
   if (!p || next === p) return;
@@ -632,6 +646,7 @@ async function drawMusic(file) {
     }
     /* The program the music was chosen for, as it is now: the skater may have opened another one while the music was
        read, and that one was replaced by this one (sweep, 2026-12-13). */
+    catchUp();
     const now = state.list.find((x) => x.id === p.id);
     if (!now) return;
     const next = { ...now, peaks, music: { ...now.music, file: { name: fileName(file.name), sec: len } } };
@@ -1066,10 +1081,14 @@ addEventListener("pageshow", async (ev) => {
   await loadPages();
   if (!document.querySelector(".pg-stroke")) render();
 });
+/* A finger on the rink or the timeline: drawing the page again would take what it's moving away. */
+let holding = false;
+document.addEventListener("pointerdown", (ev) => (holding = Boolean(ev.target.closest?.("main svg"))), true);
+for (const up of ["pointerup", "pointercancel"]) document.addEventListener(up, () => (holding = false), true);
 /* A stroke, music or a sheet is under way, or something is half typed. */
 function midway() {
   const at = document.activeElement;
-  return Boolean(state.playing || document.querySelector("dialog[open], .pg-stroke") || $("mom-at")?.value || $("mom-text")?.value || (main.contains(at) && at.matches("input:not([type=range]), textarea, select")));
+  return Boolean(state.playing || holding || document.querySelector("dialog[open], .pg-stroke") || $("mom-at")?.value || $("mom-text")?.value || (main.contains(at) && at.matches("input:not([type=range]), textarea, select")));
 }
 /* Drawn again once they're done. The list itself is already the new one, so nothing saved meanwhile puts the old one back. A
    program that's gone doesn't wait: there is nothing left to type into. */

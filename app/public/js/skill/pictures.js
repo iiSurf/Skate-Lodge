@@ -245,10 +245,11 @@ function show(img, url) {
 }
 
 /* Everyone else's skaters, off this device: nobody is signed in (account.js). Your own stay, as your clothes do: they're the
-   shelves named here, so a new kind of picture of someone else goes too without being named (the separate review, 2026-12-24). */
+   shelves named here, so a new kind of picture of someone else goes too without being named (the separate review, 2026-12-24). The small faces
+   (pond/faces.js) don't say whose they are, so all of them go. */
 export async function dropOthers() {
   const store = globalThis.caches && (await open());
-  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-pictures-(?!(sets|sets-one|start)\/)/.test(new URL(r.url).pathname)) await store.delete(r);
+  for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-(faces\/|pictures-(?!(sets|sets-one|start)\/))/.test(new URL(r.url).pathname)) await store.delete(r);
 }
 
 /* Every picture off this device: signing out and clearing it (account/clear.js). */

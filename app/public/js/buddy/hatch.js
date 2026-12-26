@@ -3,6 +3,7 @@
    shell flies off; the buddy looks out with a bit of shell on its head, hops onto the ice, and glides up to you. Everything is
    worked out from the time alone: draw(t). hatchup.js puts it on the page. */
 import * as THREE from "/vendor/three-0.160.0/three.module.min.js";
+import { quick } from "../skill/quick.js";
 import { buddy } from "./models.js";
 /* The light in each one's cracks. */
 export const LIGHT = {
@@ -95,7 +96,7 @@ function rays() {
 }
 export function hatch(canvas, id, { bare = false, dpr = 2, view = { fov: 25, y: .56, far: 7.3, up: .8 } } = {}) {
   const glow = new THREE.Color(LIGHT[id]);
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const r = quick(new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true }));
   r.setPixelRatio(dpr);
   r.setClearColor(0, 0); // see through from the very first frame
   r.autoClear = false;

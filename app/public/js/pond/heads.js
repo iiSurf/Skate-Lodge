@@ -37,5 +37,5 @@ export function headOf(p, on = false) {
 function drawAll() {
   const list = waiting;
   waiting = [];
-  import("./figures.js").then((m) => m.portraits(list)).catch(() => {}); // the letters stay
+  import("./faces.js").then((m) => m.portraits(list)).catch(() => {}); // the letters stay
 }

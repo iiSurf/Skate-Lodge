@@ -719,6 +719,13 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - [x] The four-favourites test stays, marked "todo" until there is an approved drawing of the picker (Navigation above is Decided; the picker isn't drawn yet), so it doesn't fail CI.
 - [x] A limit on anonymous invite checks stays a known gap for now (moved from Suggested). It belongs outside the database (Supabase's or Vercel's own rate limits, or the check moved into a server function that sees the visitor's address): inside it every visitor looks the same, so one limit for everyone would let one stranger stop sign-ups. Its sweep check is in `sweep_18_anon_invite.sql`, run in CI as a warning only.
 
+### The owner's notes while testing, 2026-12-26
+
+- [ ] A star on each shop's card. Starred shops sit at the top of Skate shops, and a second tap takes the star off. Kept in the skater's account, seen by nobody else (built 2026-12-26, `0087`, not live yet).
+- [ ] The team's name may be written "UW Figure Skating Team 26-27", so it has to fit everywhere (built 2026-12-26, not live yet).
+- [ ] The menus should be quicker: the pauses came from the 3-D skaters (built 2026-12-26, not live yet).
+- [ ] Music, Programs and Journal give their 10 XP on Explore (fixed 2026-12-26, not live yet).
+
 ## Suggested (waiting for a yes or no)
 
 - How the weekly club challenge counts (the agent, 2026-12-25, redone after the owner said 15 to 20 of the 52 skate in a week, and that it must be reachable even if nobody skates more, yet not by a few). The goal follows the club's own usual turnout, not its member count: the middle of its last four weeks. It starts at a third of the members, goes up by at most one skater a week and comes down faster, and stays between a sixth and a half of the members (never under 3). Each skater's XP counts up to 150 a week. The boost is 1 plus skaters this week divided by the usual number (at most 2.5), so the usual turnout doubles the club's XP. A near miss is 70 percent or more, shown from Wednesday, once the week can't be won any more. The goal is 220 XP for each usual skater: 3,740 when 17 is usual. A gold version of the prize takes half as much again. Tried on made-up clubs over 8,000 weeks each (LOG.md, 2026-12-25); set the numbers again after a month of real weeks.
