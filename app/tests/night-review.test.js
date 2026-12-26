@@ -146,3 +146,25 @@ test("turning alerts on again never saves an address the account was told is gon
   const s = await read("public/js/push.js"), i = s.indexOf('data.saved === false'), j = s.indexOf("await savePhone(sb, sub)");
   assert.ok(i > 0 && i < j);
 });
+
+test("a sheet, a list and a page that didn't load say so or ask again, and nothing is offered for a club that isn't there", async () => {
+  const club = await read("public/js/club.js"), from = await read("public/js/from-coach.js"), chal = await read("public/js/challenge/club.js"), show = await read("public/js/coachclip/show.js"), sess = await read("public/js/sessions.js");
+  assert.match(club, /if \(!stays && r\?\.error\) return \(\$\("page"\)\.hidden = true\), void explainNeed\(\{ failed: true \}\)/);
+  assert.match(from, /addEventListener\("online", again\)/);
+  assert.ok(chal.indexOf("if (got?.error) return") < chal.indexOf("r = got;"), "a failed answer is never kept as 'no challenge'");
+  assert.match(show, /const sent = \[\.\.\.now\], x = await gameCall\("show_who", \{ p_id: show\.id, p_students: sent \}\)/);
+  assert.match(sess, /once\(\(\) => openWeek\(/);
+  assert.match(sess, /once\(\(se\) => openSeason\(/);
+});
+
+test("a coach's videos that couldn't be asked for are asked for the next time, not kept as none", async () => {
+  const s = (await read("public/js/coachclip/shown.js")).replace(/^import .*$/m, "").replace(/export /g, "");
+  let n = 0;
+  const { shownToMe, shownFailed } = new Function("gameCall", `${s}\nreturn { shownToMe, shownFailed };`)(async () => (++n === 1 ? { error: true } : [{ id: 1 }]));
+  assert.deepEqual(await shownToMe(), []);
+  assert.equal(shownFailed(), true);
+  assert.deepEqual(await shownToMe(), [{ id: 1 }]);
+  assert.equal(shownFailed(), false);
+  await shownToMe();
+  assert.equal(n, 2);
+});

@@ -4,7 +4,9 @@
 import { gameCall } from "../account/auto.js";
 
 let asked = null;
-export const shownToMe = () => (asked ||= gameCall("shows_for_me").then((r) => (Array.isArray(r) ? r : []), () => []));
+/* No signal isn't "nothing shown": asked for again the next time (2026-12-26). */
+export const shownFailed = () => !asked;
+export const shownToMe = () => (asked ||= gameCall("shows_for_me").catch(() => ({ error: true })).then((r) => (r?.error && (asked = null), Array.isArray(r) ? r : [])));
 
 /* "today", "on Tuesday", "on Dec 3". */
 export function whenShown(iso, now = new Date()) {

@@ -8499,3 +8499,19 @@ On a computer the week always began at 6 am, so a skater whose ice is in the eve
 - Home counts the ice you follow in My Ice as well as your stars; Practice counted only stars, so on the same evening one said 6:15 pm and the other 11:15 pm. Practice now says the time Home found, and also keeps saying it while that ice is on. Opened on its own, without Home first, it still knows only your stars.
 - On a computer the first visit's gold +10 XP sat on a heading in the Wardrobe. It pops over your skater now.
 - Verified: a new test, every test passes, and pictures at two widths.
+
+### 2026-12-26 (overnight): nine mistakes in clips, the challenge, clubs and celebrations
+
+A fourth reviewer read the challenge, coaches' clips, Jump Lab, joining a club and the celebrations, and proved each of these in a browser with made-up accounts.
+
+- **Jump Lab trapped the phone's Back.** After deleting a jump, every Back landed on the list again and never left the page. One Back leaves it now.
+- **A coach was told "Nobody sees it now" while a student still saw the video**, when a name was unticked while the last change was saving. The page says what was really saved.
+- **One lost answer made your club disappear**: a page called "Club" with "Start a club" and "Leave this club" on it. It now says it can't reach your account, with Try again.
+- **A reply to a coach could be sent twice** when the signal dropped after it arrived. Section 9 of `0089`.
+- Homework, cue cards and a coach's videos went missing from Practice, with no words, if they didn't load at first. They're asked for again when the signal is back.
+- A coach's own videos did the same on the Coach page. It says so now, with Try again.
+- The challenge's page went to the ordinary club page if it didn't load. It says so, with Try again, and has the pond behind its title while it loads (the white title was on a pale page).
+- Two taps on "Celebrate the week" or "Season" on a slow signal opened two sheets.
+- On the Club page the keyboard and screen readers lost their place after an invite, a title or a block, and the arrow left a Back press that did nothing.
+- What could a stranger do with this? Nothing new: `clip_reply` keeps every check and limit it had.
+- Verified: the reviewer's proofs run again, two new page tests and one more case in the clips' database test, every page test, all 71 database files, `0089` run twice, and pictures. Not verified: on Supabase itself, a real phone.

@@ -35,7 +35,7 @@ import { columns } from "./frame/columns.js";
 import { WEEK_PICKS_KEY } from "./report/picks.js";
 import { icon } from "./frame/icons.js";
 import { GOAL } from "./home/rings.js";
-import { onNewDay } from "./util.js";
+import { onNewDay, once } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -235,7 +235,7 @@ function drawWeekReport(day) {
     header("report", W.weekLabel(week, today()), big(M.bigTime(card.minutes)), nums);
   } });
   /* The week's celebration (season/weekopen.js), any time again. */
-  const again = btn("", "btn btn--card", () => openWeek(week, today()).catch(() => {}));
+  const again = btn("", "btn btn--card", once(() => openWeek(week, today()).catch(() => {})));
   again.append(icon("star"), "Celebrate the week");
   again.dataset.col = "right";
   main.replaceChildren(...parts, again);
@@ -243,10 +243,11 @@ function drawWeekReport(day) {
 }
 
 /* The season sheet (season/open.js): this season so far, or first which one, when there are past seasons with a session. */
+const seasonSheet = once((se) => openSeason(se, today()).catch(() => {}));
 function openSeasons() {
   const month = readMonth(), now = Z.seasonOf(today(), month);
   const past = Z.seasonsWithSessions(log.sessions, month, today()).filter((se) => se.start !== now.start).slice(0, 10);
-  const open = (se) => openSeason(se, today()).catch(() => {});
+  const open = seasonSheet;
   if (!past.length) return open(now);
   const { d, in_ } = sheet("Your seasons");
   const list = el("div", "lk-card");

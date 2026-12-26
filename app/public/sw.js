@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "0f986ef0179a";
+const VERSION = "33f11f53e9f1";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -718,14 +718,14 @@ const SUMS = {
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
   "/js/celebrate/stamps.js": "df1b861d0af4260e",
   "/js/challenge/card.js": "2abf31b428476259",
-  "/js/challenge/club.js": "b26999f511cfb597",
+  "/js/challenge/club.js": "4cbed5ea7d591bdb",
   "/js/challenge/ends.js": "c3e9b77e58a096da",
   "/js/challenge/home.js": "5bf134d1f1fbea8d",
   "/js/challenge/lanterns.js": "26249a4340b9fd2f",
   "/js/challenge/logic.js": "423e9007b5170082",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
-  "/js/club.js": "910f130dee0fd8ba",
+  "/js/club.js": "60cb79d7d3fe72f0",
   "/js/club/duo.js": "9f2587ed40e5f149",
   "/js/club/names.js": "454b3b127559aa2d",
   "/js/club/rink.js": "fd465e56ec59c751",
@@ -739,8 +739,8 @@ const SUMS = {
   "/js/coachclip/moves.js": "d2ee55aa966e2eb3",
   "/js/coachclip/mp4.js": "80d85a1c5f1088ac",
   "/js/coachclip/send.js": "2ec60353feaefabb",
-  "/js/coachclip/show.js": "858e1d7e32128dc6",
-  "/js/coachclip/shown.js": "c20ae07d26cd1ff9",
+  "/js/coachclip/show.js": "764f6e42aa2c319a",
+  "/js/coachclip/shown.js": "37a50289d1c7b034",
   "/js/coachclip/shrink.js": "118a650695a6f92b",
   "/js/coachclip/trim.js": "51d18a1b9215666a",
   "/js/coachclip/view.js": "85bf5ee70f09e050",
@@ -775,7 +775,7 @@ const SUMS = {
   "/js/friends/mate.js": "af20d6d863acea8a",
   "/js/friends/qr.js": "6b610cb4a8d92d18",
   "/js/friends/same.js": "c84774300fb0d74e",
-  "/js/from-coach.js": "bf6220a940c47489",
+  "/js/from-coach.js": "e5d5aaef254ae955",
   "/js/game/badges.js": "5ec6377e8e5a8e03",
   "/js/game/bell.js": "9522e7dce3a27de5",
   "/js/game/cases.js": "f8c22e1972ddff2c",
@@ -827,7 +827,7 @@ const SUMS = {
   "/js/jump/tiles.js": "f9787bde3018d017",
   "/js/jump/tracker.js": "14d585bcaf88f92f",
   "/js/jump/turns.js": "4a5b4ca8fec5a0c2",
-  "/js/jumplab.js": "301e7af4d148752a",
+  "/js/jumplab.js": "8b9eb92d92930ec8",
   "/js/learn.js": "a0491684b63b52e6",
   "/js/look.js": "a900c152505dad95",
   "/js/map.js": "fa0eebe7cbb7faf2",
@@ -899,7 +899,7 @@ const SUMS = {
   "/js/season/open.js": "34c0b133eeacb2fb",
   "/js/season/week.js": "843741ac5d3350ea",
   "/js/season/weekopen.js": "57a2aac1137b291b",
-  "/js/sessions.js": "ba33e51b6a80167d",
+  "/js/sessions.js": "3b49c974c99a2bfa",
   "/js/sessions/model.js": "0374934e96cadb6d",
   "/js/shared.js": "f81b290a102b4084",
   "/js/shops.js": "9993804b7a5afa94",

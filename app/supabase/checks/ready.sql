@@ -684,6 +684,6 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'tidy_club_life' and p.prosrc like '%delete from public.fundraiser_places%')
       or (p.proname = 'move_reminders' and p.prosrc like '%public.inbox_read%') or (p.proname = 'set_team' and p.prosrc like '%m.board or m.purchaser%')
       or (p.proname = 'add_hours' and p.prosrc like '%public.school_year(public.la_today() - 60)%') or (p.proname = 'my_hours' and p.prosrc like '%public.la_today() - 60%') or (p.proname = 'on_member_gone_life' and p.prosrc like '%public.stamp_cards%')
-      or (p.proname in ('give_homework', 'save_fundraiser', 'save_order') and p.prosrc like '%interval ''2 minutes''%') or (p.proname in ('save_club_date', 'save_order_item') and p.prosrc like '%lost on the way%') or (p.proname = 'hours_waiting' and p.prosrc like '%p.user_id <> auth.uid()%'))$q$) = 12)
+      or (p.proname in ('give_homework', 'save_fundraiser', 'save_order') and p.prosrc like '%interval ''2 minutes''%') or (p.proname in ('save_club_date', 'save_order_item') and p.prosrc like '%lost on the way%') or (p.proname = 'hours_waiting' and p.prosrc like '%p.user_id <> auth.uid()%') or (p.proname = 'clip_reply' and p.prosrc like '%lost on the way%'))$q$) = 13)
 ) as t(n, what, ok)
 order by n;

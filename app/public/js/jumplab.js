@@ -45,6 +45,19 @@ const el = (tag, cls, text) => {
 const TITLES = { list: "Jump Lab", find: "Find the jump", who: "Tap yourself", jump: "Your jump" };
 const page = () => globalThis.location || { hash: "" };
 let view = "list", step = null;
+/* A jump or a new one opened from the list is one page further on, so going to the list goes back over it. Anything else
+   (opened from Home, a jump just deleted) takes the list's place in the history: every Back used to land on the list again,
+   and never left the page (2026-12-26). */
+let deep = false, leaving = false;
+function toAddress(at) {
+  const h = globalThis.history;
+  if (page().hash === at || (leaving && !at)) return;
+  if (!h?.replaceState) return void (page().hash = at);
+  if (!page().hash) return (deep = true), void (page().hash = at);
+  if (!at && deep) return (leaving = true), h.back();
+  h.replaceState(null, "", at || page().pathname);
+  if (at) closeSaved();
+}
 function go(to, title = TITLES[to]) {
   const was = view;
   view = to;
@@ -54,7 +67,7 @@ function go(to, title = TITLES[to]) {
   $("jl-back").hidden = to === "list";
   $("jl-home").hidden = to !== "list";
   const at = to === "list" ? "" : to === "saved" ? page().hash : "#new";
-  if (page().hash !== at) page().hash = at;
+  toAddress(at);
   if (to === was) return;
   window.scrollTo?.(0, 0);
   if (was !== "list" || to !== "list") $("jl-title").focus?.({ preventScroll: true });
@@ -1004,7 +1017,13 @@ $("history-clear").addEventListener("click", async () => {
 window.addEventListener("resize", () => {
   if (view === "jump" && state.data) { fit($("replay-canvas"), REPLAY()); paintReplay(state.at); }
 });
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => {
+  const was = leaving;
+  leaving = false;
+  deep = Boolean(page().hash);
+  if (was && deep) (globalThis.history.replaceState(null, "", page().pathname), (deep = false));
+  route();
+});
 $("how-open").addEventListener("click", () => $("how-dialog").showModal());
 $("how-close").addEventListener("click", () => $("how-dialog").close());
 $("how-dialog").addEventListener("click", (e) => e.target === $("how-dialog") && $("how-dialog").close());

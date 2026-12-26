@@ -7,7 +7,7 @@ import { onNewDay } from "./util.js";
 import { goIcon, playIcon } from "./frame/icons.js";
 import { loadSkills } from "./practice/skills.js";
 import { CARDS } from "./skill/cards.js";
-import { shownToMe, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
+import { shownToMe, shownFailed, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
 import { cardHref } from "./skill/link.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,11 +34,12 @@ const from = (x) => (x.gone || !x.coach ? "a past coach" : x.coach);
 
 async function start() {
   const [had, sk, shown] = await Promise.all([gameCall("my_coaching"), loadSkills().catch(() => null), shownToMe()]);
-  if (had?.error && !$("from-coach").hidden) return false; // no signal: what's here stays
+  const cut = Boolean(had?.error) || shownFailed();
+  if (cut && !$("from-coach").hidden) return false; // no signal: what's here stays
   const v = had && !had.error ? had : {}, name = (id) => sk?.skills.get(id)?.name || id;
   /* The two newest from the last three weeks. The rest are on their skill cards. */
   const videos = shown.filter((s) => Date.now() - new Date(s.at) < 21 * 864e5).slice(0, 2);
-  if (!v.homework?.length && !v.cues?.length && !videos.length) return ($("from-coach").hidden = true), !had?.error; // signed out, or none left
+  if (!v.homework?.length && !v.cues?.length && !videos.length) return ($("from-coach").hidden = true), !cut; // signed out, or none left
   $("from-coach").hidden = false;
   $("fc-shows").replaceChildren(...videos.flatMap((s) => {
     const row = el("div", "cs-row"), words = el("span"), go = el("a", "btn cc-wide");
@@ -79,8 +80,19 @@ async function start() {
     row.append(tick, words, el("span", "cl-xp", h.done ? "+15 XP" : "+15"));
     return row;
   }));
+  return !cut;
 }
 
-start();
+/* No signal at first: asked again when it's back, and every half minute until it comes. Homework and videos were missing with no
+   word until a reload (2026-12-26). */
+async function first() {
+  let timer = null;
+  const ok = await start().catch(() => false);
+  if (ok !== false) return;
+  const again = () => (clearTimeout(timer), removeEventListener("online", again), first());
+  timer = setTimeout(again, 30000);
+  addEventListener("online", again);
+}
+first();
 /* Left open overnight: "today" is yesterday now. No signal: asked again in a minute. */
 onNewDay(start);

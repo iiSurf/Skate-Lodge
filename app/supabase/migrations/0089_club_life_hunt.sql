@@ -1,4 +1,4 @@
--- Eight errors in a club's calendar, hours and team (the overnight bug hunt, 2026-12-26). Run after 0088. Safe while the old pages are live,
+-- Nine errors in a club's calendar, hours and team, and a coach's clips (the overnight bug hunt, 2026-12-26). Run after 0088. Safe while the old pages are live,
 -- and safe to run twice. Every function keeps its name, what it takes and who may call it.
 
 -- 1. Approved fundraiser hours stay approved: the nightly tidy keeps a time's place no longer than its hours (from 0061).
@@ -469,5 +469,48 @@ begin
       from (select x.* from public.club_hours x join public.club_members m on m.club_id = p_club and m.user_id = x.user_id join public.profiles v on v.id = x.user_id and v.closed_at is null
         where x.club_id = p_club and x.state = 'waiting' order by x.day, x.id limit 200) h
       join public.profiles u on u.id = h.user_id), '[]'::jsonb));
+end;
+$$;
+
+-- 9. A reply to a coach whose answer got lost, sent again, is still one reply (from 0044).
+create or replace function public.clip_reply(p_id uuid, p_body text)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  c public.coach_clips;
+  t text := public.clean_line(p_body, 280);
+  v_club bigint;
+begin
+  perform public.ready_or_stop();
+  c := public.clip_for_me(p_id);
+  if c.id is null or c.student <> auth.uid() then
+    return jsonb_build_object('ok', false, 'why', 'clip');
+  end if;
+  -- A reply answers the coach's note: there is nothing to reply to before one (security review, 2026-12-13).
+  if not exists (select 1 from public.coach_clip_notes n where n.clip_id = c.id) then
+    return jsonb_build_object('ok', false, 'why', 'clip');
+  end if;
+  if t is null then
+    return jsonb_build_object('ok', false, 'why', 'words');
+  end if;
+  -- The same words again: the answer to the first got lost on the way.
+  if (select r.body = t and r.at > now() - interval '10 minutes' from public.coach_clip_replies r where r.clip_id = c.id order by r.id desc limit 1) then
+    return jsonb_build_object('ok', true);
+  end if;
+  if (select count(*) from public.coach_clip_replies r where r.clip_id = c.id) >= 5 then
+    return jsonb_build_object('ok', false, 'why', 'many');
+  end if;
+  if not public.safety_try('clipreply', 20) then
+    return jsonb_build_object('ok', false, 'why', 'today');
+  end if;
+  insert into public.coach_clip_replies (clip_id, student, coach, body) values (c.id, c.student, c.coach, t);
+  -- The club's history shows that a reply was sent, never what it says.
+  select l.club_id into v_club from public.coach_links l where l.coach = c.coach and l.student = c.student;
+  perform public.club_log(v_club, 'replied to ' || public.name_of(c.coach) || '''s note on a jump clip');
+  return jsonb_build_object('ok', true);
 end;
 $$;

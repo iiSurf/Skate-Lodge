@@ -148,7 +148,7 @@ test("a jump sent twice shows both copies, and one sent from another device is s
 
 test("pages that keep what's there with no signal, or let it go when it's gone", () => {
   assert.match(src("coachclip/coach.js"), /\$\("cc-watch"\)\.hidden = true;\s*list\(\{ again: true \}\);/, "the coach's jumps, after closing one");
-  assert.match(src("coachclip/show.js"), /gameCall\("shows_by_me"\);\s*if \(r\?\.error\) return;/);
+  assert.match(src("coachclip/show.js"), /gameCall\("shows_by_me"\);\s*if \(r\?\.error\) \{[^\n]*\s*if \(listed\) return;/);
   assert.match(src("coach.js"), /else if \(student && document\.body\.dataset\.view !== "watch"\) \{[\s\S]{0,260}show\("home"\);/, "a student who unlinked overnight");
   assert.match(src("from-coach.js"), /!videos\.length\) return \(\$\("from-coach"\)\.hidden = true\)/, "homework that left the account");
   assert.match(src("account/home.js"), /"v-coach", "blocked-msg", "my-coaches-msg"\]/, "who the last person unblocked");

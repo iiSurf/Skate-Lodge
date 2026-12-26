@@ -220,6 +220,13 @@ function drawShelves() {
 }
 if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("change", () => setTimeout(drawShelves));
 
+/* Drawn again with someone's keyboard or screen reader in it: they stay on the same button, or at the heading when it's gone. They
+   were sent to the top of the page (2026-12-26). */
+function inPlace(box, heading, draw) {
+  const on = box.contains(document.activeElement) ? document.activeElement : null, says = (b) => b.getAttribute("aria-label") || b.textContent;
+  draw();
+  if (on) ([...box.querySelectorAll("a, button")].find((b) => says(b) === says(on)) || heading).focus({ preventScroll: true });
+}
 const markTab = () => [...$("club-tabs").children].forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.id === current)));
 async function open(id) {
   current = id;
@@ -235,6 +242,8 @@ async function open(id) {
       current = club.id;
       markTab();
     } else noClub();
+    /* No signal, and no club to show: that, and Try again. It was a club page with no club, still offering to leave it (2026-12-26). */
+    if (!stays && r?.error) return ($("page").hidden = true), void explainNeed({ failed: true });
     $(stays ? "roster-msg" : "leave-msg").textContent = `${clubs.find((c) => c.id === id)?.name || "That club"} couldn't be opened. Try again in a minute.`;
     return;
   }
@@ -247,7 +256,7 @@ async function open(id) {
   document.title = `Skate Lodge: ${r.name}`;
   $("roster").hidden = false;
   $("roster-n").textContent = `· ${r.members.length}`;
-  drawRoster();
+  inPlace($("roster-list"), $("roster-h"), drawRoster);
   drawMyName();
   $("coach-link").hidden = !["coach", "admin"].includes(r.role);
   const can = r.role === "admin" ? ["skater", "coach"] : r.role === "coach" ? ["skater"] : [];
@@ -256,7 +265,7 @@ async function open(id) {
   $("go-asks").hidden = !r.asks?.length;
   $("asks-n").textContent = r.asks?.length ? `${r.asks.length} ${r.asks.length === 1 ? "person" : "people"}` : "";
   $("go-sign").hidden = r.role !== "admin";
-  $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(id, role, r.role, e.currentTarget))));
+  inPlace($("invite-btns"), $("club-h"), () => $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(id, role, r.role, e.currentTarget)))));
   $("history").hidden = !r.history;
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
   drawShelves();
@@ -334,9 +343,20 @@ window.addEventListener("hashchange", (e) => {
   keepClubCode(code);
   if ($("need").hidden) meet(code);
 });
-window.addEventListener("hashchange", () => $("joined").hidden && $("meet").hidden && view());
+/* One of these opened from the club is one page further on, so the arrow goes back over it; the phone's Back needed two presses
+   (2026-12-26). */
+let further = false, goingBack = false;
+window.addEventListener("hashchange", () => {
+  if (!$("joined").hidden || !$("meet").hidden) return;
+  const was = at, left = goingBack;
+  goingBack = false;
+  view();
+  if (at !== was) further = Boolean(at) && !was;
+  if (left && current) open(current);
+});
 $("club-back").addEventListener("click", (e) => {
   e.preventDefault();
+  if (further) return (goingBack = true), history.back();
   history.replaceState(null, "", location.pathname);
   view();
   open(current);

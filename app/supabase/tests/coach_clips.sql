@@ -311,6 +311,8 @@ begin
   for n in 2..5 loop
     if not (public.clip_reply(id, 'Reply ' || n) ->> 'ok')::boolean then raise exception 'TEST FAILED: reply %', n; end if;
   end loop;
+  -- Sent again because its answer got lost: the same reply, not a sixth (0089).
+  if not (public.clip_reply(id, 'Reply 5') ->> 'ok')::boolean then raise exception 'TEST FAILED: the last reply sent again'; end if;
   if (public.clip_reply(id, 'Reply 6') ->> 'ok')::boolean then raise exception 'TEST FAILED: a sixth reply on one clip'; end if;
   if public.clip_detail(id)::text ~ '\\u0007' then raise exception 'TEST FAILED: a control character was kept'; end if;
   if not (public.report_clip_note((c -> 'note' ->> 'id')::bigint) ->> 'ok')::boolean then raise exception 'TEST FAILED: reporting the note'; end if;
