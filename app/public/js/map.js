@@ -82,11 +82,13 @@ async function load() {
     if (map && m && Date.now() - goodAt < 5 * EVERY) return mapMode(map) === "none" ? undefined : say(m.why === "limit" ? LIMIT : MISSED);
     showNone();
     over = !m;
+    document.body.dataset.view = "off";
     return explainNeed({ failed: Boolean(m) });
   }
   if (m.on !== true) {
     showNone();
     over = true;
+    document.body.dataset.view = "off";
     $("off").hidden = false;
     return;
   }

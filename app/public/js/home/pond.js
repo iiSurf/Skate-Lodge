@@ -55,7 +55,11 @@ async function friends() {
     return a;
   }));
   $("hm-on-row").hidden = !on.length;
-  $("hm-on-words").textContent = onLine(on.length);
+  const [n, ...rest] = onLine(on.length).split(" "), who = document.createElement("span");
+  /* "Online now" is over it on a computer, where the card is narrow: "4 online" (home.css). */
+  who.textContent = `${rest.slice(0, -1).join(" ")} `;
+  if (on.length) $("hm-on-words").replaceChildren(`${n} `, who, rest.at(-1));
+  else $("hm-on-words").textContent = onLine(0);
   const say = $("hm-on-say");
   if (!say.firstChild) say.append(icon("bubble"));
   /* A phone shows the line only when someone's on; a wide window has a place for it. */

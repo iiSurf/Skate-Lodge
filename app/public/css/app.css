@@ -156,11 +156,11 @@ dialog.sg-dlg.iw-card { padding: 18px max(16px, env(safe-area-inset-right)) calc
 .mi-first { text-align: center; display: grid; gap: 10px; justify-items: center; border-style: dashed; }
 .mi-first h2 { margin: 0; font-size: 1.15rem; }
 .mi-first p { margin: 0; color: var(--navy-2); }
-.mi-rinks-h { margin: 8px 2px -4px; font-size: 0.9rem; font-weight: 650; color: var(--mute); }
+.mi-rinks-h { margin: 8px 6px 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
 .mi-rinks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
-.mi-rink { flex: none; width: 150px; scroll-snap-align: start; display: grid; gap: 2px; align-content: start; background: var(--card); border: 1.5px solid var(--line); border-top: 5px solid var(--rk, var(--blue)); border-radius: 14px; padding: 8px 10px 10px; }
+.mi-rink { flex: none; width: 170px; scroll-snap-align: start; position: relative; display: grid; gap: 2px; grid-template-rows: auto auto 1fr; align-content: start; background: var(--card); border: 0; border-radius: 24px; box-shadow: var(--shadow); padding: 15px 15px 15px 30px; } .mi-rink::before { content: ""; position: absolute; left: 14px; top: 17px; width: 5px; height: 36px; border-radius: 9px; background: var(--rk, var(--blue)); } .mi-rink .note { margin: 0; }
 .mi-rink b { font-size: 0.95rem; line-height: 1.2; }
-.mi-rink .btn { margin-top: 6px; }
+.mi-rink .btn { margin-top: 10px; align-self: end; justify-self: start; min-height: 36px; padding: 5px 14px; background: var(--blue-soft); color: var(--blue-deep); font-size: 0.92rem; }
 .mi-cal { justify-self: start; display: inline-block; font-size: 0.72rem; font-weight: 800; background: #e3f4e6; color: #1d6b34; border-radius: 6px; padding: 1px 6px; vertical-align: 1px; }
 .mi-row { display: grid; gap: 6px; border: 1.5px solid var(--line); border-left: 6px solid var(--rk, var(--blue)); border-radius: 14px; padding: 8px 10px; }
 #myice [data-act="mi-kind"][aria-pressed="true"]::before { content: "✓ "; }
@@ -398,6 +398,7 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sf-count { text-align: right; margin: -4px 0 0; font-size: 0.8rem; }
 .sf-btns { display: flex; gap: 10px; }
 .sf-btns .btn { flex: 1; }
+.sf-person[hidden] { display: none !important; }
 .sf-person { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-soft); }
 .sf-person:first-child { border-top: 0; }
 .sf-av { width: 40px; height: 40px; border-radius: 30%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--c, var(--navy-2)); flex: none; }

@@ -831,7 +831,7 @@ async function renderHistory() {
   $("jl-n").textContent = String(jumps.length);
   $("jl-n").dataset.long = String(String(jumps.length).length);
   $("jl-u").textContent = jumps.length === 1 ? "jump" : "jumps";
-  $("history-note").textContent = jumps.length ? "" : "Your first one lands here.";
+  $("history-note").textContent = jumps.length ? "" : "Your first jump lands here.";
   $("history-all").hidden = jumps.length <= SOME;
   lastOnes();
   const pics = [];

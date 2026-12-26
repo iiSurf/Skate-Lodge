@@ -135,6 +135,9 @@ function noClub() {
 
 /* A wide window (design/desktop/7-club.jpg, 2026-12-22): find a member, and who asked to join and the link beside the list,
    each doing what its own screen does on a phone. */
+/* The first ten, those with a title first; everyone on a tap. A club of 53 made this page six screens longer (2026-12-26). */
+const SOME = 10;
+let allShown = false;
 let shelf = null, onNow = new Set(), drawnLink = null;
 function shelves() {
   const right = isWide() && document.querySelector("#page > .cols-right");
@@ -165,7 +168,10 @@ function shelves() {
 }
 function siftMembers() {
   const typed = shelf && isWide() ? shelf.find.value.trim().toLowerCase() : "";
-  for (const r of $("roster-list").children) r.hidden = Boolean(typed) && !r.textContent.toLowerCase().includes(typed);
+  const rows = [...$("roster-list").children], some = !typed && !allShown && rows.length > SOME + 3;
+  rows.forEach((r, i) => (r.hidden = typed ? !r.textContent.toLowerCase().includes(typed) : some && i >= SOME));
+  $("roster-all").hidden = !some;
+  $("roster-all").textContent = `See all ${rows.length}`;
 }
 const cardHead = (title, act) => {
   const d = el("div", "hw-head");
@@ -339,7 +345,14 @@ function drawRoster() {
   const { members, role, held } = club, rest = (m) => m.role === "skater" && !m.title;
   const list = [...members.filter((m) => !rest(m)), ...members.filter(rest).sort((a, b) => called(held, a.username).localeCompare(called(held, b.username), undefined, { sensitivity: "base" }))];
   $("roster-list").replaceChildren(...list.map((m) => member(m, role)));
+  siftMembers();
 }
+$("roster-all").addEventListener("click", () => {
+  allShown = true;
+  const next = $("roster-list").children[SOME];
+  siftMembers();
+  next?.querySelector("button, a")?.focus({ preventScroll: true });
+});
 function member(m, myRole) {
   const { id, name, held } = club; // the club this row is of, whichever tab is tapped later
   const row = el("div", "sf-person"), av = headOf(m, onNow.has(m.username)), full = inFull(held, m.username), small = beside(held, m.username);

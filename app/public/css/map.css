@@ -107,3 +107,6 @@
 @media (prefers-reduced-motion: reduce) {
   body.rm-page *, body.rm-page *::before, body.rm-page *::after { transition: none !important; animation: none !important; }
 }
+/* Not open yet: the ordinary page, with one card. */
+.rm-notyet { display: grid; justify-items: center; gap: 12px; max-width: 520px; margin: 0 auto; padding: 30px 22px; text-align: center; } .rm-notyet[hidden] { display: none; } .rm-notyet :is(h2, p) { margin: 0; } .rm-notyet h2 { font-size: 1.4rem; font-weight: 720; letter-spacing: -0.03em; } .rm-notyet .btn { width: 100%; max-width: 320px; }
+.rm-page[data-view="off"] .rm-notyet { margin-top: 14px; } @media (min-width: 1000px) { .rm-page.rm-page[data-view="off"] main { padding: 34px; } .rm-page[data-view="off"] #need { width: min(680px, 100%); margin-inline: auto; } }

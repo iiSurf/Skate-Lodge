@@ -35,9 +35,8 @@
   .rk-top > .pr-ward { left: 26px; right: 26px; bottom: 26px; min-height: 58px; font-size: 1.2rem; }
   .pr-page > main, .pr-page > footer { margin-left: 470px; max-width: 900px; } .pr-page > main { padding: 30px 34px 20px; gap: 28px; }
   .pr-edit { gap: 34px; } .pr-page .lk-h { padding: 0; }
-  .pr-pick { border-radius: 26px; } .pr-chs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .pr-pick { border-radius: 26px; } .pr-chs { grid-template-columns: repeat(auto-fill, 76px); gap: 18px 14px; }
 }
-@media (min-width: 1000px) and (max-width: 1240px) { .pr-chs { grid-template-columns: repeat(4, 74px); gap: 18px 30px; } }
 
 .a-glide { animation: ch-glide 3.2s ease-in-out infinite; }
 .a-spin { animation: ch-spin 9s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }

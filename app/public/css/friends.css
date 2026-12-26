@@ -52,7 +52,7 @@
 .fr-pic { display: grid; place-items: end center; height: 132px; padding-bottom: 8px; overflow: hidden; border-radius: 26px; background: color-mix(in srgb, var(--h) 17%, var(--card)); }
 .fr-pic img { height: 114px; max-width: 94%; object-fit: contain; object-position: bottom; opacity: 0; } .fr-pic img.is-in { opacity: 1; }
 .fr-tile:active .fr-pic { transform: scale(0.97); }
-.fr-tile b { margin: 8px 4px 0; font-size: 0.98rem; font-weight: 670; letter-spacing: -0.015em; line-height: 1.2; overflow-wrap: anywhere; } .fr-tile small { margin: 2px 4px 0; color: var(--mute); font-size: 0.86rem; line-height: 1.25; }
+.fr-tile b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 8px 4px 0; font-size: 0.98rem; font-weight: 670; letter-spacing: -0.015em; line-height: 1.25; } .fr-tile small { margin: 2px 4px 0; color: var(--mute); font-size: 0.86rem; line-height: 1.25; }
 .fr-tile small.is-on { color: #157a45; font-weight: 700; } :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .fr-tile small.is-on { color: #6ee7a8; }
 .fr-tile:focus-visible { outline-offset: 4px; border-radius: 26px; }
 .fr-sent { margin-top: 8px; } .fr-why { margin: 0; padding: 0 18px 15px; color: var(--mute); font-size: 0.92rem; line-height: 1.4; }

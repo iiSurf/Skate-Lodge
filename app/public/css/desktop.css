@@ -125,7 +125,7 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 .hm-tiles li { flex: 1 1 118px; max-width: 170px; }
 .hm-rings { padding: 18px 16px 18px 20px; } .hm-rings-in { gap: 16px; min-height: 150px; } .hm-rings-in > .rg { width: clamp(100px, 8.2vw, 126px); height: clamp(100px, 8.2vw, 126px); }
 .hm-rw { font-size: clamp(0.86rem, 1vw, 1rem); }
-.hm-on { padding: 18px 22px; } .hm-on-in { min-height: 48px; padding: 0; } .hm-on-row .pd-head { --hs: 50px; }
+.hm-on { padding: 18px 22px; } .hm-on-in { min-height: 48px; padding: 0; } .hm-on-row .pd-head { --hs: 46px; } #hm-on-words { white-space: nowrap; } #hm-on-words span { display: none; }
 .hm-card { min-height: 0; padding: 16px 24px; gap: 9px; } #hm-level { gap: 20px; padding: 16px 24px; }
 .hm-card .blade { width: 100%; max-width: 236px !important; } .hm-card-words :is(b, small) { font-size: 1.02rem; }
 .hm-lv { width: 112px; height: 112px; } .hm-lv b { font-size: 2.9rem; } .hm-lv b[data-long="2"] { font-size: 2.5rem; } .hm-lw b { font-size: 1.9rem; } .hm-lw small { font-size: 1.05rem; }
@@ -223,7 +223,7 @@ body[data-ice-view="mine"] .weeknav, :root:not([data-room~="all"]) body:not([dat
 dialog.sg-dlg.iw-card { margin: auto; max-width: none; width: min(520px, calc(100% - 40px)); padding: 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--navy); box-shadow: 0 24px 70px rgba(10, 20, 50, 0.35); }
 .iw-card::backdrop { background: var(--scrim); }
 .iw-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; } .iw-card-top h2 { margin: 0; font-size: 1.2rem; }
-.mi-rinks { flex-wrap: wrap; overflow: visible; }
+.mi-rinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; overflow: visible; } .mi-rink { width: auto; }
 .days:empty { display: none; }
 .iw-s.is-thin span { display: none; }
 .iw-tools .chip { padding: 7px 13px; font-size: 0.93rem; }
@@ -317,7 +317,6 @@ body[data-view="log"] .pr-more { grid-template-columns: 1fr; }
 /* Club (7-club.jpg). */
 #roster > h2 { grid-row: 1; } #roster { position: relative; }
 .cl-find { width: 230px; min-height: 40px; padding: 7px 14px; border: 1.5px solid var(--line); border-radius: 13px; background: var(--chip); color: inherit; font: inherit; position: absolute; top: 12px; right: 16px; margin: 0; }
-#roster-list .sf-person[hidden] { display: none; }
 #roster-list .sf-who { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 #go-asks { display: none; }
 .cw-ask { display: flex; align-items: center; gap: 10px; } .cw-ask b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .cw-ask b small { display: block; color: var(--mute); font-size: 0.85rem; font-weight: 400; }

@@ -54,3 +54,10 @@ test("the setup comes back after joining, for someone whose code led past it, an
   assert.match(page, /id="joined-setup" href="\/first-day" hidden/);
   assert.match(page, /id="ready-setup" href="\/first-day" hidden/);
 });
+
+test("the club page shows its first ten members, then everyone on a tap; finding a name looks through all of them", () => {
+  const s = readFileSync(new URL("../public/js/club.js", import.meta.url), "utf8");
+  assert.match(s, /const SOME = 10;/);
+  assert.match(s, /some = !typed && !allShown && rows\.length > SOME \+ 3;/);
+  assert.match(readFileSync(new URL("../public/css/app.css", import.meta.url), "utf8"), /\.sf-person\[hidden\] \{ display: none !important; \}/, "hidden rows are really gone");
+});
