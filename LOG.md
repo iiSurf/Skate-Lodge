@@ -8319,3 +8319,7 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - The week's sheet had grown a third row of buttons, which pushed Done off the screen. "Whole week" and "Report card" share a row. Its three stamps and its numbers fit the smallest phone, a long skill name stays inside its rosette, and the scoreboard says "Dec 21 to Dec 27" without a dash.
 - What could a stranger do with this? Nothing new.
 - Verified: every test passes, four of them new (`tests/night-tops.test.js`); all four looks seen at 390 and 320 wide. Not verified: a real phone.
+
+### 2026-12-26 (overnight): the week's sheet, drawn again
+
+- `design/week-sheet-new.jpg`: the four looks with the skater's own 3-D figure beside how they are now. A drawing only, waiting for the owner.
