@@ -46,7 +46,7 @@ const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", d
 /* An invite scanned from a QR arrives after # (never sent to a server): only an exact code is taken (friends/code.js). */
 const fromLink = joinFromHash(location.hash);
 const justMade = +(/^#ready=([1-9][0-9]{0,14})$/.exec(location.hash)?.[1] || 0); // from Start a club
-const itsClub = +(/^#challenge=([1-9][0-9]{0,14})$/.exec(location.hash)?.[1] || 0), toChallenge = location.hash === "#challenge" || itsClub > 0; // from Home, with which club, and the Wardrobe
+const itsClub = +((/^#challenge=([1-9][0-9]{0,14})$/.exec(location.hash) || /^#roster=([1-9][0-9]{0,14})$/.exec(location.hash))?.[1] || 0), toChallenge = location.hash === "#challenge" || (itsClub > 0 && location.hash.startsWith("#challenge")); // from Home and the title menu, with which club, and the Wardrobe
 if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
 if (fromLink) keepClubCode(fromLink);
 
@@ -971,7 +971,7 @@ $("leave").addEventListener("click", async () => {
 
 start();
 /* Brought back from memory by Back: titles, photos and who is here may have changed on another page since. */
-addEventListener("pageshow", (e) => e.persisted && location.reload());
+addEventListener("pageshow", (e) => e.persisted && (current ? open(current) : location.reload())); // the same club, and what was being typed, stay
 /* Left open overnight: "Tomorrow", "Closes today" (by the club's own day), "asked today" (by this device's) and the challenge
    move on. */
 onNewDay(() => {

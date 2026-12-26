@@ -106,10 +106,15 @@ select pg_temp.want(pg_temp.ok(public.set_title(pg_temp.club(), 'bo_a2', 'VP of 
 -- A block with the president: they keep the place they have, get no new one, and lose it like anyone else.
 select pg_temp.want(pg_temp.ok(public.set_title(pg_temp.club(), 'bo_a2', 'VP of Operations', true)), 'on again');
 select pg_temp.act_as('a2');
+select pg_temp.want(pg_temp.ok(public.set_board_card(pg_temp.club(), 'senior', 'fact', 'I collect pins.')), 'a card first');
 select public.block_user('bo_a4');
 select pg_temp.act_as('a4');
+select pg_temp.want(pg_temp.seen('a2') ->> 'words' = 'I collect pins.' and pg_temp.ok(public.report_board_card(pg_temp.club(), 'bo_a2')), 'the president sees it across the block, so they can report it');
 select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), pg_temp.yr(), '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","title":"VP of Operations"}]')), 'the new board isn''t held up by a block');
 select pg_temp.want(public.set_title(pg_temp.club(), 'bo_a2', 'Activities Chair', true) ->> 'why' = 'take' and (pg_temp.member('a2')).title = 'VP of Operations', 'no new title across a block');
+select pg_temp.want(public.start_board(pg_temp.club(), pg_temp.yr(), '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","title":"Activities Chair"}]') ->> 'why' = 'who' and public.start_board(pg_temp.club(), pg_temp.yr(), '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","title":"VP of Operations","purchaser":true}]') ->> 'why' = 'who'
+  and public.start_board(pg_temp.club(), pg_temp.yr(), '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","president":true}]') ->> 'why' = 'who' and pg_temp.bosses() = 'bo_a4', 'across a block a new board gives nothing new: no other title, no orders, not the club');
+select pg_temp.want(public.set_jobs(pg_temp.club(), 'bo_a2', true, true, false) ->> 'why' = 'take', 'nor a job, and it says why');
 select pg_temp.want(pg_temp.ok(public.set_jobs(pg_temp.club(), 'bo_a2', false, false, false)), 'the board job goes');
 select pg_temp.want(exists (select 1 from jsonb_array_elements(public.club_roster(pg_temp.club()) -> 'members') x where x ->> 'username' = 'bo_a2'), 'the president still sees who has a title');
 select pg_temp.want(pg_temp.ok(public.set_title(pg_temp.club(), 'bo_a2', null, false)) and (pg_temp.member('a2')).title is null and not (pg_temp.member('a2')).can_lock, 'and can take it away, with the locked channels');
@@ -117,6 +122,10 @@ select pg_temp.want(not exists (select 1 from jsonb_array_elements(public.club_r
 select pg_temp.want(public.start_board(pg_temp.club(), pg_temp.yr(), '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","title":"VP of Operations"}]') ->> 'why' = 'who', 'and are given no place');
 select pg_temp.act_as('a2');
 select public.unblock_user('bo_a4');
+-- Off the board, but with one of its titles and the orders still: a new board without them takes both. A title of their own stays.
+select pg_temp.act_as('a4');
+select pg_temp.want(pg_temp.ok(public.set_title(pg_temp.club(), 'bo_a2', 'Co-Fundraiser', true)) and pg_temp.ok(public.set_jobs(pg_temp.club(), 'bo_a2', false, true, false)) and pg_temp.ok(public.start_board(pg_temp.club(), pg_temp.yr(), '[{"username":"bo_a5","title":"Treasurer"}]'))
+  and (pg_temp.member('a2')).title is null and not (pg_temp.member('a2')).purchaser and not (pg_temp.member('a2')).can_lock and (pg_temp.member('a3')).title = 'Costume Helper' and pg_temp.said() like '%took away the title of bo_a2%', 'a leftover place ends with the board');
 -- How many are on the board, as the member can see them: a number one too high would tell them of a block.
 select pg_temp.act_as('a5');
 select public.block_user('bo_a6');
@@ -133,6 +142,8 @@ select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), 2028, '[{"user
 select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), 2028, '[{"username":"bo_a2","title":"Treasurer"},{"username":"bo_a5","title":"VP of Operations"}]')) and (pg_temp.member('a2')).seat_year = 2028 and (pg_temp.member('a5')).seat_year = 2028, 'swapped: still next year');
 select pg_temp.want(pg_temp.ok(public.set_title(pg_temp.club(), 'bo_a1', 'Activities Chair', true)) and pg_temp.ok(public.set_jobs(pg_temp.club(), 'bo_a1', true, false, false)) and (pg_temp.member('a1')).seat_year = 2028, 'a place filled later is on the same board');
 select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), 2027, '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","title":"VP of Operations"}]')) and (pg_temp.member('a2')).seat_year = 2027 and (pg_temp.member('a4')).seat_year = 2027, 'and back to this year''s');
+-- Two on the board in spring: handing the club over keeps next year.
+select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), 2028, '[{"username":"bo_a5","title":"Treasurer"}]')) and pg_temp.ok(public.hand_over_club(pg_temp.club(), 'bo_a5')) and pg_temp.bosses() = 'bo_a5' and (pg_temp.member('a5')).seat_year = 2028, 'the club handed over keeps the year');
 rollback;
 -- A title from before, given the board's job later: the year is the one they joined in.
 reset role;

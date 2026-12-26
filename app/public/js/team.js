@@ -36,10 +36,10 @@ onlyFor("Club", () => {
 });
 
 /* What each screen is given: where it is, and the few things it can do. A late answer never draws over a newer screen. */
-function screen(at, mine, name) {
+function screen(at, mine, name, turned = false) {
   const here = () => turn === mine;
   const t = {
-    at, club: at.club, name,
+    at, club: at.club, name, turned, // turned: drawn again because the window is wide now, or narrow
     /* The club's names (0064), here once the first answer is: what to call someone, with the username small beside it. */
     held: NO_NAMES,
     who: (username, other) => called(t.held, username, other),
@@ -89,6 +89,9 @@ function screen(at, mine, name) {
     redraw: async (words = null) => (here() ? show(true, words) : null),
     /* The same, for an answer that came after this screen was left for the one before it at the same address. */
     late: async (words = null) => (placeOf(readPlace(location.hash)) === placeOf(at) ? show(true, words) : null),
+    /* As go, and when Back was already pressed to the screen it goes to, that one is drawn again, or it kept showing the old board. */
+    arrive: (view, words) => (here() ? t.go(view, null, words) : placeOf(readPlace(location.hash)) === t.href(view) ? show(true, words) : null),
+    leave: (href) => here() && location.assign(href),
     /* The same screen, by its new name: an order that has just been kept. */
     rename(id) {
       at.id = id;
@@ -142,7 +145,7 @@ function tabs(at) {
 /* The control last used, so drawing the same screen again gives the focus back to it. */
 $("view").addEventListener("focusin", (e) => (held = quiet(e.target)));
 
-async function show(same = false, words = null) {
+async function show(same = false, words = null, turned = false) {
   const mine = ++turn, at = readPlace(location.hash);
   if (!same) for (const d of document.querySelectorAll("dialog[open]")) d.close();
   const inside = same && ($("view").contains(document.activeElement) || document.activeElement === document.body) && held;
@@ -162,7 +165,7 @@ async function show(same = false, words = null) {
   at.club = club.id;
   const y = window.scrollY, nav = tabs(at);
   $("team-clubs").replaceChildren(...(nav ? [nav] : []));
-  await SCREENS[at.view](screen(at, mine, club.name));
+  await SCREENS[at.view](screen(at, mine, club.name, turned));
   if (turn !== mine) return;
   const now = placeOf(at), first = shownAt === null;
   if (words) $("team-said").textContent = words;
@@ -178,7 +181,7 @@ async function show(same = false, words = null) {
   shownAt = now;
 }
 /* The title menu is two steps on a phone and one page on a computer. */
-matchMedia(WIDE).addEventListener?.("change", () => clubs && readPlace(location.hash).view === "title" && show(true));
+matchMedia(WIDE).addEventListener?.("change", () => clubs && readPlace(location.hash).view === "title" && show(true, null, true));
 window.addEventListener("hashchange", () => show());
 window.addEventListener("popstate", () => placeOf(readPlace(location.hash)) !== shownAt && show());
 /* A link to the same page's other screen: the page moves by itself, with no jump. */

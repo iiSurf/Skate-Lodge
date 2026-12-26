@@ -19,7 +19,7 @@
 | Write a card (only your own) | | Yes | | Yes |
 | Give a title and jobs, start a new year's board, clear someone's card | | | | Yes |
 
-A title is only words, so it gives no powers. The president ticks "Executive board" and "Team purchaser" for a member, beside the title. Picking one of the board's positions checks its boxes in that form (Co-Fundraiser: both), and the president can change them before saving (2026-12-26).
+A title is only words, so it gives no powers. The president switches a member's jobs on under the title: "Fundraisers and hours" (the executive board), "Team orders" (runs them), "Locked channels" (can make them) and "Competition team" (has hours to do each quarter). Picking one of the board's positions switches on Fundraisers and hours and Locked channels, and Co-Fundraiser also Team orders; the president can change them before saving (2026-12-26). A new board does the same for everyone new on it.
 
 ## How each part works
 

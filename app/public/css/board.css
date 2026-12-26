@@ -5,10 +5,10 @@
 .bd-beams i:nth-child(1) { left: -40px; transform: rotate(-14deg); } .bd-beams i:nth-child(2) { left: calc(50% - 120px); } .bd-beams i:nth-child(3) { right: -50px; transform: rotate(17deg); }
 
 /* ---------- the board, on three steps of ice ---------- */
-body[data-scene="board"] { background: linear-gradient(#080c30, #25185f 38%, #4a3aa6 72%, #8ea6ee) no-repeat #080c30; min-height: 100vh; min-height: 100lvh; }
+body[data-scene="board"] { background: linear-gradient(#080c30, #25185f 38%, #4a3aa6 72%, #5f62c6) no-repeat #080c30; min-height: 100vh; min-height: 100lvh; }
 body[data-scene="board"] .top { position: relative; margin: 0; border-radius: 0; background: none; box-shadow: none; } body[data-scene="board"] .top::before, body[data-scene="board"] .top::after { content: none; }
 body[data-scene="board"] .top > .tm-hero { position: absolute; inset: 0 0 auto; height: 640px; padding: 0; margin: 0; } body[data-scene="board"] .top > .top-in { position: relative; z-index: 2; }
-body[data-scene="board"] main { overflow-x: clip; } body:is([data-scene="board"], [data-scene="show"]) .top :is(h1, h1:is(h1)) { font-size: clamp(1.14rem, 5.6vw, 1.36rem); } .bd-box + .note:empty { display: none; } .bd-year ~ div .seg button { padding-inline: 6px; font-size: 0.95rem; }
+body[data-scene="board"] main { overflow-x: clip; } body:is([data-scene="board"], [data-scene="show"]) #team-h { font-size: clamp(1.02rem, 5.2vw, 1.36rem); } [data-theme="pixel"] body:is([data-scene="board"], [data-scene="show"]) #team-h { font-size: clamp(0.86rem, 4.3vw, 1.2rem); } .bd-box + .note:empty { display: none; } .bd-year ~ div .seg button { padding-inline: 6px; font-size: 0.95rem; }
 body[data-scene="board"] main { position: relative; padding-top: 0; }
 body[data-scene="board"] :is(.tm-said, .note, footer, footer a) { color: #fff; }
 .bd-board { display: grid; gap: 10px; margin: 0 -6px; }
@@ -29,7 +29,7 @@ body[data-scene="board"] :is(.tm-said, .note, footer, footer a) { color: #fff; }
 .bd-st:active .bd-sk { transform: translateY(3px); } @media (hover: hover) { .bd-st:hover .bd-sk { transform: translateY(-5px); } }
 .bd-st:focus-visible { outline: none; } .bd-st:focus-visible .bd-ice { outline: 3px solid #fff; outline-offset: 3px; }
 body[data-scene="board"] :is(main, footer) :focus-visible { outline-color: #fff; }
-.bd-acts { display: grid; gap: 10px; margin-top: 18px; } .btn.bd-glass { background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: none; } .btn.bd-gold { background: #ffd77a; color: #442d00; box-shadow: none; }
+.bd-acts { display: grid; gap: 10px; margin-top: 18px; } .btn.bd-glass { background: rgba(8, 12, 48, 0.42); color: #fff; box-shadow: none; } .btn.bd-gold { background: #ffd77a; color: #442d00; box-shadow: none; }
 @media (max-width: 999px) { .is-mid > :nth-child(1) { order: 2; } .is-mid > :nth-child(2) { order: 1; } .is-mid > :nth-child(n + 3) { order: 3; } }
 @media (max-width: 359px) { .bd-sk { width: 118px; height: 118px; } .is-top > .bd-sk { width: 146px; height: 146px; } .bd-ice b { font-size: 1rem; } .bd-ice > span:not(.jelly) { font-size: 0.78rem; } }
 
@@ -59,7 +59,7 @@ body[data-scene="board"] :is(main, footer) :focus-visible { outline-color: #fff;
 .bd-line input { position: absolute; left: -20px; top: -19px; width: calc(100% + 40px); height: 48px; margin: 0; opacity: 0; cursor: pointer; touch-action: pan-y; } .bd-line:focus-within { outline: 3px solid var(--solid); outline-offset: 16px; border-radius: 9px; }
 .bd-ends { display: flex; justify-content: space-between; margin: 0 4px; color: var(--mute); font-size: 0.9rem; font-weight: 640; } .bd-off { justify-self: center; min-height: 44px; margin-top: -10px; padding: 6px 14px; border: 0; background: none; color: var(--mute); font: 640 0.95rem/1.2 var(--font); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; } [data-n="none"] .bd-word { color: var(--mute); }
 .bd-box { display: grid; gap: 4px; padding: 14px 18px 13px; } .bd-box:focus-within { box-shadow: 0 0 0 3.5px var(--solid); } .bd-box textarea { width: 100%; padding: 0; border: 0; outline: 0; resize: none; background: none; color: inherit; font: 500 1.1rem/1.35 var(--font); } .bd-box small { color: var(--mute); }
-.bd-box textarea::placeholder { color: var(--mute); opacity: 1; }
+:is(.bd-box textarea, .bd-find input)::placeholder { color: var(--mute); opacity: 1; }
 
 /* ---------- a new board ---------- */
 .bd-big-year { position: relative; z-index: 2; display: flex; align-items: baseline; gap: 10px; color: #fff; } .bd-big-year b { font-size: min(5.6rem, 23vw); font-weight: 740; letter-spacing: -0.07em; line-height: 0.95; } .bd-big-year span { font-size: 1.3rem; font-weight: 680; }

@@ -268,17 +268,21 @@ export async function newBoard(t) {
   };
   /* What will happen, once, with who stops: it can't be taken back by the one who gave the club away. */
   const sure = (opener) => {
-    const s = sheetOf(opener, "Start the new board"), boss = rows[0].who, off = b.people.filter((p) => !rows.some((x) => x.who === p.username)), yes = button("Start the new board", "btn sf-wide", async () => {
+    const s = sheetOf(opener, "Start the new board"), boss = rows[0].who, off = [...b.people, ...r.members.filter((m) => m.role !== "admin" && SEATS.some(([x]) => x === m.title) && !b.people.some((p) => p.username === m.username))].filter((p) => !rows.some((x) => x.who === p.username)), yes = button("Start the new board", "btn sf-wide", async () => {
       cancel.disabled = true; // it's on its way, and can't be called back
+      s.hold(true);
       const ok = await t.save(yes, no, "start_board", { p_club: t.club, p_year: year, p_list: listOf(rows) });
       cancel.disabled = false;
-      if (!ok) {
+      s.hold(false);
+      /* A yes that was lost on the way: the club has its new president, so asking again would be refused every time. */
+      const lost = !ok && !t.why && boss !== was && (await gameCall("club_board", { p_club: t.club }).catch(() => null))?.people?.find((p) => p.president)?.username === boss;
+      if (!ok && !lost) {
         if (t.why === "who") no.textContent = `${t.who(t.whom)} can't be given a place. Pick someone else, or leave it open.`;
         if (!no.isConnected) msg.textContent = no.textContent; // the sheet was closed meanwhile
         return;
       }
       s.close();
-      t.go("board", null, `The ${yearsOf(year)} board has started.`);
+      t.arrive("board", `The ${yearsOf(year)} board has started.`);
     }), cancel = button("Cancel", "btn btn--plain sf-wide", () => s.close()), no = said(), lines = el("div", "stack");
     if (boss !== was) lines.append(el("p", "tm-warn", `${t.full(boss)} becomes the president, and runs the club. You stop, and only they can give it back.`));
     if (off.length) lines.append(note(`${off.map((p) => t.who(p.username)).join(", ")} ${off.length === 1 ? "leaves" : "leave"} the board, and their jobs stop.`));

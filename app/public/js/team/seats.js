@@ -52,12 +52,13 @@ export function stepsOf(people, open = []) {
 
 /* The rows of the list: the president, every place, then anyone else on the board with a title of their own. who: a username or null. */
 export function draftOf(people, members = []) {
-  /* Someone with a place's title whose board job is off still has that place, or it said "Open" and could be given twice (the sweep, 2026-12-26). */
-  people = [...people, ...members.filter((m) => m.role !== "admin" && SEATS.some(([t]) => t === m.title) && !people.some((p) => p.username === m.username))];
+  /* Someone with a place's title whose board job is off still has that place when nobody else does, or it said "Open" (the sweep,
+     2026-12-26). They are never one more row: Start would have given them the board's jobs with nobody asked. */
+  const spare = members.filter((m) => m.role !== "admin" && !people.some((p) => p.username === m.username));
   const left = people.filter((p) => !p.president), rows = [{ title: "President", president: true, who: people.find((p) => p.president)?.username || null }];
   for (const [title, , jobs, most] of SEATS) {
     for (let i = 0; i < most; i++) {
-      const at = left.findIndex((p) => p.title === title), p = at < 0 ? null : left.splice(at, 1)[0];
+      const from = left.some((p) => p.title === title) ? left : spare, at = from.findIndex((p) => p.title === title), p = at < 0 ? null : from.splice(at, 1)[0];
       rows.push({ title, who: p?.username || null, purchaser: p ? Boolean(p.purchaser) : jobs.includes("purchaser") });
     }
   }

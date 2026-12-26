@@ -65,6 +65,7 @@ export function photoActs({ club, who, held, president = false, down = () => {} 
     run: async () => {
       const r = await gameCall("report_club_photo", { p_id: id }).catch(() => null);
       if (r?.ok && r.hidden !== false) await gone();
+      if (r?.why === "photo") return await gone(), "That photo isn't shown any more."; // someone was quicker, or it was changed
       return !r?.ok ? (r?.why === "limit" ? "That's the most for today. Try again tomorrow." : null) : r.hidden === false ? "Your report went to Skate Lodge. They looked at this photo before and left it up. You can block them, and you won't see it." : "The photo is hidden, and your report went to Skate Lodge.";
     } },
   ...(president ? [{ label: "Take down their photo", sub: "They show as their skater again.", icon: "minus",

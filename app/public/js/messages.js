@@ -549,6 +549,11 @@ function everyone(fresh = false) {
   });
   return asked;
 }
+/* Someone was blocked in a channel: their photo and name go from its top and from who can be named, not only their messages. */
+async function hideFrom() {
+  if (chat?.club_id) await Promise.all([clubNames(chat.club_id, { fresh: true }), everyone(true)]);
+  return refresh();
+}
 const inRoster = (name) => (roster && roster.chat === chat?.id ? roster.people.find((p) => p.username === name) : null);
 
 /* An iPhone lays its keyboard over the page, then scrolls the page's visible part (visualViewport) down behind it, so the box hid
@@ -947,7 +952,7 @@ function sheet(m, opener, inThread = false) {
           sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
           return leaveTo(placeOf({ chat: chat.id }));
         }
-        if (!chat?.with) return dropLines((l) => !l.official && !l.mine && l.from === m.from), refresh();
+        if (!chat?.with) return dropLines((l) => !l.official && !l.mine && l.from === m.from), hideFrom();
         history.replaceState(null, "", "/messages");
         turn++;
         now = {};
@@ -1373,6 +1378,10 @@ async function openReport() {
       now = {};
       chat = chats = null;
       return openList(said);
+    }
+    if (block.checked) {
+      names = roster = null; // asked again as the channel opens, without them
+      if (chat?.club_id) clubNames(chat.club_id, { fresh: true });
     }
     sessionNote = said;
     /* A thread they started can't be read any more, so back to its chat. */

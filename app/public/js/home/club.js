@@ -266,7 +266,7 @@ export async function start(told, { fresh = false } = {}) {
   const old = kept();
   if (old) {
     show(old.c, old.l);
-    drawSeat(old.seat || null);
+    if (old.seat || old.sure) drawSeat(old.seat || null); // not known yet: the place held for it stays
     if (old.m) drawMessages(old.m), placed("msgs");
     if (old.x?.r) drawChallenge(old.x, { me, told, now: false });
   }
@@ -302,5 +302,5 @@ export async function start(told, { fresh = false } = {}) {
   drawSeat(seat, sure);
   if (!x.r?.error) drawChallenge(x, { me, told });
   else placed("chal");
-  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, ...(x.r?.ok && { x }) });
+  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, sure, ...(x.r?.ok && { x }) });
 }

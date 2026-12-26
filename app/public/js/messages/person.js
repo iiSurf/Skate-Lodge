@@ -33,7 +33,7 @@ export function personCard(p, opener, { club, president, held, gone, open }) {
     held.photos.ids.delete(p.username);
     for (const x of [face, opener]) x.querySelector(".pd-photo")?.remove();
   };
-  const more = button(null, "ms-dots", () => openPersonMenu(p.username, more, photoActs({ club, who: p.username, held, president, down }), { note: president ? "They aren't told if you report or block them." : null, onDone: (what) => what === "block" && (s.close(), gone()) }), `More for ${p.username}`);
+  const more = button(null, "ms-dots", () => openPersonMenu(p.username, more, photoActs({ club, who: p.username, held, president, down }), { note: president ? "They aren't told if you report or block them." : null, onDone: (what) => what === "block" && (clubNames(club, { fresh: true }), s.close(), gone()) }), `More for ${p.username}`);
   more.append(icon("dots"));
   const big = (pic, words, press) => {
     const b = button(null, "btn ms-wide", async () => {

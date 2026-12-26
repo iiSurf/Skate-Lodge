@@ -22,7 +22,8 @@ begin
   if new.title is null and new.role <> 'admin' then
     new.seat_year := null;
   elsif fresh then
-    new.seat_year := greatest(public.school_year(public.la_today()), (select max(m.seat_year) from public.club_members m where m.club_id = new.club_id and m.user_id <> new.user_id and (m.board or m.role = 'admin')));
+    new.seat_year := greatest(public.school_year(public.la_today()), (select max(m.seat_year) from public.club_members m where m.club_id = new.club_id and m.user_id <> new.user_id and (m.board or m.role = 'admin')),
+      case when tg_op = 'UPDATE' and (old.board or old.role = 'admin') then old.seat_year end);
   end if;
   return new;
 end;
@@ -145,7 +146,7 @@ declare
 begin
   perform public.ready_or_stop();
   select b.words into v from public.club_board_cards b join public.club_members m on m.club_id = b.club_id and m.user_id = b.user_id and (m.board or m.role = 'admin')
-    where b.club_id = p_club and b.user_id = other and other <> me and not public.is_blocked_between(me, other);
+    where b.club_id = p_club and b.user_id = other and other <> me and (public.my_role(p_club) = 'admin' or not public.is_blocked_between(me, other)); -- whoever sees it
   if v is null or not public.in_club_life(p_club) then
     return jsonb_build_object('ok', false);
   end if;
@@ -164,6 +165,8 @@ declare
   yr integer := public.school_year(public.la_today());
   boss uuid;
   x record;
+  -- The same as in js/team/seats.js (tests/board.test.js).
+  places constant text[] := array['VP of Internal Affairs', 'VP of Operations', 'Treasurer', 'Co-Fundraiser', 'Social Media Chair', 'Activities Chair', 'Recreational Team Chair'];
   v text;
   key text;
   seen uuid[] := '{}';
@@ -185,10 +188,11 @@ begin
   end if;
   perform 1 from public.club_members m where m.club_id = p_club order by m.user_id for update;
   -- Everything is looked at before anything is changed. Someone new on the board can make locked channels, as when a place is given on its own.
-  for x in select public.account_of(e ->> 'username') as uid, e ->> 'username' as username, e ->> 'title' as title, coalesce(e ->> 'president' = 'true', false) as president from jsonb_array_elements(p_list) e loop
+  for x in select public.account_of(e ->> 'username') as uid, e ->> 'username' as username, e ->> 'title' as title, coalesce(e ->> 'president' = 'true', false) as president, coalesce(e ->> 'purchaser' = 'true', false) as purchaser from jsonb_array_elements(p_list) e loop
+    v := trim(regexp_replace(left(coalesce(x.title, ''), 60), '\s+', ' ', 'g'));
     if x.uid is null or x.uid = any (seen) or not exists (select 1 from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null where m.club_id = p_club and m.user_id = x.uid)
-       -- A block stops giving somebody a place, not keeping the one they have, as in set_jobs.
-       or (x.uid <> me and public.is_blocked_between(me, x.uid) and not exists (select 1 from public.club_members m where m.club_id = p_club and m.user_id = x.uid and m.board)) then
+       -- A block stops giving somebody anything new, not keeping what they have, as in set_title and set_jobs.
+       or (x.uid <> me and public.is_blocked_between(me, x.uid) and (x.president or not exists (select 1 from public.club_members m where m.club_id = p_club and m.user_id = x.uid and m.board and m.title = v and (m.purchaser or not x.purchaser)))) then
       return jsonb_build_object('ok', false, 'why', 'who', 'username', x.username);
     end if;
     seen := seen || x.uid;
@@ -199,7 +203,6 @@ begin
       boss := x.uid;
       continue;
     end if;
-    v := trim(regexp_replace(left(coalesce(x.title, ''), 60), '\s+', ' ', 'g'));
     key := regexp_replace(lower(v), '[^a-z0-9]', '', 'g');
     if v !~ '^[A-Za-z0-9][A-Za-z0-9 &/.''-]*$' or char_length(v) not between 2 and 24 then
       return jsonb_build_object('ok', false, 'why', 'title', 'username', x.username);
@@ -217,14 +220,16 @@ begin
   end if;
 
   perform public.club_log(p_club, 'started the board for ' || p_year || ' to ' || (p_year + 1));
-  for x in select m.user_id as uid from public.club_members m where m.club_id = p_club and m.board and m.role <> 'admin' and m.user_id <> all (seen) order by m.user_id loop
+  -- Someone with one of the board's own places is off it too, even when their board job was switched off.
+  for x in select m.user_id as uid, m.board from public.club_members m where m.club_id = p_club and (m.board or m.title = any (places)) and m.role <> 'admin' and m.user_id <> all (seen) order by m.user_id loop
     update public.club_members m set title = null, board = false, purchaser = false, can_lock = false where m.club_id = p_club and m.user_id = x.uid;
-    perform public.club_log(p_club, 'took ' || public.name_of(x.uid) || ' off the executive board');
+    perform public.club_log(p_club, case when x.board then 'took ' || public.name_of(x.uid) || ' off the executive board' else 'took away the title of ' || public.name_of(x.uid) end);
   end loop;
   if boss is not null and boss <> me then
-    if not public.set_president(p_club, boss) then
-      raise exception 'The new president could not be set.';
-    end if;
+    -- As set_president does, which would also find new people to run the locked channels before everyone has their place; that is done once, at the end.
+    update public.club_members m set role = case when exists (select 1 from public.coach_links l where l.club_id = p_club and l.coach = m.user_id) then 'coach' else 'skater' end, title = null, can_lock = false, board = false, purchaser = false
+      where m.club_id = p_club and m.role = 'admin';
+    update public.club_members m set role = 'admin', title = null, can_lock = false, board = false, purchaser = false where m.club_id = p_club and m.user_id = boss;
     perform public.club_log(p_club, 'made ' || public.name_of(boss) || ' the president');
   end if;
   -- The year first, for everyone on it, so nobody's new title is given another.
@@ -329,7 +334,7 @@ begin
     return jsonb_build_object('ok', false, 'why', 'limit');
   end if;
   -- Beside the channels' 250 MB (0056), and small enough that both fit on our plan.
-  if (select coalesce(sum(f.size), 0) from public.club_photos f) > 40000000 then
+  if (select coalesce(sum(f.size), 0) from public.club_photos f where not (f.club_id = p_club and f.user_id = me)) > 40000000 then
     return jsonb_build_object('ok', false, 'why', 'space');
   end if;
   insert into public.club_photos as f (club_id, user_id, id, size, body) values (p_club, me, p_id, char_length(p_body), p_body)
@@ -573,6 +578,42 @@ begin
     for n in select q.chat_id from public.chat_people q join public.chats c on c.id = q.chat_id and c.club_id = p_club where q.user_id = other order by q.chat_id loop
       perform public.tend_channel(n);
     end loop;
+  end if;
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- As in 0060, and it says why when a block stops it.
+create or replace function public.set_jobs(p_club bigint, p_username text, p_board boolean, p_purchaser boolean, p_team boolean)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  other uuid := public.account_of(p_username);
+  was public.club_members;
+begin
+  perform public.ready_or_stop();
+  perform 1 from public.clubs c where c.id = p_club for no key update;
+  if public.my_role(p_club) is distinct from 'admin' or not public.in_club_life(p_club) or other is null then
+    return jsonb_build_object('ok', false);
+  end if;
+  if not public.safety_try('title', 100) then
+    return jsonb_build_object('ok', false, 'why', 'limit');
+  end if;
+  select * into was from public.club_members m where m.club_id = p_club and m.user_id = other for no key update;
+  -- A block either way stops giving a job, never taking one away: nobody keeps one by blocking the president.
+  if not found then
+    return jsonb_build_object('ok', false);
+  end if;
+  if (other <> auth.uid() and public.is_blocked_between(auth.uid(), other) and ((coalesce(p_board, false) and not was.board) or (coalesce(p_purchaser, false) and not was.purchaser) or (coalesce(p_team, false) and not was.on_team))) then
+    return jsonb_build_object('ok', false, 'why', 'take');
+  end if;
+  -- The president can do both jobs already; only the team is a choice for them.
+  update public.club_members m set board = coalesce(p_board, false) and m.role <> 'admin', purchaser = coalesce(p_purchaser, false) and m.role <> 'admin', on_team = coalesce(p_team, false)
+    where m.club_id = p_club and m.user_id = other;
+  if was.role <> 'admin' and was.board <> coalesce(p_board, false) then
+    perform public.club_log(p_club, case when p_board then 'put ' || public.name_of(other) || ' on the executive board' else 'took ' || public.name_of(other) || ' off the executive board' end);
+  end if;
+  if was.role <> 'admin' and was.purchaser <> coalesce(p_purchaser, false) then
+    perform public.club_log(p_club, case when p_purchaser then 'made ' || public.name_of(other) || ' a team purchaser' else 'stopped ' || public.name_of(other) || ' being a team purchaser' end);
   end if;
   return jsonb_build_object('ok', true);
 end;

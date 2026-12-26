@@ -149,28 +149,64 @@ test("the title menu is the president's: anyone else, someone who left, and my o
   assert.equal(tiles.length, SEATS.length + 1, "each position, and a title of their own");
 });
 
+/* A made-up database with one member in it: what is saved is there the next time it's asked for. fails: calls that don't go through. */
+function club(al, fails = {}) {
+  const did = (what, run) => (a) => (fails[what] ? { ok: false } : (run(a), { ok: true }));
+  return { club_roster: () => ({ ok: true, role: "admin", members: [{ ...al }] }),
+    set_title: did("set_title", (a) => Object.assign(al, { title: a.p_title || null, can_lock: a.p_can_lock })), set_jobs: did("set_jobs", (a) => Object.assign(al, { board: a.p_board, purchaser: a.p_purchaser, on_team: a.p_team })) };
+}
+const press = (t, re) => t.drawn.left.map((n) => buttonNamed(n, re)).find(Boolean).click();
+const calls = () => globalThis.__called.map(([w]) => w).filter((w) => w !== "club_roster");
+
 test("a title that saves and jobs that don't: trying again sends only the jobs", async () => {
   const { titleMenu } = await fresh("js/team/title.js");
-  let works = false;
-  const members = [P("al", null, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false })];
-  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members }), set_title: () => ({ ok: true }), set_jobs: () => ({ ok: works }) }, { view: "title", who: "al", id: 3 });
+  for (const from of [null, "Treasurer"]) {
+    const fails = { set_jobs: true }, al = P("al", from, { role: "skater", board: Boolean(from), purchaser: false, on_team: false, can_lock: false }), n = SEATS.findIndex(([t]) => t === "Co-Fundraiser") + 1;
+    const t = screen(club(al, fails), { view: "title", who: "al", id: n });
+    await titleMenu(t);
+    await press(t, /^Make al Co-Fundraiser$/);
+    assert.equal(t.went, null);
+    fails.set_jobs = false;
+    await press(t, /^(Save|Make al Co-Fundraiser)$/);
+    assert.deepEqual(calls(), ["set_title", "set_jobs", "set_jobs"]);
+    assert.deepEqual([al.title, al.board, al.purchaser], ["Co-Fundraiser", true, true], `from ${from}: they have every job that was shown`);
+    assert.deepEqual(t.went.slice(0, 1), ["board"]);
+  }
+});
+
+test("everything rests while a save is on its way: a second tile tapped meanwhile gives none of its jobs", async () => {
+  const { titleMenu } = await fresh("js/team/title.js");
+  const al = P("al", null, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false }), t = screen(club(al), { view: "title", who: "al" });
+  globalThis.matchMedia = () => ({ matches: true, addEventListener() {} });
   await titleMenu(t);
-  const save = t.drawn.left.map((n) => buttonNamed(n, /^Make al Treasurer$/)).find(Boolean);
-  assert.ok(save, "the button says what it does");
-  await save.click();
-  assert.equal(t.went, null);
-  works = true;
-  await save.click();
-  assert.deepEqual(globalThis.__called.map(([w]) => w), ["club_roster", "set_title", "set_jobs", "club_roster", "set_jobs"]);
-  assert.deepEqual(t.went.slice(0, 1), ["board"]);
+  globalThis.history ||= { replaceState() {} };
+  const tile = (k) => t.drawn.left.flatMap((n) => all(n)).find((n) => n.tagName === "BUTTON" && n.dataset?.k == k);
+  const fund = SEATS.findIndex(([x]) => x === "Co-Fundraiser") + 1, tre = SEATS.findIndex(([x]) => x === "Treasurer") + 1;
+  tile(tre).click();
+  const going = press(t, /^Make al Treasurer$/);
+  tile(fund).click();
+  await going;
+  assert.deepEqual([al.title, al.board, al.purchaser], ["Treasurer", true, false]);
 });
 
 test("what is saved is what was changed here, over what another device saved meanwhile", async () => {
-  const { newest } = await fresh("js/team/title.js");
-  const was = P("al", null, { board: false, purchaser: false, can_lock: false, on_team: false }), now = P("al", "Costume Lead", { board: true, purchaser: true, can_lock: false, on_team: false });
-  assert.deepEqual(newest(was, now, "", { board: false, purchaser: false, can_lock: true, on_team: false }), { title: "Costume Lead", jobs: { board: true, purchaser: true, can_lock: true, on_team: false } });
-  assert.equal(newest(was, now, "Treasurer", was).title, "Treasurer", "a title typed here wins");
-  assert.equal(newest(now, now, "", now).title, null, "and so does taking it away");
+  const { wanted } = await fresh("js/team/title.js"), none = { board: false, purchaser: false, can_lock: false, on_team: false }, tre = SEATS.findIndex(([t]) => t === "Treasurer") + 1;
+  const base = P("al", null, none), now = P("al", "Costume Lead", { board: true, purchaser: true, can_lock: false, on_team: false });
+  const one = wanted({ base, now, title: "", n: NO_TITLE, asIs: true, hand: { can_lock: true } });
+  assert.deepEqual([one.title, one.jobs], ["Costume Lead", { board: true, purchaser: true, can_lock: true, on_team: false }], "a switch changed here, over the rest of what was given there");
+  assert.equal(wanted({ base, now, title: "Treasurer", n: tre, asIs: false, hand: {} }).title, "Treasurer", "a title picked here wins");
+  assert.deepEqual(wanted({ base: now, now, title: "Costume Lead", n: OTHER, asIs: true, hand: { board: false }, away: true }), { title: null, moved: false, jobs: { board: false, purchaser: true, can_lock: false, on_team: false } }, "and so does taking it away");
+  const old = P("al", "Treasurer", none), moved = wanted({ base: old, now: P("al", "Activities Chair", none), title: "Treasurer", n: tre, asIs: false, hand: {} });
+  assert.deepEqual([moved.title, moved.moved, moved.jobs.board], ["Activities Chair", true, false], "an old title on this page gives nobody anything");
+});
+
+test("a new board: a leftover title fills an empty place and is never one more row, and whoever loses it is named", () => {
+  const spare = [P("al", "Treasurer", { role: "skater", board: false }), P("cy", "Social Media Chair", { role: "skater", board: false })], rows = draftOf(BOARD, spare);
+  assert.equal(rows.find((r) => r.title === "Treasurer").who, "tre");
+  assert.equal(rows.find((r) => r.title === "Social Media Chair").who, "cy");
+  assert.equal(rows.length, 9);
+  const sql = read("supabase/migrations/0091_board_and_photos.sql");
+  assert.ok(sql.includes(`array[${SEATS.map(([t]) => `'${t}'`).join(", ")}]`), "the database knows the same places");
 });
 
 test("a position whose board job is off can be given it back, and only their jobs shows them as they are", async () => {
@@ -215,7 +251,8 @@ test("a title taken away while the jobs didn't save: Save never gives it back", 
 test("a new board that is refused says who it was, and can't be called back once it's on its way", () => {
   const js = read("public/js/team/board.js");
   assert.match(js, /t\.why === "who"\) no\.textContent = `\$\{t\.who\(t\.whom\)\} can't be given a place/);
-  assert.match(js, /cancel\.disabled = true;[^\n]*\n\s*const ok = await t\.save\(yes, no, "start_board"/);
+  assert.match(js, /cancel\.disabled = true;[^\n]*\n\s*s\.hold\(true\);\n\s*const ok = await t\.save\(yes, no, "start_board"/);
+  assert.match(read("public/js/messages/el.js"), /addEventListener\("cancel", \(e\) => held && e\.preventDefault\(\)\)/);
   assert.match(read("public/js/team.js"), /\[t\.why, t\.whom\] = \[r\?\.why \|\| null, r\?\.username \|\| null\]/);
   for (const why of ["word", "year", "long"]) assert.notEqual(M.no(why), M.no("no such reason"), why);
 });

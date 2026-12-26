@@ -5,7 +5,6 @@ import { headOf } from "../pond/heads.js";
 import { icon } from "../frame/icons.js";
 import { ask } from "../messages/api.js";
 import { el, button, hidden } from "../messages/el.js";
-import { gameCall } from "../account/auto.js";
 import { note, said } from "./parts.js";
 import { photoUrl, layPhoto } from "../club/faces.js";
 import { NO_NAMES } from "../club/names.js";
@@ -24,11 +23,11 @@ export function place(w, h, box, zoom, at) {
 }
 
 export async function photo(t) {
-  const r = await t.call("club_board"), p = r?.people.find((x) => x.me);
+  const r = await t.call("club_roster"), me = r?.members.find((x) => x.me); // not the board: this works with club life switched off too
   if (!r) return;
   /* The names didn't come: asked once more, and never "it isn't here" for that (the sweep, 2026-12-26). */
   if (t.held === NO_NAMES && (await t.fresh()) === NO_NAMES) return t.trouble();
-  const held = t.held.photos, me = p || (await gameCall("club_roster", { p_club: t.club }).catch(() => null))?.members?.find((x) => x.me);
+  const held = t.held.photos;
   if (!held?.can || !me) return t.away();
   const id = held.ids.get(me.username) || null, url = id ? await photoUrl(id) : null, msg = said();
   const face = (withPhoto) => {
@@ -72,7 +71,7 @@ export async function photo(t) {
   empty.append(icon("photo"));
   const two = el("div", "bd-tiles"), mine = option(Boolean(id), "My photo", url ? face(true) : empty, () => (id ? null : choose())), skater = option(!id, "My skater", face(false), async () => {
     if (!id) return;
-    if (await t.save(skater, msg, "drop_club_photo", { p_club: t.club })) await t.fresh(), t.redraw("You show as your skater again.");
+    if (await t.save(skater, msg, "drop_club_photo", { p_club: t.club })) held.ids.delete(me.username), await t.fresh(), t.redraw("You show as your skater again.");
   });
   two.append(mine, skater);
   const change = button(null, "btn sf-wide", choose);
@@ -154,11 +153,15 @@ function crop(t, img, me) {
         break;
       }
     }
-    const r = b64 && (await ask("set-face", { club: t.club, id: crypto.randomUUID(), photo: b64 }).catch(() => null));
+    const id = crypto.randomUUID(), r = b64 && (await ask("set-face", { club: t.club, id, photo: b64 }).catch(() => null));
     use.disabled = cancel.disabled = false;
     if (!r?.ok) return (msg.textContent = b64 ? WHY[r?.why] || no(r?.why) : no("photo"));
     URL.revokeObjectURL(img.src);
+    /* Known here before the names are asked for again: that answer may be lost, and the page would say the opposite. */
+    t.held.photos?.ids.set(me.username, id);
     await t.fresh();
+    const other = document.querySelector(".bd-crop");
+    if (other && other !== frame) return; // Back, and another picture is being placed now
     t.late("Your club sees your photo now."); // also when Back was pressed meanwhile: the page says what is true
   }
   frame.append(view, hidden("", "bd-mask"));
