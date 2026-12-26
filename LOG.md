@@ -8125,3 +8125,11 @@ Two more on the last look, both older than the challenge:
 **Checked:** every app test (1,632 run, 1,622 pass, 9 skipped, 1 still to do from before, none failing). All 67 database tests in GitHub's order, and the sweep tests each on a fresh database (the one known failure stays, about guessing invite codes while signed out). `0085` runs twice safely. The reviewers' own cases, run again, no longer happen. The review's page tests fail on the code from before. All 29 pages open in the iPhone simulator with no errors and nothing wider than the screen.
 
 **Not checked:** a real iPhone; the live site signed in; `0085` on Supabase itself. It adds a step to deleting an account, so after running it on the testing project, delete a made-up account there before running it on the real one. **Not repaired:** a session that already lost its XP to a dropped signal can't be told from one changed late on purpose. This sweep doesn't prove nothing is left.
+
+## 2026-12-25: the sixth sweep is live
+
+**The owner:** ran `0085` and `ready.sql` in the testing project and the real one ("Both in"), and said "merge it". The branch `sweep6-fixes` is merged into `main` (`7064890`).
+
+**Checked on the live site, signed out:** all 633 files match this computer's, and the front page, Club, the challenge, the pond, Home and the Wardrobe open. Home sometimes prints "Transition was aborted" in the browser's console when it sends a new visitor on to setup: the browser drops its fade, and the page is fine. GitHub's tests passed on the branch.
+
+**Not checked:** signed in on the live site, and a real iPhone. The owner hasn't said whether a made-up account was deleted on the testing project after `0085`.
