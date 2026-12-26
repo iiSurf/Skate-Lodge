@@ -25,7 +25,8 @@ let pages = [], at = 0, turning = null;
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const ordinal = (n) => `${n}${[, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"}`;
-const rinkName = (id) => rinks.find((r) => r.id === id)?.name || id;
+/* The rinks couldn't be loaded: "Sno King Renton" from its id, not "sno-king-renton" (2026-12-26). */
+const rinkName = (id) => rinks.find((r) => r.id === id)?.name || String(id).split("-").map((w) => w[0]?.toUpperCase() + w.slice(1)).join(" ");
 
 document.querySelectorAll("[data-ic]").forEach((n) => n.replaceChildren(icon(n.dataset.ic)));
 start();

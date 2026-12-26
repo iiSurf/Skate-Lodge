@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "33f11f53e9f1";
+const VERSION = "21489b5a01b6";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -764,7 +764,7 @@ const SUMS = {
   "/js/frame/plusxp.js": "7c95cabb4801231d",
   "/js/frame/ring.js": "8704b30619bcf4f9",
   "/js/frame/sheet.js": "b8a69468903147a0",
-  "/js/frame/side.js": "71156fc0e73e20f8",
+  "/js/frame/side.js": "b71e20a78c7c3c4f",
   "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
@@ -854,7 +854,7 @@ const SUMS = {
   "/js/music/read.js": "35df33d3fd172087",
   "/js/music/store.js": "0774d504fc2ec1e3",
   "/js/myice.js": "52ca11b676fbb798",
-  "/js/passport.js": "b5806ea73b36a0f4",
+  "/js/passport.js": "5a930f6eef8801e9",
   "/js/passport/checkin.js": "a8744a441ea57459",
   "/js/passport/here.js": "7ca098c20a51b292",
   "/js/passport/moment.js": "f6ae068eb2a4a247",
@@ -902,7 +902,7 @@ const SUMS = {
   "/js/sessions.js": "3b49c974c99a2bfa",
   "/js/sessions/model.js": "0374934e96cadb6d",
   "/js/shared.js": "f81b290a102b4084",
-  "/js/shops.js": "9993804b7a5afa94",
+  "/js/shops.js": "5745a7eb8c53c384",
   "/js/shops/list.js": "8d937de1fe90f232",
   "/js/shops/logic.js": "53ffb96f02ae9439",
   "/js/shops/stars.js": "67b65edcd0117a65",
@@ -972,7 +972,7 @@ const SUMS = {
   "/js/wardrobe.js": "f4a4c6999ec0acb5",
   "/js/warmup.js": "11a1611f252d7dfc",
   "/js/warmup/model.js": "5c4efce428b13eea",
-  "/js/week.js": "4213608709092cf4",
+  "/js/week.js": "8cd786981453961f",
   "/js/words.js": "1f7ba0da9b42f6cd",
   "/jumplab": "fe63495a99f95b70",
   "/learn": "7fd5d1faff14a67f",

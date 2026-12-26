@@ -97,7 +97,7 @@ test("A7: Choose my ice from All ice starts from the choices kept, and a tap add
 test("A7: when the schedules can't load there's no Choose my ice, and no empty sheet", async () => {
   const p = await ice({ at: NOON, wide: true, week: () => null });
   try {
-    assert.match(p.main(), /could not be loaded/);
+    assert.match(p.main(), /Schedules couldn&#39;t be loaded/);
     assert.equal(p.acts.querySelector(".iw-choose"), null);
     await p.tap("choose");
     assert.equal(p.ids.get("myice"), undefined);
@@ -134,7 +134,7 @@ test("B4: a new day with no signal keeps the page rather than losing it", async 
     await p.settle();
     assert.match(p.main(), /<h2 id="ir-h">Today<\/h2>/);
     assert.match(p.main(), /9:00<small>am/);
-    assert.doesNotMatch(p.main(), /could not be loaded/);
+    assert.doesNotMatch(p.main(), /Schedules couldn&#39;t be loaded/);
   } finally { p.done(); }
 });
 

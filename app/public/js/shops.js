@@ -22,7 +22,7 @@ const read = (key) => {
   }
 };
 
-let rinks = new Map(), live = [], hidden = new Set(), waiting = [], filter = "near";
+let rinks = new Map(), live = [], hidden = new Set(), waiting = [], filter = "near", noRinks = false;
 
 /* The rinks, with where they are, from the week the Ice page shows. */
 async function loadRinks() {
@@ -73,7 +73,7 @@ function siteLink(shop) {
 }
 function whereWords(shop) {
   const rink = rinks.get(shop.rink)?.name || "", far = milesWords(shop.mi).replace(" ", "\u00a0");
-  const at = shop.atRink ? `At ${rink}` : [shop.city, rink && !shop.far && `near ${rink}`].filter(Boolean).join(", ");
+  const at = shop.atRink ? rink && `At ${rink}` : [shop.city, rink && !shop.far && `near ${rink}`].filter(Boolean).join(", ");
   return [at, far].filter(Boolean).join(" · ");
 }
 /* What it costs, how long it takes, and the drive, as big numbers (the owner, 2026-12-24). The drive opens Directions in the
@@ -198,8 +198,10 @@ function shopCard(shop, lastShop, i) {
   return card;
 }
 
+/* The rinks a shop may name. When they couldn't be loaded the app's own shops still show, with no distances (2026-12-26). */
+const rinkIds = () => new Set(noRinks ? [...SHOPS, ...live, ...waiting].map((s) => s.rink) : rinks.keys());
 function draw() {
-  const ids = new Set(rinks.keys());
+  const ids = rinkIds();
   const all = [...SHOPS, ...live].map((s) => cleanShop(s, ids)).filter(Boolean).filter((s) => !hidden.has(s.id));
   const yours = mine();
   const sorted = sortShops(all, rinks, yours);
@@ -208,7 +210,11 @@ function draw() {
   $("sh-n").textContent = String(shown.length);
   $("sh-what").textContent = filter === "sharpening" ? (shown.length === 1 ? "sharpens skates" : "sharpen skates") : filter === "fitting" ? (shown.length === 1 ? "fits boots" : "fit boots") : filter === "near" && yours.length ? "near your rinks" : shown.length === 1 ? "shop" : "shops";
   $("sh-rinks").replaceChildren();
-  if (!yours.length) {
+  $("sh-suggest").hidden = noRinks;
+  if (noRinks) {
+    const again = btn("Try again", "linkish", () => ((again.disabled = true), loadRinks().then(() => (noRinks = false), () => {}).then(draw)));
+    $("sh-rinks").append("The rinks couldn't be loaded, so nothing is by distance. ", again);
+  } else if (!yours.length) {
     const a = el("a", null, "Pick your rinks in Ice");
     a.href = "/";
     $("sh-rinks").append(a, " to see the nearest first.");
@@ -219,7 +225,7 @@ function draw() {
 }
 
 function drawWaiting() {
-  const ids = new Set(rinks.keys());
+  const ids = rinkIds();
   const list = waiting.map((w) => ({ ...cleanShop(w, ids), mine: w.mine === true })).filter((w) => w.id);
   $("sh-waiting-box").hidden = !list.length;
   $("sh-waiting").replaceChildren(...list.map((w, i) => {
@@ -357,11 +363,11 @@ $("sh-filters").replaceWith(f.g);
     const all = await Promise.race([more, new Promise((go) => setTimeout(go, 0))]);
     if (!all) more.then(draw);
   } catch {
-    $("loading").textContent = "The rinks couldn't be loaded. Check your signal and try again.";
-    return;
+    noRinks = true;
   }
   $("loading").remove();
   draw();
+  if (noRinks) return f.g.querySelector('[data-v="all"]').click();
   /* None near your rinks: every shop, not a big nought. */
   if (filter === "near" && $("sh-n").textContent === "0") f.g.querySelector('[data-v="all"]').click();
 })();

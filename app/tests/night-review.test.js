@@ -168,3 +168,12 @@ test("a coach's videos that couldn't be asked for are asked for the next time, n
   await shownToMe();
   assert.equal(n, 2);
 });
+
+test("Skate shops still lists the app's own shops when the rinks couldn't be loaded, and says why nothing is by distance", async () => {
+  const s = await read("public/js/shops.js");
+  assert.match(s, /catch \{\s*noRinks = true;\s*\}/);
+  assert.match(s, /noRinks \? \[\.\.\.SHOPS, \.\.\.live, \.\.\.waiting\]\.map\(\(s\) => s\.rink\) : rinks\.keys\(\)/);
+  const { cleanShop } = await import("../public/js/shops/logic.js"), { SHOPS } = await import("../public/js/shops/list.js");
+  const ids = new Set(SHOPS.map((x) => x.rink));
+  assert.equal(SHOPS.map((x) => cleanShop(x, ids)).filter(Boolean).length, SHOPS.length);
+});

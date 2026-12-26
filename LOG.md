@@ -8515,3 +8515,12 @@ A fourth reviewer read the challenge, coaches' clips, Jump Lab, joining a club a
 - On the Club page the keyboard and screen readers lost their place after an invite, a title or a block, and the arrow left a Back press that did nothing.
 - What could a stranger do with this? Nothing new: `clip_reply` keeps every check and limit it had.
 - Verified: the reviewer's proofs run again, two new page tests and one more case in the clips' database test, every page test, all 71 database files, `0089` run twice, and pictures. Not verified: on Supabase itself, a real phone.
+
+### 2026-12-26 (overnight): pages with nothing to show
+
+Every page was looked at with nothing loading at all, as in a rink's basement.
+
+- **Skate shops was empty** when only the rinks didn't load: a dot for a number and no shops, though the app carries its own list. The shops show now, without distances, with Try again.
+- Ice's "couldn't load" was the last of the old look, a pink box with a small button. It's a card with its picture and one button now, as on every other page.
+- Passport's stamps went by "kent" and "kraken" when the rinks' names hadn't come; they have capitals now.
+- Verified: pictures of 16 pages with every answer failing, on a phone, and Ice and Shops on a computer; every page test.

@@ -348,7 +348,7 @@ async function load() {
     /* No signal: what's here stays, with anything just said on it, and it's asked for again in a minute. */
     if (had) return (gotAt = 0), render();
     state.data = null;
-    state.error = "Schedules could not be loaded. Check your connection and try again.";
+    state.error = "Schedules couldn't be loaded";
   }
   if (mine !== loads) return;
   render();
@@ -521,7 +521,7 @@ function draw() {
   main.classList?.remove("is-waiting");
   document.querySelectorAll("[data-week]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.week) === state.week)));
   if (state.error) {
-    main.innerHTML = String(html`<p class="banner banner--error">${state.error}</p><div class="cluster"><button class="btn" type="button" data-act="retry">Try again</button></div>`);
+    main.innerHTML = String(html`<section class="lk-card is-empty"><span class="jelly" data-c="ice" data-pic="ice" aria-hidden="true"></span><h2>${state.error}</h2><p>Check your signal and try again. Your picks are safe.</p><button class="btn" type="button" data-act="retry">Try again</button></section>`);
     return;
   }
   const d = state.data;
