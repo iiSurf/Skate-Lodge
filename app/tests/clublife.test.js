@@ -31,8 +31,8 @@ test("days and times are the club's, wherever the phone is", () => {
   assert.equal(month.length % 7, 0);
   assert.equal(m.whenWords({ day: "2026-11-23", last_day: "2026-11-24" }), "Monday and Tuesday, November 23 to 24");
   const day = Date.parse("2026-12-23T20:00:00Z");
-  assert.equal(m.closesShort("2026-12-26T05:00:00Z", day), "Friday, 9 pm");
-  assert.equal(m.closesShort("2027-01-07T05:00:00Z", day), "Wednesday, January 6, 9 pm");
+  assert.equal(m.closesShort("2026-12-26T05:00:00Z", day), "Friday, 9\u00a0pm");
+  assert.equal(m.closesShort("2027-01-07T05:00:00Z", day), "Wednesday, January 6, 9\u00a0pm");
 });
 
 test("hours, money, sizes and places", () => {

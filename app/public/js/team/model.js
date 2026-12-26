@@ -84,14 +84,16 @@ export const closesWords = (moment) => {
   const p = placeInTime(moment);
   return `${dayLong(p.day)}, ${clock(p.time)}`;
 };
+/* "am" never on a line of its own. */
+const together = (time) => clock(time).replace(" ", "\u00a0");
 /* The same, short enough for one line of the header on a phone. */
 export const closesBrief = (moment) => {
   const p = placeInTime(moment);
-  return `${dayBrief(p.day)}, ${clock(p.time)}`;
+  return `${dayBrief(p.day)}, ${together(p.time)}`;
 };
 export const closesShort = (moment, now = Date.now()) => {
   const p = placeInTime(moment);
-  return `${daysTo(placeInTime(now).day, p.day) < 7 ? weekday(p.day) : dayLong(p.day)}, ${clock(p.time)}`;
+  return `${daysTo(placeInTime(now).day, p.day) < 7 ? weekday(p.day) : dayLong(p.day)}, ${together(p.time)}`;
 };
 
 /* July 1, the day a date's school year starts. */
