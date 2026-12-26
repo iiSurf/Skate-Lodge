@@ -145,6 +145,8 @@ function onPick(k, on) {
    its place to the next one (sweep 3, 2026-12-23). */
 function tick() {
   if (document.visibilityState === "hidden") return;
+  /* A new day on this phone: the note, tonight's skills and the rings are drawn for it, before anything is asked again (the sweep, 2026-12-25). */
+  if (drawnDay && drawnDay !== todayISO(new Date())) return void start();
   /* So are your club and its challenge, when you come back to a Home left open: the app on a phone stays open for days (the sweep, 2026-12-25). */
   if (!toSetup && clubAt && (Date.now() - clubAt > 600000 || clubDay !== todayIn(ZONE))) askClub(true);
   /* The schedule itself is asked for again every ten minutes, and each minute while it couldn't load (sweep 4, 2026-12-25). */
@@ -191,8 +193,12 @@ function showTarget(today) {
 /* The jump saved last in Jump Lab. */
 const lastJump = () => void import("./home/jump.js").then((m) => m.showJump(localWorn())).catch(() => {});
 
-async function start() {
+let drawnDay = ""; // the phone's own day, when Home was last drawn whole
+async function start({ fresh = false } = {}) {
   const now = new Date(), day = todayISO(now), skatedToday = readLog().sessions.some((s) => s.date === day);
+  /* A new week: the account's count for the last one isn't this week's, even while there's no signal to ask again. */
+  if (drawnDay && monday(drawnDay, 0) !== monday(day, 0)) facts.week = null;
+  drawnDay = day;
   $("hm-note-words").textContent = noteOfDay(day, notesForToday(WORDS.any.lines, skatedToday));
   if (!lastNext) {
     const old = lastShown();
@@ -203,7 +209,7 @@ async function start() {
   showTarget(day);
   rings();
   skater();
-  askClub();
+  askClub(fresh);
   lastJump();
   await loadIce();
 }
@@ -301,7 +307,7 @@ addEventListener("pageshow", (e) => {
   if (!e.persisted) return;
   worn = localWorn(); // dressed again in Wardrobe, or with another buddy (sweep 4, 2026-12-25)
   showBuddy({ fresh: true }).catch(() => {});
-  start();
+  start({ fresh: true }); // a chat just read, or a session just saved, is asked about again
 });
 /* The newest message is here now, a friend's words too: signed out or someone else, in another tab, and it's gone (review, 2026-12-24). */
 onlyFor("Home", () => {});

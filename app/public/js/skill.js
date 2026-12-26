@@ -151,7 +151,7 @@ async function about() {
   const day = h && new Date(`${h.week}T12:00:00`);
   const when = h?.done ? ", done" : h && Date.now() - day > 7 * 864e5 ? `, week of ${day.toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : "";
   const goal = h?.target_landed ? `: land ${h.target_landed} of ${h.target_of}` : h?.target_stars ? `: ${h.target_stars} stars` : "";
-  const words = [level, h && `homework from ${h.coach}${goal}${when}`, card.checked && `checked by ${card.checked.by}`].filter(Boolean).join(" · ");
+  const words = [level, h && `homework${h.gone ? "" : ` from ${h.coach}`}${goal}${when}`, card.checked && `checked by ${card.checked.by}`].filter(Boolean).join(" · ");
   if (words) $("sk-sub").textContent = words;
 }
 

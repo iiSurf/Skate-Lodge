@@ -15,6 +15,7 @@ import { el, btn, link, counter, longDay, sheet, choices, kindCards, BOOT_INK } 
 import { clearOnChange } from "./formmsg.js";
 import { icon } from "./frame/icons.js";
 import { isWide, WIDE } from "./frame/side.js";
+import { onNewDay } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.ic));
@@ -150,7 +151,7 @@ let heroIs = "";
 /* The number, the gold line, "of 20 hours", how sharp they are, and the blade. */
 function drawHero(p) {
   const v = S.pairView(skates, p, sessions), due = v.state === "due", { h, m } = S.hmParts(v.min);
-  const is = JSON.stringify([p.kind, p.limitMin, v.min, v.pct, v.state]);
+  const is = JSON.stringify([bladeWords(p), p.kind, p.limitMin, v.min, v.pct, v.state]);
   if (heroIs === is) return; // so a look at the account doesn't play the blade's fill again
   heroIs = is;
   const n = el("p", "skt-n"), bar = el("span", "skt-bar"), row = el("div", "skt-of");
@@ -260,7 +261,9 @@ function openChange(p) {
   limitChips(holder, lim, (h) => (lim = h), "ch-limit-l");
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
-    save(S.editPair(latest(), p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), limitMin: Math.max(10, Math.min(60, lim)) * 60 }));
+    latest();
+    const now = skates.pairs.find((x) => x.id === p.id);
+    save(S.editPair(skates, p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), limitMin: Math.max(10, Math.min(60, lim)) * 60 }, now ? S.bladeMinutes(skates, now, sessions) : null));
     d.close();
   }));
   const more = el("div", "sk-stack sk-more");
@@ -695,4 +698,6 @@ addEventListener("storage", (e) => {
 /* Back can show the page as it was left, and not every browser says what changed in between (sweep 3, 2026-12-23). What
    is typed in the form or an open sheet stays. */
 addEventListener("pageshow", (e) => e.persisted && draw());
+/* Days in another year are written with it, so the page left open over New Year is drawn again. */
+onNewDay(() => draw());
 import("./account/auto.js").then((m) => m.autoSync({ onChanged: draw })).catch(() => {});

@@ -7,7 +7,7 @@
    store, and a test checks it. What was logged before the account was made moves in marked "before_account", and earns
    nothing (Decided). */
 
-import { cleanLog, OUTCOMES, FIRST_DAY, MAX_SESSIONS, cut } from "../practice/log.js";
+import { cleanLog, OUTCOMES, FIRST_DAY, MAX_SESSIONS, cut, firstSavedAt } from "../practice/log.js";
 import { readWaiting, settle, noteTry } from "./waiting.js";
 import { storedSession } from "../frame/cloud.js";
 import { readStamps, stamp, stampsUser, later } from "./stamps.js";
@@ -112,6 +112,8 @@ export function sessionFromRows(row, entries) {
     id: row.id, date: row.date, minutes: row.minutes, note: row.note, savedAt: row.saved_at,
     skates: row.skates_id || "", timed: row.timed === true,
     ...(row.started_at && row.ended_at ? { startedAt: row.started_at, endedAt: row.ended_at } : {}),
+    /* When the account first had it, kept only when that was before it was last saved (cleanLog). */
+    ...(row.first_saved_at || row.first_synced_at ? { firstSaved: row.first_saved_at || row.first_synced_at } : {}),
     rink: row.rink_id || row.rink_name ? { id: row.rink_id || "other", name: row.rink_name || "" } : null,
     entries: entries.sort((a, b) => a.position - b.position).map((e) => {
       const hasTries = OUTCOMES.some((k) => e[COL[k]] !== null && e[COL[k]] !== undefined);
@@ -712,7 +714,7 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
     /* Changed here, and the account's copy has the same time: two devices behind its clock changed it, or this one's last
        answer was lost. This one goes a moment later, or each would take its own for the account's. */
     if (known?.sessions.has(id) && remote.get(id) === ms(s.savedAt)) {
-      s = { ...s, savedAt: later(s.savedAt) };
+      s = { ...s, firstSaved: firstSavedAt(s), savedAt: later(s.savedAt) };
       byId.set(id, s);
       incoming.push(s);
     }
@@ -775,12 +777,14 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   /* Another device changed it after this one got it into the account without its skills: they are only here, so they stay,
      and go now (sweep 3, 2026-12-23: they were gone everywhere). */
   const onlyHere = (s, other) => !other.entries.length && s.entries.length > 0 && !has.sessions.has(s.id) && (Boolean(known) || !since || s.savedAt >= since);
+  /* First saved: the earlier of what the two copies say. A session can be days old when the account first gets it. */
+  const sinceFirst = (other, s) => ({ ...other, firstSaved: [firstSavedAt(other), firstSavedAt(s)].sort((a, b) => ms(a) - ms(b))[0] });
   for (const s of fresh.sessions) {
     if (dropped.has(s.id) && unchanged(s)) {
       came++;
       continue;
     }
-    const other = unchanged(s) ? arriving.get(s.id) : null;
+    const copy = unchanged(s) ? arriving.get(s.id) : null, other = copy && sinceFirst(copy, s);
     arriving.delete(s.id);
     if (other && onlyHere(s, other)) {
       const both = { ...other, entries: s.entries, savedAt: later(other.savedAt) };

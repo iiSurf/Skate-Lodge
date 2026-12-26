@@ -157,6 +157,16 @@ export function mountPunch() {
     draw();
   }
 
+  /* The page was left open overnight: "3 days left" is 2 now, and the form's own "today" moves on, unless the form is open
+     and may be half filled in. */
+  let formDay = today();
+  function newDay() {
+    const box = $("pc-bought"), now = today();
+    if (box.value === formDay && !$("pc-add").open) box.value = now;
+    box.max = formDay = now;
+    reload();
+  }
+
   /* The form to add one. */
   const showKind = () => {
     for (const b of $("pc-kinds").children) b.setAttribute("aria-pressed", String(b.dataset.k === kind));
@@ -169,8 +179,7 @@ export function mountPunch() {
     return b;
   }));
   showKind();
-  $("pc-bought").value = today();
-  $("pc-bought").max = today();
+  $("pc-bought").value = $("pc-bought").max = formDay;
   const fillRinks = () => {
     const keep = $("pc-rink").value;
     $("pc-rink").replaceChildren(new Option("Choose a rink", ""), ...[...names].map(([id, name]) => new Option(name, id)));
@@ -216,5 +225,5 @@ export function mountPunch() {
 
   draw();
   loadRinks().then(() => (fillRinks(), draw()));
-  return { reload };
+  return { reload, newDay };
 }

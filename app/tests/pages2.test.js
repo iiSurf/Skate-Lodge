@@ -94,7 +94,7 @@ test("The After skating sheet's Practice link opens on the log, and Home is fres
   assert.match(p, /changed\(\);\s*openOnLog\(\);/);
   assert.match(p, /if \(location\.hash !== "#log"\) return;/);
   assert.match(p, /if \(location\.hash !== "#log"\) return;\s*showView\("log"\);/);
-  assert.match(js("home.js"), /addEventListener\("pageshow", \(e\) => \{\s*if \(!e\.persisted\) return;\s*worn = localWorn\(\);[^\n]*\s*showBuddy\(\{ fresh: true \}\)[^\n]*\s*start\(\);/);
+  assert.match(js("home.js"), /addEventListener\("pageshow", \(e\) => \{\s*if \(!e\.persisted\) return;\s*worn = localWorn\(\);[^\n]*\s*showBuddy\(\{ fresh: true \}\)[^\n]*\s*start\(\{ fresh: true \}\);/);
 });
 
 test("Reports: a paused account that seems under 13 can still be deleted now", () => {

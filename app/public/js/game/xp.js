@@ -2,7 +2,7 @@
    arithmetic. XP itself is never worked out here: it comes from the database (my_progress), which replays the skater's
    own synced rows by the rules the owner approved (ROADMAP.md, Decided, 2026-11-29). */
 
-import { totalTries, targetMet } from "../practice/log.js";
+import { totalTries, targetMet, firstSavedAt } from "../practice/log.js";
 import { levelCost } from "./rewards.js";
 
 /* Level n to n + 1 costs 100 + 50 x (n - 1), and 1,300 at most, the same as the database. */
@@ -26,7 +26,7 @@ export function sessionNumbers(session, history = []) {
   /* A personal best: more stars than ever before on that skill (the first rating isn't a best). "Before" is by the day
      skated, as in the database: a session logged late for an earlier day is measured against the days before it, not
      the ones after (bug hunt, 2026-12-04). */
-  const later = (s) => s.date > session.date || (s.date === session.date && s.savedAt > session.savedAt);
+  const later = (s) => s.date > session.date || (s.date === session.date && firstSavedAt(s) > firstSavedAt(session));
   const earlier = history.filter((s) => !later(s));
   let pb = null;
   for (const e of entries) {

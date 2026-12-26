@@ -3,6 +3,7 @@
    skater. How big it is comes from the page: --hs. */
 import { dressedAs } from "../skill/outfit.js";
 import { behindOf } from "../skill/lookbook.js";
+import { inkFor } from "../game/rewards.js";
 
 const hex = (c) => (/^#[0-9a-f]{6}$/.test(c || "") ? c : null);
 let waiting = [];
@@ -15,7 +16,7 @@ export function headOf(p, on = false) {
   letter.textContent = String(p.username || "?").slice(0, 1).toUpperCase();
   if (hex(p.colour)) {
     letter.style.setProperty("--c", p.colour);
-    if (["#9fd3f5", "#c9b8ff", "#f4c04e", "#ffb3a7"].includes(p.colour)) letter.style.setProperty("color", "#0e2347");
+    letter.style.setProperty("color", inkFor(p.colour));
   }
   a.append(letter);
   const outfit = dressedAs(p.outfit, p.wearing);

@@ -8,7 +8,7 @@
    2026-12-12), newest first, and the Rink tab shows the last note to next time. */
 
 import { isWide } from "./frame/side.js";
-import { html, raw, uid, todayISO, daysBetween, keepFocus } from "./util.js";
+import { html, raw, uid, todayISO, daysBetween, keepFocus, onNewDay } from "./util.js";
 import * as P from "./program/plan.js";
 import { loadSkills } from "./practice/skills.js";
 import { cleanLog, totalTries } from "./practice/log.js";
@@ -1045,6 +1045,7 @@ addEventListener("keydown", (ev) => {
 addEventListener("storage", (ev) => {
   if (ev.key !== KEY) return;
   state.list = load();
+  if (!state.playing) dropSong(); // its music may be another file now: Watch reads it again
   readHash();
   render();
 });
@@ -1060,16 +1061,37 @@ loadPages().then(() => !document.querySelector(".pg-stroke") && render());
 addEventListener("pageshow", async (ev) => {
   if (!ev.persisted) return;
   state.list = load();
+  if (!state.playing) dropSong();
   readHash();
   await loadPages();
   if (!document.querySelector(".pg-stroke")) render();
+});
+/* A stroke, music or a sheet is under way, or something is half typed. */
+function midway() {
+  const at = document.activeElement;
+  return Boolean(state.playing || document.querySelector("dialog[open], .pg-stroke") || $("mom-at")?.value || $("mom-text")?.value || (main.contains(at) && at.matches("input:not([type=range]), textarea, select")));
+}
+/* Drawn again once they're done. The list itself is already the new one, so nothing saved meanwhile puts the old one back. A
+   program that's gone doesn't wait: there is nothing left to type into. */
+let waiting = 0;
+function drawWhenClear() {
+  clearTimeout(waiting);
+  if (midway() && (!state.cur || state.list.some((p) => p.id === state.cur))) return void (waiting = setTimeout(drawWhenClear, 1500));
+  readHash();
+  render();
+}
+/* Left open overnight: "tomorrow" for an event, today's journal page and the last two weeks move on. Not mid-stroke, while it
+   plays, or over a sheet or something half typed. */
+onNewDay(() => {
+  if (midway()) return false;
+  state.practice = readPractice();
+  render();
 });
 /* Anything changed on another phone comes down; the page is drawn again only if something did, and not mid-stroke. */
 autoSync({
   onChanged: async () => {
     state.list = load();
     await loadPages();
-    readHash();
-    if (!document.querySelector(".pg-stroke")) render();
+    drawWhenClear();
   },
 });

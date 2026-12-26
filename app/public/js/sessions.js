@@ -17,7 +17,7 @@ import * as S from "./skates/model.js";
 import { readSkates, readLog, PRACTICE_KEY, DRAFT_KEY } from "./skates/store.js";
 import { later } from "./account/stamps.js";
 import { el, btn, link, sheet } from "./skates/ui.js";
-import { cleanLog, OUTCOMES, STAR_NAMES, targetMet, targetText, totalTries, MAX_SESSIONS } from "./practice/log.js";
+import { cleanLog, OUTCOMES, STAR_NAMES, targetMet, targetText, totalTries, firstSavedAt, MAX_SESSIONS } from "./practice/log.js";
 import { ACHES_KEY, cleanAches, acheWords } from "./practice/aches.js";
 import { loadSkills } from "./practice/skills.js";
 import { readPrograms, PROGRAMS_KEY } from "./account/records.js";
@@ -35,6 +35,7 @@ import { columns } from "./frame/columns.js";
 import { WEEK_PICKS_KEY } from "./report/picks.js";
 import { icon } from "./frame/icons.js";
 import { GOAL } from "./home/rings.js";
+import { onNewDay } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -58,11 +59,12 @@ const readJSON = (key) => {
     return null;
   }
 };
-const syncSoon = () => import("./account/auto.js").then((m) => m.syncSoon()).catch(() => {});
+/* Once it's sent, the account counts the week again. */
+const syncSoon = () => import("./account/auto.js").then((m) => m.syncSoon()).then(askWeek).catch(() => {});
 
 /* ---------- what's kept ---------- */
 
-const state = { period: "week", goal: GOAL, shown: 20, skills: null, pages: [], more: false, month: null };
+const state = { period: "week", goal: GOAL, week: null, shown: 20, skills: null, pages: [], more: false, month: null };
 let log, skates, aches, programs, colors, got;
 /* What the page draws from, as text: whether any of it changed since it was drawn. */
 const SHOWN = [PRACTICE_KEY, ACHES_KEY, WEEK_PICKS_KEY, S.SKATES_KEY, PROGRAMS_KEY];
@@ -134,6 +136,12 @@ function big([n, words]) {
 
 /* ---------- 1. every session ---------- */
 
+/* "3 of 3 this week, 1 off the ice": counted as Home's ring and Practice's are, off-ice work too, or the page Home's
+   count opens said another number (the sweep, 2026-12-25). The account's count, once it's here, only for this week. */
+function weekWords(count) {
+  const w = state.week?.start === M.weekOf(today()) ? state.week : null, off = w?.off_ice || 0;
+  return `${Math.max(count, (w?.sessions || 0) + off)} of ${state.goal} this week${off ? `, ${off} off the ice` : ""}`;
+}
 /* The time on the ice, a bar for each day (or week, or month), and how many sessions. */
 function listHero() {
   const seg = el("div", "seg ss-seg");
@@ -161,7 +169,7 @@ function listHero() {
     x.append(i, d.label);
     return x;
   }));
-  const words = state.period === "week" ? `${sum.count} of ${state.goal} this week` : `${M.countWords(sum.count, "session")} this ${state.period}`;
+  const words = state.period === "week" ? weekWords(sum.count) : `${M.countWords(sum.count, "session")} this ${state.period}`;
   return [seg, big(M.bigTime(sum.minutes)), chart, el("p", "rk-gold", words)];
 }
 
@@ -434,6 +442,9 @@ async function removeSession(s) {
   try {
     (await import("./account/auto.js")).forgetSession(s.id);
   } catch {}
+  /* The account's count of this week goes down with it, before the account answers again. */
+  if (state.week?.sessions && s.date >= state.week.start) state.week = { ...state.week, sessions: state.week.sessions - 1 };
+  syncSoon();
   location.hash = "";
   draw();
 }
@@ -480,7 +491,7 @@ function openEdit(s) {
     const now = readLog();
     const was = now.sessions.find((x) => x.id === s.id);
     if (!was) return (msg.textContent = "This session isn't in your log anymore.");
-    const changed = { ...was, minutes: m, date: s.timed ? was.date : date.value, skates: pair.value, rink: placeIn(rink, other), note: note.value.slice(0, 1000), savedAt: later(was.savedAt) };
+    const changed = { ...was, minutes: m, date: s.timed ? was.date : date.value, skates: pair.value, rink: placeIn(rink, other), note: note.value.slice(0, 1000), firstSaved: firstSavedAt(was), savedAt: later(was.savedAt) };
     const next = cleanLog({ ...now, sessions: [...now.sessions.filter((x) => x.id !== s.id), changed] });
     if (next.sessions.length > MAX_SESSIONS || !writeLog(next)) return (msg.textContent = "This browser isn't saving the change. Are you in a private window?");
     syncSoon();
@@ -702,6 +713,20 @@ function draw() {
   drawList();
 }
 
+/* Drawn again with nobody tapping: the place on the page stays, and so does the focus. */
+function redraw() {
+  const y = scrollY, at = document.activeElement, inside = at && (main.contains(at) || $("ss-hero").contains(at));
+  const same = (x) => x.textContent === at.textContent && x.getAttribute("href") === at.getAttribute("href");
+  const unfolded = main.querySelector("details")?.open;
+  draw();
+  if (unfolded && main.querySelector("details")) main.querySelector("details").open = true;
+  if (inside) [...document.querySelectorAll("#ss-hero button, #main a, #main button")].find(same)?.focus({ preventScroll: true });
+  scrollTo(0, y);
+}
+/* Left open overnight, last week was still "This week" (the sweep, 2026-12-25). Not under an open sheet: what's typed in
+   Edit stays. */
+onNewDay(() => (document.querySelector("dialog[open]") ? false : redraw()));
+
 addEventListener("hashchange", () => {
   state.more = false;
   draw();
@@ -732,11 +757,18 @@ Promise.allSettled([
   readPages(),
 ]).then(draw);
 import("./account/auto.js").then((m) => {
-  m.autoSync({ onChanged: draw });
-  /* Your own weekly goal, when you've set one. */
-  return m.myProgress().then((p) => {
-    if (!p?.goal || p.goal === state.goal) return;
-    state.goal = p.goal;
-    if ($("ss-hero").dataset.view === "list") draw();
-  });
+  m.autoSync({ onChanged: () => (draw(), askWeek()) });
+  return askWeek();
 }).catch(() => {});
+/* Your own weekly goal, when you've set one, and this week as the account counts it. False when it can't be asked now. */
+async function askWeek() {
+  const p = await (await import("./account/auto.js")).myProgress();
+  if (!p || p.error) return false;
+  if (!p.goal) return;
+  const was = JSON.stringify([state.goal, state.week]);
+  state.goal = p.goal;
+  state.week = p.week || null;
+  if (JSON.stringify([state.goal, state.week]) !== was && $("ss-hero").dataset.view === "list") redraw();
+}
+/* The account's week begins at midnight Pacific time. */
+onNewDay(askWeek, () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" }));

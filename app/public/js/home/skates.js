@@ -107,6 +107,8 @@ function openCancel() {
   d.showModal();
 }
 
+/* From Save until the kiss and cry closes, the full-blade alert waits: on a slow phone it opened first (the sweep, 2026-12-25). */
+let scoring = false;
 /* End session opens the After skating sheet (home/after.js, the owner, 2026-12-13). Once it's saved, the card and the
    button are drawn again with a line saying so; the sheet asked the sore spot and the punch, so they aren't offered
    again here. The focus comes back to the button that opened it, or to the line saying it's saved. */
@@ -115,12 +117,14 @@ function openEnd(clock, opener) {
     rink: rinkFor(clock),
     done: (saved) => {
       if (!saved) return opener?.isConnected && opener.focus();
+      scoring = true;
       dispatchEvent(new Event("skatelodge:clock")); // the skate button's gold ring goes out
       const v = refresh(saved);
       $("hm-ice").querySelector(".sk-saved")?.focus();
       /* Then the kiss and cry, once, as after Practice's Save; closing it comes back to Home (and the full-blade alert,
          if the blades just filled). */
       showScoreboard(saved).catch(() => {}).finally(() => {
+        scoring = false;
         $("hm-ice").querySelector(".sk-saved")?.focus();
         if (v?.alert && !document.querySelector("dialog[open]")) openAlert(v);
       });
@@ -154,6 +158,6 @@ export function refresh(saved = null) {
   showIce(saved);
   /* A moment after Home opens, so it doesn't arrive in the middle of the page's change. */
   /* After a save it waits for the kiss and cry to close (openEnd). */
-  if (v?.alert && !saved && typeof HTMLDialogElement === "function") setTimeout(() => !document.querySelector("dialog[open]") && openAlert(v), 700);
+  if (v?.alert && !saved && typeof HTMLDialogElement === "function" && !scoring) setTimeout(() => !document.querySelector("dialog[open]") && openAlert(v), 700);
   return v;
 }

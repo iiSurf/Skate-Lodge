@@ -17,7 +17,7 @@ import { card, small, note, pill, row2, line, field, input, pair, seg, said, che
 
 const SIDES = [["women", "Women's"], ["men", "Men's"]];
 const sideWord = (s) => (s === "women" ? "women's" : "men's");
-let picks = { order: null, sizes: {}, side: null }; // what's chosen and not sent yet
+let picks = { order: null, sent: "", sizes: {}, side: null }; // what's chosen and not sent yet, and what was sent when it was filled
 
 const pictures = new Map();
 function pictureOf(item) {
@@ -82,7 +82,9 @@ async function load(t) {
   const o = await t.call("club_order", { p_id: t.at.id }, false);
   if (!o) return null;
   if (o.cleared) return cleared(t, o), null;
-  if (picks.order !== o.id) picks = { order: o.id, sizes: { ...o.mine }, side: null };
+  /* Filled again when something else has been sent since, on another device (sweep 6, 2026-12-25). */
+  const sent = JSON.stringify(o.mine);
+  if (picks.order !== o.id || picks.sent !== sent) picks = { order: o.id, sent, sizes: { ...o.mine }, side: picks.order === o.id ? picks.side : null };
   /* What the purchaser changed since goes from the list. */
   for (const [id, size] of Object.entries(picks.sizes)) if (!o.items.find((i) => String(i.id) === id)?.sizes.includes(size)) delete picks.sizes[id];
   return o;
@@ -179,7 +181,7 @@ export async function yours(t) {
   const paid = (y || (o.sent && mine > 0)) && card(small("Your payment"), y && row2(`Marked paid by ${y.by ? t.who(y.by) : "the purchaser"}`, money(y.cents), true), short > 0 && row2(y ? "Still to pay" : "Not marked as paid yet", money(short), true), short < 0 && row2("Paid over your order's total", money(-short), true),
     note(y ? `${dayOf(y.at)}. Something wrong? Ask ${y.by ? t.who(y.by) : "the purchaser"}.` : "The purchaser marks it once your payment arrives."));
   const remind = button("Remind me before it closes", "btn btn--plain sf-wide", () => {
-    box.replaceChildren(remindCard({ what: "order", id: o.id, day: placeInTime(o.closes).day, today: t.today(), remind: o.remind }));
+    box.replaceChildren(remindCard({ what: "order", id: o.id, day: placeInTime(o.closes).day, at: placeInTime(o.closes).time, today: t.today(), remind: o.remind }));
     box.querySelector("button")?.focus({ preventScroll: true });
   });
   box.append(remind);

@@ -2,7 +2,7 @@
    skater picks the month their season starts, July by default", the owner, 2026-12-13). Pure, with no page or storage
    in it, so it can be tested: which season a day is in, and the season's totals from the skater's own records. */
 
-import { totalTries } from "../practice/log.js";
+import { totalTries, firstSavedAt } from "../practice/log.js";
 
 /* The month a season starts: 1 (January) to 12 (December). Kept on the phone under SEASON_KEY and in the account
    (phone_settings.season_month, 0041). None means July. */
@@ -78,7 +78,7 @@ export function dueSeason(sessions, month, today, seen) {
 
 /* ---------- the totals ---------- */
 
-const skated = (a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : 0);
+const skated = (a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : firstSavedAt(a) < firstSavedAt(b) ? -1 : firstSavedAt(a) > firstSavedAt(b) ? 1 : 0);
 
 /* The longest run of weeks in a row, from a list of Mondays. */
 export function longestRun(mondays) {

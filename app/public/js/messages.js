@@ -38,6 +38,7 @@ let now = {}; // where the page is: readPlace's answer
 let chat = null; // the open chat: { id, name, with, can_write, … }
 let shown = [], root = null, people = {}, more = false, stamp = null, last = 0, read = 0, newIn = []; // what's on the page
 let keepY = 0; // where the chat was, for coming back from Forward or Report
+let drawnOn = ""; // the day the open chat was last read: "Today" and "Yesterday" are worked out then
 let turn = 0; // goes up with every move, so a late answer never lands on another chat
 
 /* A wide window keeps the list beside the chat, and with room for a third column a thread opens beside it too
@@ -206,6 +207,7 @@ async function loadChats() {
   if (r && !r.error) {
     chats = r;
     if (left) fillList();
+    else sayUnread(chats);
     if (r.on !== false && (left || !$("list").hidden || !now.chat)) loadLines();
   }
   return r;
@@ -601,6 +603,7 @@ async function load({ first = !chat } = {}) {
     return false;
   }
   const end = first || nearEnd();
+  drawnOn = new Date().toDateString();
   chat = r.chat;
   held = names;
   mate = theirs;
@@ -626,12 +629,15 @@ async function markRead() {
   const mine = turn, n = last, r = await gameCall("mark_chat_read", { p_chat: chat.id, p_seq: n, p_thread: now.thread || null }).catch(() => null);
   if (mine === turn && r?.ok) {
     read = Math.max(read, n);
-    /* Read here, so its number in the list and the menu goes too. */
-    const k = left && !now.thread && [...(chats?.clubs || []).flatMap((c) => c.channels), ...(chats?.friends || [])].find((x) => (x.chat ?? x.id) === chat?.id);
-    if (k?.new) {
-      k.new = 0;
-      fillList();
-    }
+    /* Read here, so its number in the list and the menu goes too: all but the new replies still in its threads. The page is
+       told of five threads at most, so with that many, or after reading a thread on its own page, the counts are asked for
+       again (the sweep, 2026-12-25). */
+    if (!chats) return void loadChats();
+    const k = [...(chats.clubs || []).flatMap((c) => c.channels), ...(chats.friends || [])].find((x) => (x.chat ?? x.id) === chat?.id);
+    if (!k?.new) return;
+    if (now.thread || newIn.length > 4) return void loadChats();
+    k.new = newIn.reduce((sum, t) => sum + t.n, 0);
+    left ? fillList() : sayUnread(chats);
   }
 }
 
@@ -700,13 +706,13 @@ function draw() {
     }
     want.push(n);
   };
-  const replies = Math.max(root?.replies?.n || 0, shown.length);
+  const replies = Math.max(root?.replies?.n || 0, shown.length), today = new Date().toDateString();
   const dayLine = (text) => {
     const d = el("p", "ms-day");
     d.append(el("span", null, text));
     return d;
   };
-  const one = (m, next) => put(m.id, JSON.stringify([m, next, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
+  const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => people[w])]), () => row(m, next));
   if (root) {
     for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
     if (shown.length) put("replies", String(replies), () => dayLine(repliesWords(replies)));
@@ -1508,7 +1514,7 @@ async function look(force = false) {
       /* One that never answers doesn't stop the next look. */
       const s = await inTime(gameCall("chat_stamp", { p_chat: chat.id }), 10000);
       if (mine !== turn || s?.error) return;
-      if (s !== stamp) await refresh();
+      if (s !== stamp || drawnOn !== new Date().toDateString()) await refresh(); // or a new day has begun
       else if (side.open && !(side.stamp >= s)) await side.refresh(); // the pane missed a read
     } else await openList(null);
   } catch {

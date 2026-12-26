@@ -5,28 +5,32 @@
    skater's own log, ratings and targets. It never grades: it only says what they wrote down. */
 
 import { addDays, weekOf } from "../season/model.js";
-import { totalTries, targetMet, targetText } from "../practice/log.js";
+import { totalTries, targetMet, targetText, firstSavedAt } from "../practice/log.js";
 import { picksFor } from "./picks.js";
 
-const order = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.startedAt || a.savedAt) < (b.startedAt || b.savedAt) ? -1 : 1);
+const order = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.startedAt || firstSavedAt(a)) < (b.startedAt || firstSavedAt(b)) ? -1 : 1);
 const worked = (e) => totalTries(e.tries) > 0 || e.stars > 0;
 
-/* One skill over some sessions: tries and landings together, the last rating, and the last target with how it went. */
+/* One skill over some sessions: tries and landings together, the last rating, and the last target with how it went: met once
+   any of these sessions met that same target, with the most landed while it was the target (the sweep, 2026-12-25). */
 function gather(sessions) {
   const by = new Map();
   for (const s of sessions) {
     for (const e of s.entries || []) {
       if (!worked(e)) continue;
-      const k = by.get(e.skillId) || { skillId: e.skillId, landed: 0, tries: 0, stars: 0, target: null, met: null, best: 0, sessions: 0 };
+      const k = by.get(e.skillId) || { skillId: e.skillId, landed: 0, tries: 0, stars: 0, target: null, met: null, lastMet: null, best: 0, of: 0, sessions: 0 };
       const n = totalTries(e.tries);
       k.tries += n;
       k.landed += e.tries?.landed || 0;
       if (e.stars) k.stars = e.stars;
       if (e.target) {
+        if (targetText(e.target) !== targetText(k.target)) (k.met = k.lastMet = null), (k.best = k.of = 0);
         k.target = e.target;
-        k.met = targetMet(e);
+        const met = targetMet(e), landed = e.tries?.landed || 0;
+        k.met = k.met || (met ?? k.met);
+        k.lastMet = met ?? k.lastMet;
+        if (landed > k.best || (landed === k.best && n < k.of) || !k.of) (k.best = landed), (k.of = n);
       }
-      k.best = Math.max(k.best, e.tries?.landed || 0);
       k.sessions++;
       by.set(e.skillId, k);
     }
@@ -64,8 +68,8 @@ export function reportCard(week, { sessions = [], picks = { weeks: [] }, today =
   const needs = [];
   for (const k of skills) {
     if (k.target && k.met === false) {
-      needs.push({ skillId: k.skillId, why: "of" in k.target ? `target ${targetText(k.target)}, best ${k.best}` : `target ${targetText(k.target)}` });
-    } else if (k.stars > 0 && k.stars <= 2 && k.met !== true) {
+      needs.push({ skillId: k.skillId, why: "of" in k.target ? `target ${targetText(k.target)}, best ${k.best}${k.best >= k.target.landed ? ` of ${k.of}` : ""}` : `target ${targetText(k.target)}` });
+    } else if (k.stars > 0 && k.stars <= 2 && k.lastMet !== true) {
       let n = 1;
       for (let w = addDays(week.start, -7); ; w = addDays(w, -7)) {
         const s = past.find((p) => p.week === w)?.skills.get(k.skillId)?.stars;

@@ -237,10 +237,12 @@ async function ask(parts, user, kept) {
 /* The messages page says how many are left as you read (messages.js). */
 export function sayUnread(chats) {
   const user = readyAs(), kept = keptSide(user);
-  if (!built || !kept) return;
-  const facts = { name: kept.name, level: kept.level, picture: kept.picture, worn: kept.worn, friends: kept.friends, part: kept.part, unread: newMessages(chats) };
-  keepSide(user, facts);
-  showMe(built, user, facts);
+  if (!kept) return;
+  /* Kept on a phone too, which has no side menu: the All sheet shows this number (the sweep, 2026-12-25). As old as it was, so
+     your name and level are still asked for again in time. */
+  const facts = { ...kept, fresh: undefined, unread: newMessages(chats) };
+  if (facts.unread !== kept.unread) keepSide(user, facts, { now: kept.at });
+  if (built) showMe(built, user, facts);
 }
 
 /* Find, in the top bar and with Ctrl or Command and K. */

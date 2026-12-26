@@ -123,7 +123,7 @@ export function keptNotes(box, jumps = []) {
   });
   box.replaceChildren(...loose, ...sent.notes.map((n) => {
     const card = el("article", "card stack cc-kept");
-    card.append(el("p", "cc-lab", `${jumpName(n)} · a note from ${n.coach}`));
+    card.append(el("p", "cc-lab", `${jumpName(n)} · a note from ${n.gone ? "a past coach" : n.coach}`));
     card.append(frameFromPose(n.pose, n.drawing));
     if (n.cues?.length) card.append(cueList(n.cues));
     card.append(el("p", "note", "The clip was deleted; the note stays with you."));

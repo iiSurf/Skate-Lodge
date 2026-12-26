@@ -3,6 +3,7 @@
    by the database). Signed out, or with no coach, it stays hidden. Cues go on the page as text only. */
 
 import { gameCall } from "./account/auto.js";
+import { onNewDay } from "./util.js";
 import { loadSkills } from "./practice/skills.js";
 import { CARDS } from "./skill/cards.js";
 import { shownToMe, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
@@ -21,19 +22,26 @@ const drawnOnly = (text, cls = null) => {
   m.setAttribute("aria-hidden", "true");
   return m;
 };
-const wday = (d) => new Date(`${String(d).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { weekday: "long" });
+/* "today", "Tuesday" for the last six days, "Dec 3" before that: a weekday alone made an old cue card look new (the sweep,
+   2026-12-25). A plain date is that day here, never the evening before. */
+const dayOf = (at, now = new Date()) => {
+  const d = new Date(/^\d{4}-\d\d-\d\d$/.test(at) ? `${at}T12:00:00` : at), days = Math.round((new Date(now).setHours(12, 0, 0, 0) - new Date(d).setHours(12, 0, 0, 0)) / 864e5);
+  return days <= 0 ? "today" : d.toLocaleDateString(undefined, days < 7 ? { weekday: "long" } : { month: "short", day: "numeric" });
+};
+/* A coach who has deleted their account has no name any more (gone, 0085). */
+const from = (x) => (x.gone || !x.coach ? "a past coach" : x.coach);
 
 async function start() {
   const [had, sk, shown] = await Promise.all([gameCall("my_coaching"), loadSkills().catch(() => null), shownToMe()]);
+  if (had?.error && !$("from-coach").hidden) return false; // no signal: what's here stays
   const v = had && !had.error ? had : {}, name = (id) => sk?.skills.get(id)?.name || id;
   /* The two newest from the last three weeks. The rest are on their skill cards. */
   const videos = shown.filter((s) => Date.now() - new Date(s.at) < 21 * 864e5).slice(0, 2);
-  if (!v.homework?.length && !v.cues?.length && !videos.length) return;
+  if (!v.homework?.length && !v.cues?.length && !videos.length) return !had?.error;
   $("from-coach").hidden = false;
   $("fc-shows").replaceChildren(...videos.flatMap((s) => {
     const row = el("div", "cs-row"), words = el("span"), go = el("a", "btn cc-wide", "▶ See it on the skill card");
-    const days = (Date.now() - new Date(s.at)) / 864e5, day = new Date(s.at);
-    words.append(el("b", null, shownWords(s.coach, name(s.skill))), el("small", null, `${secondsOf(s.seconds)} · ${day.toDateString() === new Date().toDateString() ? "today" : day.toLocaleDateString(undefined, days < 6 ? { weekday: "long" } : { month: "short", day: "numeric" })}`));
+    words.append(el("b", null, shownWords(s.coach, name(s.skill))), el("small", null, `${secondsOf(s.seconds)} · ${dayOf(s.at)}`));
     row.append(thumb(s), words);
     go.href = `${cardHref(s.skill)}&at=videos`;
     go.setAttribute("aria-label", `See ${s.coach}'s video of ${name(s.skill)} on the skill card`);
@@ -42,10 +50,10 @@ async function start() {
   $("fc-cues").replaceChildren(...(v.cues || []).slice(0, 2).flatMap((c) => [
     ...c.cues.map((t) => {
       const p = el("p", "cl-cue", t);
-      p.append(el("small", null, `Cue card from ${c.coach} · ${new Date(c.at).toLocaleDateString(undefined, { weekday: "long" })}`));
+      p.append(el("small", null, `Cue card from ${from(c)} · ${dayOf(c.at)}`));
       return p;
     }),
-    (() => {
+    ...(c.gone ? [] : [(() => { // nobody left to report
       const b = el("button", "btn btn--plain btn--small", "Report this cue card");
       b.type = "button";
       b.addEventListener("click", async () => {
@@ -55,7 +63,7 @@ async function start() {
         $("fc-msg").textContent = r?.ok ? "Thanks for telling us. Your coach isn't told." : r?.why === "limit" ? "That's the most reports for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";
       });
       return b;
-    })(),
+    })()]),
   ]));
   $("fc-homework").replaceChildren(...(v.homework || []).map((h) => {
     const row = el("div", "cl-hw");
@@ -65,10 +73,12 @@ async function start() {
     const words = Object.hasOwn(CARDS, h.skill) ? el("a", "fr-link", `${name(h.skill)}${t} `) : el("span", null, `${name(h.skill)}${t}`);
     if (words.tagName === "A") words.append(drawnOnly("›"));
     if (words.tagName === "A") words.href = `/skill#id=${encodeURIComponent(h.skill)}`;
-    words.append(el("small", null, `Homework from ${h.coach} · ${h.done ? `done ${wday(h.done)}` : `week of ${new Date(`${h.week}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}`));
+    words.append(el("small", null, `Homework from ${from(h)} · ${h.done ? `done ${dayOf(h.done)}` : `week of ${new Date(`${h.week}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}`));
     row.append(tick, words, el("span", "cl-xp", h.done ? "+15 XP" : "+15"));
     return row;
   }));
 }
 
 start();
+/* Left open overnight: "today" is yesterday now. No signal: asked again in a minute. */
+onNewDay(start);

@@ -659,6 +659,16 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from public.kill_switches where name = 'club_challenge'$q$) = 1),
   (107, 'Club challenge: a finished week keeps its goal, and what you won is yours at once (0084)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'work_club_weeks' and p.prosrc like '%never make a finished week harder%')
-      or (p.proname = 'club_challenge' and p.prosrc like '%greatest(last.week, joined)%'))$q$) = 2)
+      or (p.proname = 'club_challenge' and p.prosrc like '%greatest(last.week, joined)%'))$q$) = 2),
+  (108, 'Sixth sweep: a coach''s homework, cue cards and notes outlive their account, late skills earn nothing, and the time to sharpen goes by when you skated (0085)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.contype = 'f' and c.confdeltype = 'n' and c.confrelid = 'auth.users'::regclass
+      and c.conname in ('homework_coach_fkey', 'cue_cards_coach_fkey', 'coach_clip_notes_coach_fkey')$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where not t.tgisinternal and (t.tgname, t.tgrelid) in (('on_coach_gone', 'auth.users'::regclass::oid), ('entries_mark_late', to_regclass('public.practice_entries')::oid))$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('on_coach_gone', 'mark_late_entry')
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('xp_items', 'homework_met') and p.prosrc like '%and not e.late%')
+      or (p.proname = 'flag_late_entries' and p.prosrc like '%not r.late%') or (p.proname = 'my_coaching' and p.prosrc like '%h.put_away%') or (p.proname = 'blade_minutes' and p.prosrc like '%ps.first_saved_at%')
+      or (p.proname = 'sharpen_check' and p.prosrc like '%a.seen%') or (p.proname = 'log_off_ice' and p.prosrc like '%from the day you joined%') or (p.proname = 'club_fundraisers_list' and p.prosrc like '%''came''%')
+      or (p.proname = 'claim_double' and p.prosrc like '%not h.put_away%') or (p.proname = 'stamp_row_facts' and p.prosrc like '%new.first_saved_at%'))$q$) = 10)
 ) as t(n, what, ok)
 order by n;

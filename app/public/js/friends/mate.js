@@ -60,6 +60,14 @@ export async function lookUp(name) {
 }
 export const forget = () => seen.clear();
 
+/* Whether they're on, under their name; friends.js says it again each minute. */
+export function drawOn(on) {
+  const words = onWords(on);
+  $("fr-tag").textContent = words || "";
+  $("fr-tag").hidden = !words;
+  $("fr-tag").classList.toggle("is-on", on?.step === "now");
+}
+
 /* still(): the friend on the screen is still this one. gone(what): blocked, or no longer friends. */
 export function drawMate({ c, whole }, { still, gone }) {
   const name = c.username, friend = Boolean(c.since);
@@ -71,10 +79,7 @@ export function drawMate({ c, whole }, { still, gone }) {
     $("fr-sub").hidden = !words;
   };
   sub(null);
-  const now = c.on?.step === "now", on = now ? "Online now" : onWords(c.on);
-  $("fr-tag").textContent = on || "";
-  $("fr-tag").hidden = !on;
-  $("fr-tag").classList.toggle("is-on", now);
+  drawOn(c.on);
   const pic = $("fr-you-pic");
   pic.classList.remove("is-in");
   picturesIn("mate", [{ img: pic, id: "out-1", outfit: dressedAs(c.outfit, c.wearing) || { ...DEFAULT } }]).catch(() => {});

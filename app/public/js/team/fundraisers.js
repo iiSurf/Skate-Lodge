@@ -46,9 +46,12 @@ export async function fundraisers(t) {
   if (!r) return;
   const on = r.list.filter((f) => !f.over), past = r.list.filter((f) => f.over).reverse(), places = on.reduce((n, f) => n + f.open, 0), q = (h?.quarters || []).find((x) => x.term === h.now);
   const [big] = bigOn(String(places), `${places === 1 ? "spot" : "spots"} open`, true);
+  /* Your hours as the Club page says them (doors.js): how many of how many, only for someone who has some to do. */
+  const given = !q ? "" : h.on_team && q.needed ? `${q.served < 60 ? hoursShort(q.served) : hoursBig(q.served)[0]} of ${hoursShort(q.needed)} this ${q.term}` : q.served ? `${hoursShort(q.served)} this ${q.term}` : "";
   t.draw({ over: "", title: "Fundraisers", scene: "rink", hero: [...duo(t.club, "out-1"), big], left: on.length ? on.map((f) => saleCard(t, f)) : [note(r.can_run ? "Nothing yet. Make the first one." : "Nothing coming up. The executive board makes these.")],
-    right: [r.can_run && t.link("New fundraiser", "make-fundraiser"), list(row(jelly("flag", "music"), words("My hours", q?.needed ? `${hoursBig(q.served)[0]} of ${hoursBig(q.needed)[0]} this quarter` : "Hours you've volunteered"), go(), { href: t.href("hours") })),
-      past.length > 0 && part("Past fundraisers", null, list(...past.map((f) => saleRow(t, f, ends(f.mine ? "You came" : "", "is-mute")))))] });
+    right: [r.can_run && t.link("New fundraiser", "make-fundraiser"), list(row(jelly("flag", "music"), words("My hours", given || "Hours you've volunteered"), go(), { href: t.href("hours") })),
+      /* came: the board said so (0085). Until then the line only says you signed up. */
+      past.length > 0 && part("Past fundraisers", null, list(...past.map((f) => saleRow(t, f, ends(f.came === true ? "You came" : "", "is-mute")))))] });
 }
 
 let open = null; // the time that's open: "fundraiser slot"
@@ -56,7 +59,7 @@ export async function fundraiser(t) {
   const [f, mine] = await Promise.all([t.call("fundraiser", { p_id: t.at.id }, false), gameCall("my_hours", { p_club: t.club }).catch(() => null)]);
   if (!f) return;
   /* The club's own name for you is filled in (0064); without one, an adult types a name here, as before. */
-  const called = t.held.mine, typing = f.can_type && !called, HERE = called ? `Your club sees you here as ${f.can_type ? called : called.split(" ")[0]}.` : "Your club sees your username here.";
+  const called = t.held.mine, typing = f.can_type && !called, HERE = called ? `Your club sees you here as ${f.can_type ? called : t.first(called)}.` : "Your club sees your username here.";
   const msg = said(), again = (words) => t.redraw(words), was = f.over ? await wasThere((await gameCall("event_came", { p_what: "fundraiser", p_ref: f.id }).catch(() => null))?.mine) : [];
   /* Tapping a time opens it: who is on it, and taking it or giving it back. */
   const times = f.slots.map((s) => {
@@ -75,7 +78,7 @@ export async function fundraiser(t) {
     if (!wide) return box;
     s.who.forEach((w) => {
       const name = t.who(w.username, w.name);
-      if (w.me) return names.append(el("span", "tm-name", `${!f.can_type && called ? called.split(" ")[0] : name} (you)`));
+      if (w.me) return names.append(el("span", "tm-name", `${!f.can_type && called ? t.first(called) : name} (you)`));
       const b = button(name, "tm-name", () => openPersonMenu(w.username, b, f.can_run && !s.started ? [{
         label: "Remove them from this time", sub: `${f.name}, ${span(s.from, s.until)}`, icon: "−", sure: { title: `Remove ${t.full(w.username)} from this time?`, words: "The spot opens again. The club's history shows that you did it.", yes: "Remove them" },
         run: async () => ((await gameCall("free_time", { p_id: f.id, p_slot: s.n, p_username: w.username }))?.ok ? `${t.full(w.username)} is off that time.` : null),
@@ -114,7 +117,7 @@ export async function fundraiser(t) {
   day.append(el("b", null, dayBrief(f.day)), el("span", null, `${f.place}, ${clock(f.from)} to ${clock(f.until)}`));
   t.draw({ over: "", title: f.name, back: "fundraisers", scene: "take", hero: [day],
     left: [part(f.over ? "Times" : "Pick a time", el("span", null, `${hoursShort(f.each)} each`), list(...times), msg), f.details && el("p", "lk-card tm-lines tm-pad", f.details)],
-    right: [run, ...was, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, today: t.today(), remind: f.remind }), !f.over && list(row(plus, words(q ? `${h} for ${q.term}` : h, "Once the board approves it"))),
+    right: [run, ...was, !f.over && remindCard({ what: "fundraiser", id: f.id, day: f.day, at: f.from, today: t.today(), remind: f.remind }), !f.over && list(row(plus, words(q ? `${h} for ${q.term}` : h, "Once the board approves it"))),
       !f.over && oneDate({ what: "fundraiser", ref: f.id, title: f.name, day: f.day, at: f.from, until: f.until, place: f.place })] });
 }
 /* "One hour", "Two hours", "30 minutes", "1½ hours". */

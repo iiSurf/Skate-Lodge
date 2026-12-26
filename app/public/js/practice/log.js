@@ -82,8 +82,13 @@ function cleanSession(s) {
     /* When a timed session started and ended (the owner, 2026-12-12: "Yes, save them"). The skater's own: shown on
        their own Sessions page only, never to a coach, friend or club (0039). Both or neither. */
     ...cleanTimes(s.startedAt, s.endedAt),
+    /* When it was first saved, for one changed since: an edit moves savedAt, and the blades' time still needs to know
+       which side of a sharpening it was skated on (skates/model.js; the sweep, 2026-12-25). */
+    ...(isStamp(s.firstSaved) && isStamp(s.savedAt) && Date.parse(s.firstSaved) < Date.parse(s.savedAt) ? { firstSaved: new Date(s.firstSaved).toISOString() } : {}),
   };
 }
+/* When a session was first saved, to carry along when it's saved again. */
+export const firstSavedAt = (s) => s.firstSaved || s.savedAt;
 
 /* A session's start and end, as the account takes them (0039): two real times from 2000 to 2100, the end after the
    start and at most 600 minutes later. Anything else is no times at all. */
@@ -128,12 +133,14 @@ export function cleanLog(raw) {
   return log;
 }
 
-/* Sessions are kept in the order they were skated (by date, then the time saved), not the order saved: a session logged
-   late for an earlier day goes in its place, as in the account (bug hunt, 2026-12-04). Only the order changes, after
+/* Sessions are kept in the order they were skated (by date, then the time first saved, so fixing a note doesn't make a
+   morning session the day's last), not the order saved: a session logged late for an earlier day goes in its place, as in
+   the account (bug hunt, 2026-12-04). Only the order changes, after
    the limit is applied, so the same sessions are kept as before. */
 function bySkated(a, b) {
   if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-  return a.savedAt < b.savedAt ? -1 : a.savedAt > b.savedAt ? 1 : 0;
+  const x = firstSavedAt(a), y = firstSavedAt(b);
+  return x < y ? -1 : x > y ? 1 : 0;
 }
 
 export const totalTries = (tries) => (tries ? OUTCOMES.reduce((n, k) => n + tries[k], 0) : 0);

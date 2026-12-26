@@ -4,6 +4,7 @@
    connect to its own site anyway. */
 
 import { isWide, WIDE } from "./frame/side.js";
+import { onNewDay } from "./util.js";
 import { measureFrameRate, frameRateVerdict, trackWindow } from "./jump/clip.js";
 import { readTiming } from "./jump/container.js";
 import { countJump, skaterShare, turnsText } from "./jump/turns.js";
@@ -164,6 +165,11 @@ async function openClip(file) {
   reset();
   const id = state.openId, stale = () => id !== state.openId;
   state.file = file;
+  /* The note and how it went were about the last jump, and would be saved on this one unseen. Which jump, its level and the
+     rink stay, for filming the same jump again (sweep 6, 2026-12-25). */
+  $("save-note").value = "";
+  outcome = null;
+  for (const o of document.querySelectorAll("[data-outcome]")) o.setAttribute("aria-checked", "false");
   $("clip-facts").textContent = "";
   $("clip-facts").className = "result";
   status.start("Reading your clip's frame rate…", { retry: () => openClip(file), cancel: chooseAnother });
@@ -798,6 +804,9 @@ async function celebrateJump(j, { liveClip = false, heading, first = true } = {}
   });
 }
 
+/* Left open overnight: "Sent today" is yesterday now. Not under an open sheet. */
+onNewDay(() => (document.querySelector?.("dialog[open]") ? false : renderHistory()));
+
 /* Your jumps: a picture each, newest first, with your own skater doing it. A tap opens it. */
 async function renderHistory() {
   const box = $("history");
@@ -948,11 +957,11 @@ function fillSaved() {
 }
 
 /* The last seven of one jump side by side (design/desktop/6-jump-lab.jpg, 2026-12-22). The bars are the turns Jump Lab
-   counted, the middle of its range: height and time in the air aren't measured yet, so nothing here says they are. */
+   counted, the same number as on the jump itself: height and time in the air aren't measured yet, so nothing here says they are. */
 export function lastSeven(jumps, jump, level) {
   return jumps.filter((j) => sameJump(j, { jump, level }) && j.measured?.turnsLow != null)
     .sort((a, b) => new Date(a.when || a.savedAt) - new Date(b.when || b.savedAt)).slice(-7)
-    .map((j) => ({ n: (j.measured.turnsLow + j.measured.turnsHigh) / 2, when: j.when || j.savedAt }));
+    .map((j) => ({ n: turnsOf(j.measured), when: j.when || j.savedAt }));
 }
 async function nextTo(box, jump, level) {
   const seven = jump ? lastSeven(historyCache, jump, level) : [];

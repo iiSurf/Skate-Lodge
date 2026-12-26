@@ -4,6 +4,7 @@
    it comes from the skater's taps, this phone's store, or the account (where 0033 checks the same shapes again). */
 
 import { later } from "../account/stamps.js";
+import { firstSavedAt } from "../practice/log.js";
 
 export const LIMITS = { words: 2000, next: 120, marks: 30, pages: 3000 };
 
@@ -103,8 +104,8 @@ export const SESSION_ID = /^[A-Za-z0-9_.:-]{1,80}$/;
 export function sessionFor(sessions, day, now = Date.now()) {
   const that = (Array.isArray(sessions) ? sessions : []).filter((s) => s && s.date === day && SESSION_ID.test(String(s.id)));
   if (that.length === 1) return that[0].id;
-  const last = that.sort((a, b) => (a.savedAt < b.savedAt ? 1 : -1))[0];
-  return last && now - Date.parse(last.savedAt) <= 6 * 3600000 && Date.parse(last.savedAt) <= now + 60000 ? last.id : null;
+  const last = that.sort((a, b) => (firstSavedAt(a) < firstSavedAt(b) ? 1 : -1))[0], at = last && Date.parse(firstSavedAt(last)); // an old one changed since isn't the one just skated
+  return last && now - at <= 6 * 3600000 && at <= now + 60000 ? last.id : null;
 }
 export const cleanPages = (list) => (Array.isArray(list) ? list.map(cleanPage).filter(Boolean) : []);
 

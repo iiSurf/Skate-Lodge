@@ -221,3 +221,6 @@ dialog.sheet-dlg[open] .sheet { animation: rise 0.35s var(--spring) both; }
   .desk { grid-area: book; width: 262px; margin: -28px 12vw 8px 0; } .closed { width: 262px; } .pp-book { grid-area: book; width: min(780px, 56vw); margin: 4px 0 0; } .pp-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pp-main { padding-top: 30px; } .pp-tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 16px; }
 }
+
+/* The narrowest phones: a rink's name stays whole under its stamp. */
+@media (max-width: 350px) { :is(.pp-tile, .pp-gaps) b { margin-inline: 1px; font-size: 0.8rem; letter-spacing: -0.04em; } }

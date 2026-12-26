@@ -195,9 +195,14 @@ export const resume = (t, now) => (t.paused ? { ...t, paused: false, since: now 
 export function next(t, now) {
   const at = tick(t, now);
   const steps = counted(at.steps[at.i]) ? at.steps.map((s, i) => (i === at.i ? { ...s, sec: Math.min(600, Math.max(1, Math.round(at.spent / 1000))) } : s)) : t.steps;
-  return { ...t, steps, i: Math.min(t.steps.length, at.i + 1), spent: 0, since: now };
+  return arrive({ ...t, steps, i: Math.min(t.steps.length, at.i + 1), spent: 0, since: now });
 }
-export const back = (t, now) => ({ ...t, i: Math.max(0, tick(t, now).i - (spentNow(t, now) < 3000 ? 1 : 0)), spent: 0, since: now });
+export const back = (t, now) => arrive({ ...t, i: Math.max(0, tick(t, now).i - (spentNow(t, now) < 3000 ? 1 : 0)), spent: 0, since: now });
+/* A counted move has Done and no Resume, so it's never paused: a pause carried onto one lasted to the end of the routine,
+   and every move after it was kept as 1 second (the sweep, 2026-12-25). */
+const arrive = (t) => (t.paused && counted(t.steps[t.i]) ? { ...t, paused: false } : t);
+/* A routine kept on the phone carries on: one kept paused on a counted move goes on from now. */
+export const carryOn = (t, now) => (counted(t.steps[t.i]) ? resume(t, now) : t);
 /* "Switch sides" for a one-sided move once half its time has gone. */
 export function switchNow(t, now) {
   if (finished(t) || counted(t.steps[t.i])) return false;

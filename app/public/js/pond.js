@@ -15,6 +15,8 @@ import { isBuddy } from "./buddy/list.js";
 import { toyOf } from "./toy/list.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { icon } from "./frame/icons.js";
+import { onNewDay } from "./util.js";
+import { todayIn } from "./schedule.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -102,6 +104,13 @@ async function visit() {
     return b;
   }));
   mark();
+  /* One a day, by the rinks' day as the database counts it: tomorrow's doesn't take today's away (the sweep, 2026-12-25). */
+  onNewDay(() => {
+    if (busy) return false;
+    today = null;
+    mark();
+    $("leave-msg").textContent = "";
+  }, () => todayIn("America/Los_Angeles"));
   $("leave").hidden = false;
   $("go-more").replaceChildren(link("Message", `/messages#u=${r.username}`, "bubble"), link("Your pond", "/pond", "home"));
   $("go-more").hidden = false;
@@ -116,7 +125,7 @@ const when = (d) => {
 };
 async function stickers() {
   const r = await gameCall("my_pond");
-  if (!r || r.error) return; // no account, or no signal: the pond alone
+  if (!r || r.error) return !r?.error; // no account, or no signal: the pond alone
   const list = (r.stickers || []).filter((s) => stickerOf(s.sticker));
   layStickers($("ice"), list.map((s) => s.sticker));
   giant = toyOf(r.giant);
@@ -242,6 +251,7 @@ async function own() {
     if (m.canName) skating(m.name);
     dressed();
   });
+  onNewDay(stickers); // "today" beside a sticker is yesterday now
   await Promise.all([got, stickers(), ponds()]);
 }
 function dressed() {

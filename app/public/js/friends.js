@@ -6,10 +6,11 @@
 import { gameCall } from "./account/auto.js";
 import { openPersonMenu } from "./safety/menu.js";
 import { codeFromHash } from "./friends/code.js";
-import { lookUp, drawMate, forget } from "./friends/mate.js";
+import { lookUp, drawMate, drawOn, forget } from "./friends/mate.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { onShort, onRank, tellOnce } from "./account/online.js";
 import { headOf } from "./pond/heads.js";
+import { inkFor } from "./game/rewards.js";
 import { dressedAs, DEFAULT } from "./skill/outfit.js";
 import { picturesIn, yourPictures, OUTS } from "./skill/pictures.js";
 import { icon } from "./frame/icons.js";
@@ -35,7 +36,7 @@ const avatar = (p) => {
   const a = el("span", "sf-av", String(p.username || "?").slice(0, 1).toUpperCase());
   if (/^#[0-9a-f]{6}$/.test(p.colour || "")) {
     a.style.setProperty("--c", p.colour);
-    if (["#9fd3f5", "#c9b8ff", "#f4c04e", "#ffb3a7"].includes(p.colour)) a.style.setProperty("color", "#0e2347");
+    a.style.setProperty("color", inkFor(p.colour));
   }
   return a;
 };
@@ -318,7 +319,17 @@ addEventListener("pageshow", (e) => e.persisted && location.reload());
 
 /* Who's on changes while the page is open: asked again each minute, and when you come back to it, never under a finger
    (not while a tile has the focus). */
-const again = () => document.visibilityState === "visible" && data && !data.error && !$("page").hidden && !document.activeElement?.closest?.(".fr-tile, .fr-on, input, #asked-me") && refresh();
+const again = () => {
+  if (document.visibilityState !== "visible" || !data || data.error) return;
+  if (!$("mate").hidden) stillOn();
+  else if (!$("page").hidden && !document.activeElement?.closest?.(".fr-tile, .fr-on, input, #asked-me")) refresh();
+};
+/* On a friend's own page only that line changes: "Online now" stayed all night (the sweep, 2026-12-25). */
+async function stillOn() {
+  const name = mateFor, d = await gameCall("my_friends").catch(() => null), p = d?.friends?.find((f) => f.username === name);
+  if (d?.friends && !d.error) data = d; // the list says the same when they go back to it
+  if (p && name === mateFor && !$("mate").hidden) drawOn(p.on);
+}
 setInterval(again, 60000);
 document.addEventListener("visibilitychange", again);
 
