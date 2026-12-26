@@ -18,9 +18,6 @@
 .cl-ask:first-child { border-top: 0; }
 .cl-signrow { display: flex; align-items: center; gap: 14px; }
 .cl-signrow .btn { flex: 1; }
-.cl-picks { display: flex; flex-wrap: wrap; gap: 8px; }
-.cl-picks button { min-height: 40px; padding: 4px 14px; border: 1.5px solid var(--line); border-radius: 99px; background: var(--card); color: var(--navy); font-weight: 700; cursor: pointer; }
-.cl-picks button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--blue-deep); }
 .cl-back .ic { width: 27px; height: 27px; }
 .top-in:has(> .cl-back:not([hidden])) { justify-content: flex-start; }
 .top-in:has(> .cl-back) .top-acts { margin-left: auto; }

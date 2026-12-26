@@ -6,7 +6,7 @@ import { meter } from "../frame/meter.js";
 import { el } from "../messages/el.js";
 import { placeOf, placeInTime, dayNear, dayShort, clock, hm, hoursBig, hoursShort, termWord, daysTo, weekday, many } from "./model.js";
 import { thing } from "../frame/icons.js";
-import { jelly, words, ends, solid, part, list, dayRow, row } from "./parts.js";
+import { jelly, words, ends, solid, part, list, dayRow, row, go } from "./parts.js";
 
 const $ = (id) => document.getElementById(id);
 const PARTS = ["life-hours", "doors", "coming"];
@@ -57,6 +57,12 @@ function hoursCard(club, r) {
   a.append(top, big, meter((h.served / h.needed) * 100, left ? "gold" : "done", `${hm(h.served)} of ${hm(h.needed)} approved`), el("span", "cl-hours-of", `${h.served < 60 ? hoursShort(h.served) : hoursBig(h.served)[0]} of ${hoursShort(h.needed)} done`));
   return a;
 }
+/* The executive board's own page, for everyone in the club: gold, over the four tiles' own colors. */
+function drawBoardDoor(club) {
+  const a = row(thing("star", { small: true, color: "skill" }), words("Executive board", "Who to ask"), go(), { href: at(club, "board") });
+  a.classList.add("lk-card", "tm-boarddoor");
+  $("life-hours").append(a);
+}
 let last = null;
 /* again: drawn already, for a new day, so with no answer it stays as it is. */
 export async function drawLife(club, still, people, { again = false } = {}) {
@@ -77,6 +83,7 @@ export async function drawLife(club, still, people, { again = false } = {}) {
   hours.at(1)?.classList.add("lk-card");
   $("life-hours").replaceChildren(...hours);
   $("life-hours").hidden = false;
+  drawBoardDoor(club);
   const more = el("a", null, "Calendar");
   more.href = at(club, "calendar");
   $("coming").replaceChildren(part("Coming up", more, list(...on.coming.map((d) => dayRow({ day: d.day < on.today ? on.today : d.day, kind: d.what === "order" ? "order" : d.kind, title: d.title, sub: d.place || (d.what === "order" ? "Team order" : null), href: at(club, d.what, d.ref),

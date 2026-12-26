@@ -38,7 +38,7 @@ select pg_temp.want((pg_temp.member('a2')).seat_year = pg_temp.yr(), 'a title gi
 -- Who is on the page: the president and the board, not every title. Anyone in the club may look; nobody outside.
 select pg_temp.want(jsonb_array_length(public.club_board(pg_temp.club()) -> 'people') = 2 and public.club_board(pg_temp.club()) -> 'people' -> 0 ->> 'username' = 'bo_a1', 'two on it, the president first');
 select pg_temp.act_as('a6');
-select pg_temp.want(pg_temp.seen('a2') ->> 'title' = 'Treasurer' and not (pg_temp.seen('a2') ? 'purchaser') and not (pg_temp.seen('a2') ? 'ask'), 'a member sees the title, not the jobs');
+select pg_temp.want(pg_temp.seen('a2') ->> 'title' = 'Treasurer' and not (pg_temp.seen('a2') ? 'can_lock') and not (pg_temp.seen('a2') ? 'ask'), 'a member sees the title and who runs orders, no more');
 select pg_temp.act_as('a7');
 select pg_temp.want(not pg_temp.ok(public.club_board(pg_temp.club())), 'not from outside');
 -- My own row in my clubs says it, for the bar on Home.

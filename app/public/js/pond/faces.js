@@ -46,7 +46,7 @@ async function keep(store, key, pic) {
   for (const p of tooMany((await store.keys()).map((r) => new URL(r.url).pathname))) await store.delete(p);
 }
 
-/* list: [{ canvas, outfit }]: each canvas gets its picture and the class "is-in". how: head, big, whole, set, near or close. */
+/* list: [{ canvas, outfit }]: each canvas gets its picture and the class "is-in". how: head, big, whole, set, near, close, or up-wave, up-hips or up-still. */
 export async function portraits(list, how = "head") {
   if (!list.length) return;
   const store = await open(), left = [];

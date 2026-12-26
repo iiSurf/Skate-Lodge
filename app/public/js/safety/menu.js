@@ -30,7 +30,7 @@ const button = (text, cls, onClick) => {
 };
 
 /* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run, sure }], where form fills the
-   sheet with the page's own, sure
+   sheet with the page's own, go opens another page, sure
    ({ title, words, yes }) asks once more first, and run()
    resolves to the words to show when it's done (or null if it didn't go through). onDone(what): called when the sheet
    closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
@@ -90,7 +90,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     page(
       title(name),
       el("p", "note", about || (extras.length ? "They aren't told about any of these." : "They aren't told about either of these.")),
-      ...extras.map((x) => option(x.icon || "minus", "block", x.label, x.sub || "", () => (x.form ? formOf(x) : x.sure ? sure(x) : act(x)))),
+      ...extras.map((x) => option(x.icon || "minus", "block", x.label, x.sub || "", () => (x.go ? location.assign(x.go) : x.form ? formOf(x) : x.sure ? sure(x) : act(x)))),
       option("block", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
       option("flag", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
       button("Cancel", "btn btn--plain sf-wide", close)

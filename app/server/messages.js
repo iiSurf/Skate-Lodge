@@ -35,7 +35,7 @@ export function messageKeys(env = process.env) {
   return keys;
 }
 /* Tied to its chat and the one message it was written for: locked words copied anywhere else don't open. A photo's chat is
-   "photo 12", a logo's "logo" and a team order's "order", so none ever opens as the other, or as words. */
+   "photo 12", a member's own "face 3" for their club, a logo's "logo" and a team order's "order", so none ever opens as the other, or as words. */
 const tie = (number, chat, id) => Buffer.from(`skate-lodge message|${number}|${chat}|${id}`);
 
 export function lock(keys, chat, id, words) {
@@ -131,6 +131,7 @@ function picture(v, limits) {
   return file;
 }
 const LOGO = { bytes: 80000, side: 256 };
+const FACE = { bytes: 60000, side: 320 };
 const CLOTHES = { bytes: 180000, side: 900 };
 const jpeg = (bytes) => (bytes ? { ok: true, jpeg: bytes.toString("base64") } : { ok: false });
 
@@ -139,7 +140,7 @@ export function atNames(words) {
   return [...new Set([...String(words || "").matchAll(/(?<![A-Za-z0-9_.@/-])@([A-Za-z0-9_]{3,20})(?![A-Za-z0-9_@])/g)].map((m) => m[1].toLowerCase()))].slice(0, 10);
 }
 
-/* One ask from the page: read, lines (the newest of every chat), send, photo, logo, sign (the president: the club's short name and logo), order-picture and order-photo (clothes in a team order), mine (for "Download
+/* One ask from the page: read, lines (the newest of every chat), send, photo, logo, sign (the president: the club's short name and logo), order-picture and order-photo (clothes in a team order), set-face and faces (a member's own photo inside a club), reported-face (the owner only), mine (for "Download
    everything"), or reported and reported-photo (the owner only; the database checks, and writes down that it was opened
    before it answers). */
 export async function act(env, token, body) {
@@ -196,6 +197,22 @@ export async function act(env, token, body) {
     case "order-photo": {
       const item = chatId(body.item), shut = await db("order_picture", { p_item: item });
       return shut ? jpeg(unlockBytes(keys, "order", item, shut)) : { ok: false };
+    }
+    /* A member's own photo inside one club (0091), locked for that club: put one up, or read up to twelve the database lets
+       the caller see. */
+    case "set-face": {
+      const club = chatId(body.club), id = uuid(body.id), r = await db("set_club_photo", { p_club: club, p_id: id, p_body: lock(keys, `face ${club}`, id, picture(body.photo, FACE)) });
+      return { ok: r?.ok === true, why: r?.why };
+    }
+    case "faces": {
+      if (!Array.isArray(body.ids) || body.ids.length < 1 || body.ids.length > 12) throw new Refused(400, "ids");
+      const r = await db("read_club_photos", { p_ids: body.ids.map(uuid) });
+      if (!r?.ok) return { ok: false };
+      return { ok: true, photos: Object.fromEntries(r.photos.map((f) => [f.id, unlockBytes(keys, `face ${f.club}`, f.id, f.body)?.toString("base64")]).filter(([, j]) => j)) };
+    }
+    case "reported-face": {
+      const id = uuid(body.id), r = await db("owner_club_photo", { p_id: id });
+      return r?.ok ? jpeg(unlockBytes(keys, `face ${r.club}`, id, r.body)) : { ok: false };
     }
     case "mine": {
       const list = await db("my_messages", { p_after: body.after == null || body.after === 0 ? 0 : chatId(body.after) });

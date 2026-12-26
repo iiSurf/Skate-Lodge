@@ -6,8 +6,8 @@
 import { gameCall } from "../account/auto.js";
 import { storedSession } from "../frame/cloud.js";
 
-/* mine: my own name here, null when the club still has to ask me for one, undefined when it couldn't be asked. */
-export const NO_NAMES = Object.freeze({ names: new Map(), asks: new Map(), mine: undefined });
+/* photos: whose own photo shows here (club/faces.js), null while photos are off. mine: my own name here, null when the club still has to ask me for one, undefined when it couldn't be asked. */
+export const NO_NAMES = Object.freeze({ names: new Map(), asks: new Map(), mine: undefined, photos: null });
 const FRESH = 5 * 60 * 1000, MISSING = 60 * 1000, PATIENCE = 5000;
 const kept = new Map(); // account and club: { at, held, asking }
 const me = () => storedSession()?.user || "";
@@ -23,7 +23,8 @@ export async function clubNames(club, { fresh = false, wanted = [] } = {}) {
     const age = Date.now() - k.at;
     if (!fresh && k.at && age < (wanted.some((n) => n && !k.held.names.has(n)) ? MISSING : FRESH)) return k.held;
     const asked = gameCall("club_names", { p_club: club }).catch(() => null).then((r) => {
-      if (r?.ok) k.held = { names: new Map(Object.entries(r.names || {})), asks: new Map(Object.entries(r.asks || {})), mine: r.mine ?? null };
+      if (r?.ok) k.held = { names: new Map(Object.entries(r.names || {})), asks: new Map(Object.entries(r.asks || {})), mine: r.mine ?? null,
+        photos: r.photos ? { can: Boolean(r.photos.can), waiting: Boolean(r.photos.waiting), ids: new Map(Object.entries(r.photos.ids || {})) } : null };
       else if (r?.ok === false) k.held = NO_NAMES; // not in the club any more
     });
     let timer;

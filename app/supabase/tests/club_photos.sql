@@ -91,7 +91,8 @@ select pg_temp.want(pg_temp.ok(public.drop_club_photo(pg_temp.club(), 'ph_a2')) 
 
 -- Gone when they leave, and with "Download everything" while they're here.
 select pg_temp.act_as('a2');
-select pg_temp.want(pg_temp.ok(public.set_club_photo(pg_temp.club(), pg_temp.pic(7), pg_temp.shut('E'))) and jsonb_array_length(public.my_club_life() -> 'club_photos') = 1, 'one more, in my own copy');
+select pg_temp.want(pg_temp.ok(public.set_club_photo(pg_temp.club(), pg_temp.pic(7), pg_temp.shut('E'))), 'one more');
+select pg_temp.want(jsonb_array_length(public.my_club_life() -> 'club_photos') = 1, 'in my own copy');
 select public.leave_club(pg_temp.club());
 select pg_temp.want(pg_temp.rows() = 0, 'gone with the member');
 do $$ begin perform 1 from public.club_photos; raise exception 'TEST FAILED: the photos can be read'; exception when insufficient_privilege then null; end $$;

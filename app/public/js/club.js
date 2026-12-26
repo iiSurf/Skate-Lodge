@@ -20,6 +20,7 @@ import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
 import { placeInTime } from "./team/model.js";
 import { todayISO, onNewDay, whenClear, wholeYears } from "./util.js";
+import { clubHead } from "./club/faces.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
 import { drawChallenge, clearChallenge } from "./challenge/club.js";
 import { clubNames, called, beside, inFull, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
@@ -285,11 +286,11 @@ function drawTop() {
   $("club-top").classList.toggle("is-club", Boolean(club) && !at);
   mark.hidden = faces.hidden = !club || Boolean(at);
   if (!club) return void ((marked = null), mark.replaceChildren(), faces.replaceChildren());
-  const { id, name, short, logo: set, members } = club, few = members.filter((m) => !m.me).slice(0, 3), is = JSON.stringify([id, short, set, few]);
+  const { id, name, short, logo: set, members } = club, few = members.filter((m) => !m.me).slice(0, 3), is = JSON.stringify([id, short, set, few, few.map((m) => club.held.photos?.ids.get(m.username))]);
   if (marked === is) return;
   marked = is;
   mark.replaceChildren(logoOf({ name: short || name, logo: set }, id, () => askServer("logo", { club: id }), "cl-logo--big"));
-  faces.replaceChildren(...few.map((m) => headOf(m)));
+  faces.replaceChildren(...few.map((m) => clubHead(m, club.held)));
 }
 /* The Team tile: down to the list on this page. */
 $("doors").addEventListener("click", (e) => {
@@ -377,7 +378,7 @@ $("roster-all").addEventListener("click", () => {
 });
 function member(m, myRole) {
   const { id, name, held } = club; // the club this row is of, whichever tab is tapped later
-  const row = el("div", "sf-person"), av = headOf(m, onNow.has(m.username)), full = inFull(held, m.username), small = beside(held, m.username);
+  const row = el("div", "sf-person"), av = clubHead(m, held, onNow.has(m.username)), full = inFull(held, m.username), small = beside(held, m.username);
   const who = el(m.me ? "span" : "a", "sf-who fr-link", called(held, m.username));
   if (!m.me) who.href = `/friends#u=${encodeURIComponent(m.username)}`;
   const sub = el("span", null, "");
@@ -387,7 +388,7 @@ function member(m, myRole) {
   row.append(av, who);
   if (!m.me) {
     const extras = myRole === "admin" ? [{
-      label: "Title and jobs", sub: "A title like Treasurer, and who helps run fundraisers, hours and orders.", icon: "pen", form: (kit) => titleForm(m, kit, { id, name }),
+      label: "Title and jobs", sub: "A title like Treasurer, and who helps run fundraisers, hours and orders.", icon: "pen", go: `/team#c=${id}&v=title&u=${m.username}`,
     }, {
       label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "key", form: () => pwCodeForm(m.username, id),
     }, {
@@ -412,70 +413,6 @@ function member(m, myRole) {
     row.append(dots);
   }
   return row;
-}
-
-/* Their title in this club, given only by the president (0056). */
-/* The executive board's positions (the owner, 2026-12-26), voted in each year. Picking one checks its jobs, which the
-   president can still change; a title on its own never gives a job (0060). Any other title can be typed. */
-export const POSITIONS = { "VP of Internal Affairs": [], "VP of Operations": [], Treasurer: [], "Co-Fundraiser": ["purchaser"], "Social Media Chair": [], "Activities Chair": [], "Recreational Team Chair": [] };
-const TITLE_NO = {
-  title: "Use 2 to 24 letters, numbers and spaces.",
-  kept: "That title is taken: only the club's president can be called President.",
-  word: "Choose different words for that title.",
-  limit: "That's the most for today. Try again tomorrow.",
-};
-function titleForm(m, { close, did }, { id, name }) {
-  const f = el("form", "stack"), label = el("label", "field"), box = el("input"), picks = el("div", "cl-picks"), msg = el("p", "note"), lock = el("label", "cl-set"), tick = el("input"), words = el("span", null, "Can make locked channels"), save = el("button", "btn sf-wide", "Save");
-  box.type = "text";
-  box.maxLength = 24;
-  box.autocomplete = "off";
-  box.value = m.title || "";
-  label.append(el("span", null, `Their title in ${name}`), box);
-  const mark = () => [...picks.children].forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === box.value.trim())));
-  let ours = []; // the boxes a position checked here: another position takes those back, never one that was already checked
-  const takeBack = () => ours.splice(0).forEach((i) => (i.checked = false));
-  picks.append(...Object.keys(POSITIONS).map((t) => button(t, null, () => {
-    box.value = t;
-    mark();
-    takeBack();
-    ours = [tick, ...jobs.filter((j) => j.k === "board" || POSITIONS[t].includes(j.k)).map((j) => j.i)].filter((i) => !i.checked);
-    for (const i of ours) i.checked = true;
-  })));
-  box.addEventListener("input", mark);
-  mark();
-  words.append(el("small", null, "For the people who help run the club"));
-  /* The jobs (0060; design/club-life.jpg, screen 15): not offered while the database has no word of them. */
-  const jobs = "board" in m ? [["board", "Executive board", "Make fundraisers, approve hours"], ["purchaser", "Team purchaser", "Run team orders, move deadlines"], ["on_team", "Competition team", "Has hours to do each quarter"]].map(([k, text, sub]) => {
-    const l = el("label", "cl-set"), w = el("span", null, text), i = el("input");
-    w.append(el("small", null, sub));
-    i.type = "checkbox";
-    i.checked = Boolean(m[k]);
-    l.append(w, i);
-    return { k, l, i };
-  }) : [], job = (k) => jobs.find((j) => j.k === k)?.i.checked, who = el("div", "tm-job");
-  who.append(headOf(m), ...(m.title ? [el("span", "cl-role cl-role--title", m.title)] : []));
-  tick.type = "checkbox";
-  tick.checked = Boolean(m.can_lock);
-  lock.append(words, tick);
-  msg.setAttribute("role", "status");
-  save.type = "submit";
-  const send = async (title, can, from) => {
-    from.disabled = true;
-    let r = (title.trim() || null) === (m.title || null) && can === Boolean(m.can_lock) ? { ok: true } : await gameCall("set_title", { p_club: id, p_username: m.username, p_title: title, p_can_lock: can });
-    if (r?.ok) [m.title, m.can_lock] = [title.trim() || null, can];
-    if (r?.ok && jobs.some((j) => j.i.checked !== Boolean(m[j.k]))) r = await gameCall("set_jobs", { p_club: id, p_username: m.username, p_board: job("board"), p_purchaser: job("purchaser"), p_team: job("on_team") });
-    from.disabled = false;
-    if (!r?.ok) return (msg.textContent = TITLE_NO[r?.why] || "That didn't go through. Try again in a minute.");
-    did();
-  };
-  f.addEventListener("submit", (e) => {
-    e.preventDefault();
-    send(box.value, tick.checked, save);
-  });
-  f.append(who, label, picks, ...jobs.map((j) => j.l), lock, ...(jobs.length ? [el("p", "note", "Picking a position checks its boxes. The boxes are what give someone the job, so change them if you need to.")] : []), msg, save);
-  if (m.title) f.append(button("Take the title away", "btn btn--plain sf-wide", (e) => (takeBack(), send("", tick.checked, e.currentTarget))));
-  f.append(button("Cancel", "btn btn--plain sf-wide", close));
-  return [f];
 }
 
 /* ---------- my own name in the club (0064) ---------- */
@@ -508,6 +445,8 @@ function drawMyName() {
   const { id, name, held } = club, ask = held.mine === null, form = $("my-name"), was = form.dataset.club;
   if (renaming !== id) renaming = null;
   $("rename").hidden = !held.mine;
+  $("my-pic").hidden = !held.photos?.can;
+  $("my-pic").href = `/team#c=${id}&v=photo`;
   form.hidden = !ask && renaming !== id;
   if (form.hidden) return;
   form.dataset.club = id;

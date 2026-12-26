@@ -75,9 +75,8 @@ begin
     -- Clubs vote in spring for the year after, so from March the next one can be chosen.
     'years', case when extract(month from public.la_today()) between 3 and 6 then jsonb_build_array(yr, yr + 1) else jsonb_build_array(yr) end,
     'people', coalesce((select jsonb_agg(jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing, 'me', m.user_id = me,
-        'president', m.role = 'admin', 'title', m.title, 'seat_year', m.seat_year, 'year', b.year, 'kind', b.kind, 'words', b.words)
+        'president', m.role = 'admin', 'title', m.title, 'seat_year', m.seat_year, 'year', b.year, 'kind', b.kind, 'words', b.words, 'purchaser', m.purchaser)
         || case when m.user_id = me then jsonb_build_object('ask', b.user_id is null or b.for_year is distinct from m.seat_year) else '{}'::jsonb end
-        || case when mine = 'admin' then jsonb_build_object('purchaser', m.purchaser) else '{}'::jsonb end
         order by m.role <> 'admin', m.title is null, lower(m.title), p.username)
       from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null
       left join public.club_board_cards b on b.club_id = m.club_id and b.user_id = m.user_id

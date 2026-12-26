@@ -109,8 +109,6 @@
 .tm-sizes button[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); } .tm-sizes button:disabled { cursor: default; } .tm-sizes button:disabled:not([aria-pressed="true"]) { color: var(--mute); }
 .tm-pickpic { display: flex; align-items: center; gap: 14px; }
 .tm-report { justify-self: center; font-size: 0.9rem; }
-.tm-job { display: grid; justify-items: center; gap: 6px; }
-.tm-job .pd-head { --hs: 78px; }
 
 /* A fundraiser posted in a channel (screen 7). */
 .tm-post { margin-top: 7px; padding: 10px 12px; border-left: 4px solid #4c86e8; border-radius: 0 13px 13px 0; background: color-mix(in srgb, var(--blue-soft) 30%, var(--card)); max-width: 380px; }

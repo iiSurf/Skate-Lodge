@@ -15,15 +15,15 @@ export const kindWord = (k) => (KINDS.find(([id]) => id === k) || KINDS[6])[2];
 export const TERMS = [["autumn", "Autumn"], ["winter", "Winter"], ["spring", "Spring"]];
 export const termWord = (t) => (TERMS.find(([id]) => id === t) || ["", ""])[1];
 
-/* ---------- where the page is: #c=club&v=view&id=thing ---------- */
+/* ---------- where the page is: #c=club&v=view&id=thing&u=username ---------- */
 
-export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought", "finish"];
+export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought", "finish", "board", "person", "board-card", "new-board", "seat", "title", "photo"];
 export function readPlace(hash) {
   const q = new URLSearchParams(String(hash || "").replace(/^#/, "")), num = (k) => (/^[1-9][0-9]{0,14}$/.test(q.get(k) || "") ? Number(q.get(k)) : null);
-  const m = q.get("m");
-  return { club: num("c"), view: VIEWS.includes(q.get("v")) ? q.get("v") : "calendar", id: num("id"), month: /^20\d\d-(0[1-9]|1[0-2])$/.test(m || "") ? m : null };
+  const m = q.get("m"), u = q.get("u");
+  return { club: num("c"), view: VIEWS.includes(q.get("v")) ? q.get("v") : "calendar", id: num("id"), month: /^20\d\d-(0[1-9]|1[0-2])$/.test(m || "") ? m : null, who: /^[a-z0-9_]{3,20}$/.test(u || "") ? u : null };
 }
-export const placeOf = ({ club, view, id, month }) => `#${club ? `c=${club}&` : ""}v=${view}${id ? `&id=${id}` : ""}${month ? `&m=${month}` : ""}`;
+export const placeOf = ({ club, view, id, month, who }) => `#${club ? `c=${club}&` : ""}v=${view}${id ? `&id=${id}` : ""}${month ? `&m=${month}` : ""}${who ? `&u=${who}` : ""}`;
 
 /* ---------- days and times ---------- */
 
