@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { pair, clock, MIN, St, W, Device } from "./night-sync-harness.mjs";
+import * as K from "../public/js/skates/model.js";
 import { LESSONS, LEARNED_KEY } from "../public/js/tour/plan.js";
 
 const next = () => clock.adv(MIN);
@@ -139,4 +140,24 @@ test("a program kept after a fresh start, for what was done since, isn't taken f
 
 test("another device's shorter list of skills, on its way, isn't written over", () => {
   assert.match(readFileSync(new URL("../public/js/account/sync.js", import.meta.url), "utf8"), /\.eq\("session_id", s\.id\)\)\.length === 0\) return sendLines/);
+});
+
+test("a session made shorter here doesn't wipe out a sharpening added on another device since", async () => {
+  const SK = "skatelodge.skates.v1", { a, b } = await pair(), get = (d) => K.cleanSkates(JSON.parse(d.ls.getItem(SK)));
+  const put = (d, s) => d.on(() => (d.ls.setItem(SK, JSON.stringify(s)), St.stamp("skates"), W.noteChange()));
+  const { settleSkates } = await import("../public/js/skates/store.js");
+  put(a, a.on(() => K.addPair(K.emptySkates(), { id: "pair-one", bootId: "boot-one", kind: K.KINDS?.[0] || "classic", bladeMin: 24 * 60, limitHours: 25 }, clock.t)));
+  clock.adv(60 * MIN);
+  const ses = { id: "11111111-1111-4111-8111-111111111111", date: new Date(clock.t).toISOString().slice(0, 10), savedAt: new Date(clock.t).toISOString(), minutes: 120, entries: [], note: "", rink: null, skates: "pair-one", timed: true };
+  a.setLog({ schema: 1, sessions: [ses] }), next();
+  put(a, a.on(() => K.alertSeen(get(a), "pair-one", {})));
+  await a.sync(), await b.sync(), next(), await a.sync(), next();
+  put(b, b.on(() => K.sharpen(get(b), "pair-one", { id: "sharp-one", min: 1560, shop: "Made up shop" }, clock.t)));
+  await b.sync(), next();
+  assert.ok(get(a).pairs[0].alerted);
+  a.setLog({ schema: 1, sessions: [{ ...ses, minutes: 10, savedAt: new Date(clock.t).toISOString() }] });
+  a.on(() => settleSkates());
+  assert.equal(get(a).pairs[0].alerted, "", "the alert may ring again");
+  next(), await a.sync(), next(), await b.sync();
+  assert.deepEqual([get(a).sharpenings.length, get(b).sharpenings.length], [1, 1]);
 });

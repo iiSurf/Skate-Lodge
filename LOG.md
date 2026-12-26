@@ -8399,3 +8399,17 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - Left as it is: on August 30 the tidy also takes last spring's fundraiser times that nobody ever approved, the same night it takes hours sent in by hand.
 - What could a stranger do with this? Nothing new: my_hours still answers only about the one asking, and the toss only about their own animal.
 - Verified: both new database tests with the new cases; all 71 files on today's date and August 30, 2027 (0 failed); on June 30 and July 1, 2027 three checks fail in older tests, from the tests' own made-up dates, as they did before; both files run twice; every page test. The owner runs `0088`, `0089`, then `ready.sql` (rows to 112).
+
+### 2026-12-26 (overnight): a separate review of the night's own changes, six mistakes corrected
+
+- A reviewer who hadn't written them read every page script changed tonight. Four mistakes were proved and two reasoned, all mine from tonight or made worse by it, all corrected:
+  - **A sharpening could be lost.** A session made shorter on one phone saved the whole skates record as the newest, over a sharpening just added on another device. The alert is now cleared without a new time.
+  - Undo in Programs stopped working after each sync on a device whose clock runs more than five minutes fast.
+  - The music room said "Your music is 1:30, so the program's length is now 1:30" on another program's page, if you moved there while the song was being read.
+  - Find stayed without skills and rinks if it was closed before a failed load was over.
+  - A song still being read when the New program sheet was closed could land in the next one opened.
+  - A coach watching a clip at midnight could be sent back to the list when that student had unlinked.
+- Very long names: an element's name of one long word ran out of its card, and a 60 letter program name filled the top of a small phone. Names wrap, and the title keeps three lines.
+- iCloud makes a second copy of a file changed twice at once ("programs 2.js"). It happened tonight. The list of files phones keep now refuses such a copy, so Vercel's build does too.
+- What could a stranger do with this? Nothing new. The reviewer found nothing that lets one skater see or change what is another's.
+- Verified: a test for each of the first five, run without its fix (fails) and with it (passes); every test passes. Not on two real devices.

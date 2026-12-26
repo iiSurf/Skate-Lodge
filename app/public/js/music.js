@@ -670,21 +670,23 @@ function countRun(result) {
 /* ---------- choosing music ---------- */
 
 async function chooseFile(target, file) {
-  const from = state.cur;
+  const from = state.cur, f = state.fresh;
   state.msg = "";
   if (target === "new" && FULL()) return (state.msg = FULL_MSG()), render();
   keepTyped();
   const problem = M.fileProblem(file);
   if (problem) return (state.msg = problem), render();
   state.msg = "Reading your music…";
+  if (target === "new" && f) f.reading = file;
   render();
   const { problem: unread, sec, peaks } = await readMusic(file);
   keepTyped();
-  if (unread) return (state.msg = unread), render();
-  if (target === "new" && !state.fresh) return; // closed while its music was being read: it stays closed
+  /* Closed while its music was being read (another may be open by now), or another file chosen since. */
+  if (target === "new" && (!f || state.fresh !== f || f.reading !== file)) return;
+  if (unread) return (state.msg = target === "new" || state.cur === from ? unread : ""), render();
   if (target === "new") {
     if (sec < P.LIMITS.lengthMin || sec > P.LIMITS.lengthMax) return (state.msg = "Program music is between 20 seconds and 10 minutes long, and this file isn't."), render();
-    state.fresh = { kind: "free", ...state.fresh, file, sec: Math.round(sec), peaks: peaks || [] };
+    Object.assign(f, { file, sec: Math.round(sec), peaks: peaks || [] });
     state.fresh.name ||= C.fileName(String(file.name).replace(/\.[A-Za-z0-9]{2,4}$/, "")).slice(0, 60);
     state.msg = "";
     return render();
@@ -713,7 +715,7 @@ async function chooseFile(target, file) {
   const said = state.msg;
   if (state.cur === p.id) await openFile(p.id);
   else if (state.cur === from) await go(p.id);
-  else return void (!state.mode && render()); // they opened another program meanwhile: the music is in, and they stay there
+  else return void ((state.msg = ""), !state.mode && render()); // they opened another program meanwhile: the music is in, and they stay there, with nothing said about this one
   state.msg = said;
   render();
 }

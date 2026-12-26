@@ -50,7 +50,10 @@ const digest = (pub, files, extra = []) => {
 export const sumOf = (bytes) => createHash("sha256").update(bytes).digest("hex").slice(0, 16);
 
 export function swList(pub = PUBLIC, config = join(pub, "../vercel.json")) {
-  const all = walk(pub)
+  const files = walk(pub), copies = files.filter((f) => / \d+(\.[^/]*)?$/.test(f));
+  /* iCloud keeps both versions of a file that changed twice at once, as "programs 2.js": such a copy would go out to everyone (2026-12-26). */
+  if (copies.length) throw new Error(`A second copy of a file is in public/. Look at it, then delete it: ${copies.join(", ")}`);
+  const all = files
     .filter((f) => !SKIP.some((r) => r.test(f)) && !NOT_KEPT.some((r) => r.test(f)))
     .sort();
   const onDemand = (f) => ON_DEMAND.some((r) => r.test(f));

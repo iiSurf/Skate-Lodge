@@ -337,7 +337,7 @@ onNewDay(async () => {
   drawHome();
   if (document.body.dataset.view !== "watch") drawInbox({ again: true });
   if (student && find(student)) openStudent(student, { again: true });
-  else if (student) { // they unlinked: their card closes, as after a block (bug hunt, 2026-12-26)
+  else if (student && document.body.dataset.view !== "watch") { // they unlinked: their card closes, as after a block (bug hunt, 2026-12-26)
     $("card-head").replaceChildren();
     $("card-lines").replaceChildren();
     history.replaceState(null, "", "/coach");

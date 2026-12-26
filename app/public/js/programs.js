@@ -85,10 +85,15 @@ function catchUp() {
 }
 /* Undo puts a whole earlier program back, so its steps count only while nobody else has changed the program since: a song
    added in the music room, or an element from another phone, went with them (2026-12-26). */
+const drawn = (p) => p && JSON.stringify({ ...p, updated: 0, synced: 0, acct: 0, runs: 0 });
 function cur() {
   catchUp();
   const p = state.list.find((x) => x.id === state.cur) || null;
-  if (state.undo.length && p?.updated !== state.mine) state.undo = [];
+  if (state.undo.length && p?.updated !== state.mine) {
+    /* A device whose clock runs fast gets the account's own time back on its change: the same program, so Undo stays. */
+    if (p && drawn(p) === state.last) state.mine = p.updated;
+    else state.undo = [];
+  }
   return p;
 }
 function change(next, { keepUndo = true } = {}) {
@@ -97,6 +102,7 @@ function change(next, { keepUndo = true } = {}) {
   if (keepUndo) (state.undo.push(p), state.undo.length > 30 && state.undo.shift());
   next = P.cleanProgram({ ...next, updated: later(next.updated) });
   state.mine = next.updated;
+  state.last = drawn(next);
   state.list = state.list.map((x) => (x.id === p.id ? next : x));
   save();
 }
@@ -221,6 +227,7 @@ function toRink(svg, ev) {
 function setHeader(p) {
   const n = state.list.length, soon = state.list.map((x) => ({ x, line: eventLine(x) })).filter((x) => x.line && x.x.eventDate).sort((a, b) => a.x.eventDate.localeCompare(b.x.eventDate))[0];
   $("pg-title").textContent = p ? p.name : "Programs";
+  $("pg-title").dataset.long = (p?.name || "").length > 24;
   $("pg-back").hidden = !p;
   $("pg-big").hidden = Boolean(p) || !n;
   $("pg-n").textContent = String(n);
@@ -967,7 +974,7 @@ function onClick(ev) {
     case "undo": {
       const prev = state.undo.pop();
       /* Undoing is a change too: it gets this moment's time, or the account's newer copy would win it back. */
-      if (prev && prev.id === p?.id) (state.mine = later(p.updated), state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: state.mine } : x)), save());
+      if (prev && prev.id === p?.id) (state.mine = later(p.updated), state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: state.mine } : x)), (state.last = drawn(state.list.find((x) => x.id === p.id))), save());
       state.placing = null, (state.note = "");
       return render();
     }

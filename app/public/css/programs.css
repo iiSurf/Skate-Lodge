@@ -63,7 +63,7 @@
 .pg-el:last-child { border-bottom: 0; }
 .pg-num { width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 750; font-size: 0.94rem; display: grid; place-items: center; }
 .pg-num.t-steps { color: #2a1400; } .pg-dot .t-steps + text { fill: #2a1400; }
-.pg-el b { display: block; font-weight: 670; letter-spacing: -0.015em; }
+.pg-el > span { min-width: 0; } .pg-el b { display: block; overflow-wrap: anywhere; font-weight: 670; letter-spacing: -0.015em; }
 .pg-el small { color: var(--mute); font-size: 0.82rem; }
 .pg-bv { font-weight: 800; font-size: 0.9rem; color: var(--navy-2); font-variant-numeric: tabular-nums; }
 .pg-rd { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: #c9ced8; }
@@ -87,7 +87,7 @@
 .pg-warnbox { background: #fdecea; color: #8c2a24; border-radius: 22px; padding: 14px 16px; font-weight: 650; display: grid; gap: 6px; }
 .pg-warnbox .btn { justify-self: start; }
 .pg-time { width: 74px; min-height: 40px; border: 1.5px solid var(--line); border-radius: 10px; padding: 4px 8px; font: inherit; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--navy); background: var(--card); }
-.pg-trow { display: grid; grid-template-columns: 32px 1fr auto; gap: 11px; align-items: center; padding: 8px 0; font-weight: 640; } .pg-trow + .pg-trow { border-top: 1px solid var(--line-soft); }
+.pg-trow { display: grid; grid-template-columns: 32px 1fr auto; gap: 11px; align-items: center; padding: 8px 0; font-weight: 640; } .pg-trow > * { min-width: 0; overflow-wrap: anywhere; } .pg-trow + .pg-trow { border-top: 1px solid var(--line-soft); }
 .pg-file { cursor: pointer; } .pg-file:focus-within { outline: 3px solid var(--blue); outline-offset: -4px; border-radius: 24px; }
 .pg-moms { display: grid; gap: 10px; padding: 14px 16px; } .pg-moms .note { margin: 0; } .pg-x { width: 44px; height: 40px; margin-right: -10px; border: 0; background: none; color: var(--mute); font: 500 1.35rem/1 var(--font); cursor: pointer; }
 .pg-mrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
@@ -152,3 +152,5 @@
 /* Watch and Journal show no base values, so the line about them stays with the other views. */
 :is(.pg-v-journal, .pg-v-watch) ~ footer .pg-base { display: none; }
 .pg-total small { text-wrap: balance; }
+/* A very long program name: three smaller lines at the top; all of it is under Name, length and event. */
+@media (max-width: 599px) { body .top .top-in h1[data-long="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 1.06rem; line-height: 1.15; letter-spacing: -0.03em; } }

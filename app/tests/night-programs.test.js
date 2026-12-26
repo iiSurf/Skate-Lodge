@@ -217,6 +217,33 @@ test("music read late goes into its program, and the skater stays in the one the
   await tick(500);
   assert.equal(location.hash, "#p=prog-b");
   assert.equal(m.stored().find((x) => x.id === "prog-a").music.file?.name, "Waltz.mp3");
+  assert.doesNotMatch(m.main.innerHTML, /Your music is|Reading your music/, "nothing is said on Bravo's page about Alpha's song");
+});
+
+test("Undo still works when the account gives the change its own time back (a device with a fast clock), and not after a real change elsewhere", async () => {
+  for (const elsewhere of [false, true]) {
+    const p = await page("programs", { programs: [prog("prog-a", "Alpha")], hash: "#p=prog-a" });
+    await p.act("clear-path");
+    const now = p.stored(), t = new Date(Date.parse(now[0].updated) - 600000).toISOString();
+    Object.assign(now[0], { updated: t, synced: t, acct: "u1" }, elsewhere && { name: "Alpha two" });
+    localStorage.setItem(KEY, JSON.stringify({ schema: 1, programs: now }));
+    await p.fire("pageshow", { persisted: true });
+    await p.act("undo");
+    assert.equal(p.stored()[0].path.length, elsewhere ? 0 : 2);
+  }
+});
+
+test("a song still being read when its New program sheet was closed doesn't land in the next one", async () => {
+  audio(200);
+  const m = await page("music", { programs: [prog("prog-a", "Alpha")], hash: "" });
+  await m.act("new");
+  const reading = m.main.dispatch("change", chosen("new", "Old song.mp3")) || true;
+  await tick(5);
+  await m.act("fresh-no");
+  await m.act("new");
+  await tick(400);
+  assert.ok(reading);
+  assert.doesNotMatch(document.getElementById("mr-new")?.innerHTML || "", /Old song/);
 });
 
 test("the element sheet: a combination keeps what was typed, and a blank name keeps the new time", async () => {

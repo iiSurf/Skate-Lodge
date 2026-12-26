@@ -91,6 +91,8 @@ export async function openFind(opener) {
     const got = await load();
     all = got.found;
     if (d.open) draw();
-    if (!got.whole) d.addEventListener("close", () => (all = null), { once: true });
+    /* A part that didn't load is asked for again next time, also when this was closed before the answer came. */
+    if (!got.whole && d.open) d.addEventListener("close", () => (all = null), { once: true });
+    else if (!got.whole) all = null;
   }
 }

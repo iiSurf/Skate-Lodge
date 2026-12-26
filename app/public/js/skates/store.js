@@ -40,10 +40,12 @@ export function writeSkates(skates) {
   return true;
 }
 
-/* After a session is made shorter or deleted: a pair that isn't full after all gets its alert back (model.js). */
+/* After a session is made shorter or deleted: a pair that isn't full after all gets its alert back (model.js). Kept without a
+   new time: nobody changed their skates, and as the newest copy it would wipe out a sharpening added on another device since
+   (the separate review, 2026-12-26). */
 export function settleSkates() {
   const was = readSkates(), now = settleAlerts(was, readLog().sessions);
-  if (now !== was) writeSkates(now);
+  if (now !== was) write(SKATES_KEY, cleanSkates(now));
 }
 
 export const readClock = () => cleanClock(read(CLOCK_KEY));
