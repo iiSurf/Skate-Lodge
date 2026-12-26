@@ -103,6 +103,8 @@ test("a page with one skater's things clears when the sign-in changes, and is re
 test("a quarter's hours half set stay when the screen is drawn again, and your own time isn't counted as yours to approve", async () => {
   const s = await read("public/js/team/quarters.js");
   assert.match(s, /half = same \? null : \{ of: mine/);
+  assert.match(s, /if \(!t\.same\) half = null;/, "a new visit shows what the club has now");
+  assert.match(await read("public/js/team.js"), /screen\(at, mine, club\.name, turned, same\)/);
   assert.match(s, /\(half = null\), await t\.redraw\("Saved\."\)/);
   assert.match(s, /held\.sent\.filter\(\(x\) => !x\.me\)/);
 });

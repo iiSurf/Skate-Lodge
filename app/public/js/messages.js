@@ -666,7 +666,10 @@ const peopleWords = (n) => `${n} ${n === 1 ? "person" : "people"}`;
 function dress() {
   if (now.thread) return head(chatTitle(chat), "Replies", placeOf({ chat: chat.id })), ($("ms-people").hidden = true);
   const f = friendOf(chat), all = roster?.chat === chat.id ? roster.people : [], n = chat.locked ? chat.people : all.length;
-  const sign = JSON.stringify([chat.id, chat.with, chat.name, chat.locked, n, f, all.length, Object.keys(people), [...(held.photos?.ids || [])]]);
+  /* Whoever wrote last comes first, then the rest of the channel. */
+  const wrote = [...new Set(shown.map((m) => !m.gone && !m.official && !m.mine && m.from).filter(Boolean).reverse())].map((u) => inRoster(u) || personOf(u));
+  const some = [...wrote, ...all.filter((p) => !p.me && !wrote.some((w) => w.username === p.username))].slice(0, 4);
+  const sign = JSON.stringify([chat.id, chat.with, chat.name, chat.locked, n, f, all.length, some.map((p) => p.username), Object.keys(people), [...(held.photos?.ids || [])]]);
   /* The faces are drawn again only when they change, so they don't blink. */
   const same = $("ms-jewel").sign === sign && $("ms-jewel").children.length, pic = [...$("ms-jewel").children], faces = [...$("ms-faces").children];
   head(chat.mate ? [mate.names.get(chat.with), chats?.clubs?.find((c) => c.id === chat.mate)?.name || "In your club"].filter(Boolean).join(" · ") : chat.with ? onWords(f?.on) || "Friend" : n ? peopleWords(n) : chat.club, chat.with || chat.name, "/messages");
@@ -674,9 +677,6 @@ function dress() {
     $("ms-jewel").replaceChildren(...pic);
     $("ms-faces").replaceChildren(...faces);
   } else {
-    /* Whoever wrote last comes first, then the rest of the channel. */
-    const wrote = [...new Set(shown.map((m) => !m.gone && !m.official && !m.mine && m.from).filter(Boolean).reverse())].map((u) => inRoster(u) || personOf(u));
-    const some = [...wrote, ...all.filter((p) => !p.me && !wrote.some((w) => w.username === p.username))].slice(0, 4);
     $("ms-jewel").replaceChildren(faceOf(chat));
     $("ms-faces").replaceChildren(...(chat.with ? [] : some.map((p) => clubHead(p, held))));
     $("ms-jewel").sign = sign;
@@ -1379,10 +1379,7 @@ async function openReport() {
       chat = chats = null;
       return openList(said);
     }
-    if (block.checked) {
-      names = roster = null; // asked again as the channel opens, without them
-      if (chat?.club_id) clubNames(chat.club_id, { fresh: true });
-    }
+    if (block.checked && chat?.club_id) clubNames(chat.club_id, { fresh: true }), everyone(true); // who is here, without them
     sessionNote = said;
     /* A thread they started can't be read any more, so back to its chat. */
     const thread = now.thread || now.side;

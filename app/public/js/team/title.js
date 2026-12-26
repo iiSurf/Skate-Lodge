@@ -35,11 +35,15 @@ export function wanted({ base, now, title, n, asIs, hand, away = false }) {
   return { title: away ? null : same ? now.title || null : title || null, moved, jobs: { ...jobsFor(now, n, asIs || away || moved), ...hand } };
 }
 
-/* What is being changed: { key, n, asIs, own, hand, base }. Turning a tablet (one page to two steps, or back) draws the page again and
+/* What is being changed: { key, n, asIs, own, hand, asked, saving, base }. asked: jobs a save that didn't go through still has to give;
+   saving: a save on its way, which ends with its words, or why not. Turning a tablet (one page to two steps, or back) draws the page again and
    keeps it; any other visit starts afresh. */
 let draft = null;
 const AGAIN = "That didn't go through. Try again in a minute.";
 export async function titleMenu(t) {
+  /* Turned while a save was on its way: how it ended is said here, since the page that asked is gone. */
+  const ended = t.turned && draft?.key === `${t.club}:${t.at.who}` ? await draft.saving : null;
+  if (ended && !ended.why) return ended.go(t);
   const r = await t.call("club_roster");
   if (!r) return;
   let m = r.members.find((x) => x.username === t.at.who);
@@ -47,10 +51,11 @@ export async function titleMenu(t) {
   const full = t.who(m.username), name = t.first(full) || m.username, theirs = `${name}'s`, life = "board" in m, wide = isWide(), key = `${t.club}:${m.username}`, boxes = {};
   const atNow = () => placeNow(m) || NO_TITLE, theirOwn = () => (placeNow(m) === OTHER ? m.title : "");
   let d = t.turned && draft?.key === key ? draft : null;
-  /* Only looked at, on a phone's first step: nothing to keep. */
-  if (d && !wide && !t.at.id && d.asIs && !Object.keys(d.hand).length) d = null;
+  /* No place picked, or only looked at and back on a phone's first step: nothing to keep. */
+  const still = () => d.asIs && !d.asked && !Object.keys(d.hand).length && d.own === (placeNow(d.base) === OTHER ? d.base.title : "");
+  if (d && (!d.n || (!wide && !t.at.id && still()))) d = null;
   if (!d) {
-    d = { key, n: t.at.id >= 1 && t.at.id <= NO_TITLE ? t.at.id : null, asIs: false, own: theirOwn(), hand: {}, base: { ...m } };
+    d = { key, n: t.at.id >= 1 && t.at.id <= NO_TITLE ? t.at.id : null, asIs: false, own: theirOwn(), hand: {}, asked: null, saving: null, base: { ...m } };
     /* "Only their jobs", and a computer's page before a tile is tapped: the title they have by now, and their jobs as they are. */
     if (d.n === NO_TITLE || (wide && !d.n)) (d.n = atNow()), (d.asIs = true);
   }
@@ -61,6 +66,7 @@ export async function titleMenu(t) {
   const pick = (k) => {
     if (busy) return; // what was asked for is on its way
     if (!wide) return t.go("title", k, null, null, m.username);
+    d.asked = null; // another place has its own jobs
     d.asIs = k === d.n && !d.asIs; // tapped again: back to how it was
     d.n = d.asIs ? atNow() : k;
     if (d.asIs) d.own = theirOwn();
@@ -97,7 +103,7 @@ export async function titleMenu(t) {
     save.textContent = now && now !== m.title ? `Make ${name} ${now}` : "Save";
   };
   function drawJobs() {
-    const jobs = { ...jobsFor(m, d.n, d.asIs), ...d.hand }, list = el("section", "lk-card bd-switches"), typed = el("label", "field"), box = el("input");
+    const jobs = { ...jobsFor(m, d.n, d.asIs), ...d.asked, ...d.hand }, list = el("section", "lk-card bd-switches"), typed = el("label", "field"), box = el("input");
     for (const [k, pic, text, sub] of JOBS) {
       if (!life && k !== "can_lock") continue;
       const l = el("label", "bd-switch"), i = el("input"), w = el("span", "lk-words");
@@ -132,33 +138,39 @@ export async function titleMenu(t) {
     if (d.n === OTHER && !now && !away) return (msg.textContent = TITLE_NO.title), side.querySelector("input")?.focus();
     msg.textContent = "";
     rest(true);
+    let end;
+    d.saving = new Promise((done) => (end = (how) => ((d.saving = null), done(how))));
     const by = await gameCall("club_roster", { p_club: t.club }).catch(() => null), them = by?.ok && by.role === "admin" ? by.members.find((x) => x.username === m.username) : null;
     const no = (why) => {
       rest(false);
       (from.isConnected ? from : save).focus({ preventScroll: true });
       msg.textContent = why;
+      end({ why });
     };
     if (!them) return no(by?.ok ? "Something changed while you were looking. Open this page again." : AGAIN);
-    const want = wanted({ base: d.base, now: them, title: now, n: d.n, asIs: d.asIs, hand: d.hand, away }), { jobs } = want;
+    const want = wanted({ base: d.base, now: them, title: now, n: d.n, asIs: d.asIs, hand: away ? d.hand : { ...d.asked, ...d.hand }, away }), { jobs } = want;
     m = { ...them };
     let a = want.title === (m.title || null) && jobs.can_lock === Boolean(m.can_lock) ? { ok: true } : await gameCall("set_title", { p_club: t.club, p_username: m.username, p_title: want.title || "", p_can_lock: jobs.can_lock }).catch(() => null);
     if (a?.ok) [m.title, m.can_lock] = [want.title, jobs.can_lock];
     if (a?.ok && life && ["board", "purchaser", "on_team"].some((k) => jobs[k] !== Boolean(m[k]))) a = await gameCall("set_jobs", { p_club: t.club, p_username: m.username, p_board: jobs.board, p_purchaser: jobs.purchaser, p_team: jobs.on_team }).catch(() => null);
     if (!a?.ok) {
-      /* The title is settled, here or on another device: the jobs asked for are kept, so Save sends only
-         those, and never an older title. */
       const settled = (m.title || null) === want.title;
-      if (settled) for (const k in boxes) d.hand[k] = jobs[k];
+      /* The jobs asked for are kept, so trying again gives every one that was shown, also when the title was saved and only its answer lost. */
+      if (settled || !away) d.asked = { ...(away ? null : d.asked), ...Object.fromEntries(Object.keys(boxes).filter((k) => jobs[k] !== Boolean(them[k])).map((k) => [k, jobs[k]])) };
+      /* The title is settled, here or on another device: Save sends only the jobs, and never an older title. */
+      if (settled) d.base = { ...m };
       if (settled && (away || want.moved)) {
-        (d.n = atNow()), (d.asIs = true), (d.own = theirOwn()), (d.base = { ...m });
+        (d.n = atNow()), (d.asIs = true), (d.own = theirOwn());
         drawTiles();
         drawJobs();
       }
       return no(TITLE_NO[a?.why] || AGAIN);
     }
     if (draft === d) draft = null;
-    if (!life) return t.leave(`/club#roster=${t.club}`); // the board's page is part of club life, which is switched off
-    t.go("board", null, want.title ? `${full} is ${want.title}.` : `${full}: saved.`);
+    /* The board's page is part of club life, which may be switched off. */
+    const go = (x) => (life ? x.go("board", null, want.title ? `${full} is ${want.title}.` : `${full}: saved.`) : x.leave(`/club#roster=${x.club}`));
+    end({ go });
+    go(t);
   }
   const face = el("div", "bd-face is-small"), first = !wide && !d.n;
   face.append(t.head(m), rib);
@@ -172,4 +184,5 @@ export async function titleMenu(t) {
     both.append(me, tiles, side);
   }
   t.draw({ title: `${theirs} position`, scene: "show", back: first || wide ? `/club#roster=${t.club}` : ["title", null, null, m.username], hero: [beams(), ...(wide ? [] : [face])], left: wide ? [both] : first ? [tiles, jobsOnly] : [side] });
+  if (ended?.why) msg.textContent = ended.why;
 }

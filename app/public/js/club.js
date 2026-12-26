@@ -971,7 +971,7 @@ $("leave").addEventListener("click", async () => {
 
 start();
 /* Brought back from memory by Back: titles, photos and who is here may have changed on another page since. */
-addEventListener("pageshow", (e) => e.persisted && (current ? open(current) : location.reload())); // the same club, and what was being typed, stay
+addEventListener("pageshow", (e) => e.persisted && $("meet").hidden && $("joined").hidden && (current ? open(current) : location.reload())); // the same club, and what was being typed, stay; an invite stays alone
 /* Left open overnight: "Tomorrow", "Closes today" (by the club's own day), "asked today" (by this device's) and the challenge
    move on. */
 onNewDay(() => {

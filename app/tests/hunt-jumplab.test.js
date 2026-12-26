@@ -741,3 +741,21 @@ test("picking Waltz jump makes it half a turn at once, and it stays that on the 
   const j = jl.history.jumps.at(-1);
   assert.deepEqual([j.jump, j.tried, j.measured.turns, j.measured.turnsLow], ["waltz", 0.5, null, null]);
 });
+
+test("a jump opened from Home opens again from the list after the page's own back arrow", async () => {
+  const kept = [globalThis.location, globalThis.history], stack = ["(home)", "#jump=5"], says = () => setTimeout(() => winOn.hashchange?.(), 0);
+  const loc = { h: "#jump=5", pathname: "/jumplab", get hash() { return this.h; }, set hash(v) { if (v !== this.h) (this.h = v), stack.push(v), says(); } };
+  globalThis.location = loc;
+  globalThis.history = { state: null, replaceState(_s, _t, u) { loc.h = u.startsWith("#") ? u : ""; }, back() { stack.pop(); loc.h = stack.at(-1); says(); } };
+  try {
+    await openPage({ jumps: [{ id: 5, syncId: "a5", jump: "loop", level: 1, outcome: "landed", savedAt: "2026-12-25T03:00:00Z", measured: { turns: 1 }, points: null }] });
+    await until(() => !$("saved").hidden, "the jump from Home");
+    await $("jl-back").click();
+    await tick(50);
+    assert.equal($("saved").hidden, true, "the jump that was left is closed");
+    loc.hash = "#jump=5";
+    await until(() => !$("saved").hidden, "the same jump again");
+  } finally {
+    [globalThis.location, globalThis.history] = kept;
+  }
+});

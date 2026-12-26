@@ -95,8 +95,14 @@ async function open(f) {
 
 /* Move it with a finger or the arrow keys, and make it bigger with the slider. */
 function crop(t, img, me) {
-  const view = el("canvas", "bd-crop-pic"), frame = el("div", "bd-crop"), zoom = el("input"), msg = said(), use = button("Use this photo", "btn sf-wide", send), cancel = button("Cancel", "btn btn--plain sf-wide", () => t.redraw()), row = el("div", "bd-zoom"), who = el("div", "lk-card bd-who"), small = el("canvas"), words = el("div");
-  let at = [0.5, 0.42], big = 1, from = null;
+  const view = el("canvas", "bd-crop-pic"), frame = el("div", "bd-crop"), zoom = el("input"), msg = said(), use = button("Use this photo", "btn sf-wide", send), cancel = button("Cancel", "btn btn--plain sf-wide", leave), row = el("div", "bd-zoom"), who = el("div", "lk-card bd-who"), small = el("canvas"), words = el("div");
+  let at = [0.5, 0.42], big = 1, from = null, unsure = false;
+  /* An answer that was lost may still have saved the photo: what is true is asked for before the page says who the club sees. */
+  async function leave() {
+    use.disabled = cancel.disabled = true;
+    if (unsure) await t.fresh();
+    t.redraw();
+  }
   view.width = view.height = 640;
   small.width = small.height = 128;
   view.tabIndex = 0;
@@ -155,6 +161,7 @@ function crop(t, img, me) {
     }
     const id = crypto.randomUUID(), r = b64 && (await ask("set-face", { club: t.club, id, photo: b64 }).catch(() => null));
     use.disabled = cancel.disabled = false;
+    if (b64 && (!r || ["signal", "server"].includes(r.why))) (unsure = true), t.fresh();
     if (!r?.ok) return (msg.textContent = b64 ? WHY[r?.why] || no(r?.why) : no("photo"));
     URL.revokeObjectURL(img.src);
     /* Known here before the names are asked for again: that answer may be lost, and the page would say the opposite. */

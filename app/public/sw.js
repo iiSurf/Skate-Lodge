@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d7d4c5c27c9e";
+const VERSION = "25315bdec9f2";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -732,7 +732,7 @@ const SUMS = {
   "/js/challenge/logic.js": "423e9007b5170082",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
-  "/js/club.js": "933d1735a6ed3439",
+  "/js/club.js": "c35a4160d987d6f0",
   "/js/club/duo.js": "9f2587ed40e5f149",
   "/js/club/faces.js": "f946a88f5ba11f29",
   "/js/club/names.js": "c9f95e44d84efc5e",
@@ -835,7 +835,7 @@ const SUMS = {
   "/js/jump/tiles.js": "10ae710f2c0b3437",
   "/js/jump/tracker.js": "14d585bcaf88f92f",
   "/js/jump/turns.js": "4a5b4ca8fec5a0c2",
-  "/js/jumplab.js": "b7e1651a860a626b",
+  "/js/jumplab.js": "93a82a4a4fe01108",
   "/js/learn.js": "a0491684b63b52e6",
   "/js/look.js": "a900c152505dad95",
   "/js/map.js": "074614ddb9d94584",
@@ -845,7 +845,7 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "d4e34cc51888d6d8",
+  "/js/messages.js": "6840201de8a692f3",
   "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "dbfc831b4adc463d",
   "/js/messages/el.js": "aee54b9631158f5d",
@@ -952,7 +952,7 @@ const SUMS = {
   "/js/skill/you.js": "adabf6334d5268fa",
   "/js/start.js": "8f277981271e3bee",
   "/js/start/name.js": "5a3821c59ec1ff2b",
-  "/js/team.js": "55e6dff6ebcebe81",
+  "/js/team.js": "f25e39825e2081ed",
   "/js/team/approve.js": "590d62419ec4e1b3",
   "/js/team/board.js": "249b22208bd4610c",
   "/js/team/calendar.js": "78428ff5bb252545",
@@ -966,10 +966,10 @@ const SUMS = {
   "/js/team/orders.js": "55d99d1efd6fec97",
   "/js/team/parts.js": "0bcc7085c09a1dc8",
   "/js/team/phone.js": "1f5ff4419c7af257",
-  "/js/team/photo.js": "c9bee8aaaa051116",
-  "/js/team/quarters.js": "f0bc2a6ff03e3fe0",
+  "/js/team/photo.js": "9ddf7b680925445b",
+  "/js/team/quarters.js": "c74e21dce0ee2ac8",
   "/js/team/seats.js": "488b394c38ff1802",
-  "/js/team/title.js": "b7bc3642c0bb38f0",
+  "/js/team/title.js": "74da9039606b733d",
   "/js/tour.js": "dfb44717b6e8f568",
   "/js/tour/bits.js": "18e88f3c942787a7",
   "/js/tour/plan.js": "c2deacd913dc2d88",

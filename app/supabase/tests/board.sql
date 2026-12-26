@@ -117,6 +117,7 @@ select pg_temp.want(public.start_board(pg_temp.club(), pg_temp.yr(), '[{"usernam
 select pg_temp.want(public.set_jobs(pg_temp.club(), 'bo_a2', true, true, false) ->> 'why' = 'take', 'nor a job, and it says why');
 select pg_temp.want(pg_temp.ok(public.set_jobs(pg_temp.club(), 'bo_a2', false, false, false)), 'the board job goes');
 select pg_temp.want(exists (select 1 from jsonb_array_elements(public.club_roster(pg_temp.club()) -> 'members') x where x ->> 'username' = 'bo_a2'), 'the president still sees who has a title');
+select pg_temp.want((select (c ->> 'people')::integer from jsonb_array_elements(public.my_chats() -> 'clubs') c where (c ->> 'id')::bigint = pg_temp.club()) = jsonb_array_length(public.club_people(pg_temp.club()) -> 'people'), 'and the number in Messages is that list');
 select pg_temp.want(pg_temp.ok(public.set_title(pg_temp.club(), 'bo_a2', null, false)) and (pg_temp.member('a2')).title is null and not (pg_temp.member('a2')).can_lock, 'and can take it away, with the locked channels');
 select pg_temp.want(not exists (select 1 from jsonb_array_elements(public.club_roster(pg_temp.club()) -> 'members') x where x ->> 'username' = 'bo_a2'), 'then they are off the list, as with anyone');
 select pg_temp.want(public.start_board(pg_temp.club(), pg_temp.yr(), '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","title":"VP of Operations"}]') ->> 'why' = 'who', 'and are given no place');
@@ -144,6 +145,8 @@ select pg_temp.want(pg_temp.ok(public.set_title(pg_temp.club(), 'bo_a1', 'Activi
 select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), 2027, '[{"username":"bo_a5","title":"Treasurer"},{"username":"bo_a2","title":"VP of Operations"}]')) and (pg_temp.member('a2')).seat_year = 2027 and (pg_temp.member('a4')).seat_year = 2027, 'and back to this year''s');
 -- Two on the board in spring: handing the club over keeps next year.
 select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), 2028, '[{"username":"bo_a5","title":"Treasurer"}]')) and pg_temp.ok(public.hand_over_club(pg_temp.club(), 'bo_a5')) and pg_temp.bosses() = 'bo_a5' and (pg_temp.member('a5')).seat_year = 2028, 'the club handed over keeps the year');
+select pg_temp.act_as('a5');
+select pg_temp.want(pg_temp.ok(public.start_board(pg_temp.club(), 2028, '[{"username":"bo_a5","president":true}]')) and pg_temp.ok(public.hand_over_club(pg_temp.club(), 'bo_a1')) and pg_temp.bosses() = 'bo_a1' and (pg_temp.member('a1')).seat_year = 2028, 'also when nobody else is on it yet, to someone who wasn''t');
 rollback;
 -- A title from before, given the board's job later: the year is the one they joined in.
 reset role;

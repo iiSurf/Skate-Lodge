@@ -26,10 +26,11 @@ const dayLine = (text, i) => {
   return l;
 };
 let term = null, byName = false;
-/* A quarter half set stays when the screen is drawn again: approving someone's hours put back the old hours and days
+/* A quarter half set stays when the same screen is drawn again: approving someone's hours put back the old hours and days
    without a word (2026-12-26). */
 let half = null;
 export async function quarters(t) {
+  if (!t.same) half = null; // a new visit shows what the club has now
   const [r, held] = await Promise.all([t.call("team_hours", { p_term: term }), gameCall("hours_waiting", { p_club: t.club }).catch(() => null)]);
   if (!r) return;
   const q = r.quarter, msg = said(), year = r.year, pick = seg(TERMS, r.term, (v) => ((term = v), t.redraw()), "Quarter");

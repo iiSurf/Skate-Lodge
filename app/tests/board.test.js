@@ -174,6 +174,98 @@ test("a title that saves and jobs that don't: trying again sends only the jobs",
   }
 });
 
+const nodes = (t) => t.drawn.left.flatMap((n) => all(n));
+const tileOf = (t, title) => nodes(t).find((n) => n.tagName === "BUTTON" && n.dataset?.k == SEATS.findIndex(([x]) => x === title) + 1);
+const words = (t) => nodes(t).find((n) => n.tagName === "INPUT" && n.type === "text");
+const jobsOf = (t) => nodes(t).filter((n) => n.type === "checkbox").map((n) => Number(n.checked)).join(""); // Fundraisers, orders, locked channels, team
+const flip = (t, i) => {
+  const box = nodes(t).filter((n) => n.type === "checkbox")[i];
+  box.checked = !box.checked;
+  return box.dispatch("change");
+};
+/* The title menu, drawn; again: the same page once the window is wide or narrow; ways: "lost" is saved but never answered. */
+async function menu(al, ways = {}) {
+  const { titleMenu } = await fresh("js/team/title.js"), answers = club(al), set = answers.set_title, jobs = answers.set_jobs, hold = {};
+  answers.set_title = (a) => (ways.title === "lost" ? (set(a), null) : ways.title === "wait" ? new Promise((ok) => (hold.end = (lost) => ok(lost ? null : set(a)))) : set(a));
+  answers.set_jobs = (a) => (ways.jobs === "no" ? null : jobs(a));
+  const draw = async (wide, id = null, turned = false) => {
+    const before = globalThis.__called, t = screen(answers, { view: "title", who: "al", id });
+    if (turned) globalThis.__called = before;
+    globalThis.history = { replaceState() {} };
+    globalThis.matchMedia = () => ({ matches: wide, addEventListener() {} });
+    t.turned = turned;
+    await titleMenu(t);
+    return t;
+  };
+  return { draw, hold };
+}
+const member = (title, jobs = {}) => P("al", title, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false, ...jobs });
+
+test("turning a tablet never takes a title away, and keeps one typed over their own", async () => {
+  for (const turns of [[false, true], [true, false, true]]) {
+    const al = member("Treasurer", { board: true }), { draw } = await menu(al);
+    let t = await draw(turns[0]);
+    for (const wide of turns.slice(1)) t = await draw(wide, null, true);
+    flip(t, 1);
+    await press(t, /^Save$/);
+    assert.deepEqual([al.title, al.purchaser], ["Treasurer", true], String(turns));
+  }
+  const own = await menu(member("Costume Lead")), a = await own.draw(true);
+  words(a).value = "Music Lead";
+  await words(a).dispatch("input");
+  assert.equal(words(await own.draw(false, null, true)).value, "Music Lead");
+  assert.equal(words(await own.draw(true, null, true)).value, "Music Lead");
+});
+
+test("a title saved but never answered: trying again gives every job that was shown", async () => {
+  const ways = { title: "lost" }, al = member("Treasurer", { board: true, can_lock: true }), { draw } = await menu(al, ways), t = await draw(true);
+  await tileOf(t, "Co-Fundraiser").click();
+  assert.equal(jobsOf(t), "1110");
+  await press(t, /^Make al Co-Fundraiser$/);
+  assert.equal(t.went, null);
+  ways.title = null;
+  await press(t, /^(Save|Make al Co-Fundraiser)$/);
+  assert.deepEqual([al.title, al.board, al.purchaser, al.can_lock], ["Co-Fundraiser", true, true, true]);
+});
+
+test("after a save that fails, another place has its own jobs, taking the title away gives none, and a newer title stays", async () => {
+  const ways = { jobs: "no" }, one = member(null), a = await menu(one, ways), t = await a.draw(true);
+  flip(t, 3);
+  await press(t, /^Save$/);
+  await tileOf(t, "Treasurer").click();
+  assert.equal(jobsOf(t), "1011", "Treasurer's two, and the switch changed by hand");
+  const two = member("Costume Lead"), b = await menu(two, ways), u = await b.draw(true);
+  await tileOf(u, "Treasurer").click();
+  await press(u, /^Make al Treasurer$/);
+  ways.jobs = null;
+  await press(u, /^Take the title away$/);
+  assert.deepEqual([two.title, two.board], [null, false]);
+  ways.jobs = "no";
+  const three = member(null), c = await menu(three, ways), v = await c.draw(true);
+  await tileOf(v, "Co-Fundraiser").click();
+  await press(v, /^Make al Co-Fundraiser$/);
+  three.title = "Activities Chair"; // on another device
+  ways.jobs = null;
+  await press(v, /^(Save|Make al .*)$/);
+  assert.deepEqual([three.title, three.purchaser], ["Activities Chair", true]);
+});
+
+test("a tablet turned while a title is on its way still hears how it ended", async () => {
+  for (const lost of [false, true]) {
+    const al = member(null), { draw, hold } = await menu(al, { title: "wait" }), t = await draw(true);
+    await tileOf(t, "Treasurer").click();
+    const going = press(t, /^Make al Treasurer$/);
+    await new Promise((ok) => setTimeout(ok, 5));
+    const next = draw(false, 3, true);
+    await new Promise((ok) => setTimeout(ok, 5));
+    hold.end(lost);
+    await going;
+    const u = await next;
+    if (lost) assert.ok(nodes(u).some((n) => n.textContent === "That didn't go through. Try again in a minute."));
+    else assert.deepEqual([u.went[0], u.went[2]], ["board", "al is Treasurer."]);
+  }
+});
+
 test("everything rests while a save is on its way: a second tile tapped meanwhile gives none of its jobs", async () => {
   const { titleMenu } = await fresh("js/team/title.js");
   const al = P("al", null, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false }), t = screen(club(al), { view: "title", who: "al" });

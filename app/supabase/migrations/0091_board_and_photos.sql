@@ -313,6 +313,8 @@ declare
 begin
   perform public.ready_or_stop();
   perform 1 from public.club_members m where m.club_id = p_club and m.user_id = me for no key update;
+  -- Their photo is held before the reports are looked at: one being reported or taken down this moment finishes first.
+  perform 1 from public.club_photos f where f.club_id = p_club and f.user_id = me for update;
   if public.my_role(p_club) is null then
     return jsonb_build_object('ok', false);
   end if;
@@ -338,7 +340,8 @@ begin
     return jsonb_build_object('ok', false, 'why', 'space');
   end if;
   insert into public.club_photos as f (club_id, user_id, id, size, body) values (p_club, me, p_id, char_length(p_body), p_body)
-    on conflict (club_id, user_id) do update set id = excluded.id, size = excluded.size, body = excluded.body, at = now();
+    -- The picture under one id never changes, so what the owner looked at is what the club sees.
+    on conflict (club_id, user_id) do update set id = excluded.id, size = case when f.id = excluded.id then f.size else excluded.size end, body = case when f.id = excluded.id then f.body else excluded.body end, at = now();
   return jsonb_build_object('ok', true);
 end;
 $$;
@@ -580,6 +583,98 @@ begin
     end loop;
   end if;
   return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- As in 0060, and next year's board stays next year's.
+create or replace function public.set_president(p_club bigint, p_uid uuid)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  was integer;
+begin
+  perform 1 from public.clubs c where c.id = p_club and c.status = 'approved' for no key update;
+  if not found then
+    return false;
+  end if;
+  perform 1 from public.club_members m where m.club_id = p_club and (m.user_id = p_uid or m.role = 'admin') order by m.user_id for update;
+  if not exists (select 1 from public.club_members m join public.profiles p on p.id = m.user_id and p.closed_at is null
+      where m.club_id = p_club and m.user_id = p_uid and m.role <> 'admin') then
+    return false;
+  end if;
+  select m.seat_year into was from public.club_members m where m.club_id = p_club and m.role = 'admin';
+  update public.club_members m set role = case when exists (select 1 from public.coach_links l where l.club_id = p_club and l.coach = m.user_id) then 'coach' else 'skater' end, title = null, can_lock = false, board = false, purchaser = false
+    where m.club_id = p_club and m.role = 'admin';
+  update public.club_members m set role = 'admin', title = null, can_lock = false, board = false, purchaser = false where m.club_id = p_club and m.user_id = p_uid;
+  -- The board stays the board of its year, also when nobody else is on it yet.
+  update public.club_members m set seat_year = greatest(m.seat_year, was) where m.club_id = p_club and m.user_id = p_uid;
+  perform public.tend_channel(q.id) from (select c.id from public.chats c where c.club_id = p_club and c.locked and c.ended_at is null order by c.id) q;
+  return true;
+end;
+$$;
+
+-- As in 0079: the number beside Club members counts who the list shows.
+create or replace function public.my_chats()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := auth.uid();
+  grown boolean;
+  hide uuid[];
+begin
+  perform public.ready_or_stop();
+  if not public.messages_on() then
+    return '{"on": false}'::jsonb;
+  end if;
+  select p.age_band = '18+' into grown from public.profiles p where p.id = me;
+  hide := public.hidden_from(me);
+  return jsonb_build_object('on', true, 'photos', public.photos_on(), 'me', (select p.username from public.profiles p where p.id = me),
+    'clubs', coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'name', k.name, 'admin', m.role = 'admin', 'can_lock', k.checked_at is not null and (m.role = 'admin' or m.can_lock),
+        'open_small', k.open_small, 'people', (select count(*) from public.club_members o join public.profiles p on p.id = o.user_id and p.closed_at is null where o.club_id = k.id and (o.user_id <> all (hide) or (m.role = 'admin' and (o.board or o.purchaser or o.can_lock or o.title is not null)))),
+        'channels', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'main', c.main, 'locked', c.locked,
+            'can_write', public.channel_big_enough(c.id), 'new', public.new_in_chat(me, c.id, coalesce(q.since, m.since), hide)) order by c.locked, c.main desc, c.name, c.id)
+          from public.chats c left join public.chat_people q on q.chat_id = c.id and q.user_id = me
+          where c.club_id = k.id and c.ended_at is null and (not c.locked or q.user_id is not null)), '[]'::jsonb)) order by k.name)
+      from public.club_members m join public.clubs k on k.id = m.club_id and k.status = 'approved'
+      where m.user_id = me), '[]'::jsonb),
+    'friends', coalesce((select jsonb_agg(z.who order by z.at desc nulls last, z.name) from (
+      select l.at, p.username as name, jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing,
+        'on', public.online_step(p.id), 'chat', c.id, 'can_write', (p.age_band = '18+') = grown, 'last', l.at,
+        'new', case when c.id is null then 0 else public.new_in_chat(me, c.id, '-infinity', hide) end) as who
+      from public.friends f join public.profiles p on p.id = case when f.a = me then f.b else f.a end
+      left join public.chats c on c.a = f.a and c.b = f.b and c.ended_at is null
+      left join lateral (select x.at from public.messages x where x.chat_id = c.id and x.gone_at is null order by x.seq desc limit 1) l on true
+      where (f.a = me or f.b = me) and p.id <> all (hide)
+      union all
+      -- A clubmate who isn't a friend, once there are words between you. "club" is one you share; whether they're on is for friends.
+      select l.at, p.username, jsonb_build_object('username', p.username, 'colour', p.avatar_colour, 'outfit', p.outfit, 'wearing', p.wearing,
+        'on', null, 'club', public.shared_club(me, p.id),
+        'chat', c.id, 'can_write', public.can_dm(me, p.id), 'last', l.at, 'new', public.new_in_chat(me, c.id, '-infinity', hide))
+      from public.chats c join public.profiles p on p.id = case when c.a = me then c.b else c.a end
+      cross join lateral (select x.at from public.messages x where x.chat_id = c.id and x.gone_at is null order by x.seq desc limit 1) l
+      where (c.a = me or c.b = me) and p.id <> all (hide) and not public.are_friends(c.a, c.b) and public.can_read_chat(me, c.id)) z), '[]'::jsonb),
+    -- Chats that closed with words from the other person in them: nobody can read them, but they can still be reported.
+    'closed', coalesce((select jsonb_agg(p.username order by p.username) from public.chats c
+      join public.profiles p on p.id = case when c.a = me then c.b else c.a end
+      where (c.a = me or c.b = me) and (p.id = any (hide) or not public.can_read_chat(me, c.id))
+        and exists (select 1 from public.messages x where x.chat_id = c.id and x.sender = p.id and (x.body is not null or x.fwd is not null))), '[]'::jsonb),
+    -- The same for channels deleted or left in the last 14 days: who wrote what this skater could see there.
+    'closed_channels', coalesce((select jsonb_agg(jsonb_build_object('id', z.id, 'name', z.name, 'club', z.club, 'who', z.who) order by z.club, z.name) from (
+      select c.id, c.name, k.name as club, (select jsonb_agg(p.username order by p.username) from (select x.sender, min(x.at) as at from public.messages x
+          where x.chat_id = c.id and not x.official and x.sender <> me and (x.body is not null or x.fwd is not null or x.photo) group by x.sender) w
+          join public.profiles p on p.id = w.sender
+          where exists (select 1 from public.messages x where x.sender = w.sender and x.at = w.at and x.chat_id = c.id and not x.official and public.could_see(me, x))) as who
+        from public.chat_reads h join public.chats c on c.id = h.chat_id join public.clubs k on k.id = c.club_id
+        where h.user_id = me and (c.ended_at is not null or h.left_at is not null) and least(c.ended_at, h.left_at) > now() - interval '14 days' offset 0) z -- offset 0: who is worked out once
+      where z.who is not null), '[]'::jsonb));
 end;
 $$;
 

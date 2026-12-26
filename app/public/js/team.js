@@ -36,10 +36,10 @@ onlyFor("Club", () => {
 });
 
 /* What each screen is given: where it is, and the few things it can do. A late answer never draws over a newer screen. */
-function screen(at, mine, name, turned = false) {
+function screen(at, mine, name, turned = false, same = false) {
   const here = () => turn === mine;
   const t = {
-    at, club: at.club, name, turned, // turned: drawn again because the window is wide now, or narrow
+    at, club: at.club, name, turned, same, // same: drawn again, not a new visit; turned: because the window is wide now, or narrow
     /* The club's names (0064), here once the first answer is: what to call someone, with the username small beside it. */
     held: NO_NAMES,
     who: (username, other) => called(t.held, username, other),
@@ -105,7 +105,7 @@ function screen(at, mine, name, turned = false) {
        with a big number, "month" a band, "take" a big day; hero: what's in it. */
     draw({ over = name, title, left = [], right = [], back: to = null, scene = "", hero = [] }) {
       if (!here()) return;
-      back = !to ? "/club" : typeof to === "string" && to.startsWith("/") ? to : t.href(...[].concat(to));
+      back = !to || to === "/club" ? (at.club ? `/club#roster=${at.club}` : "/club") : typeof to === "string" && to.startsWith("/") ? to : t.href(...[].concat(to));
       $("team-back").href = back;
       $("team-back").setAttribute("aria-label", to ? "Back" : "Back to the club");
       $("team-back").classList.toggle("is-in", Boolean(to)); // a computer's menu already goes to the club
@@ -165,7 +165,7 @@ async function show(same = false, words = null, turned = false) {
   at.club = club.id;
   const y = window.scrollY, nav = tabs(at);
   $("team-clubs").replaceChildren(...(nav ? [nav] : []));
-  await SCREENS[at.view](screen(at, mine, club.name, turned));
+  await SCREENS[at.view](screen(at, mine, club.name, turned, same));
   if (turn !== mine) return;
   const now = placeOf(at), first = shownAt === null;
   if (words) $("team-said").textContent = words;

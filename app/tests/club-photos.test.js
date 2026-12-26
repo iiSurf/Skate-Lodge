@@ -109,3 +109,14 @@ test("Your picture says what is true: a photo that is up, one that is hidden, an
   assert.match(read("public/js/account.js"), /if \(!r\?\.ok\) throw new Error\("photos"\)/);
   assert.match(read("public/js/messages.js"), /Object\.keys\(people\), \[\.\.\.\(held\.photos\?\.ids \|\| \[\]\)\]\]\)/, "a channel's faces are drawn again when a photo goes");
 });
+
+/* The last look, 2026-12-26. Each was seen in a browser too. */
+test("what a page says after a block, a lost answer or Back is true", () => {
+  const m = read("public/js/messages.js"), dress = m.slice(m.indexOf("function dress()"), m.indexOf("const whoReads"));
+  assert.ok(dress.indexOf("const some = ") < dress.indexOf("const sign = ") && /sign = JSON\.stringify\(\[[^\n]*some\.map\(\(p\) => p\.username\)/.test(dress), "someone blocked who shows as their skater leaves the top too");
+  assert.match(m, /if \(block\.checked && chat\?\.club_id\) clubNames\(chat\.club_id, \{ fresh: true \}\), everyone\(true\);/);
+  assert.doesNotMatch(m, /names = roster = null; \/\//);
+  assert.match(read("public/js/team/photo.js"), /if \(unsure\) await t\.fresh\(\);\n\s*t\.redraw\(\);/);
+  assert.match(read("public/js/team.js"), /!to \|\| to === "\/club" \? \(at\.club \? `\/club#roster=\$\{at\.club\}`/);
+  assert.match(read("public/js/club.js"), /e\.persisted && \$\("meet"\)\.hidden && \$\("joined"\)\.hidden && \(current \?/);
+});

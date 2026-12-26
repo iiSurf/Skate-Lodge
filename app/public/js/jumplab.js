@@ -56,7 +56,7 @@ function toAddress(at) {
   if (!page().hash) return (deep = true), void (page().hash = at);
   if (!at && deep) return (leaving = true), h.back();
   h.replaceState(null, "", at || page().pathname);
-  if (at) closeSaved();
+  closeSaved(); // also on the way back to the list, or the same jump wouldn't open again
 }
 function go(to, title = TITLES[to]) {
   const was = view;
