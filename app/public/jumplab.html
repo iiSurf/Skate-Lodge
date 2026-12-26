@@ -259,15 +259,17 @@
       </div>
     </dialog>
 
-    <dialog id="rate-dialog" aria-labelledby="rate-title">
-      <form method="dialog" class="stack">
-        <h2 id="rate-title">This clip isn't 60 frames a second</h2>
-        <p id="rate-text"></p>
-        <p>Jump Lab needs 60 frames a second to count turns well: a jump is over in about half a second, and at 30 frames a second a turn can hide between two frames. On an iPhone, choose 60 fps in Settings, Camera, Record Video, and turn HDR off.</p>
-        <p>You can still use this clip, but its numbers will be marked rough.</p>
-        <div class="cluster">
-          <button value="use" class="btn">Use it anyway</button>
-          <button value="other" class="btn btn--plain">Choose another</button>
+    <dialog class="bell-sheet" id="rate-dialog" aria-labelledby="rate-title">
+      <form method="dialog" class="bell-in">
+        <h2 id="rate-title">Frame rate</h2>
+        <p class="jl-rate" id="rate-text"></p>
+        <ul class="jl-how jl-how--two">
+          <li><b>Next time</b><span>Settings, Camera, Record Video: 60 fps, HDR off.</span></li>
+          <li><b>Use this one anyway</b><span>A turn can hide between two frames, so its numbers are marked rough.</span></li>
+        </ul>
+        <div class="jl-two">
+          <button value="other" class="btn btn--plain">Another clip</button>
+          <button value="use" class="btn">Use it</button>
         </div>
       </form>
     </dialog>

@@ -236,6 +236,8 @@ progress { width: 100%; height: 14px; accent-color: var(--solid); }
 .check input { width: 22px; height: 22px; accent-color: var(--solid); }
 dialog { border: 0; border-radius: var(--r); padding: 18px; max-width: min(520px, calc(100vw - 32px)); color: var(--navy); }
 dialog::backdrop { background: var(--scrim); }
+/* A scene that fills the phone has no corners to round (2026-12-26). */
+@media (max-width: 599px) { dialog:is(.tour, .moment, .eg, .ah, .wk, .ms-big) { border-radius: 0; } }
 .offstage, video.offstage { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
 video.measuring { position: static; width: 160px; height: auto; opacity: 1; border-radius: 10px; }
 .status { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 0 12px calc(12px + env(safe-area-inset-bottom)); }

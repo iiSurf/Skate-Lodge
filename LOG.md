@@ -8374,3 +8374,11 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - Removed the styles of pieces that are gone from every page: the first My skates and its blade card, the first outfit editor, the old menu at the top, and a few rows of old lists (about 8 KB). Two color tests for the old Warm up button went with it.
 - What could a stranger do with this? Nothing.
 - Verified: a list of every rule removed, read; each class looked for in every page and script first; the computed styles of every element on seven pages at computer size are the same as before; every test passes.
+
+### 2026-12-26 (overnight): Jump Lab's frame rate box, and full screens without rounded corners
+
+- When a clip isn't 60 frames a second, the box that asks is a sheet like How to film: the clip's own rate as the heading, one line, what to change next time, and two buttons side by side. It was a wall of words. When the rate can't be measured it says so, where the heading used to claim the clip wasn't 60.
+- Scenes that fill the phone (the club challenge's ending, the tour, a new stamp, a hatching egg) had slightly rounded corners, seen against a bright sky. They are square now.
+- "This week: a moose" stays together on the smallest phone.
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes; the challenge's three endings, the new stamp, the inbox, Find, Add to Home Screen and the cloud note looked at on the smallest phone. Every page keeps 60 frames a second, still and scrolling, on a browser slowed to a quarter of its speed. Not on a real phone.

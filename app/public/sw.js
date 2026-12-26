@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "b76b8dae189b";
+const VERSION = "7f86ac85f554";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -441,8 +441,8 @@ const SUMS = {
   "/club": "435f7f4d41e15ff9",
   "/coach": "bc4cef07b3e2c412",
   "/css/addhome.css": "2a9ebe34f67259aa",
-  "/css/app.css": "4e2a961842650d5e",
-  "/css/challenge.css": "edc06269cae77520",
+  "/css/app.css": "1e43e6f747c4c14c",
+  "/css/challenge.css": "3f5c9215dcaffcb4",
   "/css/club.css": "c387cbde0400d87a",
   "/css/coach.css": "9813812222483e22",
   "/css/desktop.css": "4856d7db95513fe9",
@@ -454,7 +454,7 @@ const SUMS = {
   "/css/hatch.css": "cda980ff61449680",
   "/css/home.css": "b17c0e00baf63138",
   "/css/journal.css": "a4aeeeaa5d5995f5",
-  "/css/jumplab.css": "0e395475c9efb46a",
+  "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "9c202a59b7bf85fa",
   "/css/messages.css": "02061f0888fbe5d5",
   "/css/music.css": "3cc4b4511e356bd1",
@@ -827,7 +827,7 @@ const SUMS = {
   "/js/jump/tiles.js": "f9787bde3018d017",
   "/js/jump/tracker.js": "00fa6213076aff74",
   "/js/jump/turns.js": "4a5b4ca8fec5a0c2",
-  "/js/jumplab.js": "107355e214b530e2",
+  "/js/jumplab.js": "301e7af4d148752a",
   "/js/learn.js": "a0491684b63b52e6",
   "/js/look.js": "a900c152505dad95",
   "/js/map.js": "fa0eebe7cbb7faf2",
@@ -974,7 +974,7 @@ const SUMS = {
   "/js/warmup/model.js": "5c4efce428b13eea",
   "/js/week.js": "588125d3711222f6",
   "/js/words.js": "1f7ba0da9b42f6cd",
-  "/jumplab": "681872e5724f91e8",
+  "/jumplab": "fe63495a99f95b70",
   "/learn": "7fd5d1faff14a67f",
   "/manifest.webmanifest": "810ef9f01dd856f7",
   "/map": "3bcb540400d8f992",

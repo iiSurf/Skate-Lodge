@@ -217,7 +217,8 @@ async function openClip(file) {
   $("clip-facts").textContent = `${verdict.text} ${video.duration.toFixed(1)} seconds long.`;
   $("clip-facts").className = "result " + (verdict.ok ? "ok" : "no");
   if (!verdict.ok) {
-    $("rate-text").textContent = verdict.text;
+    $("rate-title").textContent = fps ? `${Math.round(fps)} frames a second` : "Frame rate unknown";
+    $("rate-text").textContent = fps ? "Jump Lab needs 60 to count turns well." : "It couldn't be measured on this device.";
     const answer = await new Promise((resolve) => {
       $("rate-dialog").onclose = () => resolve($("rate-dialog").returnValue);
       /* Closed without a button (Esc, or a back swipe), the pop-up keeps its last answer, which may be "Use it anyway"
