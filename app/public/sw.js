@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "5b7ad609fc00";
+const VERSION = "f6c85538a1fc";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -725,7 +725,7 @@ const SUMS = {
   "/js/challenge/logic.js": "423e9007b5170082",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
-  "/js/club.js": "60cb79d7d3fe72f0",
+  "/js/club.js": "5cc9575fde3441cf",
   "/js/club/duo.js": "9f2587ed40e5f149",
   "/js/club/names.js": "454b3b127559aa2d",
   "/js/club/rink.js": "fd465e56ec59c751",
@@ -839,11 +839,11 @@ const SUMS = {
   "/js/map/view.js": "efb89ad39d51b146",
   "/js/messages.js": "51a3f37e2eda1b6a",
   "/js/messages/api.js": "394c3bb1556bda72",
-  "/js/messages/channel.js": "94dd9a26f4bd0399",
+  "/js/messages/channel.js": "c0c23f5d5128debc",
   "/js/messages/el.js": "d67bb34abb427794",
   "/js/messages/model.js": "984f9e284356c9c3",
   "/js/messages/newest.js": "44c8b62ecb9b1170",
-  "/js/messages/person.js": "5f3e6c1a6d1b010c",
+  "/js/messages/person.js": "ae3e6e11f53aed12",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
   "/js/messages/thread.js": "514abebd0ad3c0b3",
   "/js/messages/words.js": "524b72da36212c6a",

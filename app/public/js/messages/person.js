@@ -8,7 +8,7 @@ import { headOf } from "../pond/heads.js";
 import { openPersonMenu } from "../safety/menu.js";
 import { icon } from "../frame/icons.js";
 import { el, button, sheetOf } from "./el.js";
-import { pill } from "./channel.js";
+import { pill, said } from "./channel.js";
 import { say } from "./model.js";
 
 const AGAIN = "That didn't go through. Try again in a minute.";
@@ -19,7 +19,6 @@ export function inOrder(people, held) {
   return [...people.filter((p) => !rest(p)), ...people.filter(rest).sort((a, b) => by(a).localeCompare(by(b), undefined, { sensitivity: "base" }))];
 }
 const place = (p) => (p.role !== "skater" || p.title ? pill(p) : null);
-const parts = (...list) => list.filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x]));
 
 /* Someone's card. gone(): they were blocked. open(chat): the chat to go to. */
 export function personCard(p, opener, { held, gone, open }) {
@@ -27,7 +26,7 @@ export function personCard(p, opener, { held, gone, open }) {
   face.href = pageOf(p.username);
   face.setAttribute("aria-label", `${p.username}'s profile`);
   face.append(headOf(p));
-  under.append(...parts(beside(held, p.username) && p.username, place(p), p.friend && "Friend"));
+  under.append(...said([beside(held, p.username) && p.username, place(p), p.friend && "Friend"]));
   msg.setAttribute("role", "status");
   const more = button(null, "ms-dots", () => openPersonMenu(p.username, more, [], { onDone: (what) => what === "block" && (s.close(), gone()) }), `More for ${p.username}`);
   more.append(icon("dots"));
@@ -81,7 +80,7 @@ export async function drawPeople(box, club, { here, changed, open }) {
   };
   const rows = all.map((p) => {
     const words = el("span", "lk-words sf-who"), sub = el("small"), row = p.me ? el("div", "lk-ln ms-row") : button(null, "lk-ln ms-row", () => personCard(p, row, { held, gone: () => gone(row), open }));
-    sub.append(...parts(beside(held, p.username) && p.username, p.me && "You", place(p)));
+    sub.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p)]));
     words.append(el("b", null, called(held, p.username)), ...(sub.childNodes.length ? [sub] : []));
     row.append(headOf(p), words);
     if (!p.me) {

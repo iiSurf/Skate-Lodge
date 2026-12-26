@@ -382,7 +382,7 @@ function member(m, myRole) {
   if (!m.me) who.href = `/friends#u=${encodeURIComponent(m.username)}`;
   const sub = el("span", null, "");
   const pill = m.title && m.role !== "admin" ? el("span", "cl-role cl-role--title", m.title) : el("span", `cl-role cl-role--${m.role}`, ROLE[m.role] || m.role);
-  sub.append(...(small ? [document.createTextNode(`${small} · `)] : []), ...(m.me ? [document.createTextNode("You · ")] : []), pill, ...(m.title && m.role === "coach" ? [document.createTextNode(" · Coach")] : []), ...(m.my_coach ? [document.createTextNode(" · your coach")] : []));
+  sub.append([small, m.me && "You"].filter(Boolean).join(" · "), " ", pill, ...(m.title && m.role === "coach" ? [document.createTextNode(" · Coach")] : []), ...(m.my_coach ? [document.createTextNode(" · your coach")] : []));
   who.append(sub);
   row.append(av, who);
   if (!m.me) {

@@ -8670,3 +8670,9 @@ side. Looked at in pictures at 390, 834 and 1366 px.
 
 Eighteen of the rarer screens were looked at on an upright iPad. A friend's skater's name stood in the middle, not under theirs, and the
 letters on a program's music timeline were blown up. Both right now.
+
+### 2026-12-26 (night, 60): member lists
+
+In member lists the dot before a title ("You · Vice President") is gone: the title has its own colored shape, and on narrow phones with long
+names the dot was left hanging at the end of a line. Looked at on Club and Messages at 360 and 390 px. Also tonight: about 10,000 random taps
+over 30 pages, on a phone's width and a computer's, with no errors.

@@ -11,9 +11,10 @@ const ROLE = { admin: "President", coach: "Coach", skater: "Skater" };
 export const roleWords = (p) => (p.role === "admin" ? ROLE.admin : p.title || ROLE[p.role] || "Skater");
 export const pill = (p) => el("span", `cl-role cl-role--${p.role !== "admin" && p.title ? "title" : p.role}`, roleWords(p));
 
-/* Someone's place in the club when they have one, and the parts of a small line with a dot between. */
+/* Someone's place in the club when they have one, and the parts of a small line with a dot between, but none before a pill: it
+   stands apart by itself, and on a narrow phone the dot hung at the end of a line. */
 const place = (p) => (p.role !== "skater" || p.title ? pill(p) : null);
-const said = (parts) => parts.filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x]));
+export const said = (parts) => parts.filter(Boolean).flatMap((x, i) => (i ? [typeof x === "string" ? " · " : " ", x] : [x]));
 
 /* People to tick, from the club's roster, leaving out `not`. picked() gives the names. */
 async function choose(club, not, changed) {
