@@ -193,3 +193,20 @@ test("on the smallest phones: Music's two settings fit side by side, and Journal
   assert.match(src("journal.js"), /\$\{thumb\(i\)\}/);
   assert.match(css("frame.css"), /\.mr-thumb \{/, "in the shared styles, so both pages have it");
 });
+
+test("volunteer hours can be sent in from July 1, or 200 days back, whichever is later, as the account does (0089)", async () => {
+  const { firstHoursDay } = await import("../public/js/team/model.js");
+  assert.equal(firstHoursDay("2026-12-26"), "2026-07-01");
+  assert.equal(firstHoursDay("2027-06-30"), "2026-12-12");
+  assert.equal(firstHoursDay("2027-07-01"), "2027-07-01");
+  assert.match(src("team/hours.js"), /min: firstHoursDay\(t\.today\(\)\)/);
+  assert.match(readFileSync(new URL("../supabase/migrations/0089_club_life_hunt.sql", import.meta.url), "utf8"), /not between greatest\(public\.la_today\(\) - 200, make_date\(public\.school_year\(public\.la_today\(\)\), 7, 1\)\)/);
+});
+
+test("approving two times of one skater counts times, not people", () => {
+  assert.match(src("team/approve.js"), /"1 time counts" : `\$\{n\} times count`/);
+});
+
+test("a skill page's drill ticked in another tab stays ticked", () => {
+  assert.match(src("skill.js"), /if \(kept\) read\(\);[^\n]*\n\s+done = box\.checked/);
+});

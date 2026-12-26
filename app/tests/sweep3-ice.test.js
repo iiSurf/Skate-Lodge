@@ -65,12 +65,13 @@ async function ice({ at, wide = false, kept = {}, week }) {
     const a = await week(new URL(String(u), "http://x").searchParams.get("start"));
     return { ok: Boolean(a), status: a ? 200 : 503, json: async () => a };
   });
+  set("CSS", { escape: String });
   await import(`../public/js/week.js?sweep3-${++turn}`);
   const settle = () => new Promise((r) => setTimeout(r, 60));
   await settle();
   const tap = async (act, id) => {
     const b = new El("button");
-    Object.assign(b.dataset, { act, ...(id ? { id } : {}) });
+    Object.assign(b.dataset, { act, ...(id ? { id, key: id } : {}) });
     const inside = act.startsWith("mi-") ? "#myice [data-act]" : "[data-act]";
     for (const f of heard.click) f({ target: { closest: (q) => (q === inside ? b : null) } });
     await settle();
@@ -329,4 +330,20 @@ test("C13: the map, the passport and Shops ask for what they need together", () 
   assert.ok(start.indexOf("places = rinkPlaces(), kept = askStamps()") < start.indexOf('sb.from("profiles")') && start.includes("askStamps()"));
   const s = read("js/shops.js");
   assert.ok(s.indexOf("Promise.all([loadLive(), loadWaiting()") > 0 && s.indexOf("Promise.all([loadLive()") < s.indexOf("await loadRinks();"));
+});
+
+test("a star or a choice made in another tab stays when one more is tapped here", async () => {
+  const p = await ice({ at: NOON, kept: { "skatelodge.iceview.v1": "all" }, week: answer("2026-12-23", [sess("2026-12-23", "18:00", "19:00"), sess("2026-12-24", "09:00", "10:00")]) });
+  const A = "r1|2026-12-23|18:00|19:00|freestyle", B = "r1|2026-12-24|09:00|10:00|freestyle", read = (k) => JSON.parse(p.s.getItem(k)).sort();
+  try {
+    await p.tap("choose");
+    p.s.setItem("skatelodge.myice.v1", JSON.stringify(["r2|public"]));
+    await p.tap("mi-kind", "r1|public");
+    assert.deepEqual(read("skatelodge.myice.v1"), ["r1|public", "r2|public"]);
+    await p.tap("mi-kind", "r1|public");
+    assert.deepEqual(read("skatelodge.myice.v1"), ["r2|public"], "and the same one again takes only that one off");
+    p.s.setItem("skatelodge.picks.v1", JSON.stringify([B]));
+    await p.tap("pick", A);
+    assert.deepEqual(read("skatelodge.picks.v1"), [A, B]);
+  } finally { p.done(); }
 });

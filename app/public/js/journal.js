@@ -172,7 +172,7 @@ function save({ gone = false } = {}) {
       let kept = null;
       await store.update(page.id, (c) => {
         const p = withNewer(c);
-        return p ? (kept = { ...p, acct: c?.acct ?? null, ...(session ? { session } : {}) }) : undefined;
+        return p ? (kept = { ...p, acct: c?.acct ?? null, synced: c?.synced, ...(session ? { session } : {}) }) : undefined;
       });
       if (tooLong) {
         state.msg = "This page was also changed somewhere else, and the two versions together are too long to save. Copy your words, then open the page again.";

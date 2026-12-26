@@ -92,6 +92,8 @@ export function cleanPage(p) {
     next: cleanNext(p.next),
     updated: safeTime(p.updated),
     acct: typeof p.acct === "string" && p.acct ? p.acct : null,
+    /* The time of the copy that account has, as far as this phone knows. The same as `updated`: not changed here since. */
+    ...(typeof p.synced === "string" && p.synced ? { synced: safeTime(p.synced) } : {}),
     /* The practice session it was written for, when one is clearly the one (0039; sessionFor below). */
     ...(typeof p.session === "string" && SESSION_ID.test(p.session) ? { session: p.session } : {}),
   };

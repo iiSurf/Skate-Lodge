@@ -153,6 +153,8 @@ export function cleanProgram(p) {
     /* The account this program was last saved to, so a program deleted on another phone isn't sent back
        (account/records.js). Empty until it is. */
     acct: typeof p.acct === "string" && /^[A-Za-z0-9-]{1,80}$/.test(p.acct) ? p.acct : "",
+    /* The time of the copy that account has, as far as this phone knows. The same as `updated`: not changed here since. */
+    ...(typeof p.synced === "string" && p.synced ? { synced: p.synced.slice(0, 30) } : {}),
   };
 }
 

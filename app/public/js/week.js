@@ -93,10 +93,19 @@ function chosenNow() {
 }
 function keepChoices() {
   try {
+    choicesKept = true;
     saveChoices(state.chosen);
   } catch {
+    choicesKept = false;
     /* no storage: the choices last until the page is closed */
   }
+}
+/* The choices as they're kept now, not as they were when this page opened: the first day's setup, or this page in another
+   tab, may have changed them since (2026-12-26). Where nothing can be kept, the page's own go on. */
+let choicesKept = true;
+function chosenLatest() {
+  if (choicesKept) state.chosen = null;
+  return chosenNow();
 }
 /* Which view, said to the styles from the start, so the week buttons don't come or go as the week arrives. */
 document.body.dataset.iceView = state.view;
@@ -123,7 +132,7 @@ const ZONE = "America/Los_Angeles";
 /* My picks are kept in this browser, and in the account when signed in (account/records.js). Storage can be missing or
    full (private browsing), so every use is guarded. */
 const picks = (() => {
-  let set = new Set();
+  let set = new Set(), kept = true;
   const read = () => {
     try {
       set = new Set(keptPicks(JSON.parse(localStorage.getItem(PICKS) || "[]"), todayIn(ZONE)));
@@ -135,13 +144,22 @@ const picks = (() => {
   const save = () => {
     try {
       localStorage.setItem(PICKS, JSON.stringify(keptPicks([...set], todayIn(ZONE))));
+      kept = true;
       stamp("picks");
       syncSoon();
     } catch {
-      /* ignore */
+      kept = false; // this page's own go on
     }
   };
-  return { has: (k) => set.has(k), toggle: (k) => (set.has(k) ? set.delete(k) : set.add(k), save()), keys: () => [...set], remove: (k) => (set.delete(k), save()), read };
+  /* Each tap changes the stars as they're kept now: one starred on Home since this page opened went with the next tap
+     here, and from the account too (2026-12-26). */
+  const latest = () => kept && read();
+  return { has: (k) => set.has(k), toggle: (k) => {
+    const on = !set.has(k); // as the page showed it
+    latest();
+    on ? set.add(k) : set.delete(k);
+    save();
+  }, keys: () => [...set], remove: (k) => (latest(), set.delete(k), save()), read };
 })();
 
 const keyOf = (s) => (s.shared ? sharedKey(s.shared) : [s.rinkId, s.date, s.start, s.end, s.kind].join("|"));
@@ -923,8 +941,9 @@ document.addEventListener("click", (e) => {
     if (mi.dataset.act === "mi-done") return chooserEl().close();
     if (mi.dataset.act === "mi-kind") {
       const k = mi.dataset.id;
-      chosenNow();
-      state.chosen.has(k) ? state.chosen.delete(k) : state.chosen.add(k);
+      const on = !chosenNow().has(k);
+      chosenLatest();
+      on ? state.chosen.add(k) : state.chosen.delete(k);
       keepChoices();
       /* Changed in place: drawing the sheet again would replay its slide-in on every tap. */
       mi.setAttribute("aria-pressed", String(state.chosen.has(k)));

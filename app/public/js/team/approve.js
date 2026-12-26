@@ -16,7 +16,7 @@ export function approveList(t, people, none) {
       n += r.n;
     }
     go.disabled = true;
-    await t.redraw(`Done. ${n === 1 ? "1 person's hours count" : `${n} people's hours count`} now.`);
+    await t.redraw(`Done. ${n === 1 ? "1 time counts" : `${n} times count`} now.`);
   });
   const todo = () => rows.filter((r) => !r.me && (r.was === null || r.was !== r.min));
   const draw = (focus = null) => {

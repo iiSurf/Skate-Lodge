@@ -96,6 +96,11 @@ export const closesShort = (moment, now = Date.now()) => {
 
 /* When each kind of reminder rings (lead_at in the database): 7 in the morning, or on the day itself an hour before
    something that starts before 8. */
+/* The first day volunteer hours can be sent in for: July 1, when the school year starts, or 200 days ago (add_hours, 0089). */
+export const firstHoursDay = (today) => {
+  const july = `${today.slice(5, 7) < "07" ? today.slice(0, 4) - 1 : today.slice(0, 4)}-07-01`, back = plusDays(today, -200);
+  return july > back ? july : back;
+};
 export const LEADS = [["week", "A week before", 7], ["day", "The day before", 1], ["morning", "That morning", 0]];
 export const morningOf = (day, at) => (at && at.slice(0, 5) < "08:00" ? new Date(Date.parse(momentOf(day, at)) - 3600000).toISOString() : momentOf(day, "07:00"));
 

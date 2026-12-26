@@ -91,7 +91,7 @@ test("a program only here goes up; only in the account comes down; the later cha
   const local = [prog("new", "2026-12-06T10:00:00Z"), prog("mine-newer", "2026-12-06T12:00:00Z"), prog("theirs-newer", "2026-12-06T09:00:00Z"), prog("same", "2026-12-06T08:00:00Z", { acct: "u1" })];
   const remote = new Map([["mine-newer", t("2026-12-06T11:00:00Z")], ["theirs-newer", t("2026-12-06T10:00:00Z")], ["same", t("2026-12-06T08:00:00Z")], ["other-phone", t("2026-12-05T08:00:00Z")]]);
   const plan = R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T07:00:00Z") });
-  assert.deepEqual(plan, { push: ["new", "mine-newer"], pull: ["theirs-newer", "other-phone"], drop: [] });
+  assert.deepEqual(plan, { push: ["new", "mine-newer"], pull: ["theirs-newer", "other-phone"], drop: [], same: ["same"] });
 });
 
 test("a program sent but never marked as in the account is brought down once, so a deletion elsewhere is recognised later", () => {
@@ -99,14 +99,14 @@ test("a program sent but never marked as in the account is brought down once, so
   /* A sync sent it and stopped before writing down that the account has it (the journal's separate review, 2026-12-12). */
   const local = [prog("unmarked", "2026-12-06T08:00:00Z"), prog("marked", "2026-12-06T08:00:00Z", { acct: "u1" })];
   const remote = new Map([["unmarked", t("2026-12-06T08:00:00Z")], ["marked", t("2026-12-06T08:00:00Z")]]);
-  assert.deepEqual(R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T09:00:00Z") }), { push: [], pull: ["unmarked"], drop: [] });
+  assert.deepEqual(R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T09:00:00Z") }), { push: [], pull: ["unmarked"], drop: [], same: ["marked"] });
 });
 
 test("a program deleted on another phone is removed here, unless it was changed here since", () => {
   const t = (iso) => Date.parse(iso);
   const since = t("2026-12-06T10:00:00Z");
   const local = [prog("gone-there", "2026-12-06T09:00:00Z", { acct: "u1" }), prog("changed-here", "2026-12-06T11:00:00Z", { acct: "u1" }), prog("never-sent", "2026-12-06T09:00:00Z")];
-  assert.deepEqual(R.programPlan({ local, remote: new Map(), user: "u1", since }), { push: ["changed-here", "never-sent"], pull: [], drop: ["gone-there"] });
+  assert.deepEqual(R.programPlan({ local, remote: new Map(), user: "u1", since }), { push: ["changed-here", "never-sent"], pull: [], drop: ["gone-there"], same: [] });
   /* Saved to another account before: this one never had it, so it goes up rather than being removed. */
   assert.deepEqual(R.programPlan({ local: [prog("x", "2026-12-06T09:00:00Z", { acct: "u2" })], remote: new Map(), user: "u1", since }).drop, []);
   /* Moving a phone's programs in (the skater said yes), or after the clock moved back: nothing is removed. */
@@ -116,7 +116,7 @@ test("a program deleted on another phone is removed here, unless it was changed 
 
 test("a program deleted here and waiting is neither sent nor brought back", () => {
   const plan = R.programPlan({ local: [prog("a", "2026-12-06T09:00:00Z")], remote: new Map([["b", 1]]), user: "u1", gone: new Set(["a", "b"]) });
-  assert.deepEqual(plan, { push: [], pull: [], drop: [] });
+  assert.deepEqual(plan, { push: [], pull: [], drop: [], same: [] });
 });
 
 test("merging keeps a change made while the sync ran, and the music's shape on this phone", () => {

@@ -328,7 +328,7 @@ function clubButton(c, call, on, text, cls, msg) {
   b.type = "button";
   b.setAttribute("aria-label", `${text}: ${c.name}`);
   b.addEventListener("click", async () => {
-    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? If anyone under 18 is in it, it's paused too, until you check it again.`)) return;
+    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? If anyone under 18 is in it, it's paused too. To open it again, check it, then tap Undo pause.`)) return;
     b.disabled = true;
     const r = await gameCall(call, { p_club: c.id, p_on: on }).catch(() => null);
     b.disabled = false;

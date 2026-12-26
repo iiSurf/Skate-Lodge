@@ -504,6 +504,8 @@ async function sendSessions(sb, { user, madeAt, news = [], changed = [], bare, l
     const answer = await saveRow([row(s)]);
     if (rowRefused(answer)) return void failed.add(s.id);
     check(answer);
+    /* Deleted on another device between the two: its skills went with it, and this made it again without them. */
+    if (rows.length && check(await sb.from("practice_entries").select("position").eq("session_id", s.id)).length < rows.length) return sendLines([s]);
     done(s);
   }), 4);
   return skated;
@@ -887,7 +889,7 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   });
 
   /* Programs, starred sessions, Choose my ice, drills and settings (records.js). */
-  const rec = await syncRecords(sb, { user: user.id, since, firstTime, gone: gone.programs, deletedNow: () => deletedNow("programs"), stillHere, fresh: fresh0, onStep });
+  const rec = await syncRecords(sb, { user: user.id, since, firstTime, gone: gone.programs, deletedNow: () => deletedNow("programs"), stillHere, reallyOpen, fresh: fresh0, onStep });
   out.up += rec.up;
   out.down += rec.down;
   skipped += rec.skipped;
@@ -901,7 +903,7 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   const pages = journalStore || (globalThis.indexedDB ? (await import("../journal/store.js")).journalStore : null);
   if (pages) {
     const { syncJournal } = await import("../journal/sync.js");
-    const jr = await syncJournal(sb, { user: user.id, store: pages, programs: new Set(readPrograms().map((p) => p.id)), since, firstTime, gone: gone.pages, deletedNow: () => deletedNow("pages"), stillHere, fresh: fresh0, onStep });
+    const jr = await syncJournal(sb, { user: user.id, store: pages, programs: new Set(readPrograms().map((p) => p.id)), since, firstTime, gone: gone.pages, deletedNow: () => deletedNow("pages"), stillHere, reallyOpen, fresh: fresh0, onStep });
     out.up += jr.up;
     out.down += jr.down;
     skipped += jr.skipped;

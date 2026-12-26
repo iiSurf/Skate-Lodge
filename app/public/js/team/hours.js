@@ -4,7 +4,7 @@ import { gameCall } from "../account/auto.js";
 import { el, button } from "../messages/el.js";
 import { icon, thing } from "../frame/icons.js";
 import { goldLine, justYou, rink, finishScene, seenFinish, sawFinish } from "../club/rink.js";
-import { termWord, dayShort, dayMonth, clock, span, hm, hoursBig, hoursShort, typedMinutes, plusDays, many, no } from "./model.js";
+import { termWord, dayShort, dayMonth, clock, span, hm, hoursBig, hoursShort, typedMinutes, firstHoursDay, many, no } from "./model.js";
 import { card, small, note, pill, line, field, input, seg, said, lengthBoxes, part, list, row, words, dayRow, jelly, ends, soft, solid } from "./parts.js";
 import { approveList } from "./approve.js";
 
@@ -77,7 +77,7 @@ export async function finish(t) {
 }
 
 export async function addHours(t) {
-  const f = el("form", "stack"), what = input("text", "", { max: 60, need: true, place: "Food bank" }), day = input("date", t.today(), { need: true, last: t.today(), min: plusDays(t.today(), -200) }), [boxes, h, m] = lengthBoxes(null), msg = said(), go = el("button", "btn sf-wide", "Send it for approval");
+  const f = el("form", "stack"), what = input("text", "", { max: 60, need: true, place: "Food bank" }), day = input("date", t.today(), { need: true, last: t.today(), min: firstHoursDay(t.today()) }), [boxes, h, m] = lengthBoxes(null), msg = said(), go = el("button", "btn sf-wide", "Send it for approval");
   go.type = "submit";
   f.append(card(field("What you did", what), field("Day", day), boxes), msg, go, note("It counts once the board or the president approves it."));
   f.addEventListener("submit", async (e) => {

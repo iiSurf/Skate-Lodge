@@ -111,14 +111,14 @@ test("each page goes up, comes down, or is removed, like a program", () => {
     ["p-gone|2026-12-09", ms("2026-12-12T09:00:00Z")], // a program not on this phone: not brought down
   ]);
   const plan = journalPlan({ local, remote, user: "u1", programs, since: ms("2026-12-11T00:00:00Z"), gone: new Set(["p-1|2026-12-06"]) });
-  assert.deepEqual(plan, { push: ["p-1|2026-12-01", "p-1|2026-12-04", "p-1|2026-12-05"], pull: ["p-1|2026-12-02", "p-1|2026-12-08"], drop: ["p-1|2026-12-03"] });
+  assert.deepEqual(plan, { push: ["p-1|2026-12-01", "p-1|2026-12-04", "p-1|2026-12-05"], pull: ["p-1|2026-12-02", "p-1|2026-12-08"], drop: ["p-1|2026-12-03"], same: [] });
   /* The first sync after "move it into your account?" sends everything, and removes nothing. */
   assert.deepEqual(journalPlan({ local, remote: new Map(), user: "u1", programs, since: 0, firstTime: true }).drop, []);
   /* The same page in the account, never marked here as being there (a sync stopped after sending it): brought down
      once, so a deletion on another phone is recognised later. Marked already: nothing to do. */
   const same = [page({ day: "2026-12-10", updated: "2026-12-12T09:00:00Z" }), page({ day: "2026-12-11", updated: "2026-12-12T09:00:00Z", acct: "u1" })];
   const both = new Map([["p-1|2026-12-10", ms("2026-12-12T09:00:00Z")], ["p-1|2026-12-11", ms("2026-12-12T09:00:00Z")]]);
-  assert.deepEqual(journalPlan({ local: same, remote: both, user: "u1", programs, since: ms("2026-12-11T00:00:00Z") }), { push: [], pull: ["p-1|2026-12-10"], drop: [] });
+  assert.deepEqual(journalPlan({ local: same, remote: both, user: "u1", programs, since: ms("2026-12-11T00:00:00Z") }), { push: [], pull: ["p-1|2026-12-10"], drop: [], same: ["p-1|2026-12-11"] });
   /* A page saved for another account is never treated as deleted from this one. (It reaches this account only after the
      skater says yes to moving this phone's data in, like everything else on the phone.) */
   assert.deepEqual(journalPlan({ local: [page({ day: "2026-12-03", updated: "2026-12-10T08:00:00Z", acct: "u2" })], remote: new Map(), user: "u1", programs, since: ms("2026-12-11T00:00:00Z") }).push, ["p-1|2026-12-03"]);
@@ -134,7 +134,7 @@ test("once the sync is done, a page changed or deleted here meanwhile keeps that
   assert.equal(settlePage({ cur: null, was, pulled: theirs, user: "u1" }), undefined, "deleted here since: stays deleted");
   assert.equal(settlePage({ cur: null, was: undefined, pulled: theirs, user: "u1" }), theirs, "new from the account");
   assert.equal(settlePage({ cur: null, was: undefined, pulled: theirs, deletedNow: true, user: "u1" }), undefined);
-  assert.deepEqual(settlePage({ cur: here, was, pushedAt: "2026-12-12T10:00:01.000Z", user: "u1" }), { ...here, acct: "u1", updated: "2026-12-12T10:00:01.000Z" });
+  assert.deepEqual(settlePage({ cur: here, was, pushedAt: "2026-12-12T10:00:01.000Z", user: "u1" }), { ...here, acct: "u1", updated: "2026-12-12T10:00:01.000Z", synced: "2026-12-12T10:00:01.000Z" });
   assert.equal(settlePage({ cur: edited, was, pushedAt: "2026-12-12T10:00:01.000Z", user: "u1" }), undefined, "changed since it was sent: goes next time");
   assert.equal(settlePage({ cur: here, was, drop: true, user: "u1" }), null);
   assert.equal(settlePage({ cur: edited, was, drop: true, user: "u1" }), undefined);
@@ -143,7 +143,7 @@ test("once the sync is done, a page changed or deleted here meanwhile keeps that
 test("only the page's own fields are sent, and a row from the account is cleaned", () => {
   assert.deepEqual(Object.keys(pageRow(page())).sort(), ["day", "feel", "marks", "next", "program_id", "updated_at", "words"]);
   assert.deepEqual(pageFromRow({ program_id: "p-1", day: "2026-12-12", feel: 3, marks: { "e-1": "great" }, words: "<script>x</script>", next: "a\nb", updated_at: "2026-12-12T10:00:00+00:00", user_id: "u1" }, "u1"),
-    { id: "p-1|2026-12-12", program: "p-1", day: "2026-12-12", feel: 3, marks: {}, words: "<script>x</script>", next: "a b", updated: "2026-12-12T10:00:00.000Z", acct: "u1" });
+    { id: "p-1|2026-12-12", program: "p-1", day: "2026-12-12", feel: 3, marks: {}, words: "<script>x</script>", next: "a b", updated: "2026-12-12T10:00:00.000Z", acct: "u1", synced: "2026-12-12T10:00:00.000Z" });
 });
 
 /* ---------- the sync, with a pretend account and a pretend phone ---------- */

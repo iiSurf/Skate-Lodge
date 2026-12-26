@@ -621,25 +621,33 @@ function dot() {
 
 function drills() {
   const KEY = `skatelodge.drills.v1.${id}`;
-  let done = [];
-  try {
-    done = JSON.parse(localStorage.getItem(KEY) || "[]");
-  } catch {}
-  /* Only the drill numbers this card has: anything else kept under the key ({}, null, 5) stopped the card from opening
-     (sweep, 2026-12-13). */
-  done = Array.isArray(done) ? done.filter((x) => Number.isInteger(x) && x >= 0 && x < card.drills.length) : [];
+  let done = [], kept = true;
+  const read = () => {
+    let v = [];
+    try {
+      v = JSON.parse(localStorage.getItem(KEY) || "[]");
+    } catch {}
+    /* Only the drill numbers this card has: anything else kept under the key ({}, null, 5) stopped the card from opening
+       (sweep, 2026-12-13). */
+    done = Array.isArray(v) ? v.filter((x) => Number.isInteger(x) && x >= 0 && x < card.drills.length) : [];
+  };
+  read();
   $("drills").replaceChildren(...card.drills.map(([title, sub, where], i) => {
     const row = el("label", "sk-drill");
     const box = el("input");
     box.type = "checkbox";
     box.checked = done.includes(i);
     box.addEventListener("change", () => {
+      if (kept) read(); // one ticked in another tab since stays ticked
       done = box.checked ? [...new Set([...done, i])] : done.filter((x) => x !== i);
       try {
         localStorage.setItem(KEY, JSON.stringify(done));
+        kept = true;
         stamp(`drills:${id}`);
         syncSoon();
-      } catch {}
+      } catch {
+        kept = false;
+      }
     });
     const words = el("span", null, title);
     words.append(el("small", null, sub));
