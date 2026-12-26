@@ -8804,3 +8804,15 @@ purchaser can tell that someone who blocked them has left the club, because the 
 
 **Asked by the owner:** can the board see everyone's volunteer hours? It can approve anyone's, but only the competition team has a list of totals.
 A list for everyone else is under Suggested in `ROADMAP.md`.
+
+### 2026-12-26 (after noon): own photos in a club, and a better title menu (drawings)
+
+**Decided:** club members may show their own photo in their club, so people can recognize each other. The Title and jobs form is clunky and gets a new look.
+
+**What could a stranger do with this?** Nothing, if only the club can see it: the server gives a photo only to someone who is in the same club now.
+Someone inside could upload a picture of another person, or a harmful one, or save a photo of a member. So: a report button that hides the
+photo until the owner has looked, the president can take one down, a block hides it both ways, and the page says who will see it before it's added.
+A saved copy can't be stopped, and the page shouldn't suggest it can.
+
+**Drawn, not built:** `design/title-menu.jpg` and `design/club-photos.jpg` (both by `design/title-menu.mjs`). The people in the photos are drawn, and every
+name is made up. **Before photos go on:** the owner reads the law steps in `MESSAGES.md`, as for photos in channels.
