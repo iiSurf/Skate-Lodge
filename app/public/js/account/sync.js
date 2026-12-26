@@ -714,9 +714,10 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   for (const id of pushes) {
     let s = byId.get(id);
     /* Changed here, and the account's copy has the same time: two devices behind its clock changed it, or this one's last
-       answer was lost. This one goes a moment later, or each would take its own for the account's. */
+       answer was lost. This one goes a moment later, or each would take its own for the account's. A moment
+       later than itself, not now: stamped with now, it beat a newer change the other device hadn't sent yet (2026-12-26). */
     if (known?.sessions.has(id) && remote.get(id) === ms(s.savedAt)) {
-      s = { ...s, firstSaved: firstSavedAt(s), savedAt: later(s.savedAt) };
+      s = { ...s, firstSaved: firstSavedAt(s), savedAt: later(s.savedAt, 0) };
       byId.set(id, s);
       incoming.push(s);
     }

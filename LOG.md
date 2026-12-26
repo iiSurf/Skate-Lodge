@@ -8692,3 +8692,16 @@ button tapped, midnights on Dec 31 and Jan 3). Nothing wrong was found in them t
 
 Checked too: the real Profile page in Safari on the simulator. My stand-in there had never answered for the profile, so until now Safari
 had only shown its "Choose your username" step.
+
+### 2026-12-26 (night, 62): the practice log between two devices, 40,000 times
+
+**What could a stranger do with this?** Nothing: only the time a session is sent again with changed.
+
+The practice log was only ever read by reviewers, so it was run: 40,000 made-up histories of two devices, with sessions logged, edited and
+deleted on both, clocks wrong by up to 20 minutes, and the signal lost before or after the account answered (about 75,000 syncs cut short).
+No session was ever lost, no deleted one came back, and both devices always ended the same as the account.
+
+One fault, in 6 of the 40,000: an edit whose answer was lost went again stamped with the time now, and beat a newer edit made on the other
+device meanwhile. It goes a moment after its own time now, and none of the 40,000 does it (a test, which fails without the fix).
+
+Left on purpose: when every skill is taken off a session on one device while the other never heard that its skills arrived, the skills stay.

@@ -38,6 +38,7 @@ export class Account {
     this.tables = { profiles: [{ id: "u1", created_at: "2026-01-01T00:00:00Z", closed_at: null }] };
     this.paused = false;
     this.fail = () => false; // (table, op) => true: no signal
+    this.lost = () => false; // (table, op) => true: it was done, but the answer never came
     this.before = async () => {}; // (table, op): something happens just before the account answers
   }
   /* As the row rules do: a paused account's lists are empty, with no error, and it takes nothing. */
@@ -79,6 +80,7 @@ export class Account {
         upsert: set((p, o) => Object.assign(q, { op: "upsert", p, o })), update: set((p) => Object.assign(q, { op: "update", p })),
         then: (yes, no) => (async () => {
           await this.before(t, q.op);
+          if (this.lost(t, q.op)) return this.run(t, q), { data: null, error: { message: "Failed to fetch", code: "" } };
           return this.fail(t, q.op) ? { data: null, error: { message: "Failed to fetch", code: "" } } : structuredClone(this.run(t, q));
         })().then(yes, no),
       });

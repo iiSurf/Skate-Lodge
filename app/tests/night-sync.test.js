@@ -161,3 +161,19 @@ test("a session made shorter here doesn't wipe out a sharpening added on another
   next(), await a.sync(), next(), await b.sync();
   assert.deepEqual([get(a).sharpenings.length, get(b).sharpenings.length], [1, 1]);
 });
+
+test("an edit sent again because its answer was lost doesn't beat a newer edit from the other device", async () => {
+  const { account, a, b } = await pair(), edit = (d, minutes) => d.on(() => {
+    const l = d.log(), s = l.sessions[0];
+    d.setLog({ ...l, sessions: [{ ...s, minutes, savedAt: St.later(s.savedAt) }] });
+  });
+  a.setLog({ ...a.log(), sessions: [{ id: "s1", date: "2026-12-19", minutes: 30, savedAt: new Date(clock.t).toISOString(), entries: [], note: "" }] });
+  await a.sync(), next(), await b.sync(), next();
+  edit(a, 45);
+  account.lost = (t, op) => t === "practice_sessions" && op === "upsert";
+  await a.sync().catch(() => {});
+  account.lost = () => false;
+  next(), edit(b, 60), next();
+  await a.sync(), next(), await b.sync(), next(), await a.sync();
+  assert.deepEqual([a, b].map((d) => d.log().sessions[0].minutes).concat(account.tables.practice_sessions[0].minutes), [60, 60, 60]);
+});
