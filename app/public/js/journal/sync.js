@@ -77,6 +77,15 @@ export function settlePage({ cur, was, pulled = null, pushedAt = null, drop = fa
 
 /* ---------- the sync ---------- */
 
+/* programs (ids) go back to the account after a deletion on another device took them, and their pages with them. Without
+   this the pages here looked deleted too, and a skater's words went (the review, 2026-12-26). The oldest time there is
+   never matches a page's own, so the next sync sends them. */
+export async function pagesGoBack(store, programs, user) {
+  for (const p of await store.all()) {
+    if (programs.has(p.program)) await store.update(p.id, (cur) => (cur?.acct === user ? { ...cur, synced: "2000-01-01T00:00:00.000Z" } : undefined));
+  }
+}
+
 /* sb: the Supabase client; store: the pages on this phone (journal/store.js, or a stand-in); programs: the ids of the
    programs on this phone, after their own sync; the rest as for syncRecords. Resolves to { up, down, skipped,
    sentPages }. */
@@ -120,6 +129,7 @@ export async function syncJournal(sb, { user, store, programs, since = "", first
     plan.drop = (await reallyOpen()) ? plan.drop.filter((id) => !back.has(id)) : [];
   }
 
+  const same = new Set(plan.same);
   const pushed = new Map(plan.same.map((id) => [id, local.find((x) => x.id === id).updated]));
   for (const id of plan.push) {
     const p = local.find((x) => x.id === id);
@@ -161,9 +171,14 @@ export async function syncJournal(sb, { user, store, programs, since = "", first
     const deleted = deletedNow();
     for (const id of ids) {
       stillHere();
-      const next = await store.update(id, (cur) => settlePage({
-        cur, was: seen.get(id), pulled: pulled.get(id) || null, pushedAt: pushed.get(id) || null, drop: plan.drop.includes(id), deletedNow: deleted.has(id), user,
-      }));
+      let next;
+      try {
+        next = await store.update(id, (cur) => settlePage({
+          cur, was: seen.get(id), pulled: pulled.get(id) || null, pushedAt: pushed.get(id) || null, drop: plan.drop.includes(id), deletedNow: deleted.has(id), user,
+        }));
+      } catch (err) {
+        if (!same.has(id)) throw err; // no room left: only noting that the account has it can wait
+      }
       /* Counted only when something here changed: not a page only marked as in the account. */
       if (next !== undefined && ((pulled.has(id) && seen.get(id) !== ms(pulled.get(id).updated)) || plan.drop.includes(id))) out.down++;
     }

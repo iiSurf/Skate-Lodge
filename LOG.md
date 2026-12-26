@@ -8262,3 +8262,28 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
   - Words: "2 times count now" (it said 2 people, for one person's two times); on Reports, taking a club's checked mark off says how to open it again.
   - What could a stranger do with this? Nothing new. Every function in 0089 keeps who may call it. The sync asks one more question before it removes something, and sends nothing it didn't send before.
   - Checked: `tests/night-sync.test.js` (two made-up devices and a made-up account, 11 tests), about 2,000 random two-device runs with wrong clocks and lost signal, every page test (1,688 run, 0 failed), all 71 database files in order, 0089 run twice. Not checked: two real devices, and the real account.
+
+### 2026-12-26 (overnight, round 11): a review of the syncing change, and seven more errors
+
+**Planned:** a second look at round 10's change to syncing (it touches everyone's records, so it gets its own review), and a hunt through the parts nobody had checked yet: the first day setup, the report card, My skates, Find, Warm up, the season.
+
+**Changed, syncing (the review found these; three of the four were made in round 10):**
+- A device with no storage left still sends the rest. Noting what the account already has can wait.
+- Two devices changing one session at the same second no longer swap each other's skills.
+- A program kept after "start fresh" because it was used since isn't taken for one deleted on another device.
+- Older: a program deleted on one device and changed on the other came back without its journal pages. Now they come back with it.
+
+**Changed, pages:**
+- First day setup: a double tap on Next answered the next question too, unseen, and saved skates nobody chose. One tap, one step.
+- First day setup on a weekend followed only the ice left that week, so freestyle could be missed. It reads next week too.
+- Report card: picks just saved can be cleared again, and a skill picked from the list ticks the chip already there.
+- My skates: "Sharpen every: Other" kept a number passed while typing (100 kept 10). Now Save says "Sharpen every 10 to 60 hours."
+- Season: the same jump from two programs in one session counted as two sessions of trying it.
+- Find asks again for what it couldn't load with no signal. A warm up open in two tabs is counted once.
+- On a computer: Skill cards uses the whole width; Sharpenings and the "Time in the lodge" shelf no longer leave a hole beside them.
+
+**What could a stranger do with this?** Nothing new. The setup asks for next week's public ice times, the same list the Ice page shows. No new setting, address or permission.
+
+**Verified:** each fix has a test that fails without it, except the two session times (checked by running the review's own case, and by a check of the code). About 1,200 random runs of two devices, with wrong clocks and lost signal: no differences, nothing lost. All page tests: 1,698 run, 1,688 pass, 0 fail, 1 still to do, 9 skipped. All 35 page views in the iPhone simulator's Safari, before this round's changes.
+
+**Not verified:** two real devices, and a real phone that is full.

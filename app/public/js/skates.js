@@ -73,6 +73,7 @@ let kind = "classic", color = "white", limit = 25;
 
 function setupForm() {
   const first = !skates.pairs.length;
+  if (!(limit > 0)) limit = 25;
   $("su-cancel").hidden = first;
   const pickKind = (k) => {
     kind = k;
@@ -87,7 +88,9 @@ function setupForm() {
   limitChips($("su-limits"), limit, (h) => (limit = h), "limit-l");
 }
 
-/* Sharpen every: 20, 25, 30 or 35 hours, or another number from 10 to 60. */
+/* Sharpen every: 20, 25, 30 or 35 hours, or another number from 10 to 60. A number outside that is NaN, and Save says so:
+   typing 100 used to keep the 10 passed on the way (2026-12-26). */
+const LIMIT_SAYS = "Sharpen every 10 to 60 hours.";
 function limitChips(box, value, onPick, labelledBy) {
   const known = S.LIMIT_HOURS.includes(value);
   const other = el("input", "sk-other");
@@ -99,14 +102,16 @@ function limitChips(box, value, onPick, labelledBy) {
   other.placeholder = "h";
   other.setAttribute("aria-label", "Hours, from 10 to 60");
   other.hidden = known;
-  other.addEventListener("input", () => {
+  const typed = () => {
     const h = Math.round(Number(other.value));
-    if (h >= 10 && h <= 60) onPick(h);
-  });
+    onPick(h >= 10 && h <= 60 ? h : NaN);
+  };
+  other.addEventListener("input", typed);
   const c = choices("Sharpen every", [...S.LIMIT_HOURS.map((h) => [h, `${h} h`]), ["other", "Other"]], known ? value : "other", (v) => {
     other.hidden = v !== "other";
-    if (v === "other") other.focus();
-    else onPick(v);
+    if (v !== "other") return onPick(v);
+    typed();
+    other.focus();
   });
   c.g.append(other);
   c.g.id = box.id;
@@ -123,6 +128,7 @@ $("setup").addEventListener("submit", (e) => {
   e.preventDefault();
   latest();
   if (skates.pairs.length >= S.MAX.pairs) return ($("su-msg").textContent = `You can keep ${S.MAX.pairs} pairs at most.`);
+  if (!(limit > 0)) return ($("su-msg").textContent = LIMIT_SAYS);
   const id = uid();
   const next = S.addPair(skates, {
     id, bootId: uid(), kind,
@@ -258,9 +264,12 @@ function openChange(p) {
   holder.id = "ch-limits";
   ll.append(lh, holder);
   in_.append(kinds, nl, ll);
-  limitChips(holder, lim, (h) => (lim = h), "ch-limit-l");
+  const msg = el("p", "sk-msg");
+  msg.setAttribute("role", "alert");
+  limitChips(holder, lim, (h) => ((lim = h), (msg.textContent = "")), "ch-limit-l");
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
+    if (!(lim > 0)) return (msg.textContent = LIMIT_SAYS);
     latest();
     const now = skates.pairs.find((x) => x.id === p.id);
     save(S.editPair(skates, p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), limitMin: Math.max(10, Math.min(60, lim)) * 60 }, now ? S.bladeMinutes(skates, now, sessions) : null));
@@ -277,7 +286,7 @@ function openChange(p) {
       confirmSheet("Remove this pair?", "Its boots stay on your shelf and its sharpenings stay in the list. Sessions you skated in them keep their minutes.", "Remove it", () => save(S.removePair(latest(), p.id)));
     }),
   );
-  in_.append(acts, more);
+  in_.append(msg, acts, more);
   d.showModal();
 }
 

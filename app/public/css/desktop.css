@@ -361,4 +361,4 @@ body { overflow-x: clip; }
 .sk-main #p-drills, .sk-main #p-ice { grid-row: 6; } .sk-main #mistakes { grid-row: 7; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } .sk-main .sk-un { grid-row: 8; }
 .sk-main .sk-rink { max-height: 560px; object-fit: contain; }
 .sk-part .cv-list { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; } .sk-part .cv-play { height: 118px; }
-.sk-main #levels { max-width: 900px; margin-inline: auto; width: 100%; }
+.sk-main > #none { width: 100%; }

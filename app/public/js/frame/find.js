@@ -28,12 +28,14 @@ export function match(all, typed, most = 9) {
 
 let all = null;
 async function load() {
-  const list = places();
+  const list = places(), lost = () => ((whole = false), []);
+  let whole = true;
   const [skills, rinks] = await Promise.all([
-    import("../practice/skills.js").then((m) => m.loadSkills()).then((s) => [...s.skills.values()].map((k) => ({ name: k.name, kind: k.level, href: `/skill#id=${encodeURIComponent(k.id)}` }))).catch(() => []),
-    import("../passport/checkin.js").then((m) => m.rinkPlaces()).then((l) => l.map((r) => ({ name: r.name, kind: "Rink: its ice times", href: "/" }))).catch(() => []),
+    import("../practice/skills.js").then((m) => m.loadSkills()).then((s) => [...s.skills.values()].map((k) => ({ name: k.name, kind: k.level, href: `/skill#id=${encodeURIComponent(k.id)}` }))).catch(lost),
+    import("../passport/checkin.js").then((m) => m.rinkPlaces()).then((l) => l.map((r) => ({ name: r.name, kind: "Rink: its ice times", href: "/" }))).catch(lost),
   ]);
-  return [...list, ...rinks, ...skills];
+  /* A part that couldn't load (no signal) is asked for again the next time Find opens (2026-12-26). */
+  return { found: [...list, ...rinks, ...skills], whole };
 }
 
 export async function openFind(opener) {
@@ -86,7 +88,9 @@ export async function openFind(opener) {
   document.body.append(d);
   d.showModal();
   if (!all) {
-    all = await load();
+    const got = await load();
+    all = got.found;
     if (d.open) draw();
+    if (!got.whole) d.addEventListener("close", () => (all = null), { once: true });
   }
 }

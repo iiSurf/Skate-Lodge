@@ -85,7 +85,9 @@ test("step 3 keeps the plan the way Practice reads it, and an unticked skill lea
 test("skipping all three steps stores only the setup's own record, and Home never offers the setup again", async () => {
   const p = await page("");
   p.get("fd-skip").click();
+  await tick(470); // a double tap counts once (2026-12-26)
   p.get("fd-skip").click();
+  await tick(470);
   p.nav.length = 0;
   p.get("fd-skip").click();
   assert.deepEqual(p.nav, []);
@@ -134,6 +136,9 @@ test("coming back for one step goes straight Home, and a tap on a rink takes a f
   assert.deepEqual(JSON.parse(p.items["skatelodge.myice.v1"]).sort(), ["kent|freestyle", "puck|stick"], "stick and puck only where that's all there is");
   tiles[1].click();
   assert.deepEqual(JSON.parse(p.items["skatelodge.myice.v1"]), ["kent|freestyle"], "tapped again: off");
-  for (let i = 0; i < 3; i++) p.get("fd-skip").click();
+  for (let i = 0; i < 3; i++) {
+    p.get("fd-skip").click();
+    await tick(470);
+  }
   assert.deepEqual(p.nav, ["/home"]);
 });

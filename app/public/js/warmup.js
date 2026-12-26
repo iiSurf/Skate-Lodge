@@ -281,10 +281,13 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* The running routine is kept on this phone, so a reload or a closed tab carries on where it was. */
+let isKept = false;
 function keepRun() {
   try {
-    if (run) localStorage.setItem(RUN_KEY, JSON.stringify({ id: routineNow.id, t: run }));
-    else localStorage.removeItem(RUN_KEY);
+    if (run) {
+      localStorage.setItem(RUN_KEY, JSON.stringify({ id: routineNow.id, t: run }));
+      isKept = true;
+    } else localStorage.removeItem(RUN_KEY);
   } catch {}
 }
 
@@ -373,7 +376,19 @@ function drawRun() {
   }
 }
 
+/* Ended in another tab: there it was counted or stopped, so here it just closes (2026-12-26). */
+function endedElsewhere() {
+  if (!run || !isKept || read(RUN_KEY)) return false;
+  clearInterval(timer);
+  run = null;
+  sleep();
+  show(null);
+  reload();
+  return true;
+}
+
 function finish() {
+  if (endedElsewhere()) return;
   clearInterval(timer);
   const r = routineNow, sec = Math.max(1, Math.min(3600, W.doneSec(run))), [big, unit] = W.bigLength(sec);
   run = null;
@@ -449,6 +464,7 @@ see();
   routineNow = r;
   picked = r.id;
   /* Steps from the routine itself, never from what was kept. */
+  isKept = true;
   run = W.carryOn({ steps: r.steps.map((s) => ({ ...s })), i: t.i, spent: t.spent, since: t.since, paused: Boolean(t.paused) }, Date.now());
   segments();
   show("run");
@@ -457,7 +473,7 @@ see();
 })();
 drawPick();
 autoSync({ onChanged: reload });
-addEventListener("storage", (e) => e.key === W.WARMUP_KEY && reload());
+addEventListener("storage", (e) => (e.key === W.WARMUP_KEY ? reload() : e.key === RUN_KEY && endedElsewhere()));
 /* Back can show the page as it was left, and not every browser says what changed in between (sweep 3, 2026-12-23). The
    routine being made stays as it is. */
 addEventListener("pageshow", (e) => e.persisted && kept && reload());

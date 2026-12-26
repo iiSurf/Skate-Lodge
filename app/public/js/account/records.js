@@ -382,7 +382,11 @@ export function forgetOlder(at, user, { changed = false, used = new Set(), stora
   for (const p of list) {
     const runs = p.runs.filter(([d]) => d > day || (d === day && changed));
     const isNew = ms(p.updated) >= t;
-    if (isNew || runs.length || used.has(p.id)) kept.push({ ...p, runs, updated: isNew ? p.updated : new Date().toISOString() });
+    if (isNew || runs.length || used.has(p.id)) {
+      /* Kept because it was used since: the account has it no more, and that isn't a deletion elsewhere (2026-12-26). */
+      const usedSince = runs.length || used.has(p.id);
+      kept.push({ ...p, runs, updated: isNew ? p.updated : new Date().toISOString(), ...(usedSince ? { synced: "" } : {}) });
+    }
     if (!isNew || runs.length < p.runs.length) n++;
   }
   if (JSON.stringify(kept) !== JSON.stringify(list)) writePrograms(kept, storage);
@@ -445,7 +449,7 @@ const storedTime = (answer, sent) => {
    stillHere(): throws if this phone signed out meanwhile; reallyOpen(): whether the account answers at all (sync.js).
    Resolves to { up, down, skipped, before, sentPrograms,
    refused }: refused names each record skipped, with the time of the copy the account wouldn't take. */
-export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, reallyOpen = async () => true, fresh = null, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
+export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, reallyOpen = async () => true, comingBack = async () => {}, fresh = null, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
   const out = { up: 0, down: 0, skipped: 0, before: 0, sentPrograms: [], refused: [] };
   const lift = fresh?.lift || ((iso) => iso);
   /* Times this phone kept for another account mean nothing for this one (stamps.js). A record that never asks "move it
@@ -492,6 +496,9 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
     plan.drop = (await reallyOpen()) ? plan.drop.filter((id) => !back.has(id)) : [];
   }
   const runs = runsPlan({ local, remoteRuns, plan, gone });
+  /* Deleted on another device and changed here since, so it goes back: its journal pages went from the account with it. */
+  const back = plan.push.filter((id) => !remote.has(id) && local.find((p) => p.id === id).acct === user);
+  if (back.length) await comingBack(new Set(back));
   const pushed = [];
   const stored = new Map();
   await together(plan.push.map((id) => async () => {
@@ -534,7 +541,12 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
   if (pushed.length || pulled.length || plan.drop.length || plan.same.length || runs.keep.size) {
     const merged = mergePrograms({ fresh: readPrograms(storage), seen, pulled, pushed, stored, drop: plan.drop, same: plan.same, deletedNow: deletedNow(), user, runs: runs.keep });
     stillHere();
-    writePrograms(merged.list, storage);
+    try {
+      writePrograms(merged.list, storage);
+    } catch (err) {
+      /* No room left on this device: only noting what the account has can wait, and the rest still goes (2026-12-26). */
+      if (pushed.length || pulled.length || plan.drop.length || runs.keep.size) throw err;
+    }
     out.down += merged.down;
   }
   if (refresh) {

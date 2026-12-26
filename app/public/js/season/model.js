@@ -110,10 +110,11 @@ export function seasonTotals(season, { sessions = [], programs = [], today = sea
   let longest = null;
   for (const s of all) {
     if (s.date > to) break;
-    const inSeason = s.date >= season.start;
+    const inSeason = s.date >= season.start, now = new Set(); // the same jump from two programs is one session of it
     for (const e of s.entries || []) {
       const t = totalTries(e.tries), jump = oneOf(e.skillId); // a waltz jump is one jump in every program (2026-12-26)
-      if (t > 0) tried.set(jump, (tried.get(jump) || 0) + 1);
+      if (t > 0 && !now.has(jump)) tried.set(jump, (tried.get(jump) || 0) + 1);
+      if (t > 0) now.add(jump);
       if (inSeason && (e.tries?.landed || 0) > 0 && !landedBefore.has(jump)) {
         firsts.push({ skillId: e.skillId, date: s.date, rink: s.rink?.name || "", after: tried.get(jump), landed: e.tries.landed });
       }

@@ -1,6 +1,7 @@
 /* The overnight bug hunt's third round (2026-12-26): what syncing two devices lost, or brought back. Each of these failed before its fix. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { pair, clock, MIN, St, W, Device } from "./night-sync-harness.mjs";
 import { LESSONS, LEARNED_KEY } from "../public/js/tour/plan.js";
 
@@ -94,4 +95,48 @@ test("a session changed here while another device deletes it goes back with its 
   await a.sync(), next(), await b.sync();
   assert.ok(once);
   assert.deepEqual([account.tables.practice_entries.length, a.log().sessions[0].entries.length, b.log().sessions[0]?.entries.length], [1, 1, 1]);
+});
+
+/* The separate review of that round (2026-12-26). */
+test("a program that goes back after a deletion elsewhere keeps its journal", async () => {
+  const { account, a, b } = await pair();
+  a.addProgram("p1"), a.write("p1", "2026-12-19", "Old page");
+  await a.sync(), next(), await b.sync(), next(), await b.sync(), next();
+  a.dropProgram("p1"), a.pages.clear(), next(), await a.sync(), next();
+  b.changeProgram("p1", "edited");
+  await b.sync(), next(), await b.sync(), next(), await a.sync();
+  assert.deepEqual([a.programs(), b.programs(), a.pages.size, b.pages.size, account.tables.journal_pages.length], [["p1"], ["p1"], 1, 1, 1]);
+});
+
+test("a device with no room left still sends the rest", async () => {
+  const { account, a } = await pair(), key = "skatelodge.programs.v1";
+  a.addProgram("p1"), a.write("p1", "2026-12-19", "Sent"), await a.sync(), next();
+  const kept = JSON.parse(a.ls.getItem(key));
+  kept.programs.forEach((p) => delete p.synced);
+  a.ls.setItem(key, JSON.stringify(kept));
+  for (const p of a.pages.values()) delete p.synced;
+  const real = a.ls.setItem, most = a.ls.getItem(key).length, update = a.journal.update;
+  a.ls = new Proxy(a.ls, { get: (t, k) => (k === "setItem" ? (q, v) => {
+    if (q === key && v.length > most) throw new Error("full");
+    real(q, v);
+  } : t[k]) });
+  a.journal.update = async (id, fn) => {
+    if (id === "p1|2026-12-19") throw new Error("full");
+    return update(id, fn);
+  };
+  a.write("p1", "2026-12-20", "New"), await a.sync(), next(), await a.sync();
+  assert.equal(account.tables.journal_pages.length, 2);
+  assert.ok(!W.readWaiting(a.ls).at, "nothing still waits");
+});
+
+test("a program kept after a fresh start, for what was done since, isn't taken for one deleted elsewhere", async () => {
+  const { account, a, b } = await pair(0, 4 * MIN);
+  next(), b.addProgram("p1"), await b.sync(), clock.adv(30000), await a.sync(), clock.adv(30000);
+  account.tables = { profiles: account.tables.profiles, fresh_starts: [{ user_id: "u1", at: new Date(clock.t).toISOString() }] };
+  clock.adv(30000), a.write("p1", "2026-12-20", "Written since"), clock.adv(5000), await a.sync();
+  assert.deepEqual([a.programs(), a.pages.size, account.tables.journal_pages?.length], [["p1"], 1, 1]);
+});
+
+test("another device's shorter list of skills, on its way, isn't written over", () => {
+  assert.match(readFileSync(new URL("../public/js/account/sync.js", import.meta.url), "utf8"), /\.eq\("session_id", s\.id\)\)\.length === 0\) return sendLines/);
 });
