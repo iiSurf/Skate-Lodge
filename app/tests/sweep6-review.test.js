@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanLog } from "../public/js/practice/log.js";
-import { sessionFromRows } from "../public/js/account/sync.js";
+import { planStep, sessionFromRows } from "../public/js/account/sync.js";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const part = (path, from, to) => {
@@ -69,4 +69,19 @@ test("on the narrowest phones a page's title, a club's name, a rink's name and a
   narrow("practice.css", 350, "\\.pl-dots i \\{ width: 10px");
   narrow("passport.css", 350, ":is\\(\\.pp-tile, \\.pp-gaps\\) b \\{[^}]*font-size: 0\\.8rem");
   narrow("club.css", "374\\.98", "\\.cl-top\\.is-club \\.top-words \\{ grid-area: 2 / 2");
+});
+
+test("a coach's name taken out of the plan in the account (0086) leaves the phone's copy too, and a change made here isn't lost", () => {
+  const item = (more = {}) => ({ skillId: "basic-1.march", target: null, cues: ["Knees"], ...more });
+  const plan = (...items) => cleanLog({ schema: 1, plan: { bookedMin: 60, items } }).plan, at = "2026-12-25T20:00:00.000Z";
+  const here = plan(item({ coach: "old_coach" })), row = { booked_min: 60, items: [item()], updated_at: at }, known = { plan: JSON.stringify(here), planAt: at, planWas: null };
+  const step = planStep({ here, row, at, known });
+  assert.equal(step.act, "pull");
+  assert.equal(step.plan.items[0].coach, undefined);
+  assert.deepEqual(step.plan.items[0].cues, ["Knees"]);
+  assert.equal(planStep({ here: step.plan, row, at: step.at, known: { plan: JSON.stringify(step.plan), planAt: at, planWas: null } }).act, "none", "and then it rests");
+  const changed = plan(item({ coach: "old_coach" }), { skillId: "basic-1.dip", target: null });
+  const push = planStep({ here: changed, row, at: "2026-12-25T21:00:00.000Z", known });
+  assert.equal(push.act, "push");
+  assert.equal(push.plan.items.length, 2);
 });

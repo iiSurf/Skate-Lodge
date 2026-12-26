@@ -8138,4 +8138,20 @@ Two more on the last look, both older than the challenge:
 
 **Deleting an account, tested in the iPhone simulator** (the owner's idea; made-up people, a local copy of the database with `0085`): a coach who had sent homework, a cue card and a clip note deleted their account with the button on Profile. The account went, the student kept all three with no name on them, and Practice says "Homework from a past coach". A refused code deleted nothing and said so. Deleting as Supabase's dashboard does, with a role that can't touch homework itself, works too.
 
-**Found, not fixed yet:** when a skater adds a coach's note to tonight's plan, the coach's username is copied into the plan, and that copy stays after the coach's account is gone. The privacy page says what the coach sent stays "without their name".
+**Found (fixed in the next entry):** when a skater adds a coach's note to tonight's plan, the coach's username is copied into the plan, and that copy stays after the coach's account is gone. The privacy page says what the coach sent stays "without their name".
+
+## 2026-12-26: a coach's name leaves their students' plans with their account
+
+**The owner:** "Yes, fix it". On the branch `plan-coach-name`, not live yet.
+
+**What changed:** "Add to tonight's plan" on a coach's note copies the coach's username into the plan. `0086_plan_coach_name.sql` takes it out when the coach's account is deleted, and from plans that still name a coach already gone. The cues stay. A phone with an older copy can't put it back, and drops the name after one or two syncs. No page changed. `ready.sql` has a new row, 109.
+
+**What could a stranger do with this?** Nothing new. A plan keeps a coach's name only if that coach is linked with the skater, or has a clip or a note of theirs. A stranger's name and a made-up one give the same result, so it can't be used to find out who has an account.
+
+**A separate review** found nothing serious. One guard was added: a badly formed number in a plan from before `0067` could have stopped a coach from deleting their account.
+
+**Left as they are:** the phone keeps one hidden copy of the plan before the last change, never shown or sent, until the next change replaces it. A plan saved at the very moment the coach's account goes could keep the name until it's saved again. Older than this: a friend request keeps the username of someone who has since deleted their account (`friend_asks`, not shown to other skaters as far as was read).
+
+**Checked:** 68 database tests in GitHub's order, the new one alone too, `0086` run twice, and every app test, 1 of them new.
+
+**Not checked:** `0086` on Supabase itself.

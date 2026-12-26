@@ -669,6 +669,10 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('xp_items', 'homework_met') and p.prosrc like '%and not e.late%')
       or (p.proname = 'flag_late_entries' and p.prosrc like '%not r.late%') or (p.proname = 'my_coaching' and p.prosrc like '%h.put_away%') or (p.proname = 'blade_minutes' and p.prosrc like '%ps.first_saved_at%')
       or (p.proname = 'sharpen_check' and p.prosrc like '%a.seen%') or (p.proname = 'log_off_ice' and p.prosrc like '%from the day you joined%') or (p.proname = 'club_fundraisers_list' and p.prosrc like '%''came''%')
-      or (p.proname = 'claim_double' and p.prosrc like '%not h.put_away%') or (p.proname = 'stamp_row_facts' and p.prosrc like '%new.first_saved_at%'))$q$) = 10)
+      or (p.proname = 'claim_double' and p.prosrc like '%not h.put_away%') or (p.proname = 'stamp_row_facts' and p.prosrc like '%new.first_saved_at%'))$q$) = 10),
+  (109, 'A coach''s name leaves their students'' plans with their account (0086)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where not t.tgisinternal and t.tgname = 'b_plan_names' and t.tgrelid = to_regclass('public.practice_plans')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname = 'on_plan_names' or (p.proname = 'on_coach_gone' and p.prosrc like '%public.practice_plans%'))
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2)
 ) as t(n, what, ok)
 order by n;
