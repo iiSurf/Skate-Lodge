@@ -8132,4 +8132,10 @@ Two more on the last look, both older than the challenge:
 
 **Checked on the live site, signed out:** all 633 files match this computer's, and the front page, Club, the challenge, the pond, Home and the Wardrobe open. Home sometimes prints "Transition was aborted" in the browser's console when it sends a new visitor on to setup: the browser drops its fade, and the page is fine. GitHub's tests passed on the branch.
 
-**Not checked:** signed in on the live site, and a real iPhone. The owner hasn't said whether a made-up account was deleted on the testing project after `0085`.
+**Not checked:** signed in on the live site, and a real iPhone. Deleting an account on Supabase itself after `0085`; it was tested on this computer (below).
+
+**Afterwards:** in the real project the owner ran `ready.sql`, then `0085`, then `ready.sql` again. That did no harm: `ready.sql` only counts things, so the first run would have said false for row 108.
+
+**Deleting an account, tested in the iPhone simulator** (the owner's idea; made-up people, a local copy of the database with `0085`): a coach who had sent homework, a cue card and a clip note deleted their account with the button on Profile. The account went, the student kept all three with no name on them, and Practice says "Homework from a past coach". A refused code deleted nothing and said so. Deleting as Supabase's dashboard does, with a role that can't touch homework itself, works too.
+
+**Found, not fixed yet:** when a skater adds a coach's note to tonight's plan, the coach's username is copied into the plan, and that copy stays after the coach's account is gone. The privacy page says what the coach sent stays "without their name".
