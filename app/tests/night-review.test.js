@@ -62,3 +62,40 @@ test("the skill lists are read once however many parts of a page ask, and again 
   assert.equal((await loadSkills()).skills.get("a.b").name, "B");
   assert.equal(asks, 2);
 });
+
+test("a sheet whose code is still coming opens once, and can open again after", async () => {
+  const { once } = await import("../public/js/util.js");
+  let n = 0, done;
+  const open = once(() => (n++, new Promise((r) => (done = r))));
+  const first = open();
+  open();
+  open();
+  assert.equal(n, 1);
+  done();
+  await first;
+  const second = open();
+  assert.equal(n, 2);
+  done();
+  await second;
+  const fails = once(async () => { throw new Error("no signal"); });
+  await assert.rejects(fails());
+  await assert.rejects(fails(), "a failed one isn't stuck");
+});
+
+const read = (f) => import("node:fs/promises").then((m) => m.readFile(new URL(`../${f}`, import.meta.url), "utf8"));
+test("next week failing to load keeps the week shown before, or says so, and is asked for again (2026-12-26)", async () => {
+  const week = await read("public/js/week.js"), home = await read("public/js/home.js");
+  assert.match(week, /missing: two \|\| kept \? null : later/);
+  assert.equal(week.match(/cutCard\(\)/g).length, 3, "All Ice, My Ice and the phone");
+  assert.match(week, /two \? Date\.now\(\) : Date\.now\(\) - OLD/);
+  assert.match(home, /iceFailed = half/);
+  assert.match(home, /two \|\| kept/);
+});
+
+test("a page with one skater's things clears when the sign-in changes, and is read again after Back", async () => {
+  for (const [f, name] of [["passport", "Passport"], ["trophies", "Trophies"]]) {
+    const s = await read(`public/js/${f}.js`);
+    assert.ok(s.includes(`onlyFor("${name}"`), f);
+    assert.ok(s.includes('addEventListener("pageshow", (e) => e.persisted && location.reload())'), f);
+  }
+});

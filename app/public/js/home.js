@@ -53,7 +53,7 @@ function monday(today, offsetWeeks) {
 }
 
 /* This week and next, calendar sessions and sessions skaters keep, asked for all at once. Next week failing on its own
-   leaves this one. got is what has come so far: { weeks, shared, server }; server is the account's own picks of kept
+   leaves this one, with the next week shown before if there was one, and it's asked for again in a minute (2026-12-26). got is what has come so far: { weeks, shared, server }; server is the account's own picks of kept
    sessions, or null. */
 let got = null;
 async function loadWeeks(starts) {
@@ -62,7 +62,8 @@ async function loadWeeks(starts) {
     if (!res.ok) throw new Error(String(res.status));
     return res.json();
   };
-  return (await Promise.all([week(starts[0]), week(starts[1]).catch(() => null)])).filter(Boolean);
+  const [one, two] = await Promise.all([week(starts[0]), week(starts[1]).catch(() => null)]), kept = got?.starts[0] === starts[0] ? got.weeks[1] : null;
+  return { weeks: [one, two || kept].filter(Boolean), half: !two };
 }
 async function loadKept(from, to) {
   const [shared, ice] = await Promise.all([
@@ -124,6 +125,12 @@ function drawNext({ part = false } = {}) {
   iceIs({ rinks, sessions, isPick });
   const now = new Date(), today = todayIn(ZONE, now), nowMin = minutesIn(ZONE, now), next = nextPicked(sessions, isPick, today, nowMin, chosen);
   if (!next && part && maybeMore) return;
+  /* Nothing in what came, and next week didn't come: not known, so not "Find your ice". */
+  if (!next && got.weeks.length < 2) {
+    lastNext = null;
+    heroIs({ failed: true }, { first: false, picked: onPick });
+    return skater();
+  }
   const rink = (next && rinks.get(next.rinkId)) || { name: "A rink" }, picked = Boolean(next && isPick(keyOf(next)));
   lastNext = { next, rink, today, nowMin, picked, crowd };
   try {
@@ -221,12 +228,12 @@ async function loadIce() {
   const mine = ++loads, starts = [monday(iceDay, 0), monday(iceDay, 1)];
   const kept = loadKept(starts[0], addDays(starts[1], 6));
   try {
-    const weeks = await loadWeeks(starts);
+    const { weeks, half } = await loadWeeks(starts);
     if (mine !== loads) return;
     /* The rinks' own sessions show as soon as they're here; the account's part follows. */
     const old = got?.starts[0] === starts[0] ? got : { shared: [], server: null };
     got = { starts, weeks, shared: old.shared, server: old.server };
-    iceFailed = false;
+    iceFailed = half;
     if (followIce(weeks.flatMap((w) => joinBlocks(Array.isArray(w.sessions) ? w.sessions : [])))) syncSoon();
     drawNext({ part: true });
     const more = await kept;

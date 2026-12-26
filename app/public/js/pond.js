@@ -15,7 +15,7 @@ import { isBuddy } from "./buddy/list.js";
 import { toyOf } from "./toy/list.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { icon } from "./frame/icons.js";
-import { onNewDay } from "./util.js";
+import { onNewDay, once } from "./util.js";
 import { todayIn } from "./schedule.js";
 
 const $ = (id) => document.getElementById(id);
@@ -244,7 +244,7 @@ async function own() {
     await stickers();
     $("mine-msg").focus();
   });
-  $("pose").addEventListener("click", openPose);
+  $("pose").addEventListener("click", once(openPose));
   const got = myOutfit(gameCall).then((m) => {
     mine = kept = { ...m, worn: holding(m.worn, m.toy) };
     /* Signed in to a database that doesn't know poses yet (before 0076): nothing is offered that it would refuse. */

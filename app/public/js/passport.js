@@ -13,6 +13,7 @@ import { showHere } from "./passport/here.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { tileName } from "./map/layout.js";
 import { icon } from "./frame/icons.js";
+import { onlyFor } from "./friends/same.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -28,6 +29,10 @@ const rinkName = (id) => rinks.find((r) => r.id === id)?.name || id;
 
 document.querySelectorAll("[data-ic]").forEach((n) => n.replaceChildren(icon(n.dataset.ic)));
 start();
+/* The stamps are one skater's: signed out, or someone else in another tab, and they go (2026-12-26). Back again after
+   another page, they're read again. */
+onlyFor("Passport", () => {});
+addEventListener("pageshow", (e) => e.persisted && location.reload());
 
 async function start() {
   sb = await getClient();
@@ -393,6 +398,8 @@ $("ci-go").addEventListener("click", async () => {
       ? "Location is off for this site. To check in, allow it for Safari in Settings, Privacy & Security, Location Services, then try again."
       : "Your location couldn't be found just now. Try again in a moment, near the rink's door.");
   }
+  /* The list didn't load with the page: asked for again now, or trying again never helped (2026-12-26). */
+  if (!rinks.length && (rinks = await rinkPlaces()).length) render();
   const here = rinkHere(rinks, reading);
   reading = null;
   if (!here.ok) {

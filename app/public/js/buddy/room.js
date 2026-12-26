@@ -57,7 +57,7 @@ export function drawBuddies(box, x, { outfit, egg, pick, locked }) {
 }
 
 /* Trails and moves: all of them in one sheet, yours to pick from and the rest with their level. */
-export function openPicks(kind, x, { outfit, pick, opener }) {
+export function openPicks(kind, x, { outfit, pick, opener, again }) {
   const all = REWARDS.filter((r) => r.kind === kind), title = kind === "trail" ? "Ice trails" : "Moves", d = el("dialog", "tr-sheet"), in_ = el("div", "tr-sheet-in"), h = el("h2", null, title), said = el("p", "note"), list = el("ul", "tr-picks"), mine = [];
   d.setAttribute("aria-label", title);
   said.setAttribute("role", "status");
@@ -92,7 +92,8 @@ export function openPicks(kind, x, { outfit, pick, opener }) {
   d.addEventListener("click", (e) => e.target === d && d.close());
   d.addEventListener("close", () => {
     d.remove();
-    opener?.isConnected && opener.focus({ preventScroll: true });
+    /* Picking one draws the tile again, so the focus goes to the new one. */
+    (opener?.isConnected ? opener : again && document.querySelector(`#got [data-kind="${again}"]`))?.focus({ preventScroll: true });
   });
   document.body.append(d);
   d.showModal();

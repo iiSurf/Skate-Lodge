@@ -84,7 +84,7 @@ export function weekGrid(days, sessions, ctx) {
       return html`<section class="iw-day ${date === ctx.today ? "is-today" : ""} ${past ? "is-past" : ""}" aria-label="${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}${date === ctx.today ? ", today" : ""}">
         <button type="button" class="iw-date" data-act="open-day" data-id="${date}" aria-label="Open ${fmtDate(date, { weekday: "long", month: "long", day: "numeric" })}" ${past ? "disabled" : ""}><small>${fmtDate(date, { weekday: "short" })}</small><b>${Number(date.slice(8))}</b></button>
         <div class="iw-body">
-          ${list.length ? "" : html`<p class="iw-none">${past ? "" : "No ice here"}</p>`}
+          ${list.length ? "" : html`<p class="iw-none">${past ? "" : ctx.missing && date >= ctx.missing ? "Not loaded" : "No ice here"}</p>`}
           ${lanes(list, going).sort((a, b) => a.start - b.start || a.lane - b.lane).map((x) => {
             const at = html`data-top="${x.start - from * 60}" data-long="${x.end - x.start}" data-lane="${x.lane}" data-of="${x.of}"`;
             if (x.more) return html`<button type="button" class="iw-s iw-more" data-act="open-day" data-id="${date}" ${at} aria-label="${x.more} more on ${fmtDate(date, { weekday: "long" })}: open the day">+${x.more}</button>`;

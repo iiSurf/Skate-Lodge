@@ -22,13 +22,17 @@ import { localWorn, knowsWorn, myOutfit } from "./skill/outfit.js";
 import { headOf } from "./pond/heads.js";
 import { WIDE, isWide } from "./frame/side.js";
 import { el, button } from "./messages/el.js";
-import { onNewDay } from "./util.js";
+import { onNewDay, once } from "./util.js";
+import { onlyFor } from "./friends/same.js";
 
 const $ = (id) => document.getElementById(id), num = (n) => Math.round(n).toLocaleString("en-US");
 let prog = null, whole = false, extras = null, friends = [];
 
 yourPictures([{ img: $("tr-you"), id: "night-cheer" }]);
 start();
+/* One skater's level and buddies: gone when they sign out in another tab, and read again after Back (2026-12-26). */
+onlyFor("Trophies", () => {});
+addEventListener("pageshow", (e) => e.persisted && location.reload());
 
 async function start() {
   /* What's yours comes with it, so nothing on the page moves when it arrives. */
@@ -146,6 +150,7 @@ function over() {
       if (typeof go === "string") t.href = go;
       a.append(art);
       if (!have) a.classList.add("is-none");
+      t.dataset.kind = name;
       t.append(a, el("b", null, `${have} of ${all}`), el("small", null, name));
       return t;
     };
@@ -153,8 +158,8 @@ function over() {
     $("got").replaceChildren(
       tile(picture(buddy), extras.buddies.length, IDS.length, "Buddies", () => (tab("buds"), $("t-buds").focus())),
       tile(artOf({ kind: "set", value: (sets.at(-1) || SETS[0]).id }, outfit, mine), sets.length, SETS.length, "Outfits", "/wardrobe"),
-      tile(trailArt(extras.trail || trails.at(-1) || "frost"), trails.length, REWARDS.filter((r) => r.kind === "trail").length, "Trails", (t) => openPicks("trail", extras, { outfit, pick, opener: t })),
-      tile(artOf(extras.move ? { kind: "move", value: extras.move } : last("move", moves), outfit, mine), moves.length, REWARDS.filter((r) => r.kind === "move").length, "Moves", (t) => openPicks("move", extras, { outfit, pick, opener: t })));
+      tile(trailArt(extras.trail || trails.at(-1) || "frost"), trails.length, REWARDS.filter((r) => r.kind === "trail").length, "Trails", (t) => openPicks("trail", extras, { outfit, pick, opener: t, again: "Trails" })),
+      tile(artOf(extras.move ? { kind: "move", value: extras.move } : last("move", moves), outfit, mine), moves.length, REWARDS.filter((r) => r.kind === "move").length, "Moves", (t) => openPicks("move", extras, { outfit, pick, opener: t, again: "Moves" })));
   }
   drawMine(mine);
 }
@@ -340,14 +345,14 @@ function buddies() {
   drawBuddies($("buds"), extras, { outfit: localWorn(), egg, pick, locked });
 }
 /* A new one hatches, once. */
-async function egg(id, from) {
+const egg = once(async (id, from) => {
   const { hatchUp } = await import("./buddy/hatchup.js"), r = await hatchUp(id, from);
   if (!r.met) return;
   extras = good(await gameCall("my_extras").catch(() => null)) || { ...extras, buddy: r.picked ? id : extras.buddy, buddies: extras.buddies.map((b) => (b.id === id ? { ...b, hatched: true } : b)) };
   over();
   tab("buds");
   $("buds").querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true });
-}
+});
 function locked(id, from) {
   const l = levelOf(id);
   $("bs-art").replaceChildren(picture(picOf(id)));

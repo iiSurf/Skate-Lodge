@@ -432,18 +432,28 @@ function show() {
   view?.show(STANCE[on ? "look" : "clothes"]);
   view?.aim(aimed());
 }
+/* Your look opened from this page is one page further on, so the arrow goes back over it; the phone's Back needed two
+   presses (2026-12-26). */
+let further = false;
 $("wd-to").addEventListener("click", () => {
+  further = true;
   location.hash = "look";
   scrollTo(0, 0);
   $("wd-h").focus({ preventScroll: true });
 });
 $("wd-back").addEventListener("click", () => {
   if (inPic()) return void saving.then(() => (history.length > 1 && document.referrer.startsWith(location.origin) ? history.back() : (location.href = "/profile")));
+  if (further) return history.back();
   history.replaceState(null, "", location.pathname);
   show();
   $("wd-h").focus({ preventScroll: true });
 });
-addEventListener("hashchange", () => mine && show());
+addEventListener("hashchange", () => {
+  const back = further && location.hash !== "#look";
+  if (back) further = false;
+  if (mine) show();
+  if (back) $("wd-h").focus({ preventScroll: true });
+});
 wide.addEventListener("change", () => mine && show());
 $("wd-hat-in").addEventListener("change", (e) => look({ hat: e.target.checked ? null : "off" }));
 $("wd-undo").addEventListener("click", () => {

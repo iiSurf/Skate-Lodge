@@ -8448,3 +8448,15 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 
 - Measured what nine pages load. Practice asked for all fifteen skill lists twice and the rinks twice; Home and Find did the same for the skill lists once both were used. Each is read once now and shared, and asked for again only if it didn't load: 17 fewer requests on every visit to Practice.
 - Verified: the requests counted again in Chrome, a new test, and every test passes.
+
+### 2026-12-26 (overnight): eight mistakes on Ice, Home, Passport, Trophies, Pond, Explore and Wardrobe
+
+A separate reviewer read these pages and proved each one in Chrome.
+
+- **Next week failing to load was shown as "No ice".** On a Sunday evening a starred Monday session vanished from Ice and Home, with no error, for ten minutes. Now the week shown before stays; with none, Ice says "Next week couldn't be loaded" with Try again, Home says the schedules couldn't load, and both ask again within a minute.
+- **Passport and Trophies kept the last skater's page** after signing out and pressing Back, or after someone else signed in in another tab. They clear now, as Friends and the Rink map did.
+- **Passport's check in never recovered** when the rink list had failed to load with the page. Each tap asks for it again.
+- **Two taps on a slow signal opened two sheets** (the skate button, Pose, a hatching egg). One now.
+- Explore's count and Ice's stars were old after Back. Trophies lost the keyboard's place after picking a trail or a move. Wardrobe's arrow from Your look left one dead Back press.
+- What could a stranger do with this? Nothing new: less of the last skater is left behind.
+- Verified: the reviewer's proofs run again, all right; Ice with a missing week looked at on a phone and a computer; four new tests; every test passes. Not verified: a real phone.

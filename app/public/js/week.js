@@ -159,7 +159,7 @@ const picks = (() => {
     latest();
     on ? set.add(k) : set.delete(k);
     save();
-  }, keys: () => [...set], remove: (k) => (latest(), set.delete(k), save()), read };
+  }, keys: () => [...set], remove: (k) => (latest(), set.delete(k), save()), read, latest };
 })();
 
 const keyOf = (s) => (s.shared ? sharedKey(s.shared) : [s.rinkId, s.date, s.start, s.end, s.kind].join("|"));
@@ -259,7 +259,10 @@ async function getWeek(start) {
 }
 
 /* Both weeks at once: My ice shows the seven days from today, which cross into next week from Tuesday on, and the week
-   buttons then switch without waiting. Next week failing on its own leaves it empty rather than breaking this week. */
+   buttons then switch without waiting. Next week failing on its own leaves this week as it is: the one shown before stays,
+   or the page says it couldn't be loaded, and it's asked for again in a minute (2026-12-26). */
+const cutOff = (date) => Boolean(state.data?.missing) && date >= state.data.missing;
+const cutCard = () => html`<section class="lk-card ir-none"><p>Next week couldn't be loaded</p><button class="btn btn--plain btn--small" type="button" data-act="retry">Try again</button></section>`;
 /* Back on this page after a while away: who's here may have ended, so it's asked again. */
 onlyFor("Ice", () => {}); // who's here goes with the sign-in (sweep 4, 2026-12-25)
 let seenAt = Date.now();
@@ -314,7 +317,9 @@ async function load() {
   const extra = Promise.all([loadShared(start, end), loadIce(start, end), gameCall("who_checked_in").catch(() => null)]);
   try {
     const [one, two] = await Promise.all([getWeek(start), getWeek(addDays(start, 7)).catch(() => null)]);
-    const data = two ? { ...one, sessions: [...one.sessions, ...(two.sessions || [])] } : one;
+    const later = addDays(start, 7), kept = !two && had?.from === start && !had.missing ? had.sessions.filter((s) => s.date >= later) : null;
+    const data = { ...one, from: start, sessions: [...one.sessions, ...(two?.sessions || kept || [])], missing: two || kept ? null : later };
+    const when = () => (two ? Date.now() : Date.now() - OLD + 50000);
     /* The rinks' own schedules show as soon as they're here; the account's part follows, however slow it is (sweep 3,
        2026-12-23). A page that already shows a week waits and changes once. */
     const early = had ? null : await Promise.race([extra, new Promise((go) => setTimeout(go, 0))]);
@@ -323,7 +328,7 @@ async function load() {
     if (!had && !early) {
       state.data = data;
       askedOn = day;
-      gotAt = Date.now();
+      gotAt = when();
       render();
       drawn = true;
     }
@@ -333,7 +338,7 @@ async function load() {
     if (drawn && !more[0].length && !more[1] && !more[2]) return;
     state.data = data;
     askedOn = day;
-    gotAt = Date.now();
+    gotAt = when();
     [state.shared, state.ice, state.here] = more;
     state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
     /* Signed in: ask the server to send any alerts that are due, in case the tab that made a change closed first. */
@@ -585,8 +590,8 @@ function draw() {
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     ${wideTools({ rinks: rinksHere, kinds: kindsHere, picks: pickCount })}
     ${state.shape === "day" ? strip7(ahead.map((date) => ({ date, count: shown.filter((s) => s.date === date).length }))) : ""}
-    ${state.shape === "week" ? weekGrid(Array.from({ length: 7 }, (_, i) => addDays(wk, i)), [...shown, ...pendingShown], { ...ctx, keyOf, isPick }) : ""}
-    <div class="days">${state.shape === "week" && shown.length + pendingShown.length ? "" : days.length ? days : html`<section class="card empty"><p class="dim">${emptyWords({ picksOnly: state.picksOnly, filters: active > 0, shown: all.length, picks: pickCount, read: withSessions.size > 0 })}</p></section>`}</div>
+    ${state.shape === "week" ? weekGrid(Array.from({ length: 7 }, (_, i) => addDays(wk, i)), [...shown, ...pendingShown], { ...ctx, keyOf, isPick, missing: d.missing }) : ""}
+    <div class="days">${cutOff(state.shape === "week" ? wk : state.day) ? cutCard() : state.shape === "week" && shown.length + pendingShown.length ? "" : days.length ? days : html`<section class="card empty"><p class="dim">${emptyWords({ picksOnly: state.picksOnly, filters: active > 0, shown: all.length, picks: pickCount, read: withSessions.size > 0 })}</p></section>`}</div>
     ${addRinks.length && !state.picksOnly ? html`<div class="cluster"><button class="btn btn--plain" type="button" data-act="add">+ Add a session${addRinks.length === 1 ? ` at ${addRinks[0].name}` : ""}</button></div>` : ""}
     ${soon.length && !state.picksOnly ? html`<p class="note">You can suggest schedule changes at ${soon.map((r) => r.name).join(", ")} once your stamp there is a week old and you've checked in on two different days.</p>` : ""}
     ${others.length ? html`<section class="stack" aria-labelledby="others-h">
@@ -661,8 +666,8 @@ function renderMine(d, today, now) {
     ${d.demo ? html`<p class="banner">Made up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
     ${state.chosen.size ? wideTools({ rinks: d.rinks.filter((r) => [...state.chosen].some((k) => k.startsWith(`${r.id}|`))), kinds: KINDS.filter((k) => [...state.chosen].some((c) => c.endsWith(`|${k.id}`))), plus: true }) : ""}
-    ${week && state.chosen.size ? weekGrid(strip.map((x) => x.date), strip.flatMap((x) => iceOn(all, state.chosen, x.date)).filter(inFilters), { ...ctx, keyOf, isPick }) : strip7(strip)}
-    ${week && state.chosen.size ? "" : state.chosen.size ? html`
+    ${week && state.chosen.size ? weekGrid(strip.map((x) => x.date), strip.flatMap((x) => iceOn(all, state.chosen, x.date)).filter(inFilters), { ...ctx, keyOf, isPick, missing: d.missing }) : strip7(strip)}
+    ${state.chosen.size && cutOff(week ? strip.at(-1).date : state.day) ? cutCard() : week && state.chosen.size ? "" : state.chosen.size ? html`
       <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose My Ice</button></div>
       ${list.length ? html`<div class="sessions">${list.map((s) => (s.shared ? sharedCard(s, cardCtx(s)) : sessionCard(s, cardCtx(s))))}</div>`
         : html`<section class="card empty"><p class="dim">Nothing in My Ice ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All Ice</button></p></section>`}`
@@ -729,7 +734,7 @@ function renderPhone(d, today, nowMin) {
   drawDays(strip);
   const ctx = { today, nowMin, rinkOf, sourceOf: new Map((d.sources || []).map((s) => [s.id, s])), checks: d.checks || {}, clashes, waitingOf, reports: d.reports || [], crowd: d.crowd };
   const over = (s) => s.date === today && toMin(s.end) <= nowMin, ofDay = [...shown, ...waiting].filter((s) => s.date === state.day).sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
-  const done = ofDay.filter(over), list = state.past ? ofDay : ofDay.filter((s) => !over(s)), title = dayTitle(state.day, today, list, nowMin), started = mine && !state.chosen.size && !picked.length;
+  const done = ofDay.filter(over), list = state.past ? ofDay : ofDay.filter((s) => !over(s)), title = dayTitle(state.day, today, list, nowMin), started = mine && !state.chosen.size && !picked.length && !(d.missing && picks.keys().some((k) => k.split("|")[1] >= d.missing));
   const next = mine && !started ? nextPicked(all, isPick, today, nowMin, state.chosen) : null, showNext = next && (state.day === today || next.date === state.day);
   const row = (s) => {
     const key = s.pending ? `wait:${s.id}` : keyOf(s), w = s.pending ? s : waitingOf.get(s.shared), clash = clashes.get(key), count = s.shared && state.ice?.counts ? countWords(state.ice.counts[s.shared], isPick(key)) : "";
@@ -737,7 +742,7 @@ function renderPhone(d, today, nowMin) {
     return line(s, { key, pick: !s.pending && isPick(key), rink: (rinkOf.get(s.rinkId) || { name: "A rink" }).name, over: over(s), ask, note: count });
   };
   const later = strip.find((x) => x.date > state.day && x.count), kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id)), rinksHere = d.rinks.filter((r) => all.some((s) => s.rinkId === r.id));
-  const active = state.kinds.size + state.rinks.size + (state.picksOnly ? 1 : 0), count = list.filter((s) => !s.cancelled).length, says = `${count} ${count === 1 ? "session" : "sessions"}`;
+  const active = state.kinds.size + state.rinks.size + (state.picksOnly ? 1 : 0), count = list.filter((s) => !s.cancelled).length, says = cutOff(state.day) && !count ? "Not loaded" : `${count} ${count === 1 ? "session" : "sessions"}`;
   const cal = rinksByCalendar(mine ? d.rinks : otherRinks(d.rinks, d.sessions, d.sources, d.checks || {}), d.sources), addRinks = d.rinks.filter((r) => mayAt(r.id));
   const soonIds = state.ice && state.ice.on && Array.isArray(state.ice.soon) ? state.ice.soon : [], soon = d.rinks.filter((r) => soonIds.includes(r.id) && !mayAt(r.id));
   const where = state.day === today ? title.toLowerCase() : state.day === addDays(today, 1) ? "tomorrow" : `on ${fmtDate(state.day, { weekday: "long" })}`;
@@ -752,7 +757,7 @@ function renderPhone(d, today, nowMin) {
         ${kindsHere.length > 1 ? html`<span class="label" id="f-kind">Type</span><div class="cluster" role="group" aria-labelledby="f-kind">${kindsHere.map((k) => html`<button class="chip" type="button" data-act="kind" data-id="${k.id}" aria-pressed="${state.kinds.has(k.id)}">${k.name}</button>`)}</div>` : ""}
         ${rinksHere.length > 1 ? html`<span class="label" id="f-rink">Rink</span><div class="cluster" role="group" aria-labelledby="f-rink">${rinksHere.map((r) => html`<button class="chip" type="button" data-act="rink" data-id="${r.id}" aria-pressed="${state.rinks.has(r.id)}"><i class="dot" data-rk="${r.color || ""}"></i>${r.name}</button>`)}</div>` : ""}
       </div>` : ""}
-      ${list.length ? html`<ul class="lk-card ir">${list.map(row)}</ul>` : html`<div class="lk-card ir-none"><p>${done.length ? `No more ice ${where}` : `No ice ${where}`}</p>${later ? html`<button class="btn btn--plain btn--small" type="button" data-act="day" data-id="${later.date}">See ${fmtDate(later.date, { weekday: "long" })}</button>` : active ? html`<button class="btn btn--plain btn--small" type="button" data-act="clear">Clear filters</button>` : mine ? html`<button class="btn btn--plain btn--small" type="button" data-view="all">See All Ice</button>` : ""}</div>`}
+      ${list.length ? html`<ul class="lk-card ir">${list.map(row)}</ul>` : cutOff(state.day) ? cutCard() : html`<div class="lk-card ir-none"><p>${done.length ? `No more ice ${where}` : `No ice ${where}`}</p>${later ? html`<button class="btn btn--plain btn--small" type="button" data-act="day" data-id="${later.date}">See ${fmtDate(later.date, { weekday: "long" })}</button>` : active ? html`<button class="btn btn--plain btn--small" type="button" data-act="clear">Clear filters</button>` : mine ? html`<button class="btn btn--plain btn--small" type="button" data-view="all">See All Ice</button>` : ""}</div>`}
       ${done.length && !state.past ? html`<button class="ir-past" type="button" data-act="past">${done.length} earlier today</button>` : ""}
       ${addRinks.length && !mine && !state.picksOnly ? html`<div class="cluster"><button class="btn btn--plain" type="button" data-act="add">+ Add a session${addRinks.length === 1 ? ` at ${addRinks[0].name}` : ""}</button></div>` : ""}
       ${soon.length && !mine && !state.picksOnly ? html`<p class="note">You can suggest schedule changes at ${soon.map((r) => r.name).join(", ")} once your stamp there is a week old and you've checked in on two different days.</p>` : ""}
@@ -1062,6 +1067,14 @@ if (typeof matchMedia === "function") matchMedia(WIDE).addEventListener?.("chang
   if (state.data) render();
 });
 load();
+/* Back from Home, or changed in another tab: the stars and choices are as they're kept now (2026-12-26). */
+const reread = () => {
+  picks.latest();
+  state.chosen = null;
+  if (state.data && !document.querySelector("dialog[open]")) render();
+};
+addEventListener("pageshow", (e) => e.persisted && (reread(), load()));
+addEventListener("storage", (e) => (e.key === null || e.key === PICKS || e.key === "skatelodge.myice.v1") && reread());
 /* Picks, choices and the view changed on another phone come down, and the page is drawn again with them. */
 autoSync({
   onChanged: () => {

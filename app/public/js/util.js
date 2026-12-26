@@ -16,6 +16,20 @@ export class Raw {
 
 export const raw = (text) => new Raw(String(text));
 
+/* A sheet whose code is still coming opens once, however many taps it takes on a slow signal (2026-12-26). */
+export function once(open) {
+  let busy = false;
+  return async (...a) => {
+    if (busy) return;
+    busy = true;
+    try {
+      return await open(...a);
+    } finally {
+      busy = false;
+    }
+  };
+}
+
 function part(value) {
   if (value instanceof Raw) return value.text;
   if (Array.isArray(value)) return value.map(part).join("");
