@@ -8439,3 +8439,7 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 
 - `design/stuffed-animals-next.jpg`, drawn by `design/toys/next.mjs` with the app's own kit. With the nine in the app that makes twenty six, half a year of weeks. Nothing is in the app: the owner looks first. The nine last until Sunday, February 28, 2027.
 - If yes: they move into `js/toy/plush.js` and to the end of the list, each is tried in the skater's arms, on the pond and in the toss, and their pictures are drawn.
+
+### 2026-12-26 (overnight): a drawing of the Reports page
+
+- `design/reports-new.jpg` (by `design/reports-new.mjs`): the owner's own page in the app's look, for a phone and a computer. How many things to look at, four tiles, a card for each skater, club and video with two buttons, and the clubs' settings behind a tap. Every tool the page has today stays. Not built: it waits for the owner's yes.
