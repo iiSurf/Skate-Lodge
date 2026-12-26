@@ -415,7 +415,9 @@ function member(m, myRole) {
 }
 
 /* Their title in this club, given only by the president (0056). */
-const TITLES = ["Vice President", "Secretary", "Treasurer", "Captain", "Event Coordinator"];
+/* The executive board's positions (the owner, 2026-12-26), voted in each year. Picking one checks its jobs, which the
+   president can still change; a title on its own never gives a job (0060). Any other title can be typed. */
+export const POSITIONS = { "VP of Internal Affairs": [], "VP of Operations": [], Treasurer: [], "Co-Fundraiser": ["purchaser"], "Social Media Chair": [], "Activities Chair": [], "Recreational Team Chair": [] };
 const TITLE_NO = {
   title: "Use 2 to 24 letters, numbers and spaces.",
   kept: "That title is taken: only the club's president can be called President.",
@@ -430,9 +432,14 @@ function titleForm(m, { close, did }, { id, name }) {
   box.value = m.title || "";
   label.append(el("span", null, `Their title in ${name}`), box);
   const mark = () => [...picks.children].forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === box.value.trim())));
-  picks.append(...TITLES.map((t) => button(t, null, () => {
+  let ours = []; // the boxes a position checked here: another position takes those back, never one that was already checked
+  const takeBack = () => ours.splice(0).forEach((i) => (i.checked = false));
+  picks.append(...Object.keys(POSITIONS).map((t) => button(t, null, () => {
     box.value = t;
     mark();
+    takeBack();
+    ours = [tick, ...jobs.filter((j) => j.k === "board" || POSITIONS[t].includes(j.k)).map((j) => j.i)].filter((i) => !i.checked);
+    for (const i of ours) i.checked = true;
   })));
   box.addEventListener("input", mark);
   mark();
@@ -465,8 +472,8 @@ function titleForm(m, { close, did }, { id, name }) {
     e.preventDefault();
     send(box.value, tick.checked, save);
   });
-  f.append(who, label, picks, ...jobs.map((j) => j.l), lock, ...(jobs.length ? [el("p", "note", "A title is only a label. The boxes you check are what give someone the job.")] : []), msg, save);
-  if (m.title) f.append(button("Take the title away", "btn btn--plain sf-wide", (e) => send("", tick.checked, e.currentTarget)));
+  f.append(who, label, picks, ...jobs.map((j) => j.l), lock, ...(jobs.length ? [el("p", "note", "Picking a position checks its boxes. The boxes are what give someone the job, so change them if you need to.")] : []), msg, save);
+  if (m.title) f.append(button("Take the title away", "btn btn--plain sf-wide", (e) => (takeBack(), send("", tick.checked, e.currentTarget))));
   f.append(button("Cancel", "btn btn--plain sf-wide", close));
   return [f];
 }

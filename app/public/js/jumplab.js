@@ -18,7 +18,7 @@ import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
 import { bestOfEach, betterThan, bodiesIn, levelOf, sameJump } from "./jump/best.js";
-import { JUMPS, LEVELS, OUTCOMES, cardFor, dotOf, shortName, turnWord, turnWords, turnsOf } from "./jump/tiles.js";
+import { JUMPS, KNOWN_TURNS, LEVELS, OUTCOMES, cardFor, dotOf, shortName, turnWord, turnWords, turnsOf } from "./jump/tiles.js";
 import { loadSent, historyBits, keptNotes, coachLines, sentWords, whenChanged, openSendSheet, canSend, wasSent } from "./coachclip/send.js";
 import { icon } from "./frame/icons.js";
 import { skillPic } from "./home/tiles.js";
@@ -547,6 +547,7 @@ function showResult() {
     const dd = el("dd", null, value);
     if (note) dd.append(el("span", "note", " " + note));
     facts.append(dd);
+    return dd;
   };
   const found = d.frames.filter((f) => f.p).length, share = skaterShare(d.frames, d), foundPct = Math.round((100 * found) / d.frames.length);
   /* Say exactly what was and wasn't found: following the body, and finding the jump, are two different things. */
@@ -556,10 +557,16 @@ function showResult() {
   else if (r && r.seen === "long-air") turnsNote = "Rough: Jump Lab didn't see the fast turning of a jump. It counted turns over more than a second that looked like time in the air, so this may be a spin or a glide.";
   else if (r) turnsNote = "Rough: Jump Lab saw the fast turning, but not clearly when you left the ice and landed. That happens when you're small in the picture or filmed from above.";
   else if (foundPct < 50) turnsNote = `Jump Lab could follow your body in only ${foundPct}% of these frames, so it couldn't look for the jump. Filming closer, with your whole body in the picture, helps.`;
-  else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off. A half turn, as in a waltz jump, is too short for it to count yet.`;
-  bigTurns(r ? { turnsLow: r.low, turnsHigh: r.high, turns: r.turns } : null);
+  else turnsNote = `Jump Lab followed your body (the skeleton, in ${foundPct}% of frames) but didn't see the fast turning of a jump in these frames. Try starting about a second before you take off. A half turn, as in a waltz jump, is too short for it to count: pick the waltz jump below and it's a half turn.`;
+  const turns = add("Turns", "");
+  /* Said again when the jump is picked: a waltz jump is always half a turn. */
+  state.sayTurns = (jump) => {
+    const known = KNOWN_TURNS[jump];
+    bigTurns(r ? { turnsLow: r.low, turnsHigh: r.high, turns: r.turns } : null, jump);
+    turns.replaceChildren(known ? turnsText(known) : r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found",
+      el("span", "note", ` ${known ? `A ${JUMPS[jump].toLowerCase()} is always half a turn, so this comes from the jump you picked.` : turnsNote}`));
+  };
   naming();
-  add("Turns", r ? `between ${turnsText(r.low)} and ${turnsText(r.high)}` : "no jump found", turnsNote);
   const rate = state.measuredFps;
   add("Frame rate", rate ? `${Math.round(rate)} frames a second` : "couldn't be measured on this device", state.rough ? (rate ? "Under 60, so these numbers are rough." : "So these numbers are rough.") : "");
   add("Body tracked", `in ${foundPct}% of frames`);
@@ -569,8 +576,8 @@ function showResult() {
 }
 
 /* The big number, to the nearest half turn; how sure it is is said under "How it was measured". */
-function bigTurns(m) {
-  const n = turnsOf(m);
+function bigTurns(m, jump) {
+  const n = turnsOf(m, jump);
   $("turns-n").textContent = n == null ? "–" : turnsText(n);
   $("turns-u").textContent = n == null ? "no jump found" : turnWord(n);
 }
@@ -579,6 +586,7 @@ function naming() {
   const jump = $("save-jump").value, level = levelOf(jump, +$("save-level").value || 1), r = state.result;
   $("turns-name").textContent = jump ? shortName({ jump, level }) : "";
   $("save-level").parentElement.hidden = !jump || jump === "waltz";
+  state.sayTurns?.(jump);
   const now = { jump, level, tried: triedTurns(jump, level), outcome, measured: r ? { clear: r.clear, turns: r.turns } : {} };
   const others = historyCache.filter((j) => j.id !== state.savedId && sameJump(j, now) && bodiesIn(j));
   $("turns-best").textContent = jump && jump !== "other" && outcome === "landed" && others.length && betterThan(now, others) ? "Your best yet" : "";
@@ -851,7 +859,7 @@ async function renderHistory() {
   lastOnes();
   const pics = [];
   box.replaceChildren(...jumps.map((j, i) => {
-    const li = el("li"), a = el("a", "jl-tile"), p = skillPic(cardFor(j.jump), i), words = el("small"), dot = el("i", "jl-dot"), turns = turnWords(j.measured), went = OUTCOMES[j.outcome] || "", sent = sentWords(j);
+    const li = el("li"), a = el("a", "jl-tile"), p = skillPic(cardFor(j.jump), i), words = el("small"), dot = el("i", "jl-dot"), turns = turnWords(j.measured, j.jump), went = OUTCOMES[j.outcome] || "", sent = sentWords(j);
     a.href = `#jump=${j.id}`;
     dot.dataset.o = String(dotOf(j.outcome));
     dot.setAttribute("aria-hidden", "true");
@@ -924,7 +932,7 @@ async function openSaved(id) {
 function fillSaved() {
   const j = historyCache.find((x) => x.id === savedJump.id), side = savedSide;
   if (!j || !side) return;
-  const m = j.measured, turns = turnsOf(m), line = el("p", "jl-big"), what = el("p", "jl-what"), kids = [];
+  const m = j.measured, turns = turnsOf(m, j.jump), line = el("p", "jl-big"), what = el("p", "jl-what"), kids = [];
   line.append(el("b", null, turns == null ? "–" : turnsText(turns)), " ", el("span", null, turns == null ? "no jump found" : turnWord(turns)));
   what.append(el("span", null, OUTCOMES[j.outcome]));
   const kind = historyCache.filter((x) => sameJump(x, j) && bodiesIn(x));
@@ -937,7 +945,7 @@ function fillSaved() {
     r.append(el("span", "jl-k", a), el("span", "lk-end", b));
     return r;
   };
-  facts.append(row("When", when), ...(j.rink?.name ? [row("Where", j.rink.name)] : []), ...(turns == null ? [] : [row("Counted", `${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns${m.rough || m.clear === false ? ", rough" : ""}`)]), row("Tried", `${turnsText(j.tried)} ${turnWord(j.tried)}`), ...(j.note ? [row("Note", j.note)] : []));
+  facts.append(row("When", when), ...(j.rink?.name ? [row("Where", j.rink.name)] : []), ...(turns == null || KNOWN_TURNS[j.jump] ? [] : [row("Counted", `${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns${m.rough || m.clear === false ? ", rough" : ""}`)]), row("Tried", `${turnsText(j.tried)} ${turnWord(j.tried)}`), ...(j.note ? [row("Note", j.note)] : []));
   kids.push(top, facts);
   /* Sent to a coach, or Send to your coach (coachclip/send.js). */
   const bits = historyBits(j, () => (j.hasClip ? getClip(j.id) : Promise.resolve(lastSaved?.record.id === j.id ? lastSaved.file : null)));
@@ -974,6 +982,7 @@ function fillSaved() {
 /* The last seven of one jump side by side (design/desktop/6-jump-lab.jpg, 2026-12-22). The bars are the turns Jump Lab
    counted, the same number as on the jump itself: height and time in the air aren't measured yet, so nothing here says they are. */
 export function lastSeven(jumps, jump, level) {
+  if (KNOWN_TURNS[jump]) return []; // the same number every time: nothing to compare
   return jumps.filter((j) => sameJump(j, { jump, level }) && j.measured?.turnsLow != null)
     .sort((a, b) => new Date(a.when || a.savedAt) - new Date(b.when || b.savedAt)).slice(-7)
     .map((j) => ({ n: turnsOf(j.measured), when: j.when || j.savedAt }));

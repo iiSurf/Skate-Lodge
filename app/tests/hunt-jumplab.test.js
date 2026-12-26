@@ -724,3 +724,20 @@ test("JL-11: a clear jump stays clear when a longer spin later in the window has
 test("the page asked only for elements that are in jumplab.html", () => {
   assert.deepEqual([...page.missing], []);
 });
+
+test("picking Waltz jump makes it half a turn at once, and it stays that on the saved jump; what was counted is kept as it was", async () => {
+  /* Nothing with fast turning in it, as in a real waltz jump. */
+  const jl = await openPage({ pose: (i) => madeUpPose(i, []) });
+  await trackOne();
+  assert.deepEqual([$("turns-n").textContent, $("turns-u").textContent], ["–", "no jump found"]);
+  $("save-jump").value = "waltz";
+  $("save-jump").dispatch("change");
+  assert.deepEqual([$("turns-n").textContent, $("turns-u").textContent], ["½", "turn"]);
+  assert.match(fact("Turns"), /^½ A waltz jump is always half a turn, so this comes from the jump you picked\.$/);
+  $("save-jump").value = "loop";
+  $("save-jump").dispatch("change");
+  assert.deepEqual([$("turns-n").textContent, $("turns-u").textContent], ["–", "no jump found"], "another jump isn't guessed");
+  await save({ jump: "waltz" });
+  const j = jl.history.jumps.at(-1);
+  assert.deepEqual([j.jump, j.tried, j.measured.turns, j.measured.turnsLow], ["waltz", 0.5, null, null]);
+});

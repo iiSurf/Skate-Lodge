@@ -16,7 +16,7 @@
 | Make an order, move its deadline, see everyone's choices, mark who has paid | | | Yes | Yes |
 | Tick who came to a calendar event (never yourself) | | Yes | | Yes |
 
-A title is only words, so it gives no powers. The president ticks "Executive board" and "Team purchaser" for a member, beside the title.
+A title is only words, so it gives no powers. The president ticks "Executive board" and "Team purchaser" for a member, beside the title. Picking one of the board's positions checks its boxes in that form (Co-Fundraiser: both), and the president can change them before saving (2026-12-26).
 
 ## How each part works
 
@@ -28,6 +28,7 @@ A title is only words, so it gives no powers. The president ticks "Executive boa
 - **Team orders.** Women's and men's pages, each item with a picture, sizes and a price; then a total and the purchaser's own words about paying. **Skate Lodge never takes or holds money.** A choice can be changed until the deadline, then it's locked. The purchaser can move the deadline later, which opens it again.
 
 - **Who came.** Once a calendar event is over, the board ticks who came. At a fundraiser, the times the board approves count. Each skater gets 40 XP, for one event a day, and it counts toward six trophies (`0061_club_rewards.sql`).
+- **Someone who has left.** Whoever runs orders can take their order off, never a member's. If they had paid, that stays on the list until it's marked as given back, or the order clears 14 days after it closes (`0090`).
 - **Paid.** The purchaser or president ticks who has paid. It's only their note: Skate Lodge can't see the club's account. The amount is kept with the tick, so an order changed later shows what's still owed.
 
 ## What could a stranger do with this?

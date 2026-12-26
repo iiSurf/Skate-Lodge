@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "c859d130230f";
+const VERSION = "da3cf9bc8f0f";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -725,14 +725,14 @@ const SUMS = {
   "/js/challenge/logic.js": "423e9007b5170082",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
-  "/js/club.js": "5cc9575fde3441cf",
+  "/js/club.js": "1918c7245c473866",
   "/js/club/duo.js": "9f2587ed40e5f149",
   "/js/club/names.js": "454b3b127559aa2d",
   "/js/club/rink.js": "fd465e56ec59c751",
   "/js/club/rooms.js": "cfade8404857d9f7",
   "/js/coach.js": "5329187c75dea6cb",
   "/js/coachclip/api.js": "79c5fad0b773a6e0",
-  "/js/coachclip/coach.js": "b3084435a1d9d5c7",
+  "/js/coachclip/coach.js": "900b92ce7f4a8967",
   "/js/coachclip/cues.js": "d31441ad43acdf35",
   "/js/coachclip/dressed.js": "aab6ce75f779f04b",
   "/js/coachclip/duo.js": "4dad20e0fd02bc96",
@@ -796,7 +796,7 @@ const SUMS = {
   "/js/home/club.js": "37a169889fe5130b",
   "/js/home/firstday.js": "dcc4f39d415efefa",
   "/js/home/hero.js": "63db926571b9fa9d",
-  "/js/home/jump.js": "34fa3e01dfc7f369",
+  "/js/home/jump.js": "4b99b0369f786b98",
   "/js/home/lap.js": "fe98df065e36f389",
   "/js/home/logic.js": "26736d9d8ab2a8e5",
   "/js/home/pond.js": "254ff4c5d7836c4b",
@@ -824,10 +824,10 @@ const SUMS = {
   "/js/jump/stage.js": "02c6d6c097143df0",
   "/js/jump/status.js": "1b82cc214f6f83fa",
   "/js/jump/strip.js": "8c039e950246ee28",
-  "/js/jump/tiles.js": "f9787bde3018d017",
+  "/js/jump/tiles.js": "10ae710f2c0b3437",
   "/js/jump/tracker.js": "14d585bcaf88f92f",
   "/js/jump/turns.js": "4a5b4ca8fec5a0c2",
-  "/js/jumplab.js": "b4a0d0fe6b589c1e",
+  "/js/jumplab.js": "b7e1651a860a626b",
   "/js/learn.js": "a0491684b63b52e6",
   "/js/look.js": "a900c152505dad95",
   "/js/map.js": "074614ddb9d94584",
@@ -954,7 +954,7 @@ const SUMS = {
   "/js/team/hours.js": "80320cf6ec1b197a",
   "/js/team/ics.js": "a29885e16a23b173",
   "/js/team/model.js": "59f679fe405d0103",
-  "/js/team/orders.js": "674acfbee4637291",
+  "/js/team/orders.js": "55d99d1efd6fec97",
   "/js/team/parts.js": "0bcc7085c09a1dc8",
   "/js/team/phone.js": "1f5ff4419c7af257",
   "/js/team/quarters.js": "e85dc0b9a678c1d5",

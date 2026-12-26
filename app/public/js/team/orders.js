@@ -290,7 +290,13 @@ export async function bought(t) {
       if (ok || t.why === "gone") return t.redraw(ok ? `${t.who(p.username)} is ${box.checked ? "marked as paid" : "back to not paid"}.` : no("gone"));
       box.checked = !box.checked;
     });
-    return card(nameOver(t, p.username), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note("Canceled their order.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."));
+    /* Someone who has left can't change their own (0090). Never offered for a member's. */
+    const off = p.left && own.length > 0 && button("Take this order off", "btn btn--plain sf-wide", async (e) => {
+      if (!confirm(`Take ${t.full(p.username)}'s order off ${o.name}? This can't be undone.${p.paid ? ` They're marked as paid ${money(p.paid)}, so give that back before this order clears, 14 days after it closes.` : ""}`)) return;
+      if (await t.save(e.currentTarget, msg, "take_off_order", { p_id: o.id, p_username: p.username })) t.redraw(`${t.who(p.username)}'s order is off.`);
+      else if (t.why === "gone") t.redraw(no("gone"));
+    });
+    return card(nameOver(t, p.username), p.left && note("Has left the club."), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note(p.left ? "Their order is off. Uncheck Paid once you've given the money back." : "Canceled their order.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."), off);
   };
   const each = (i) => {
     const rows = r.list.filter((x) => x.item === i.id), sizes = i.sizes.filter((s) => o.counts[i.id]?.[s]).map((s) => `${s} ${o.counts[i.id][s]}`).join(" · ");

@@ -8774,3 +8774,33 @@ sharpening limit set on another at the same time goes back to the old one. After
 
 Checked: 16,000 histories for sore spots (none lost), 1,500 with one device making changes (all right), 4,000 with two tabs at once (all right;
 774 were wrong before), 4,500 over all four lists with two and three devices. Not checked: real devices, and this last change by a third review.
+
+### 2026-12-26 (midday): the owner's four answers
+
+**Decided** (all in `ROADMAP.md`): joined lists stay as they are; a waltz jump is half a turn once it's known; no animal for someone who left before
+it was won; whoever runs an order can edit it, members can't. The owner also gave the board's nine positions, voted in each year.
+
+**What could a stranger do with this?** Taking an order off is only for the president and people with the orders job in that club, checked by the
+database each time, only for someone no longer in the club, and written in the club's history. A title still gives no job by itself.
+
+**Changed**
+- `0090_take_off_order.sql` (**written and tested here, waits for the owner to run it, after 0089**): the list says who has left, and their order can
+  be taken off. A payment stays until it's marked as given back, or the order clears 14 days after it closes; the page says so and asks first. Members never had a "New order" button, so no request is needed.
+- **Positions:** the president's Title and jobs form offers the seven other titles. Picking one checks Executive board and locked channels, and for a
+  Co-Fundraiser team orders too. Another title can still be typed.
+- **Jump Lab:** with Waltz jump picked, the number is a half turn: on the result, the shelf, the jump's page, Home and the coach's side. What the clip
+  itself gave is saved as it was. No bars comparing waltz jumps, since every bar would be the same.
+- **Animals:** already right. A test holds it now, for leaving before the win and after.
+
+**Drawn, not built:** `design/our-board.jpg`: the board page, a person's card (year, and a fun fact or favorite team memory), filling in your own,
+and starting a new board each year. All names and facts in it are made up; none of the owner's real ones are in this repository.
+
+**Not checked:** a real clip of a waltz jump, Supabase itself, a real iPhone.
+
+**Reviewed separately:** nobody without the job can take an order off (another club's president or purchaser, a member, the person who left, a paused club,
+a cleared order). It can't tell anyone whether an account exists. Two small things were found and put right: "Take the title away" no longer keeps
+the boxes a position had just checked, and the page no longer says a payment stays until it's given back, since clearing removes it. Left as it is: a
+purchaser can tell that someone who blocked them has left the club, because the button needs it. Not tested: two people acting at the same moment.
+
+**Asked by the owner:** can the board see everyone's volunteer hours? It can approve anyone's, but only the competition team has a list of totals.
+A list for everyone else is under Suggested in `ROADMAP.md`.
