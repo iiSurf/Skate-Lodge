@@ -11,7 +11,7 @@ import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebra
 import { listJumpHeads, keepStorage } from "./jump/history.js";
 import { autoSync, syncSoon, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
-import { readSkates, withPair, afterAsked } from "./skates/store.js";
+import { readSkates, settleSkates, withPair, afterAsked } from "./skates/store.js";
 import { sessionNumbers, levelFrom } from "./game/xp.js";
 import { stamp, later } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
@@ -21,6 +21,7 @@ import { tonight } from "./practice/tonight.js";
 import { planLine, noPlan, skillLine, lastLine } from "./practice/list.js";
 import { levelPicker } from "./practice/picker.js";
 import { fmtTime } from "./ice.js";
+import { todayIn, minutesIn } from "./schedule.js";
 import { shownToMe } from "./coachclip/shown.js";
 import { isWide, WIDE } from "./frame/side.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
@@ -344,7 +345,8 @@ function pickBeside(id) {
 /* "Tonight, 8:15 pm": the ice picked for today that's still to come, or the day. */
 function renderWhen() {
   let next = null;
-  const now = new Date(), day = today(), hm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  /* The rinks' own day and clock, as on Home: a phone set to another time zone missed tonight's ice (2026-12-26). */
+  const now = new Date(), day = todayIn("America/Los_Angeles", now), at = minutesIn("America/Los_Angeles", now), hm = `${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`;
   try {
     next = JSON.parse(localStorage.getItem("skatelodge.picks.v1") || "[]").map((k) => String(k).split("|")).filter((k) => k[1] === day && k[2] > hm).map((k) => k[2]).sort()[0];
   } catch {}
@@ -625,6 +627,7 @@ $("log-save").addEventListener("click", async () => {
   /* Marked as waiting at once, and sent a moment later: not only when the kiss and cry closes, since a phone pocketed with
      it open may never get there (the separate review, 2026-12-03). */
   const sent = syncSoon({ onChanged: reloadFromStore });
+  settleSkates(); // a timed session saved again with fewer minutes
   const met = session.entries.filter((e) => targetMet(e) === true).length, targets = session.entries.filter((e) => targetMet(e) !== null).length;
   const said = storageOk ? `Saved.${targets ? ` Targets met: ${met} of ${targets}.` : ""}` : "This browser isn't saving the log. Are you in a private window?";
   $("log-msg").textContent = said;

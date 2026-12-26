@@ -142,7 +142,7 @@ export function mountPunch() {
       top.append(left);
       if (c.kind === "punch" && !s.done) top.append(el("span", "pc-left", String(s.left)));
       row.append(top, el("span", s.warn ? "note warn" : "note", statusWords(c, now)));
-      row.append(el("span", "note", `Bought ${longDay(c.bought)}${c.price != null ? ` · ${money(c.price)}` : ""}`));
+      row.append(el("span", "note", `Bought ${longDay(c.bought, now)}${c.price != null ? ` · ${money(c.price)}` : ""}`));
       const acts = el("div", "cluster");
       if (c.kind === "punch" && !s.done) acts.append(button("Used one punch", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`));
       if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(button("Undo a punch", "btn btn--plain btn--small", () => save(punch(readPunch(), c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`));

@@ -131,3 +131,4 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 }
 /* The narrowest phones: four buttons beside "Sessions", its name in one piece. */
 @media (max-width: 350px) { .top-in:has(.top-acts > :nth-child(4)) h1 { font-size: 1.32rem; } .top-in:has(.top-acts > :nth-child(4)) .top-acts { gap: 4px; } }
+@media (max-width: 350px) { .ss-doors .btn { white-space: nowrap; font-size: 0.95rem; padding-inline: 10px; } }

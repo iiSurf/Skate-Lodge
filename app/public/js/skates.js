@@ -393,7 +393,7 @@ function drawSharpenings() {
   }
   const avg = S.averageAtSharpening(skates);
   $("sharps-avg").textContent = avg ? `Every ${S.hm(avg)}` : "";
-  $("row-sharps").textContent = all.length ? `${all.length}, last on ${longDay(all[0].day)}` : "None yet";
+  $("row-sharps").textContent = all.length ? `${all.length}, last on ${dayWords(all[0].day)}` : "None yet";
 }
 
 /* ---------- the shelf of boots (page C) ---------- */

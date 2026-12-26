@@ -318,10 +318,11 @@ function view() {
     if (at) $("club-h").focus({ preventScroll: true });
   }
 }
-window.addEventListener("hashchange", () => {
-  /* A club link opened while this page is already showing. */
+window.addEventListener("hashchange", (e) => {
+  /* A club link opened while this page is already showing. The listener under this one would put the old club's name back. */
   const code = joinFromHash(location.hash);
   if (!code) return;
+  e.stopImmediatePropagation();
   history.replaceState(null, "", location.pathname);
   for (const v of Object.keys(PLACES)) $(v).hidden = true;
   at = null;

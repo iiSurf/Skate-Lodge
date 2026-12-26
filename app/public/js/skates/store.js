@@ -3,7 +3,7 @@
    the phone. Saving a timed session writes it into the practice log the way Practice does, with when it started and
    ended (the skater's own, 0039), so it syncs like any session. */
 
-import { SKATES_KEY, cleanSkates } from "./model.js";
+import { SKATES_KEY, cleanSkates, settleAlerts } from "./model.js";
 import { CLOCK_KEY, cleanClock, MAX_MIN } from "./clock.js";
 import { cleanLog, openLog, keepFilled, MAX_SESSIONS, cleanTimes } from "../practice/log.js";
 import { rememberPlace } from "../place.js";
@@ -38,6 +38,12 @@ export function writeSkates(skates) {
   stamp("skates");
   syncSoon();
   return true;
+}
+
+/* After a session is made shorter or deleted: a pair that isn't full after all gets its alert back (model.js). */
+export function settleSkates() {
+  const was = readSkates(), now = settleAlerts(was, readLog().sessions);
+  if (now !== was) writeSkates(now);
 }
 
 export const readClock = () => cleanClock(read(CLOCK_KEY));

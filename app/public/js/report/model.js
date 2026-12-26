@@ -59,7 +59,7 @@ export function reportCard(week, { sessions = [], picks = { weeks: [] }, today =
     const before = past.find((p) => p.skills.has(k.skillId))?.skills.get(k.skillId) || null;
     /* Up only when it is: a higher rating, or a bigger share landed. Down is never pointed at. */
     const up = !before ? null
-      : k.stars && before.stars && k.stars > before.stars ? { from: "★".repeat(before.stars), words: `up from ${before.stars} stars` }
+      : k.stars && before.stars && k.stars > before.stars ? { from: "★".repeat(before.stars), words: `up from ${before.stars} ${before.stars === 1 ? "star" : "stars"}` }
         : k.tries && before.tries && rate(k) > rate(before) ? { from: `${before.landed} of ${before.tries}`, words: `up from ${before.landed} of ${before.tries}` } : null;
     return { ...k, first: !before, up };
   }).sort((a, b) => b.sessions - a.sessions || b.tries - a.tries || (a.skillId < b.skillId ? -1 : 1));

@@ -159,7 +159,7 @@ export function targetMet(entry) {
   return entry.stars ? entry.stars >= t.stars : null;
 }
 
-export const targetText = (t) => (!t ? "" : "of" in t ? `land ${t.landed} of ${t.of}` : `${t.stars} stars or more (${STAR_NAMES[t.stars]})`);
+export const targetText = (t) => (!t ? "" : "of" in t ? `land ${t.landed} of ${t.of}` : `${t.stars} ${t.stars === 1 ? "star" : "stars"} or more (${STAR_NAMES[t.stars]})`);
 
 /* A new session from tonight's plan: one empty line per planned skill, carrying its target. */
 export function sessionFromPlan(plan, isJump, { id, date, now = new Date() }) {

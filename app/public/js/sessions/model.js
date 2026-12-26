@@ -222,8 +222,8 @@ export function bladeAdded(session, skates, { bladeMinutes, bladeCut, after }, s
   if (!session.skates) return null;
   const pair = skates.pairs.find((p) => p.id === session.skates);
   if (!pair) return { removed: true, min: session.minutes };
-  const counts = after(session, bladeCut(skates, pair));
-  return { min: session.minutes, counts, now: bladeMinutes(skates, pair, sessions), limit: pair.limitMin };
+  const cut = bladeCut(skates, pair), counts = after(session, cut);
+  return { min: session.minutes, counts, sharpened: Boolean(cut.sharpened), now: bladeMinutes(skates, pair, sessions), limit: pair.limitMin };
 }
 
 /* ---------- "Your ice time" ---------- */

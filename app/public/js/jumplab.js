@@ -158,6 +158,7 @@ function chooseAnother() {
 
 $("file").addEventListener("change", () => {
   const file = $("file").files[0];
+  $("file").value = ""; // so the same clip can be picked again, for another jump in it
   if (file) openClip(file);
 });
 

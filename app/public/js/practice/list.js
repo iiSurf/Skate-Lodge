@@ -26,7 +26,7 @@ export function howFar(x) {
 export function sayFar(x) {
   const h = howFar(x), done = h.end === "Done" ? ", done" : "";
   if (h.dots) return `${h.dots[0]} of ${h.dots[1]} landed${done}`;
-  if (h.stars != null) return h.stars ? `${h.stars} of 5 stars, ${STAR_NAMES[h.stars].toLowerCase()}${done}` : `aim for ${x.target.stars} stars`;
+  if (h.stars != null) return h.stars ? `${h.stars} of 5 stars, ${STAR_NAMES[h.stars].toLowerCase()}${done}` : `aim for ${x.target.stars} ${x.target.stars === 1 ? "star" : "stars"}`;
   return tonightWords(x);
 }
 function marks(x) {

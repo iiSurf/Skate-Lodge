@@ -670,6 +670,7 @@ function countRun(result) {
 /* ---------- choosing music ---------- */
 
 async function chooseFile(target, file) {
+  const from = state.cur;
   state.msg = "";
   if (target === "new" && FULL()) return (state.msg = FULL_MSG()), render();
   keepTyped();
@@ -680,6 +681,7 @@ async function chooseFile(target, file) {
   const { problem: unread, sec, peaks } = await readMusic(file);
   keepTyped();
   if (unread) return (state.msg = unread), render();
+  if (target === "new" && !state.fresh) return; // closed while its music was being read: it stays closed
   if (target === "new") {
     if (sec < P.LIMITS.lengthMin || sec > P.LIMITS.lengthMax) return (state.msg = "Program music is between 20 seconds and 10 minutes long, and this file isn't."), render();
     state.fresh = { kind: "free", ...state.fresh, file, sec: Math.round(sec), peaks: peaks || [] };
@@ -710,12 +712,23 @@ async function chooseFile(target, file) {
   state.msg = note || (next.lengthSec !== p.lengthSec ? `Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "");
   const said = state.msg;
   if (state.cur === p.id) await openFile(p.id);
-  else await go(p.id);
+  else if (state.cur === from) await go(p.id);
+  else return void (!state.mode && render()); // they opened another program meanwhile: the music is in, and they stay there
   state.msg = said;
   render();
 }
 
+let making = false; // a second tap while the song was being put away made a second program
 async function makeFresh() {
+  if (making) return;
+  making = true;
+  try {
+    await makeIt();
+  } finally {
+    making = false;
+  }
+}
+async function makeIt() {
   const f = state.fresh;
   if (!f) return;
   catchUp();

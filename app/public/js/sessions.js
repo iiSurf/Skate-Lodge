@@ -14,7 +14,7 @@
 
 import * as M from "./sessions/model.js";
 import * as S from "./skates/model.js";
-import { readSkates, readLog, PRACTICE_KEY, DRAFT_KEY } from "./skates/store.js";
+import { readSkates, settleSkates, readLog, PRACTICE_KEY, DRAFT_KEY } from "./skates/store.js";
 import { later } from "./account/stamps.js";
 import { el, btn, link, sheet } from "./skates/ui.js";
 import { cleanLog, OUTCOMES, STAR_NAMES, targetMet, targetText, totalTries, firstSavedAt, MAX_SESSIONS } from "./practice/log.js";
@@ -313,7 +313,7 @@ function drawOne(s) {
     const b = el("b", null, blade.removed ? `${M.hm(blade.min)}` : blade.counts ? `+${M.hm(blade.min)}` : M.hm(blade.min));
     if (blade.removed) b.append(el("small", "ss-quiet", "on a pair you removed"));
     else if (blade.counts) b.append(el("small", null, `now ${M.hm(blade.now)} of ${Math.round(blade.limit / 60)} h`));
-    else b.append(el("small", "ss-quiet", "before the last sharpening"));
+    else b.append(el("small", "ss-quiet", blade.sharpened ? "before the last sharpening" : "before you set these up"));
     fact("Blade time", b);
   }
   if (s.note) fact("Session note", el("b", "ss-plain", s.note));
@@ -445,6 +445,7 @@ async function removeSession(s) {
   /* The account's count of this week goes down with it, before the account answers again. */
   if (state.week?.sessions && s.date >= state.week.start) state.week = { ...state.week, sessions: state.week.sessions - 1 };
   syncSoon();
+  settleSkates();
   location.hash = "";
   draw();
 }
@@ -495,6 +496,7 @@ function openEdit(s) {
     const next = cleanLog({ ...now, sessions: [...now.sessions.filter((x) => x.id !== s.id), changed] });
     if (next.sessions.length > MAX_SESSIONS || !writeLog(next)) return (msg.textContent = "This browser isn't saving the change. Are you in a private window?");
     syncSoon();
+    settleSkates();
     d.close();
     draw();
     const said = $("ss-msg");

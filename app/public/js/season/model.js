@@ -3,6 +3,7 @@
    in it, so it can be tested: which season a day is in, and the season's totals from the skater's own records. */
 
 import { totalTries, firstSavedAt } from "../practice/log.js";
+import { oneOf } from "../celebrate/stamps.js";
 
 /* The month a season starts: 1 (January) to 12 (December). Kept on the phone under SEASON_KEY and in the account
    (phone_settings.season_month, 0041). None means July. */
@@ -111,12 +112,12 @@ export function seasonTotals(season, { sessions = [], programs = [], today = sea
     if (s.date > to) break;
     const inSeason = s.date >= season.start;
     for (const e of s.entries || []) {
-      const t = totalTries(e.tries);
-      if (t > 0) tried.set(e.skillId, (tried.get(e.skillId) || 0) + 1);
-      if (inSeason && (e.tries?.landed || 0) > 0 && !landedBefore.has(e.skillId)) {
-        firsts.push({ skillId: e.skillId, date: s.date, rink: s.rink?.name || "", after: tried.get(e.skillId), landed: e.tries.landed });
+      const t = totalTries(e.tries), jump = oneOf(e.skillId); // a waltz jump is one jump in every program (2026-12-26)
+      if (t > 0) tried.set(jump, (tried.get(jump) || 0) + 1);
+      if (inSeason && (e.tries?.landed || 0) > 0 && !landedBefore.has(jump)) {
+        firsts.push({ skillId: e.skillId, date: s.date, rink: s.rink?.name || "", after: tried.get(jump), landed: e.tries.landed });
       }
-      if ((e.tries?.landed || 0) > 0) landedBefore.add(e.skillId);
+      if ((e.tries?.landed || 0) > 0) landedBefore.add(jump);
       if (e.stars > 0) {
         const before = stars.get(e.skillId) || 0;
         if (inSeason && before > 0 && e.stars > before) ratedUp.set(e.skillId, { skillId: e.skillId, from: ratedUp.get(e.skillId)?.from ?? before, to: e.stars, date: s.date, rink: s.rink?.name || "" });

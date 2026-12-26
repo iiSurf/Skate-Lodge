@@ -82,12 +82,20 @@ function catchUp() {
     /* no storage: the list here is all there is */
   }
 }
-const cur = () => (catchUp(), state.list.find((p) => p.id === state.cur) || null);
+/* Undo puts a whole earlier program back, so its steps count only while nobody else has changed the program since: a song
+   added in the music room, or an element from another phone, went with them (2026-12-26). */
+function cur() {
+  catchUp();
+  const p = state.list.find((x) => x.id === state.cur) || null;
+  if (state.undo.length && p?.updated !== state.mine) state.undo = [];
+  return p;
+}
 function change(next, { keepUndo = true } = {}) {
   const p = cur();
   if (!p || next === p) return;
   if (keepUndo) (state.undo.push(p), state.undo.length > 30 && state.undo.shift());
   next = P.cleanProgram({ ...next, updated: later(next.updated) });
+  state.mine = next.updated;
   state.list = state.list.map((x) => (x.id === p.id ? next : x));
   save();
 }
@@ -950,7 +958,7 @@ function onClick(ev) {
     case "undo": {
       const prev = state.undo.pop();
       /* Undoing is a change too: it gets this moment's time, or the account's newer copy would win it back. */
-      if (prev && prev.id === p?.id) (state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: later(x.updated) } : x)), save());
+      if (prev && prev.id === p?.id) (state.mine = later(p.updated), state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: state.mine } : x)), save());
       state.placing = null, (state.note = "");
       return render();
     }
@@ -975,7 +983,9 @@ function onClick(ev) {
       const e = p.elements.find((x) => x.id === state.sel);
       if (!e) return;
       const codes = [...e.codes, id];
-      change(P.updateElement(p, e.id, { codes, name: P.codesName(codes) }));
+      /* What's typed in the sheet and not saved yet stays, and so does a name of the skater's own (2026-12-26). */
+      const typed = $("ed-name")?.value.trim() || e.name, at = P.parseTime($("ed-at")?.value.trim() || ""), dur = Number($("ed-dur")?.value);
+      change(P.updateElement(p, e.id, { codes, name: typed === P.codesName(e.codes) ? P.codesName(codes) : typed, ...(at !== null && at < p.lengthSec ? { at } : {}), ...(dur > 0 ? { dur } : {}) }));
       openEdit(e.id);
       return render();
     }
@@ -983,7 +993,7 @@ function onClick(ev) {
       const at = $("ed-at").value.trim() ? P.parseTime($("ed-at").value) : null;
       if ($("ed-at").value.trim() && (at === null || at >= p.lengthSec)) return showErr("ed-err", `The time needs minutes and seconds, like 0:45, before the end at ${P.fmtTime(p.lengthSec)}.`);
       const dur = Number($("ed-dur").value);
-      change(P.updateElement(p, id, { name: $("ed-name").value, at, dur: Number.isFinite(dur) && dur > 0 ? dur : undefined }));
+      change(P.updateElement(p, id, { name: $("ed-name").value.trim() || p.elements.find((x) => x.id === id)?.name, at, dur: Number.isFinite(dur) && dur > 0 ? dur : undefined }));
       $("pg-edit").close();
       return render();
     }

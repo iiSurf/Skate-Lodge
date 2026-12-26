@@ -4,7 +4,7 @@
 .sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 11px; }
 .sk-one { display: grid; align-content: start; gap: 8px; color: var(--navy); text-decoration: none; } .sk-one .sk-pic { height: 136px; }
 .sk-one b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
-@media (min-width: 1000px) { .sk-all .lp { max-width: 520px; } .sk-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; } .sk-one .sk-pic { height: 176px; } }
+@media (min-width: 1000px) { .sk-main .sk-all .lp { max-width: none; } .sk-main .sk-all .lp-nums { max-width: 520px; } .sk-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; } .sk-one .sk-pic { height: 176px; } }
 /* The new look (design/new-look-mix-pages.jpg, the owner's yes 2026-12-23): you beside your skater in the band, one slider
    for both, then the step, your numbers, your coach, the videos, the drills and the ice from above. Practice shows the same
    beside its list on a computer. */

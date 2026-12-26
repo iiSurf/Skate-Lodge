@@ -224,8 +224,8 @@ footer { max-width: 1120px; margin: 0 auto; padding: 0 16px 40px; color: var(--m
 .stage { display: grid; justify-items: center; background: #0b1628; border-radius: 12px; overflow: hidden; }
 .stage canvas { display: block; max-width: 100%; }
 .tappable { cursor: crosshair; touch-action: manipulation; }
-.slider input { width: 100%; min-height: 44px; accent-color: var(--navy); }
-progress { width: 100%; height: 14px; accent-color: var(--navy); }
+.slider input { width: 100%; min-height: 44px; accent-color: var(--solid); }
+progress { width: 100%; height: 14px; accent-color: var(--solid); }
 .facts { display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: 6px 14px; margin: 0; }
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0; }
@@ -242,7 +242,7 @@ progress { width: 100%; height: 14px; accent-color: var(--navy); }
 .field select, .field input[type="text"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); width: 100%; }
 .chip[aria-checked="true"] { background: var(--solid); border-color: var(--solid); color: #fff; }
 .check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
-.check input { width: 22px; height: 22px; accent-color: var(--navy); }
+.check input { width: 22px; height: 22px; accent-color: var(--solid); }
 dialog { border: 0; border-radius: var(--r); padding: 18px; max-width: min(520px, calc(100vw - 32px)); color: var(--navy); }
 dialog::backdrop { background: var(--scrim); }
 .offstage, video.offstage { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
@@ -378,8 +378,8 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 @media (prefers-reduced-motion: reduce) { .bell-btn.ring svg { animation: none !important; } }
 
 /* Block and report (the owner approved the drawing, 2026-11-30): the sheet, blocked accounts, the owner's review. */
-.sf-title { margin: 0; font-size: 1.25rem; }
-.sf-opt { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 13px 12px; border: 2px solid var(--line-soft); border-radius: 14px; background: var(--card); color: var(--navy); font: inherit; cursor: pointer; touch-action: manipulation; }
+.sf-title { margin: 0; font-size: 1.4rem; font-weight: 720; letter-spacing: -0.03em; }
+.sf-opt { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 13px 14px; border: 0; border-radius: 20px; background: var(--floor); color: var(--navy); font: inherit; cursor: pointer; touch-action: manipulation; }
 .sf-opt:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .sf-words b { display: block; }
 .sf-words span { display: block; font-size: 0.85rem; color: var(--mute); }
@@ -391,10 +391,10 @@ dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .sf-done-tick { width: 56px; height: 56px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); display: grid; place-items: center; font-size: 28px; font-weight: 800; margin: 10px auto 0; }
 .sf-sheet .sf-done-tick + .sf-title { text-align: center; }
 .sf-reasons { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
-.sf-reason { display: flex; gap: 10px; align-items: center; padding: 12px; border: 2px solid var(--line-soft); border-radius: 14px; font-weight: 700; cursor: pointer; }
-.sf-reason:has(input:checked) { border-color: var(--navy); background: #f2f6fa; }
-.sf-reason input { width: 20px; height: 20px; accent-color: var(--navy); }
-.sf-note { width: 100%; border: 2px solid var(--line); border-radius: 12px; font: inherit; font-size: 1rem; padding: 8px 10px; color: var(--navy); resize: none; }
+.sf-reason { display: flex; gap: 10px; align-items: center; padding: 13px 14px; border: 2px solid transparent; border-radius: 18px; background: var(--floor); font-weight: 650; cursor: pointer; }
+.sf-reason:has(input:checked) { border-color: var(--solid); background: var(--blue-soft); }
+.sf-reason input { width: 20px; height: 20px; accent-color: var(--solid); }
+.sf-note { width: 100%; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); font: inherit; font-size: 1rem; padding: 10px 14px; color: var(--navy); resize: none; }
 .sf-count { text-align: right; margin: -4px 0 0; font-size: 0.8rem; }
 .sf-btns { display: flex; gap: 10px; }
 .sf-btns .btn { flex: 1; }
@@ -487,7 +487,7 @@ dialog.sg-dlg[open] { animation: sg-rise 0.3s var(--spring) both; }
 .age-opts { display: grid; gap: 8px; }
 .age-opt { display: flex; gap: 12px; align-items: center; min-height: 48px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); font-weight: 700; cursor: pointer; }
 .age-opt:has(:checked) { border-color: var(--blue); background: var(--blue-soft); }
-.age-opt input { width: 22px; height: 22px; margin: 0; accent-color: var(--navy); }
+.age-opt input { width: 22px; height: 22px; margin: 0; accent-color: var(--solid); }
 .age-more { border: 0; padding: 0; margin: 0; min-width: 0; }
 .wipe-opt { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px; cursor: pointer; }
 .wipe-opt:has(:checked) { border-color: var(--coral); background: var(--coral-soft); }
