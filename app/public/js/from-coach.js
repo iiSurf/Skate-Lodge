@@ -38,7 +38,7 @@ async function start() {
   const v = had && !had.error ? had : {}, name = (id) => sk?.skills.get(id)?.name || id;
   /* The two newest from the last three weeks. The rest are on their skill cards. */
   const videos = shown.filter((s) => Date.now() - new Date(s.at) < 21 * 864e5).slice(0, 2);
-  if (!v.homework?.length && !v.cues?.length && !videos.length) return !had?.error;
+  if (!v.homework?.length && !v.cues?.length && !videos.length) return ($("from-coach").hidden = true), !had?.error; // signed out, or none left
   $("from-coach").hidden = false;
   $("fc-shows").replaceChildren(...videos.flatMap((s) => {
     const row = el("div", "cs-row"), words = el("span"), go = el("a", "btn cc-wide", "▶ See it on the skill card");

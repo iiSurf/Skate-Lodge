@@ -677,6 +677,8 @@ select what, coalesce(ok, false) as ok from (values
   (110, 'Starred shops: each skater''s own, and a fresh start clears them (0087)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.shop_stars') and c.relrowsecurity and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_policy where polrelid = to_regclass('public.shop_stars') and polname in ('own shop stars', 'ready: shop stars')$q$) = 2
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'start_fresh' and p.prosrc like '%public.shop_stars%'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'start_fresh' and p.prosrc like '%public.shop_stars%'$q$) = 1),
+  (111, 'An animal won in two clubs is still tossed after leaving one (0088)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_challenge' and p.prosrc like '%joined <= t.week + 6%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

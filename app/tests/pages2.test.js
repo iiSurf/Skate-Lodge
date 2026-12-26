@@ -11,10 +11,10 @@ test("block or report from ⋯ tells the page, which redraws", () => {
   const menu = js("safety/menu.js");
   assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null, note: about = null, also = null \} = \{\}\)/);
   assert.match(menu, /if \(changed && onDone\) onDone\(changed\);/);
-  assert.match(menu, /changed = "block";\s*done\(`\$\{name\} is blocked\./);
-  assert.match(menu, /changed = box\.checked \? "block" : "report";/);
+  assert.match(menu, /went\("block"\);\s*done\(`\$\{name\} is blocked\./);
+  assert.match(menu, /went\(box\.checked \? "block" : "report"\);/);
   /* A video reported after its coach was blocked: the page still takes everything of that coach's away. */
-  assert.match(menu, /if \(said && changed !== "block"\) changed = "extra";/);
+  assert.match(menu, /if \(said && changed !== "block"\) went\("extra"\);/);
   assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}/);
   assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
   assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*students = students\.filter\(\(x\) => x !== s\);\s*lostStudent\(s\.username\);[\s\S]{0,120}show\("home"\);/);
@@ -111,7 +111,7 @@ test("You: the coaches card follows sign-in and sign-out; its switches save in t
   assert.match(js("account.js"), /showLastSync\(user\.id\);\s*drawCoaches\(\);/);
   const c = js("account/coaches.js");
   assert.match(c, /export async function draw\(\)/);
-  assert.match(c, /const now = \{ \.\.\.state \};\s*queue = queue\.then\(async \(\) => \{/);
+  assert.match(c, /const now = \{ \.\.\.state \};\s*taps\+\+;\s*onTheWay\+\+;\s*queue = queue\.then\(async \(\) => \{/);
   assert.match(c, /p_sessions: now\.sessions/);
 });
 

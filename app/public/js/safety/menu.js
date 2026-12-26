@@ -45,7 +45,12 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   dialog.append(sheet);
   const close = () => dialog.close();
   dialog.addEventListener("click", (e) => e.target === dialog && close());
-  let changed = null;
+  let changed = null, busy = false;
+  /* Closed while the answer was on its way: the page hears now, or a blocked person stayed on it (bug hunt, 2026-12-26). */
+  const went = (what) => {
+    changed = what;
+    if (!dialog.open && onDone) onDone(what);
+  };
   dialog.addEventListener("close", () => {
     dialog.remove();
     opener?.focus();
@@ -90,8 +95,10 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     );
 
   async function act(x) {
-    const said = await x.run();
-    if (said && changed !== "block") changed = "extra";
+    if (busy) return; // a second tap was refused, and said the first hadn't worked
+    busy = true;
+    const said = await Promise.resolve(x.run()).finally(() => (busy = false));
+    if (said && changed !== "block") went("extra");
     page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), ...(said ? more(x.after) : []), button("Done", "btn sf-wide", close));
   }
   /* An action that can't be taken back asks once more. */
@@ -108,7 +115,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     if (!r?.ok) return page(title(name), el("p", "note", failed(r)), button("Done", "btn sf-wide", close));
     /* A block ends a coach link both ways, and with it any clips sent between them: their files go now. */
     ringSweep();
-    changed = "block";
+    went("block");
     done(`${name} is blocked. They aren't told. You can unblock them on your account page.`);
   }
 
@@ -154,7 +161,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
       const r = await gameCall("report_account", { p_username: name, p_reason: reason, p_note: note.value.slice(0, 200), p_block: box.checked });
       send.disabled = false;
       if (!r?.ok) return (msg.textContent = failed(r));
-      changed = box.checked ? "block" : "report";
+      went(box.checked ? "block" : "report");
       if (box.checked) ringSweep();
       done(`Your report went to Skate Lodge${box.checked ? `, and ${name} is blocked` : ""}. They aren't told${box.checked ? " either. You can unblock them on your account page" : ""}.`);
     });

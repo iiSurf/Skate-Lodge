@@ -158,9 +158,10 @@ export function showEnds(ends, opener = null) {
    week: that waits for the next visit. */
 const SHOWN = "skatelodge.toss.v1";
 let won = 0; // when
+const nameOf = (e) => `${e.kind}|${e.week}`;
 export const mayShow = (ends) => {
   try {
-    return ends.length > 0 && !(Date.now() - won < 432e5 && ends[0].kind === "miss") && document.visibilityState === "visible" && !document.querySelector("dialog[open]") && !localStorage.getItem("skatelodge.clock.v1") && sessionStorage.getItem(SHOWN) !== `${ends[0].kind}|${ends[0].week}`;
+    return ends.length > 0 && !(Date.now() - won < 432e5 && ends[0].kind === "miss") && document.visibilityState === "visible" && !document.querySelector("dialog[open]") && !localStorage.getItem("skatelodge.clock.v1") && !(sessionStorage.getItem(SHOWN) || "").split(" ").includes(nameOf(ends[0]));
   } catch {
     return false;
   }
@@ -168,7 +169,8 @@ export const mayShow = (ends) => {
 export const wasShown = (ends) => {
   if (ends[0]?.kind === "toss" || ends[0]?.kind === "giant") won = Date.now();
   try {
-    sessionStorage.setItem(SHOWN, `${ends[0].kind}|${ends[0].week}`);
+    /* All that were waiting: with two, closing the second opened it again at once (bug hunt, 2026-12-26). */
+    sessionStorage.setItem(SHOWN, [...new Set([...(sessionStorage.getItem(SHOWN) || "").split(" "), ...ends.map(nameOf)])].filter(Boolean).join(" "));
   } catch {
     /* shown again next time, then */
   }

@@ -366,31 +366,35 @@ function drawPicture() {
   drawBig();
 }
 /* One tap and it's yours: the picture changes at once and is saved behind it, one save after another. */
-let saving = Promise.resolve();
+let saving = Promise.resolve(), unsaved = 0;
 function wearPicture(changes) {
   if (away) return;
   const put = (d) => {
     const { look: l, ...rest } = d.outfit, next = withLook(l, changes);
     return { ...d, outfit: next ? { ...rest, look: next } : rest };
-  }, before = now;
+  };
   now = put(now);
+  unsaved++;
   $("wd-msg").textContent = "";
   $("picture").style.setProperty("--b", behindOf(now.outfit));
   drawBig();
   press();
   saving = saving.then(async () => {
     const want = put(saved), r = signedIn ? await gameCall("set_outfit", { p_outfit: want.outfit }).catch(() => null) : { ok: true };
-    if (!r?.ok || !saveLocal(want.outfit)) {
-      if (!r?.ok) now = before;
-      $("wd-msg").textContent = r?.why || "That didn't save. Try again in a minute.";
-      $("picture").style.setProperty("--b", behindOf(now.outfit));
-      drawBig();
-      return press();
-    }
-    saved = want;
-    mine.serverOutfit = want.outfit;
-    $("wd-said").textContent = "Saved.";
-    drawFace(worn(saved)).catch(() => {});
+    unsaved--;
+    if (r?.ok && (saveLocal(want.outfit) || signedIn)) {
+      saved = want;
+      mine.serverOutfit = want.outfit;
+      $("wd-said").textContent = "Saved.";
+      drawFace(worn(saved)).catch(() => {});
+    } else $("wd-msg").textContent = r?.why || "That didn't save. Try again in a minute.";
+    /* The last of them: the picture is what was kept, whichever of the taps didn't save (bug hunt, 2026-12-26). */
+    const { look: kept } = saved.outfit, { look: shown, ...rest } = now.outfit;
+    if (unsaved || JSON.stringify(kept) === JSON.stringify(shown)) return;
+    now = { ...now, outfit: kept ? { ...rest, look: kept } : rest };
+    $("picture").style.setProperty("--b", behindOf(now.outfit));
+    drawBig();
+    press();
   });
 }
 

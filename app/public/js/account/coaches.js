@@ -14,10 +14,18 @@ const el = (tag, cls, text) => {
   return n;
 };
 
+/* An answer read before a switch was saved shows it as it was, and the next tap would send all five from that old copy: something just
+   turned off was shared again (bug hunt, 2026-12-26). So one read with a save on its way, or before a tap, is never drawn. */
+let onTheWay = 0, taps = 0, redraw = false;
+const saved = () => --onTheWay === 0 && redraw && draw();
+
 export async function draw() {
-  const who = signedInAs(), v = await gameCall("my_coaching");
+  if (onTheWay) return void (redraw = true);
+  redraw = false;
+  const who = signedInAs(), before = taps, v = await gameCall("my_coaching");
   /* Signed out while the answer was on its way: never drawn for whoever has the device next (sweep 3, 2026-12-23). */
   if (signedInAs() !== who) return;
+  if (taps !== before) return draw();
   /* With a coach, the line opens what they see; with none, the Coach page, where one is added. */
   const any = Boolean(v) && !v.error && v.coaches?.length > 0;
   $("go-coach").setAttribute("href", any ? "#v=coach" : "/coach");
@@ -40,12 +48,15 @@ export async function draw() {
       input.addEventListener("change", () => {
         state[k] = input.checked;
         const now = { ...state };
+        taps++;
+        onTheWay++;
         queue = queue.then(async () => {
           const r = await gameCall("set_coach_shares", { p_coach: c.username, p_sessions: now.sessions, p_skills: now.skills, p_landed: now.landed, p_homework: now.homework, p_notes: now.notes }).catch(() => null);
           /* Not saved: the switches are drawn again from the database, so none shows less sharing than the coach
              really has (sweep, 2026-12-13). */
-          if (!r?.ok) return ($("my-coaches-msg").textContent = "That didn't save. Try again in a minute.", draw());
-          $("my-coaches-msg").textContent = "Saved. It starts right away.";
+          if (!r?.ok) redraw = true;
+          $("my-coaches-msg").textContent = r?.ok ? "Saved. It starts right away." : "That didn't save. Try again in a minute.";
+          saved();
         });
       });
       row.append(el("span", null, label), input);

@@ -8,7 +8,6 @@ import { TRAILS, trailArt, artOf, drawMine, picture } from "../game/gifts.js";
 import { REWARDS } from "../game/rewards.js";
 import { el, button } from "../messages/el.js";
 import { standOf } from "../skill/lookbook.js";
-import { localName } from "../skill/outfit.js";
 
 /* Yours first as they came, then the ones to come by level; one from something you do stands after the levels so far. */
 export function inLine(mine, level) {
@@ -23,7 +22,7 @@ export function drawBuddies(box, x, { outfit, egg, pick, locked }) {
   img.alt = "";
   you.append(img);
   you.dataset.stand = standOf(outfit);
-  words.append(el("small", null, x.buddy ? `Skating with ${localName() || "you"}` : waiting ? "A new buddy is waiting" : x.buddies.length ? "Skating alone" : "Your first buddy"), el("h2", null, x.buddy ? NAMES[x.buddy] : waiting ? "Tap the egg" : x.buddies.length ? "Pick a buddy" : `Comes at level ${levelOf("penguin")}`));
+  words.append(el("small", null, x.buddy ? "Skating with you" : waiting ? "A new buddy is waiting" : x.buddies.length ? "Skating alone" : "Your first buddy"), el("h2", null, x.buddy ? NAMES[x.buddy] : waiting ? "Tap the egg" : x.buddies.length ? "Pick a buddy" : `Comes at level ${levelOf("penguin")}`));
   pond.append(words, you);
   if (x.buddy) pond.append(picture(picOf(x.buddy), "bd-pet"));
   else if (waiting) pond.append(picture(EGG_PIC, "bd-pet"));

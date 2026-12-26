@@ -73,3 +73,9 @@ test("sheets and tab pages move only for people who haven't asked for less motio
   const css = readFileSync(new URL("../public/css/frame.css", import.meta.url), "utf8");
   assert.match(css, /prefers-reduced-motion: reduce\) \{ dialog:is\(\.bell-sheet, \.sg-dlg, \.tr-sheet\)\[open\], [^{]*::backdrop \{ animation: none !important; \}/);
 });
+
+test("the owner's password box on Reports is hidden until the database says it's the owner", () => {
+  const html = readFileSync(new URL("../public/review.html", import.meta.url), "utf8"), js = src("review.js");
+  assert.match(html, /id="pw"[^>]* hidden>/);
+  assert.ok(js.indexOf('$("pw").hidden = false') > js.indexOf("return showNeed(needWhy())"), "after the check");
+});

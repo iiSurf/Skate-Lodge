@@ -46,14 +46,18 @@ const WHY = {
 };
 const wentWrong = (r) => WHY[r?.why] || "That didn't go through. Try again in a minute.";
 
-/* Fills the card for a check-in, or hides it when there is none and nothing is shared. */
-export async function showHere(box, rinkName, fresh = null) {
+/* Fills the card for a check-in, or hides it when there is none and nothing is shared. known: what a tap here just changed. With no
+   answer the last one stands: "Stop showing me" went away while friends could still see them (bug hunt, 2026-12-26). */
+let heard = null; // { uid, seen }
+export async function showHere(box, rinkName, fresh = null, known = null) {
   /* Whose check-in it is: the next skater to sign in on a shared phone never sees the last one's. */
   uid = (await (await getClient())?.auth.getSession())?.data?.session?.user?.id || null;
-  const seen = await gameCall("who_checked_in").catch(() => null);
+  const got = await gameCall("who_checked_in").catch(() => null), was = heard?.uid === uid ? heard.seen : null;
+  const seen = got && !got.error ? got : known ? { ...was, on: true, me: known.me } : was;
+  heard = { uid, seen };
   if (fresh) rememberCheckIn(fresh);
   const last = lastCheckIn();
-  const me = seen?.me || null;
+  const me = seen?.me && !(Date.parse(seen.me.until) < Date.now()) ? seen.me : null;
   if (!last && !me) return void (box.hidden = true);
   const parts = [];
   if (last) parts.push(...countPart(last));
@@ -90,13 +94,13 @@ function countPart(rink) {
 function sharePart(box, rinkName, last, me, adult) {
   const msg = el("p", "note");
   msg.setAttribute("aria-live", "polite");
-  const again = () => showHere(box, rinkName);
+  const again = (now) => showHere(box, rinkName, null, { me: now });
   const head = el("h3", null, "Let people know you're here?");
   if (me) {
     const end = button("Stop showing me", "btn btn--plain", async () => {
       end.disabled = true;
       const r = await gameCall("end_checkin_share").catch(() => null);
-      if (r?.ok) return again();
+      if (r?.ok) return again(null);
       end.disabled = false;
       msg.textContent = wentWrong(r);
     });
@@ -106,7 +110,7 @@ function sharePart(box, rinkName, last, me, adult) {
   const go = (who) => async (e) => {
     e.currentTarget.disabled = true;
     const r = await gameCall("share_checkin", { p_rink: last.id, p_who: who }).catch(() => null);
-    if (r?.ok) return again();
+    if (r?.ok) return again({ rink: last.id, clubs: who === "both", at: new Date(last.at).toISOString(), until: r.until || new Date(last.at + 3 * 3600000).toISOString() });
     for (const b of row.children) b.disabled = false;
     msg.textContent = wentWrong(r);
   };

@@ -50,7 +50,8 @@ const av = (name) => {
 /* ---------- what this skater sent, by jump ---------- */
 
 let sent = { clips: [], notes: [] }, coaches = null, listed = false; // listed: whether the last ask for the list was answered
-const byRef = () => new Map(sent.clips.filter((c) => c.jump_ref).map((c) => [c.jump_ref, c]));
+/* Every copy of a jump, newest first: with two, only the older was shown, and deleting it left the coach the other (bug hunt, 2026-12-26). */
+const copiesOf = (j) => (j?.syncId ? sent.clips.filter((c) => c.jump_ref === j.syncId) : []);
 
 /* Fetches the list and the linked coaches. Resolves to true when this skater can send at all. */
 export async function loadSent() {
@@ -61,7 +62,7 @@ export async function loadSent() {
   return Boolean(coaches?.length);
 }
 export const canSend = () => Boolean(coaches?.length);
-export const wasSent = (j) => byRef().has(j?.syncId);
+export const wasSent = (j) => copiesOf(j).length > 0;
 
 /* The jump's own id, which the clip is kept under so its row can find it. One saved before sync ids gets one now. */
 async function refOf(record) {
@@ -77,12 +78,12 @@ async function refOf(record) {
 /* What a row in Your jumps gets: a line saying where it went, and buttons. j: the saved jump; getFile() resolves to its
    clip if the phone kept one. */
 export function historyBits(j, getFile) {
-  const c = byRef().get(j.syncId);
-  const bits = [];
-  if (c) {
+  const copies = copiesOf(j), bits = [];
+  for (const c of copies) {
     const pill = el("span", `cc-pill${c.note ? " cc-pill--note" : ""}`, c.note ? `A note from ${c.coach}` : `Sent to ${c.coach} · deletes ${shortDay(c.deletes_at)}`);
-    bits.push(pill, button(c.note ? "See the note" : c.linked === false ? "See or delete" : "Watch or delete", "btn btn--plain btn--small", () => openClip(c.id)));
-  } else if (canSend() && bodiesIn(j) >= 10) {
+    bits.push(pill, button(`${c.note ? "See the note" : c.linked === false ? "See or delete" : "Watch or delete"}${copies.length > 1 ? `, ${c.coach}` : ""}`, "btn btn--plain btn--small", () => openClip(c.id)));
+  }
+  if (!copies.length && canSend() && bodiesIn(j) >= 10) {
     bits.push(button("Send to your coach", "btn btn--plain btn--small", () => openSendSheet(j, getFile)));
   }
   return bits;
@@ -90,7 +91,7 @@ export function historyBits(j, getFile) {
 
 /* The same line, for a jump's tile, or "" for one that was never sent. */
 export function sentWords(j) {
-  const c = byRef().get(j.syncId);
+  const copies = copiesOf(j), c = copies.find((x) => x.note) || copies[0];
   return !c ? "" : c.note ? `A note from ${c.coach}` : `Sent to ${c.coach}`;
 }
 /* Coaches' notes on clips they still have, newest first: a line each, with a 1 on the ones not answered yet
@@ -158,7 +159,7 @@ export async function openSendSheet(record, getFile) {
   inn.append(el("div", "bell-grab"), h, el("p", "note", "Getting your clip ready on this device…"));
   dialog.showModal();
 
-  if (!coaches) await loadSent();
+  await loadSent();
   /* A row's jump comes without its body points (jump/history.js): they are read now that it may be sent. */
   if (!record.points) {
     const whole = await import("../jump/history.js").then((h) => h.getJump(record.id)).catch(() => null);
@@ -167,6 +168,13 @@ export async function openSendSheet(record, getFile) {
       return inn.replaceChildren(el("div", "bell-grab"), h, el("p", "note", "This jump couldn't be read on this device. It may have been deleted."), ok);
     }
     record = whole;
+  }
+  /* Sent from another device since this page was opened: said, never sent twice by surprise (bug hunt, 2026-12-26). */
+  if (wasSent(record) && !unchecked.has(record.syncId)) {
+    const c = copiesOf(record)[0];
+    onChange?.();
+    return inn.replaceChildren(el("div", "bell-grab"), h, el("p", null, `You already sent this jump. ${c.coach} can watch it until ${shortDay(c.deletes_at)}, unless you delete it.`),
+      button("Watch or delete", "btn", () => (dialog.close(), openClip(c.id))), button("Close", "btn btn--plain", () => dialog.close()));
   }
   const file = await getFile?.().catch(() => null);
   const stripped = file ? await stripClip(file) : { ok: false, why: "none" };

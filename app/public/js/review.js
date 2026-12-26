@@ -32,6 +32,7 @@ async function load() {
   counts = held && !held.error ? held : {};
   $("loading").hidden = true;
   if (!v || v.error || !Array.isArray(v.accounts)) return showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"
+  $("pw").hidden = false; // the owner's only: anyone who opened this address saw the form, though the database refuses them (2026-12-26)
   const open = v.accounts.filter((a) => !a.paused).length;
   $("summary").hidden = false;
   $("summary").replaceChildren(el("b", null, String(open)), `${open === 1 ? "account" : "accounts"} with open reports`);

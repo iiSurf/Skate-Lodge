@@ -136,7 +136,7 @@ function close() {
   stage?.close();
   stage = null;
   $("cc-watch").hidden = true;
-  list();
+  list({ again: true });
 }
 
 function facts(c) {

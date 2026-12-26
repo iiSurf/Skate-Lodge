@@ -926,9 +926,9 @@ function fillSaved() {
   facts.append(row("When", when), ...(j.rink?.name ? [row("Where", j.rink.name)] : []), ...(turns == null ? [] : [row("Counted", `${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns${m.rough || m.clear === false ? ", rough" : ""}`)]), row("Tried", `${turnsText(j.tried)} ${turnWord(j.tried)}`), ...(j.note ? [row("Note", j.note)] : []));
   kids.push(top, facts);
   /* Sent to a coach, or Send to your coach (coachclip/send.js). */
-  const [pill, ...acts] = historyBits(j, () => (j.hasClip ? getClip(j.id) : Promise.resolve(lastSaved?.record.id === j.id ? lastSaved.file : null)));
-  if (pill?.tagName === "SPAN") kids.push(pill);
-  else if (pill) acts.unshift(pill);
+  const bits = historyBits(j, () => (j.hasClip ? getClip(j.id) : Promise.resolve(lastSaved?.record.id === j.id ? lastSaved.file : null)));
+  const acts = bits.filter((b) => b.tagName !== "SPAN");
+  kids.push(...bits.filter((b) => b.tagName === "SPAN"));
   const two = el("div", "jl-two");
   two.append(...acts);
   /* "Another jump" is many jumps, so it has no card (bug hunt, 2026-12-04). */

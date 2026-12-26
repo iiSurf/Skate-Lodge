@@ -51,6 +51,7 @@ export const lostStudent = (name) => ((students = students.filter((s) => s !== n
 
 async function list() {
   const r = await gameCall("shows_by_me");
+  if (r?.error) return; // no signal: what's here stays
   const shows = r?.on ? r.shows || [] : [];
   $("cs-new").hidden = !r?.on || !students.length || !skills.size;
   $("cs-made").hidden = !shows.length;

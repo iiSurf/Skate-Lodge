@@ -54,7 +54,10 @@ async function visit() {
   if (!r || r.error) return explainNeed({ failed: Boolean(r?.error) });
   if (!r.ok) return ($("nope").hidden = false);
   document.body.dataset.at = "friend";
-  skating(r.skater_name, r.skater_name && localName());
+  /* Yours by the account, never a name typed on this phone by someone else (bug hunt, 2026-12-26). */
+  skating(r.skater_name);
+  const asked = myOutfit(gameCall);
+  asked.then((got) => r.skater_name && got.canName && skating(r.skater_name, got.name)).catch(() => {});
   $("pd-h").textContent = `${r.username}'s pond`;
   document.title = `Skate Lodge: ${r.username}'s pond`;
   const theirs = r.skater_name ? `${r.skater_name}, ${r.username}'s skater,` : `${r.username}'s skater`;
@@ -66,7 +69,7 @@ async function visit() {
     const view = m.pondView($("figs"), [{ outfit: wearing, at: at.you, stand: standOf(wearing) }, { outfit: their, at: at.friend, stand: standFor(r.username, their), buddy: buddyOf(r.buddy) }], at);
     extras.then((x) => view.pet(0, buddyOf(x?.buddy)));
     if (toyOf(r.giant)) view.giant(toyOf(r.giant)); // the one a really big week won them
-    const got = await myOutfit(gameCall), mine = holding(got.worn, got.toy);
+    const got = await asked, mine = holding(got.worn, got.toy);
     if (JSON.stringify(mine) !== JSON.stringify(wearing)) {
       view.dress(0, mine);
       view.stand(0, standOf(mine));
@@ -216,7 +219,7 @@ function pick(id, mark, msg) {
   mark();
   saving = saving.then(async () => {
     const want = clean(next.outfit), r = next.canStand ? await gameCall("set_outfit", { p_outfit: want }).catch(() => null) : { ok: true };
-    if (r?.ok && saveLocal(want)) return (kept = next), void (turn === picks && (msg.textContent = "Saved."));
+    if (r?.ok && (saveLocal(want) || next.canStand)) return (kept = next), void (turn === picks && (msg.textContent = "Saved."));
     if (turn !== picks) return; // another was tapped since: that one is what counts (sweep 4, 2026-12-25)
     mine = kept;
     view?.stand(0, standOf(mine.worn));
@@ -226,7 +229,7 @@ function pick(id, mark, msg) {
 }
 
 async function own() {
-  skating(localName());
+  if (!storedSession()?.ready) skating(localName());
   $("go").hidden = false;
   figures().then((m) => {
     const at = plate(m);

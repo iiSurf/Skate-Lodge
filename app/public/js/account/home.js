@@ -101,7 +101,7 @@ addEventListener("hashchange", () => {
 /* Someone signed out or changed: nothing of the last skater stays on the page, and none of their parts stays open. */
 export function forgetYou() {
   if (!$("ac-name").textContent) return;
-  for (const id of ["ac-name", "ac-title", "v-wardrobe", "v-who", "v-blocked", "v-coach"]) $(id).textContent = "";
+  for (const id of ["ac-name", "ac-title", "v-wardrobe", "v-who", "v-blocked", "v-coach", "blocked-msg", "my-coaches-msg"]) $(id).textContent = "";
   for (const id of ["ac-nums", "ac-pic", "ac-charm", "blocked-list", "my-coaches-list"]) $(id).replaceChildren();
   for (const r of document.querySelectorAll('input[name="who"]')) r.checked = false;
   $("ac-you").removeAttribute("src");
