@@ -82,6 +82,7 @@ export const ICONS = {
   reply: ["M10 6 4 12l6 6M4 12h10a6 6 0 0 1 6 6"],
   link: ["M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"],
   list: ["M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"],
+  block: [{ c: [12, 12, 8.4] }, "m6.2 6.2 11.6 11.6"],
   photo: [{ r: [3, 5, 18, 14, 3] }, { c: [8.5, 10, 1.6] }, "m4 17 5-4.5 3.5 3L16 11.5l5 5"],
   at: [{ c: [12, 12, 3.6] }, "M15.6 8.5v5a2.5 2.5 0 0 0 5 0V12a8.6 8.6 0 1 0-3.4 6.9"],
   /* The cloud with one snowflake inside it (the owner, 2026-12-03, design/save-cloud.html). */
@@ -105,6 +106,12 @@ export function thing(what, { small = false, color = what, cls = "" } = {}) {
    drawing, nothing typed. */
 export const iconText = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true" class="ic">${(ICONS[name] || []).map((x) => (typeof x === "string" || x.p ? `<path d="${x.p || x}"${x.fine ? ' class="ic-fine"' : ""}/>`
   : x.r ? `<rect x="${x.r[0]}" y="${x.r[1]}" width="${x.r[2]}" height="${x.r[3]}" rx="${x.r[4]}"/>` : `<circle cx="${x.c[0]}" cy="${x.c[1]}" r="${x.c[2]}"/>`)).join("")}</svg>`;
+/* Play, or two bars for pause: drawn, since a phone can show the typed ones as emoji. Its size follows the words beside it. */
+export function playIcon(pause = false) {
+  const p = icon(pause ? "pause" : "play");
+  p.classList.add("ic-play");
+  return p;
+}
 /* The small arrow at the end of a line that opens something. */
 export function goIcon() {
   const a = icon("go");

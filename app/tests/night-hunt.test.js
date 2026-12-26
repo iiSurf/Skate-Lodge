@@ -79,7 +79,7 @@ test("Block, then close the sheet before the answer: the page still hears, once"
   globalThis.__game = async () => (await tick(20), { ok: true });
   for (const early of [true, false]) {
     const told = [], d = openPersonMenu("kim_edges", null, [], { onDone: (w) => told.push(w) });
-    buttonNamed(d, /^⊘Block/).click();
+    buttonNamed(d, /^Block/).click();
     if (!early) await tick(50);
     d.close();
     await tick(60);

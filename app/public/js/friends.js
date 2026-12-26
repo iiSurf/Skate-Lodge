@@ -145,7 +145,7 @@ function line(p, sub, ...ends) {
 /* Someone asking to be friends, and a friend asking to share rinks (only while the rink map is switched on). */
 let sharing = null;
 function drawAsks() {
-  const rows = data.asked_me.map((p) => line(p, "Asked you", dots(p, [{ label: "Decline", sub: "They aren't told.", icon: "×", run: async () => ((await gameCall("answer_request", { p_username: p.username, p_yes: false }))?.ok ? `You declined ${p.username}.` : null) }]),
+  const rows = data.asked_me.map((p) => line(p, "Asked you", dots(p, [{ label: "Decline", sub: "They aren't told.", icon: "close", run: async () => ((await gameCall("answer_request", { p_username: p.username, p_yes: false }))?.ok ? `You declined ${p.username}.` : null) }]),
     button("Accept", "lk-pill", async (e) => {
       e.currentTarget.disabled = true;
       const r = await gameCall("answer_request", { p_username: p.username, p_yes: true });

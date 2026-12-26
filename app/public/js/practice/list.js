@@ -3,7 +3,7 @@
 
 import { skillPic, nameOf } from "../home/tiles.js";
 import { tonightWords } from "./tonight.js";
-import { icon } from "../frame/icons.js";
+import { icon, playIcon } from "../frame/icons.js";
 import { cardHref } from "../skill/link.js";
 import { STAR_NAMES } from "./log.js";
 
@@ -12,6 +12,11 @@ const el = (tag, cls, text) => {
   if (cls) n.className = cls;
   if (text != null) n.textContent = text;
   return n;
+};
+const playDot = () => {
+  const d = el("span", "pl-play");
+  d.append(playIcon());
+  return d;
 };
 const hide = (n) => (n.setAttribute("aria-hidden", "true"), n);
 
@@ -59,7 +64,7 @@ export function planLine(x, i, { s, item = null, coach = null }) {
   a.dataset.skill = x.skillId;
   a.dataset.focus = `line|${x.skillId}`;
   a.setAttribute("aria-label", [name, sayFar(x), coach && `with a video from ${coach}`, item?.cues?.length && `${item.coach || "Your coach"} says: ${item.cues.join(", ")}`].filter(Boolean).join(". "));
-  if (coach) p.pic.append(hide(el("span", "pl-play", "▶")));
+  if (coach) p.pic.append(hide(playDot()));
   words.append(el("b", null, name));
   if (!item?.cues?.length || howFar(x).dots || howFar(x).stars != null) words.append(marks(x));
   if (item?.cues?.length) words.append(el("small", "pl-cues", `${item.coach ? `${item.coach}: ` : ""}${item.cues.join(", ")}`));

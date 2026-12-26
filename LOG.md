@@ -8305,3 +8305,10 @@ The owner asked for a night of polish while they sleep, with a report by noon. A
 - `design/four-ideas.jpg`: four things the owner has already said yes to that had no drawing: Your patterns, an alert for new ice, quiet hours, and buddy visits. Made on the app's own pages with made-up numbers.
 - `design/pond-stickers.jpg`: the pond's 24 stickers in 3-D beside the emoji they are now, made in Blender (`design/stickers/stickers.py`, then `sheet.mjs`).
 - Both wait for the owner. The app itself didn't change.
+
+### 2026-12-26 (overnight): the last typed symbols drawn
+
+- Play and pause, the lock on a channel, the pencil and key in a member's menu, Block, Report, Delete and Hide were typed characters, and a phone can show some of those as emoji. They are the app's own line icons now (`playIcon()` in `js/frame/icons.js`, and `js/safety/menu.js` draws every picture in its list).
+- A locked channel in the "Post it in a channel" list says "(locked)" in words, since a list can't hold a drawing.
+- What could a stranger do with this? Nothing new: only pictures changed.
+- Verified: every test passes (three tests' stand-ins changed: they looked for the old character or had no way to make a drawing), and the pages looked at in pictures. Not verified: a real phone.

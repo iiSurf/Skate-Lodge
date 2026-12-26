@@ -4,7 +4,7 @@
 
 import { gameCall } from "./account/auto.js";
 import { onNewDay } from "./util.js";
-import { goIcon } from "./frame/icons.js";
+import { goIcon, playIcon } from "./frame/icons.js";
 import { loadSkills } from "./practice/skills.js";
 import { CARDS } from "./skill/cards.js";
 import { shownToMe, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
@@ -41,7 +41,8 @@ async function start() {
   if (!v.homework?.length && !v.cues?.length && !videos.length) return ($("from-coach").hidden = true), !had?.error; // signed out, or none left
   $("from-coach").hidden = false;
   $("fc-shows").replaceChildren(...videos.flatMap((s) => {
-    const row = el("div", "cs-row"), words = el("span"), go = el("a", "btn cc-wide", "▶ See it on the skill card");
+    const row = el("div", "cs-row"), words = el("span"), go = el("a", "btn cc-wide");
+    go.append(playIcon(), " See it on the skill card");
     words.append(el("b", null, shownWords(s.coach, name(s.skill))), el("small", null, `${secondsOf(s.seconds)} · ${dayOf(s.at)}`));
     row.append(thumb(s), words);
     go.href = `${cardHref(s.skill)}&at=videos`;

@@ -82,7 +82,7 @@ async function watch(id) {
   title.tabIndex = -1;
   words.append(el("p", "cc-lab", c.student), title, el("p", "note", `Sent ${whenSent(c.sent_at)} · deletes ${shortDay(c.deletes_at)}`));
   const hide = {
-    label: "Delete this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "✕",
+    label: "Delete this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "bin",
     run: async () => {
       const d = await clipCall("delete", { id: c.id }, AS);
       if (d?.ok) close();

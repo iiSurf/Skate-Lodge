@@ -88,7 +88,7 @@ export function drawMate({ c, whole }, { still, gone }) {
   more.replaceChildren(icon("dots"));
   more.setAttribute("aria-label", `More for ${name}`);
   /* Remove friend only for a friend: a clubmate was offered it, and told "…is no longer your friend" though they never were. */
-  const extras = friend ? [{ label: "Remove friend", sub: "They aren't told.", icon: "−",
+  const extras = friend ? [{ label: "Remove friend", sub: "They aren't told.", icon: "minus",
     run: async () => ((await gameCall("remove_friend", { p_username: name }))?.ok ? `${name} is no longer your friend.` : null) }] : [];
   more.onclick = () => openPersonMenu(name, more, extras, { skaterName: c.skater_name, onDone: (what) => {
     if (what === "report") return;

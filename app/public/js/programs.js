@@ -19,6 +19,7 @@ import { fileProblem } from "./music/model.js";
 import { readMusic } from "./music/read.js";
 import { fileName } from "./music/clean.js";
 import * as J from "./journal/model.js";
+import { playIcon } from "./frame/icons.js";
 import { journalStore } from "./journal/store.js";
 import { noteCard, pageCard, ic } from "./journal/look.js";
 
@@ -713,7 +714,7 @@ function renderWatch(p) {
     <div class="pg-rinkwrap pg-board">${rinkSvg(p, { watch: true, label: `Your skater skating ${p.name}` })}</div>
     <p class="pg-pop" id="pg-pop" aria-live="polite"></p>
     <div class="pg-scrub">
-      <button type="button" class="btn pg-play" data-act="play" aria-label="${state.playing ? "Pause" : "Play"}">${state.playing ? "❚❚" : "▶"}</button>
+      <button type="button" class="btn pg-play" data-act="play" aria-label="${state.playing ? "Pause" : "Play"}">${ic(state.playing ? "pause" : "play")}</button>
       <input type="range" id="pg-scrub" min="0" max="${p.lengthSec}" step="1" value="${Math.round(state.sec)}" aria-label="Where in the program">
       <span id="pg-clock">${P.fmtTime(state.sec)} / ${P.fmtTime(p.lengthSec)}</span>
     </div>
@@ -794,7 +795,7 @@ function play() {
   };
   timer = requestAnimationFrame(tick);
   const b = main.querySelector("[data-act=play]");
-  if (b) (b.textContent = "❚❚", b.setAttribute("aria-label", "Pause"));
+  if (b) (b.replaceChildren(playIcon(true)), b.setAttribute("aria-label", "Pause"));
 }
 
 /* ---------- sheets ---------- */

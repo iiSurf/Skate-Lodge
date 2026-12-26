@@ -5,6 +5,7 @@
 
 import { gameCall } from "../account/auto.js";
 import { ringSweep } from "../coachclip/api.js";
+import { icon as drawn } from "../frame/icons.js";
 
 const REASONS = [
   ["under-13", "Seems under 13"],
@@ -68,7 +69,8 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   };
   const option = (icon, kind, head, sub, onClick) => {
     const b = button("", "sf-opt", onClick);
-    const i = el("span", `sf-ic sf-ic--${kind}`, icon);
+    const i = el("span", `sf-ic sf-ic--${kind}`);
+    i.append(drawn(icon));
     i.setAttribute("aria-hidden", "true");
     const words = el("span", "sf-words");
     words.append(el("b", null, head), el("span", null, sub));
@@ -88,9 +90,9 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     page(
       title(name),
       el("p", "note", about || (extras.length ? "They aren't told about any of these." : "They aren't told about either of these.")),
-      ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", () => (x.form ? formOf(x) : x.sure ? sure(x) : act(x)))),
-      option("⊘", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
-      option("!", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
+      ...extras.map((x) => option(x.icon || "minus", "block", x.label, x.sub || "", () => (x.form ? formOf(x) : x.sure ? sure(x) : act(x)))),
+      option("block", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
+      option("flag", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
       button("Cancel", "btn btn--plain sf-wide", close)
     );
 

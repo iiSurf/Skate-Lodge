@@ -14,6 +14,7 @@ import { skaterView } from "../skill/view.js";
 import { follow } from "../skill/follow.js";
 import { poseOn } from "../skill/poses.js";
 import { CARDS } from "../skill/cards.js";
+import { playIcon } from "../frame/icons.js";
 
 const SPEEDS = [["¼×", 0.25, "quarter"], ["½×", 0.5, "half"], ["1×", 1, "full"]];
 const el = (tag, cls, text) => {
@@ -105,7 +106,7 @@ export function makeDuo(show, { moves = null, outfit, whose, yours = "Your skate
       stage.onFrame = (i) => moved(i, reduce && playing);
       stage.onPlay = (on) => {
         playing = on;
-        play.textContent = on ? "❚❚" : "▶";
+        play.replaceChildren(playIcon(on));
         play.setAttribute("aria-label", on ? "Pause" : "Play");
         if (!on) showSkater();
       };
@@ -128,7 +129,8 @@ export function makeDuo(show, { moves = null, outfit, whose, yours = "Your skate
     if (stage && !closed) await stage.seek(at);
   };
   slider.addEventListener("input", () => go(+slider.value));
-  const play = button("▶", "sk-play", () => playOrPause(), "Play");
+  const play = button("", "sk-play", () => playOrPause(), "Play");
+  play.append(playIcon());
   /* One Play at a time: a second tap while the video opens changes nothing, and moving the slider or leaving the tab
      meanwhile means it no longer starts by itself. */
   let turn = 0, waiting = false;

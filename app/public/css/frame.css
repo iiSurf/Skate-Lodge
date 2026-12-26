@@ -410,6 +410,8 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
    squares", design/icons-new.jpg). data-c is its pastel, --sq, and --ik the line icon on it (4.5 to 1). A page or a thing
    shows its own small object instead: data-pic names it, all of them in one picture (design/icons3d). */
 .jelly { --sq: #dfe8ff; --ik: #1d4fd6; flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: var(--ik); background: var(--sq); transition: transform 0.18s var(--spring); }
+.ic-play, .pg-play .ic { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -0.32em; fill: currentColor; stroke-width: 3.6; } .ic-play:has(+ *), .btn > .ic-play { width: 1.05em; height: 1.05em; vertical-align: -0.12em; }
+.lk-words b > .ic, .tm-pill > .ic { display: inline-block; width: 0.92em; height: 0.92em; margin-right: 4px; vertical-align: -0.08em; stroke-width: 2.5; } .tm-pill > .ic { margin: 0 0 0 2px; } .sf-ic .ic { width: 18px; height: 18px; stroke-width: 2.3; } .cl-tick .ic { width: 17px; height: 17px; }
 .jelly .ic { width: 26px; height: 26px; stroke-width: 2.3; }
 .jelly[data-pic]::after { content: ""; position: absolute; inset: 9.5%; background: url("/img/things.webp") var(--at) / 500% 600% no-repeat; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .jelly { color: var(--sq); background: color-mix(in srgb, var(--sq) 24%, var(--card)); }

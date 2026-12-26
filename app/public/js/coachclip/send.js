@@ -487,14 +487,14 @@ async function noteMenu(c, opener, msg, dialog) {
   const { openPersonMenu } = await import("../safety/menu.js");
   openPersonMenu(c.coach, opener, [
     {
-      label: "Report this note", sub: "Skate Lodge looks at it. Your coach isn't told.", icon: "!",
+      label: "Report this note", sub: "Skate Lodge looks at it. Your coach isn't told.", icon: "flag",
       run: async () => {
         const r = await clipCall("report-note", { note: c.note.id });
         return r?.ok ? "Thanks for telling us. Your coach isn't told." : null;
       },
     },
     {
-      label: `Delete from ${c.coach}`, sub: "The clip and your replies are deleted right away. The note stays with you.", icon: "✕",
+      label: `Delete from ${c.coach}`, sub: "The clip and your replies are deleted right away. The note stays with you.", icon: "bin",
       run: async () => {
         const r = await clipCall("delete", { id: c.id });
         if (r?.ok) {

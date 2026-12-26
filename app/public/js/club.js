@@ -5,6 +5,7 @@
    on the page as text only. */
 
 import { isWide, WIDE } from "./frame/side.js";
+import { icon } from "./frame/icons.js";
 import { gameCall, myProfile, autoSync } from "./account/auto.js";
 import { ringSweep } from "./coachclip/api.js";
 import { openPersonMenu } from "./safety/menu.js";
@@ -366,11 +367,11 @@ function member(m, myRole) {
   row.append(av, who);
   if (!m.me) {
     const extras = myRole === "admin" ? [{
-      label: "Title and jobs", sub: "A title like Treasurer, and who helps run fundraisers, hours and orders.", icon: "✎", form: (kit) => titleForm(m, kit, { id, name }),
+      label: "Title and jobs", sub: "A title like Treasurer, and who helps run fundraisers, hours and orders.", icon: "pen", form: (kit) => titleForm(m, kit, { id, name }),
     }, {
-      label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "⚿", form: () => pwCodeForm(m.username, id),
+      label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "key", form: () => pwCodeForm(m.username, id),
     }, {
-      label: "Remove from the club", sub: "Their coaching here ends too.", icon: "−",
+      label: "Remove from the club", sub: "Their coaching here ends too.", icon: "minus",
       sure: { title: `Remove ${full} from ${name}?`, words: "Their coaching there ends too. The club's link won't let them back in, only an invite of their own.", yes: "Remove" },
       run: async () => {
         const r = await gameCall("remove_member", { p_club: id, p_username: m.username });
@@ -380,7 +381,7 @@ function member(m, myRole) {
         return `${full} is no longer in ${name}.`;
       },
     }, {
-      label: "Make them the president", sub: "They run the club, and you stop.", icon: "★",
+      label: "Make them the president", sub: "They run the club, and you stop.", icon: "star",
       sure: { title: `Make ${full} the president of ${name}?`, words: "They'll run the club: invites, titles, posts as the club and members. You stay in it, but only they can give it back.", yes: "Make them president" },
       run: async () => {
         const r = await gameCall("hand_over_club", { p_club: id, p_username: m.username });
@@ -611,7 +612,8 @@ async function drawReady() {
 let drawnCheck = null; // whose web page is in the box
 function drawCheck() {
   const line = (mark, text, small) => {
-    const li = el("li"), i = el("i", mark === "✓" ? "cl-tick" : "cl-tick cl-tick--wait", mark), b = el("b", null, text);
+    const li = el("li"), i = el("i", mark === "✓" ? "cl-tick" : "cl-tick cl-tick--wait"), b = el("b", null, text);
+    i.append(mark === "✓" ? mark : icon("sessions"));
     i.setAttribute("aria-hidden", "true");
     if (small) b.append(el("small", null, small));
     li.append(i, b);
@@ -619,7 +621,7 @@ function drawCheck() {
   };
   $("works-now").replaceChildren(line("✓", "Members, titles and channels"), line("✓", "Your link and code"), ...(club.checked ? [line("✓", "Locked channels")] : []));
   $("works-h").textContent = club.checked ? "Once four people have joined" : "After Skate Lodge checks your club";
-  $("works-later").replaceChildren(line("⏳", "Members under 18", club.checked ? null : "And four people have joined"), ...(club.checked ? [] : [line("⏳", "Locked channels")]));
+  $("works-later").replaceChildren(line("later", "Members under 18", club.checked ? null : "And four people have joined"), ...(club.checked ? [] : [line("later", "Locked channels")]));
   $("page-form").hidden = Boolean(club.checked);
   if (drawnCheck !== club.id) {
     drawnCheck = club.id;

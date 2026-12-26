@@ -249,9 +249,9 @@ export function controls(stage) {
     b.addEventListener("click", run);
     return b;
   };
-  const back = btn("◀ Frame", "btn btn--plain btn--small", "One frame back", () => (stage.pause(), stage.seek(stage.at - 1)));
+  const back = btn("‹ Frame", "btn btn--plain btn--small", "One frame back", () => (stage.pause(), stage.seek(stage.at - 1)));
   const playB = btn("Play ¼×", "btn btn--small cc-play", null, () => stage.play(0.25));
-  const fwd = btn("Frame ▶", "btn btn--plain btn--small", "One frame forward", () => (stage.pause(), stage.seek(stage.at + 1)));
+  const fwd = btn("Frame ›", "btn btn--plain btn--small", "One frame forward", () => (stage.pause(), stage.seek(stage.at + 1)));
   const bones = btn("Skeleton", "chip", null, (e) => {
     const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
     e.currentTarget.setAttribute("aria-pressed", String(on));
