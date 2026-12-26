@@ -22,7 +22,7 @@ import { placeInTime } from "./team/model.js";
 import { todayISO, onNewDay, whenClear, wholeYears } from "./util.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
 import { drawChallenge, clearChallenge } from "./challenge/club.js";
-import { clubNames, called, beside, inFull, NO_NAMES, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
+import { clubNames, called, beside, inFull, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */

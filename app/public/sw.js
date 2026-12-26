@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "f291db4a1a1e";
+const VERSION = "b76b8dae189b";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -712,7 +712,7 @@ const SUMS = {
   "/js/buddy/hatchup.js": "9023cc27594ea0cc",
   "/js/buddy/list.js": "9f22ea2412df6d7a",
   "/js/buddy/models.js": "cb000a4c04d534fb",
-  "/js/buddy/room.js": "61d619069e61d88d",
+  "/js/buddy/room.js": "76abf57f132a0c52",
   "/js/celebrate/card.js": "9dbf0dc19ecab634",
   "/js/celebrate/celebrate.js": "1ee02a2fc2a93dc1",
   "/js/celebrate/confetti.js": "8ad3e4b9f75ca33a",
@@ -725,7 +725,7 @@ const SUMS = {
   "/js/challenge/logic.js": "423e9007b5170082",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
-  "/js/club.js": "f3463537a06b6b90",
+  "/js/club.js": "10e27269af327b9a",
   "/js/club/duo.js": "9f2587ed40e5f149",
   "/js/club/names.js": "454b3b127559aa2d",
   "/js/club/rink.js": "fd465e56ec59c751",
@@ -827,7 +827,7 @@ const SUMS = {
   "/js/jump/tiles.js": "f9787bde3018d017",
   "/js/jump/tracker.js": "00fa6213076aff74",
   "/js/jump/turns.js": "4a5b4ca8fec5a0c2",
-  "/js/jumplab.js": "1d236e8c990bec6c",
+  "/js/jumplab.js": "107355e214b530e2",
   "/js/learn.js": "a0491684b63b52e6",
   "/js/look.js": "a900c152505dad95",
   "/js/map.js": "fa0eebe7cbb7faf2",
@@ -854,7 +854,7 @@ const SUMS = {
   "/js/music/read.js": "35df33d3fd172087",
   "/js/music/store.js": "0774d504fc2ec1e3",
   "/js/myice.js": "52ca11b676fbb798",
-  "/js/passport.js": "137e2051e1c1bcb8",
+  "/js/passport.js": "2ad749b919c9c7b5",
   "/js/passport/checkin.js": "a8744a441ea57459",
   "/js/passport/here.js": "7ca098c20a51b292",
   "/js/passport/moment.js": "f6ae068eb2a4a247",
@@ -897,9 +897,9 @@ const SUMS = {
   "/js/schedule.js": "457b463cf4d8d7dc",
   "/js/season/model.js": "130103c4565db2be",
   "/js/season/open.js": "34c0b133eeacb2fb",
-  "/js/season/week.js": "a61d17fff66f8aff",
+  "/js/season/week.js": "843741ac5d3350ea",
   "/js/season/weekopen.js": "57a2aac1137b291b",
-  "/js/sessions.js": "3621d18515de26e6",
+  "/js/sessions.js": "ba33e51b6a80167d",
   "/js/sessions/model.js": "0374934e96cadb6d",
   "/js/shared.js": "f81b290a102b4084",
   "/js/shops.js": "9993804b7a5afa94",
@@ -919,7 +919,7 @@ const SUMS = {
   "/js/skill/cards-more.js": "e1838ca4ec1d539e",
   "/js/skill/cards-programs.js": "04de0e6a43e5f57b",
   "/js/skill/cards-same.js": "4de68908a9fcc511",
-  "/js/skill/cards-together.js": "40e9aff07a1fdcb4",
+  "/js/skill/cards-together.js": "0b5c1aab9b50dd00",
   "/js/skill/cards.js": "b152fa22016ec31c",
   "/js/skill/covers.js": "9dd285bfff29301e",
   "/js/skill/facts.js": "3889dec2c7b1305f",

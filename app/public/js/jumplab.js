@@ -3,7 +3,7 @@
    turns, how it went, and Save. The clip is opened with a local address (blob:) and never sent anywhere; the page can only
    connect to its own site anyway. */
 
-import { isWide, WIDE } from "./frame/side.js";
+import { isWide } from "./frame/side.js";
 import { onNewDay } from "./util.js";
 import { measureFrameRate, frameRateVerdict, trackWindow } from "./jump/clip.js";
 import { readTiming } from "./jump/container.js";

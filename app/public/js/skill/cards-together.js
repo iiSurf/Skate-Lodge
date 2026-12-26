@@ -3,7 +3,7 @@
    The dances' holds, counts and steps were checked against U.S. Figure Skating's 2026-27 rulebook; the words are our own,
    and every card waits for a coach to check it. */
 
-import { chain, xoverMoves, C, line, lineB, π, TAU } from "./cards-more.js";
+import { chain, C, line, lineB, π, TAU } from "./cards-more.js";
 
 const TWO = { ft: "lr" }, IN2 = { e: "in", ft: "lr", k: "flat" }, FLAT = "Both blades flat";
 const NAMED = { l: "Left", r: "Right" };

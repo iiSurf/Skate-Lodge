@@ -2,7 +2,6 @@
    with them, and all 24 blade buddies: yours in color, the ones to come as shadows with how they're earned, and an egg for one
    that's waiting to hatch. A tap on one of yours and they skate with you; another and they rest. The sheet for trails and
    moves is here too. Whose is whose comes from the server (my_extras). DOM calls only. */
-import { gameCall } from "../account/auto.js";
 import { IDS, NAMES, levelOf, howTo, picOf, EGG_PIC } from "./list.js";
 import { TRAILS, trailArt, artOf, drawMine, picture } from "../game/gifts.js";
 import { REWARDS } from "../game/rewards.js";
