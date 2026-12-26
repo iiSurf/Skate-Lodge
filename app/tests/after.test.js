@@ -36,8 +36,8 @@ test("the sheet's skills are tonight's plan, keeping what was already logged ton
 test("the clock's start and end, said as the drawing says them", async () => {
   const { fromTo } = await import("../public/js/home/after.js?times");
   const at = (h, m) => new Date(2026, 11, 13, h, m).toISOString();
-  assert.equal(fromTo(at(16, 10), at(17, 15)), "4:10 to 5:15 PM");
-  assert.equal(fromTo(at(11, 50), at(13, 5)), "11:50 AM to 1:05 PM");
+  assert.equal(fromTo(at(16, 10), at(17, 15)), "4:10 to 5:15 pm");
+  assert.equal(fromTo(at(11, 50), at(13, 5)), "11:50 am to 1:05 pm");
 });
 
 test("Save keeps one timed session with its start and end and the sheet's skills; a second save adds nothing", async () => {
@@ -113,4 +113,12 @@ test("the sheet's minutes and Home's saved line use the one helper, so the numbe
   assert.match(home, /`Saved: \$\{S\.hm\(saved\.minutes\)\} on the ice/);
   const S = await import("../public/js/skates/model.js?shape");
   assert.deepEqual([0, 10, 65].map(S.hm), ["0 h 00 m", "0 h 10 m", "1 h 05 m"]);
+});
+
+test("the scoreboards' level line doesn't take the page top's class, which put its picture behind it", () => {
+  for (const f of ["kisscry", "seasonsheet"]) {
+    const s = readFileSync(new URL(`../public/js/game/${f}.js`, import.meta.url), "utf8");
+    assert.doesNotMatch(s, /el\("div", "top"\)/, f);
+    assert.match(s, /keptFace\(\)/, `${f} shows the skater's own face`);
+  }
 });

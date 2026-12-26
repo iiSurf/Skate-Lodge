@@ -70,3 +70,6 @@
 .lv-goals { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .lv-n { min-height: 46px; padding: 0; border: 0; border-radius: 15px; background: var(--floor); color: var(--navy); font: 720 1.1rem/1 var(--font); cursor: pointer; } .lv-n[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
 @media (max-width: 350px) { .logrow { padding: 12px; } .pr-main .tryline { padding-inline: 3px; } .log-step { width: 36px; height: 36px; } .pr-main .tryline { grid-template-columns: 36px minmax(0, 1fr) 36px; } .logrow .stars .star { width: 40px; } }
 @media (prefers-reduced-motion: reduce) { .log-step { transition: none; } }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .pr-row ::-webkit-calendar-picker-indicator { filter: invert(1); }
+.lv-card .lv-facts > div { align-content: start; } .pr-seg button { white-space: nowrap; }
+@media (max-width: 350px) { .pr-seg button { padding-inline: 4px; font-size: 0.95rem; } #pr-when { font-size: 0.9rem; white-space: nowrap; } }

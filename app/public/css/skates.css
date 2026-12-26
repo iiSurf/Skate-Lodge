@@ -54,7 +54,7 @@
 /* End session's minutes, with − and +. */
 .sk-step { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 6px 0 0; }
 .sk-big { min-width: 7.5ch; text-align: center; font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.sk-round { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--solid); background: var(--card); color: var(--navy); font: inherit; font-size: 1.6rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.sk-round { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--blue-soft); color: var(--blue-deep); font: inherit; font-size: 1.6rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
 .sk-round:active { transform: scale(0.94); }
 .sk-msg { margin: 0; color: var(--coral); font-weight: 700; }
 .sk-msg:empty { display: none; }
@@ -71,17 +71,17 @@
 .af-skills { display: grid; gap: 8px; }
 .af-skills:empty { display: none; }
 .af-list { display: grid; }
-.af-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1.5px solid var(--line-soft); }
+.af-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line-soft); } .af-row:first-child { border-top: 0; }
 .af-row > b { font-size: 1rem; }
 .af-try { grid-template-columns: auto 44px 3ch 44px; }
 .af-try .count { text-align: center; font-weight: 800; font-size: 1.1rem; }
 /* Five smaller stars, so a skill's name and its rating share a line as drawn (each still 32 by 44 points to tap). */
 .af-row .stars .star { width: 32px; height: 44px; font-size: 1.45rem; }
 .af-dlg .chip { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; }
-.af-more { display: inline-flex; align-items: center; justify-self: start; font-weight: 800; color: var(--blue-deep); }
+.af-more { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; gap: 4px; font-weight: 660; color: var(--blue-deep); text-decoration: none; }
 .af-punchbox .note { margin: 0; }
 .af-punch { width: 100%; }
-.af-punch[aria-pressed="true"] { background: var(--navy); }
+.af-punch[aria-pressed="true"] { background: var(--solid); }
 .af-punch[aria-pressed="true"]::before { content: "✓ "; }
 .af-journal { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--chip); color: var(--navy); text-decoration: none; }
 .af-journal > span:last-child { display: grid; gap: 1px; }
@@ -148,7 +148,7 @@ button.lk-ln { cursor: pointer; } .skt-mini { flex: none; width: 58px; height: 2
 .sk-hm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .sk-hm legend { font-size: 0.94rem; font-weight: 650; color: var(--mute); padding: 0; margin: 0 6px 7px; }
 .sk-hm label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--mute); }
-.sk-hm input, .sk-other { font: inherit; font-weight: 700; color: var(--navy); min-height: 50px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); text-align: center; }
+.sk-hm input, .sk-other { font: inherit; font-weight: 700; color: var(--navy); min-height: 50px; width: 100%; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); text-align: center; }
 .sk-other { width: 5.5em; min-height: 40px; }
 .sk-none { margin: 0; padding: 18px; text-align: center; }
 .sk-more { border-top: 1px solid var(--line-soft); padding-top: 10px; }

@@ -68,7 +68,7 @@
 .tm-three { grid-template-columns: repeat(3, 1fr); }
 .tm-three .btn { padding-inline: 6px; }
 .tm-two > *, .tm-three > * { min-width: 0; }
-.field :is(input[type="date"], input[type="time"], textarea) { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; font: inherit; -webkit-appearance: none; appearance: none; }
+.field :is(input[type="date"], input[type="time"], textarea) { width: 100%; min-width: 0; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); color: inherit; font: inherit; -webkit-appearance: none; appearance: none; }
 .field textarea { resize: vertical; }
 .field > small { font-weight: 500; }
 .tm-check { display: flex; align-items: center; gap: 11px; min-height: 48px; font-weight: 700; cursor: pointer; }

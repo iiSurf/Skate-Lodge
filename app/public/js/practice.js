@@ -874,7 +874,7 @@ async function celebrateFirst({ kind, entry }, session, jumps) {
   const k = skill(entry.skillId), name = (k ? k.name : entry.skillId).split(" (")[0];
   const sameDay = session.date === today();
   const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-  const when = sameDay ? `${day} · ${new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}` : day;
+  const when = sameDay ? `${day} · ${new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M$/, (_, x) => ` ${x.toLowerCase()}m`)}` : day;
   const built = buildUp({ skillId: entry.skillId, jump: jumpForSkill(entry.skillId), level: 1, sessions: log.sessions, jumps, when: session.date });
   const cat = k?.cat === "jumps" ? "jump" : k?.cat === "spins" ? "spin" : "skill";
   await celebrate({

@@ -12,7 +12,7 @@
 .cl-code { margin: 0; font-size: 1.7rem; font-weight: 800; letter-spacing: 0.08em; text-align: center; -webkit-user-select: all; user-select: all; }
 .cl-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: 1px solid var(--line-soft); font-weight: 700; }
 .cl-set:first-of-type { border-top: 0; }
-.cl-set select { min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: inherit; font-weight: 700; }
+.cl-set select { min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); color: inherit; font-weight: 700; }
 .cl-set input, .cl-ask input { flex: none; width: 24px; height: 24px; accent-color: var(--solid); }
 .cl-set small { display: block; color: var(--mute); font-weight: 500; }
 .cl-ask { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--line-soft); cursor: pointer; }

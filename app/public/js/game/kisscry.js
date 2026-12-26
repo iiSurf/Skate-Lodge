@@ -3,6 +3,7 @@
    design/kiss-and-cry.html). The lines come from the phone's own log at once; the XP comes from the database. A tap shows
    everything at once; with Reduce Motion, everything is simply there. Then a new level, if there is one. */
 
+import { keptFace } from "../frame/face.js";
 import { levelFrom, breakdown, afterBonus } from "./xp.js";
 import { ROAD } from "./rewards.js";
 import { inkFor } from "./rewards.js";
@@ -56,6 +57,14 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     const whoRow = el("div", "kc-who");
     const av = el("span", "kc-av", "★");
     av.setAttribute("aria-hidden", "true");
+    const face = keptFace(); // the skater's own face, as at the top of every page; the letter only until Home has drawn one
+    if (face) {
+      const i = el("img");
+      i.src = face;
+      i.alt = "";
+      av.replaceChildren(i);
+      av.classList.add("kc-av--face");
+    }
     const whoText = el("div");
     const whoName = el("b", null, "Your session");
     whoText.append(whoName, el("span", "sub", when));
@@ -63,6 +72,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     Promise.resolve(who).then((w) => {
       if (w?.username) {
         whoName.textContent = w.username;
+        if (face) return;
         av.textContent = w.username[0].toUpperCase();
         if (/^#[0-9a-f]{6}$/.test(w.colour || "")) {
           av.style.setProperty("--c", w.colour);
@@ -97,7 +107,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
     xp.append(big, why, parts);
 
     const lvl = el("div", "kc-lvl");
-    const top = el("div", "top");
+    const top = el("div", "kc-lvl-top");
     const lvlName = el("span");
     const lvlNum = el("span");
     top.append(lvlName, lvlNum);

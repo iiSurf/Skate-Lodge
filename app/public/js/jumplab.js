@@ -712,7 +712,7 @@ const localStamp = (d) => {
 const whenText = (v) => {
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return null;
-  return `${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+  return `${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M$/, (_, x) => ` ${x.toLowerCase()}m`)}`;
 };
 function practiceSessions() {
   try {

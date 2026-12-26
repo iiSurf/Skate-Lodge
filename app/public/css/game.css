@@ -14,8 +14,9 @@
 .kc-who b { display: block; font-size: 19px; }
 .kc-who .sub { color: #c8d6e6; font-size: 15px; }
 .kc-av { width: 44px; height: 44px; border-radius: 50%; background: var(--c, #127a73); color: var(--ink, #fff); display: grid; place-items: center; font-weight: 800; font-size: 20px; flex: none; box-shadow: 0 0 0 3px rgba(244,192,78,0.6); }
+.kc-av--face { width: 52px; height: 52px; border-radius: 17px; overflow: hidden; background: #ffd5c4; box-shadow: none; } .kc-av--face img { width: 100%; height: 100%; object-fit: cover; }
 .kc-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.kc-rows li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.10); border-radius: 12px; padding: 10px 12px;
+.kc-rows li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(255,255,255,0.07); border: 1.5px solid transparent; border-radius: 18px; padding: 10px 15px;
               opacity: 0; transform: translateY(10px); transition: opacity 0.35s ease, transform 0.45s var(--spring); }
 .kc-rows li.in { opacity: 1; transform: none; }
 .kc-rows .k { color: #dbe7f0; font-size: 16px; }
@@ -33,13 +34,13 @@
 .kc-breakdown .times { color: var(--gold-fill); }
 .kc-lvl { margin-top: 16px; opacity: 0; transition: opacity 0.4s ease 0.2s; }
 .kc-lvl.in { opacity: 1; }
-.kc-lvl .top { display: flex; justify-content: space-between; font-size: 15px; color: #dbe7f0; margin-bottom: 6px; }
-.kc-lvl .top b { color: #fff; }
+.kc-lvl-top { display: flex; justify-content: space-between; font-size: 15px; color: #dbe7f0; margin-bottom: 6px; }
+.kc-lvl-top b { color: #fff; }
 .kc-lvl .bar, .lv-bar { height: 14px; border-radius: 7px; background: rgba(255,255,255,0.12); overflow: hidden; }
 .kc-lvl .bar i, .lv-bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: 7px; background: linear-gradient(90deg, #c9962b, var(--gold-fill)); transition: width 1.1s ease-out; }
 .kc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 18px; }
 .kc-foot .hint { color: #c8d6e6; font-size: 14px; margin: 0; }
-.kc-done { background: var(--gold-fill); color: var(--navy); box-shadow: 4px 4px 0 #081733; }
+.kc-done { background: var(--gold-fill); color: #0e2347; box-shadow: none; }
 .kc-foot .kc-done { margin-left: auto; }
 .kc-rows li.now, .kc-xp.now, .kc-lvl.now { transition: none; }
 

@@ -66,7 +66,7 @@
 .os-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
 .os-tab { padding: 7px 11px; min-height: 40px; border-radius: 99px; border: 2px solid var(--line); background: #fff; font: inherit; font-weight: 800; font-size: 0.9rem; color: var(--navy-2); display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .os-tab i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.15); background: var(--c); }
-.os-tab[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.os-tab[aria-pressed="true"] { background: var(--solid); color: #fff; border-color: var(--solid); }
 .os-sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; background: #fff; border: 2px solid var(--line-soft); border-radius: 16px; padding: 12px; }
 .os-sw p { grid-column: 1 / -1; margin: 0 0 2px; font-size: 0.8rem; font-weight: 800; color: var(--mute); }
 .os-sw button { aspect-ratio: 1; min-width: 0; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.12); background: var(--c); cursor: pointer; padding: 0; }

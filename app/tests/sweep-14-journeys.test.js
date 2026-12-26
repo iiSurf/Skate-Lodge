@@ -313,7 +313,7 @@ test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session
   assert.match(SRC["js/practice.js"], /location\.hash !== "#log"/);
   /* The sheet's two exits write what Practice and the journal read. */
   const after = SRC["js/home/after.js"];
-  assert.match(after, /link\("More detail \(falls, notes\) on Practice ", "af-more", "\/practice#log"\)/);
+  assert.match(after, /link\("Add falls and notes ", "af-more", "\/practice#log"\)/);
   assert.match(after, /more\.append\(goIcon\(\)\);/, "the arrow is drawn, hidden from screen readers");
   assert.match(SRC["js/skates.js"], /location\.hash === "#sharpened"/);
   assert.match(SRC["js/skates.js"], /location\.hash === "#setup"/);
