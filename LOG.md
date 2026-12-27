@@ -9031,3 +9031,11 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 **Not checked:** a real alert on a real phone, Supabase itself (with its timer every 20 seconds), and two people at the very same moment. From memory: that iPhones keep an alert address after notifications are switched off in Settings, and that Supabase's sign-in server refuses a session that was signed out everywhere.
 
 **Going live, in this order:** the new pages first, then `0094`, `0095` and `0096` on both Supabase projects. If `0096` ran before the new pages, each alert would ring again up to seven times, because the old site can't say which ones got through.
+
+## 2026-12-27: live, with alerts for every message, @ names, the new chat, and the photo fixes
+
+The owner said yes to pushing `alerts-and-names` and then to making it live. It carried `chat-no-bubbles` and `sweep-chat-photos` with it. The new pages went live first; then the owner ran `0094`, `0095` and `0096` as one paste, and `ready.sql`, in the testing project and in the main one, and said both are in.
+
+**Checked:** GitHub's tests passed on the branch and on `main`. All 648 files on the live site match. The live database has the new functions, and each refuses someone who isn't signed in.
+
+**Not checked yet:** a real alert on a real phone. The agent can't see `ready.sql`'s answers in Supabase; the owner read them.
