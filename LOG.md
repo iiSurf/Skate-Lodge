@@ -9107,3 +9107,11 @@ The owner asked whether to clear test data before people start, and to start the
 **Not checked:** the real database, which the agent can't see, and a real iPhone.
 
 **Going live:** the pages and `0098` in either order. If the database is first, the old pages show the bunny for January 11 until the new ones are live. `0098` should be in the main project before Monday, December 28 begins. If it's late, it still puts things right.
+
+## 2026-12-27: live, with the club challenge starting January 11
+
+The owner said yes to pushing `challenge-january` and to making it live. GitHub's tests all passed on the branch.
+
+**Checked:** all 648 files on the live site match, and the live list of animals starts on January 11, 2027. The live database still refuses someone who isn't signed in. The pages opened (Home, schedules, Club, the challenge, the pond and the Wardrobe) work. Home once logged that the browser skipped the page-change animation while sending a new visitor on to setup. It didn't come back in three more tries.
+
+**Not checked:** a real iPhone. The owner copied `0098` and `ready.sql` for both projects, but hasn't yet said that every row was true. No test data has been cleared: the owner has the list to look at first.
