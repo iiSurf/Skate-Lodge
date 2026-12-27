@@ -129,3 +129,7 @@ test("only 18 and over add a picture anywhere in a club, and whoever is refused 
   /* A refused logo doesn't keep the short name from being saved. */
   assert.match(read("public/js/club.js"), /r\?\.why === "age" && signFor === form && logo\) \{\s*logo = null;/);
 });
+
+test("placing a photo: it's never so tall that \"Use this photo\" starts under the bottom bar", () => {
+  assert.match(read("public/css/board.css"), /\.bd-crop \{[^}]*width: min\(100%, 420px, max\(240px, 100svh - 414px\)\)/);
+});
