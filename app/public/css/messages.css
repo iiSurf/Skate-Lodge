@@ -139,7 +139,7 @@ dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; ma
 .ms-big[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; }
 .ms-big button { display: grid; place-items: center; justify-self: end; width: 48px; height: 48px; margin: calc(12px + env(safe-area-inset-top)) 16px 10px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(180deg, var(--bar-a), var(--bar-b)); box-shadow: inset 0 1.5px 0.5px var(--bar-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.42), 0 8px 22px var(--glass-shadow); color: var(--navy); cursor: pointer; }
 .ms-big button svg { width: 22px; height: 22px; }
-/* As wide as the screen, or as tall as what's under the X, whichever comes first. --r is its shape; --n stops a tiny one at four times its size. */
+/* As wide as the screen, or as tall as what's under the X, whichever comes first. --r is its shape; --n is its own width, so a small one is never stretched. */
 .ms-big img { --tall: calc(100vh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); --tall: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); width: min(calc(100vw - 16px), calc(var(--tall) * var(--r, 1)), var(--n, 100vw)); height: auto; aspect-ratio: var(--r, 1); align-self: center; border-radius: 22px; box-shadow: 0 18px 50px var(--glass-shadow); transform: translateY(var(--down, 0px)); transition: transform 0.2s ease-out; -webkit-user-select: none; user-select: none; }
 .ms-big img.is-held { transition: none; }
 @media (prefers-reduced-motion: reduce) { .ms-big img { transition: none; } }

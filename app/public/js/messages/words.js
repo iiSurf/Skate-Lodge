@@ -86,11 +86,11 @@ export function photoOf(id, who) {
   near ? near.observe(b) : b.load();
   return b;
 }
-/* A photo opened: as large as the screen lets it be, on glass. The X, a swipe down, Escape or a tap beside it goes back. */
+/* A photo opened, on glass: its own size, made smaller to fit the screen and never stretched, which looks soft (the owner, 2026-12-26). The X, a swipe down, Escape or a tap beside it goes back. */
 function big(url, who, opener) {
   const d = el("dialog", "ms-big"), i = new Image(), x = button(null, null, () => d.close(), "Close the photo");
   d.setAttribute("aria-label", `Photo from ${who}`);
-  const fit = () => i.naturalHeight && (i.style.setProperty("--r", i.naturalWidth / i.naturalHeight), i.style.setProperty("--n", `${i.naturalWidth * 4}px`));
+  const fit = () => i.naturalHeight && (i.style.setProperty("--r", i.naturalWidth / i.naturalHeight), i.style.setProperty("--n", `${i.naturalWidth}px`));
   i.addEventListener("load", fit);
   i.src = url;
   i.alt = `Photo from ${who}`;
