@@ -9114,4 +9114,4 @@ The owner said yes to pushing `challenge-january` and to making it live. GitHub'
 
 **Checked:** all 648 files on the live site match, and the live list of animals starts on January 11, 2027. The live database still refuses someone who isn't signed in. The pages opened (Home, schedules, Club, the challenge, the pond and the Wardrobe) work. Home once logged that the browser skipped the page-change animation while sending a new visitor on to setup. It didn't come back in three more tries.
 
-**Not checked:** a real iPhone. The owner copied `0098` and `ready.sql` for both projects, but hasn't yet said that every row was true. No test data has been cleared: the owner has the list to look at first.
+**Not checked:** a real iPhone. The agent can't see Supabase: the owner ran `0098` and `ready.sql` and said every row is true in the main project. No test data has been cleared: the owner has the list to look at first.
