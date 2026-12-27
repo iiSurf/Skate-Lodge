@@ -163,7 +163,18 @@ test("the chat has no bubbles, everyone is at the left, and any emoji comes with
   assert.match(css, /\.ms-w \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/, "a long line of replies never widens the page");
   assert.match(css, /\.ms-re button::after \{ content: ""; position: absolute; inset: 0 /, "a tap on the words is never a reaction");
   assert.match(js, /"who_reacted", \{ p_id: m\.id \}/);
+  assert.match(read("css/messages.css"), /\.ms-opts \{[^}]*top: -13px;[^]+\.ms-said:has\(\.ms-url\) \{ max-width: min\(100% - 84px, 640px\)/, "a mouse gets to the buttons in a straight line, and a link keeps clear");
   assert.match(read("js/messages/emoji.js"), /  field\.focus\(\);\n\}\n$/, "the keyboard opens inside the tap itself");
+});
+
+test("Back from a thread comes back to its message, and nothing kept for that outlives the chat (the owner, 2026-12-26)", () => {
+  const js = readFileSync(new URL("../public/js/messages.js", import.meta.url), "utf8");
+  assert.match(js, /if \(out && behind\) \{\n    comeBack\(was\.thread\);/);
+  assert.match(js, /refresh\(\{ stay: true \}\)/, "what came in meanwhile doesn't move it");
+  assert.match(js, /scrollRestoration = now\.chat && !roomy\(\) \? "manual" : "auto"/, "an iPhone threw it to the top a moment later");
+  assert.match(js, /else if \(!out\) behind = null;/, "gone with any other move");
+  assert.match(js, /roster = behind = null;/, "gone on signing out");
+  assert.match(js, /if \(behind\) behind\.shown = behind\.shown\.filter/, "someone blocked, or a deleted message, isn't brought back");
 });
 
 test("a swipe down closes an opened photo when it's far or fast, not when it's a small slip", async () => {

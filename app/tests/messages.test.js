@@ -158,7 +158,7 @@ test("the same six reactions on the page and in the database; Report sits away f
 });
 
 test("any emoji: the page and the database (0095) both take every emoji there is, whole, and nothing else", async () => {
-  const { firstEmoji, allEmoji } = await import("../public/js/messages/emoji.js");
+  const { firstEmoji, allEmoji, drawn } = await import("../public/js/messages/emoji.js");
   const sql = file("supabase/migrations/0095_any_emoji.sql"), u = (s) => s.replace(/\\U0*([0-9A-F]{4,6})|\\u([0-9A-F]{4})/g, (_, a, b) => `\\u{${a || b}}`);
   const flags = new RegExp(/~ '(\^\(A\[[^']+\)\$)'/.exec(sql)[1]), one = new RegExp(u([...sql.slice(sql.indexOf("else t ~ (")).split(" end, false)")[0].matchAll(/'([^']*)'/g)].map((m) => m[1]).join("")), "u");
   const letters = (s) => [...s].map((c) => String.fromCharCode(c.codePointAt(0) - 0x1f1e6 + 65)).join("");
@@ -168,6 +168,9 @@ test("any emoji: the page and the database (0095) both take every emoji there is
   const more = ["👍🏽", "❤️", "👨‍👩‍👧‍👦", "🧑🏿‍🚀", "🏳️‍🌈", "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "7️⃣", "🇺🇸", "🇰🇷", "⛸️", "❤️‍🔥", "👩🏻‍❤️‍💋‍👨🏿"];
   for (const e of [...shown, ...more]) assert.ok(takes(e) && firstEmoji(e) === e, e);
   for (const e of ["", "a", "hi", "7", "#", "<b>", "🇫🇺", "🖕", "🖕🏽", "😀😀", "😀x", "👩‍🍆"]) assert.ok(!takes(e), e);
+  /* Kept without U+FE0F, taken that way too, and drawn whole again. */
+  for (const e of [...shown, ...more]) assert.ok(takes(e.replaceAll("\uFE0F", "")) && drawn(e.replaceAll("\uFE0F", "")) === e, `drawn ${e}`);
+  assert.doesNotMatch(sql, /min\(r\.emoji\)/, "how it is kept never depends on what someone else put on");
   assert.equal(firstEmoji("so 👍🏽🎉 good"), "👍🏽");
   assert.equal(firstEmoji("words 12 #"), "");
 });

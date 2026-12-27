@@ -163,6 +163,8 @@ select pg_temp.act_as('d1');
 select pg_temp.want(pg_temp.ok(public.react(pg_temp.mid(10), U&'\+01F98B\FE0F', true)), 'the same picture written another way');
 reset role;
 select pg_temp.want((select count(*) = 2 and count(distinct r.emoji) = 1 from public.message_reactions r where r.message_id = pg_temp.mid(10) and r.emoji like U&'\+01F98B%'), 'counts as one');
+-- One written the other way comes back the same whether or not someone hidden from you used it.
+select pg_temp.want(not exists (select 1 from public.message_reactions r where r.emoji like U&'%\FE0F%'), 'always kept without it');
 delete from public.messages where id in (pg_temp.mid(901), pg_temp.mid(902));
 select pg_temp.act_as('c1');
 select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(10), 'other', false, true)), 'it can be reported');

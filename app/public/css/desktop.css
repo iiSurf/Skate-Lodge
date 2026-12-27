@@ -267,6 +267,7 @@ body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; marg
 .ms-side-top h2 { margin: 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; } .ms-side-top h2:focus { outline: none; }
 .ms-side-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; } .ms-side-btn .ic { width: 21px; height: 21px; }
 .ms-side-btn:hover { background: var(--floor); }
+.ms-side .ms-opts { top: -9px; }
 .ms-side-log { flex: 1; overflow-y: auto; scrollbar-width: thin; padding: 4px 14px 14px; }
 .ms-side .ms-photo.is-in img { --pw: 210px; }
 .ms-side > .note { margin: 0 18px 6px; } .ms-side > .note:empty { display: none; }

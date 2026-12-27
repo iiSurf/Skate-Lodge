@@ -11,7 +11,7 @@ import { ringSweep } from "./coachclip/api.js";
 import { inTime, ringPush } from "./push.js";
 import { ask, readBack } from "./messages/api.js";
 import { dayLong, clock, placeOf as teamPlace } from "./team/model.js";
-import { pickAny } from "./messages/emoji.js";
+import { drawn, pickAny } from "./messages/emoji.js";
 import { REACTIONS, readPlace, placeOf, time, shortWhen, listWhen, lineWords, lineFrom, lookOf, rowsOf, repliesWords, lastReply, say, linkOf, inList, toggleList, nextLine, atPart, putIn } from "./messages/model.js";
 import { el, button, hidden, jewel, act, clockOf, sheetOf, likeIt } from "./messages/el.js";
 import { wordsOf as drawWords, photoOf, forgetPhotos, leftOver } from "./messages/words.js";
@@ -40,6 +40,7 @@ let mate = NO_NAMES; // and in the club shared with the clubmate whose chat is o
 let now = {}; // where the page is: readPlace's answer
 let chat = null; // the open chat: { id, name, with, can_write, … }
 let shown = [], root = null, people = {}, more = false, stamp = null, last = 0, read = 0, newIn = [], deletedOnes = []; // what's on the page
+let behind = null, wasY = 0; // the chat as it was while one of its threads has the page, for coming back to the same message (the owner, 2026-12-26)
 let keepY = 0; // where the chat was, for coming back from Forward or Report
 let drawnOn = ""; // the day the open chat was last read: "Today" and "Yesterday" are worked out then
 let turn = 0; // goes up with every move, so a late answer never lands on another chat
@@ -143,7 +144,7 @@ const show = (view) => {
     $("ms-log").replaceChildren();
     $("ms-people").hidden = true;
     shown = [];
-    root = null;
+    root = behind = null;
   }
   $("loading").hidden = Boolean(view);
   $("need").hidden = true;
@@ -187,7 +188,7 @@ function stillMe() {
   for (const d of document.querySelectorAll("dialog[open]")) d.close();
   closeSide();
   now = {};
-  chat = chats = names = alone = stamp = roster = null;
+  chat = chats = names = alone = stamp = roster = behind = null;
   lines = new Map();
   listNames = new Map();
   newIn = [];
@@ -260,6 +261,7 @@ function freshLine(justRead = true) {
 /* Blocked or deleted: those words leave the list at once, everywhere they were the newest, and what's newest now is read. */
 function dropLines(gone) {
   for (const [k, l] of lines) if (gone(l)) lines.delete(k);
+  if (behind) behind.shown = behind.shown.filter((m) => !gone(m));
   if (left && chats) fillList();
   loadLines();
 }
@@ -524,7 +526,7 @@ async function openChat() {
   last = read = 0;
   $("ms-log").replaceChildren();
   $("ms-people").hidden = true;
-  forgetPhotos();
+  if (!behind) forgetPhotos();
   $("ms-said").textContent = $("ms-msg").textContent = "";
   /* Nothing of the last chat stays while this one loads: words typed then went to the wrong place (review, 2026-12-22). */
   const k = known(now.chat);
@@ -542,6 +544,34 @@ async function openChat() {
   await refresh({ first: true });
   if (mine === turn && chat && !chat.with) everyone();
 }
+/* A thread with the page to itself, and back (the owner, 2026-12-26: Back went to the newest message). The chat is kept as it was, and comes
+   back at once with the thread's message where it was on the screen, or the first line in sight when that one wasn't. */
+const lineOf = (id) => [...$("ms-log").children].find((n) => n.dataset.key === id);
+function leaveBehind(id) {
+  const top = (n) => n.getBoundingClientRect().top + window.scrollY - wasY, sees = (n) => n && top(n) + n.offsetHeight > 90 && top(n) < tall() - 60;
+  const at = [lineOf(id), ...$("ms-log").children].find((n) => sees(n) && n.classList.contains("ms-m"));
+  behind = { chat, shown, root, people, held, mate, stamp, more, last, read, newIn, roster, names, nodes: [...$("ms-log").children], y: wasY, end: bottom() - tall() - wasY < 4, key: at?.dataset.key, top: at && top(at) };
+}
+function comeBack(thread) {
+  const b = behind;
+  ({ chat, shown, root, people, held, mate, stamp, more, last, read, roster, names } = b);
+  behind = null;
+  newIn = b.newIn.filter((t) => t.id !== thread);
+  const asked = names;
+  $("ms-said").textContent = $("ms-msg").textContent = "";
+  $("ms-log").replaceChildren(...b.nodes);
+  show("chat");
+  if (left && chats) fillList();
+  toolsOpen(false);
+  useDraft();
+  names = asked;
+  draw();
+  if (b.end) return toEnd();
+  window.scrollTo(0, b.y);
+  const at = b.key && lineOf(b.key);
+  if (at) window.scrollBy(0, at.getBoundingClientRect().top - b.top);
+}
+window.addEventListener("scroll", () => (wasY = window.scrollY), { passive: true }); // heard a moment later than Back and Forward move the page
 /* A chat's picture: the friend's face, or the channel's tile. */
 const friendOf = (c) => c.with && chats?.friends?.find((x) => x.username === c.with);
 const faceOf = (c) => (c.with ? headOf(friendOf(c) || personOf(c.with), friendOf(c)?.on?.step === "now") : jewel(...lookOf(c)));
@@ -615,7 +645,7 @@ const refresh = (opts) => {
   return inLine(() => load(opts));
 };
 
-async function load({ first = !chat } = {}) {
+async function load({ first = !chat, stay = false } = {}) {
   /* Everything on the page is read again, back to its oldest message, so nothing deleted stays and nothing is skipped. */
   const club = chat?.club_id ?? known(now.chat)?.club_id;
   if (club) clubNames(club); // asked for beside the messages, not after them
@@ -637,7 +667,8 @@ async function load({ first = !chat } = {}) {
     openList(r.why === "off" ? OFF : CLOSED);
     return false;
   }
-  const end = first || nearEnd();
+  const end = first || (stay ? bottom() - tall() - window.scrollY < 4 : nearEnd());
+  const line1 = stay && !end && [...$("ms-log").children].find((n) => n.getBoundingClientRect().bottom > 90), top1 = line1 && line1.getBoundingClientRect().top;
   drawnOn = new Date().toDateString();
   chat = r.chat;
   chat.deleted = Boolean(r.deleted);
@@ -654,6 +685,10 @@ async function load({ first = !chat } = {}) {
   show("chat");
   draw();
   if (end) toEnd();
+  else if (line1) {
+    const n = lineOf(line1.dataset.key);
+    if (n) window.scrollBy(0, n.getBoundingClientRect().top - top1);
+  }
   freshLine();
   markRead();
   return true;
@@ -801,7 +836,7 @@ function reactions(m) {
     const b = button(null, null, () => react(m, x.e, !x.mine));
     b.setAttribute("aria-pressed", String(x.mine));
     b.setAttribute("aria-label", `${NAMES[x.e] || x.e}, ${x.n}`);
-    b.append(hidden(EMOJI[x.e] || x.e));
+    b.append(hidden(EMOJI[x.e] || drawn(x.e)));
     if (!chat.with || x.n > 1) b.append(hidden(` ${x.n}`));
     if (chat.with && !chat.can_write) b.disabled = true;
     r.append(b);
@@ -1012,7 +1047,7 @@ function sheet(m, opener, inThread = false) {
     for (const x of r?.ok ? r.list : []) {
       const p = el("p", "ms-whos-row"), names = el("span");
       names.append(...x.who.flatMap((n, i) => [i ? ", " : "", inFull(held, n)]));
-      p.append(hidden(EMOJI[x.e] || x.e), el("span", "sr", `${NAMES[x.e] || x.e}: `), names);
+      p.append(hidden(EMOJI[x.e] || drawn(x.e)), el("span", "sr", `${NAMES[x.e] || x.e}: `), names);
       list.append(p);
     }
   };
@@ -1030,6 +1065,7 @@ function sheet(m, opener, inThread = false) {
         /* A thread its blocked writer started can't be read any more: back to its chat. */
         if ((now.thread || now.side) && chat && !canRemove() && found(now.thread || now.side)?.from === m.from) {
           sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
+          dropLines((l) => !l.official && !l.mine && l.from === m.from);
           if (now.side && chat.club_id) clubNames(chat.club_id, { fresh: true }), everyone(true); // who is here, without them
           return leaveTo(placeOf({ chat: chat.id }));
         }
@@ -1476,6 +1512,7 @@ async function openReport() {
     }
     if (block.checked && chat?.club_id) clubNames(chat.club_id, { fresh: true }), everyone(true); // who is here, without them
     sessionNote = said;
+    if (block.checked) dropLines((l) => !l.official && !l.mine && l.from === m.from);
     /* A thread they started can't be read any more, so back to its chat. */
     const thread = now.thread || now.side;
     leaveTo(block.checked && thread && !canRemove() && found(thread)?.from === m.from ? placeOf({ chat: now.chat }) : back);
@@ -1499,6 +1536,9 @@ function besideIt() {
   else side.clear();
   sided(Boolean(now.side && chat));
 }
+/* In a chat without room for a third column this page keeps its own place: an iPhone put a chat back to its top a moment after it had been set
+   right, because the thread it came from was shorter (seen in the simulator, 2026-12-26). With the thread beside it, the browser's own is right. */
+const ownPlace = () => (history.scrollRestoration = now.chat && !roomy() ? "manual" : "auto");
 async function move() {
   const was = now, had = chat;
   turn++;
@@ -1506,6 +1546,7 @@ async function move() {
   document.querySelector("dialog[open]")?.close();
   column();
   now = placeHere();
+  ownPlace();
   const same = had && was.chat === now.chat && was.thread === now.thread;
   if (!same || !now.side) {
     closeSide();
@@ -1543,8 +1584,19 @@ async function move() {
     sessionNote = "";
     return refresh({}); // the pane has just read its own
   }
-  const mine = turn;
+  const mine = turn, whole = had && was.chat === now.chat && !now.friend, out = whole && was.thread && !now.thread;
+  if (whole && !was.thread && now.thread && !was.forward && !was.report) leaveBehind(now.thread);
+  else if (!out) behind = null;
+  if (out && behind) {
+    comeBack(was.thread);
+    besideIt();
+    $("ms-msg").textContent = sessionNote;
+    sessionNote = "";
+    return refresh({ stay: true });
+  }
   await openChat();
+  /* The thread was opened by its address, so there was no chat to come back to: its message in the middle. */
+  if (out && mine === turn && chat) lineOf(was.thread)?.scrollIntoView({ block: "center" });
   besideIt();
   if (mine !== turn || !chat || !sessionNote) return;
   $("ms-msg").textContent = sessionNote;
@@ -1558,6 +1610,7 @@ let started = false;
    its own page. A form half filled in, an open sheet and where you'd scrolled to all stay (review, 2026-12-23). */
 function resized() {
   column();
+  ownPlace();
   if (chats && left) fillList();
   const showing = VIEWS.find((v) => v !== "list" && !$(v).hidden);
   if (!left && showing) $("list").hidden = true;

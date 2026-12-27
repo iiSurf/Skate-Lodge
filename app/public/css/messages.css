@@ -167,7 +167,7 @@ dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; ma
 .ms-kinds small { color: var(--mute); line-height: 1.35; }
 
 /* The way in for a keyboard, a mouse or a screen reader: out of sight on a phone, where you hold the message. */
-.ms-opts { position: absolute; z-index: 1; top: -32px; right: 8px; display: flex; padding: 2px; border-radius: 11px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 3px 10px rgba(27, 37, 80, 0.12); opacity: 0; pointer-events: none; }
+.ms-opts { position: absolute; z-index: 1; top: -13px; right: 8px; display: flex; padding: 2px; border-radius: 11px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 3px 10px rgba(27, 37, 80, 0.12); opacity: 0; pointer-events: none; }
 .ms-opts button { display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--navy); cursor: pointer; }
 .ms-opts .ic { width: 19px; height: 19px; } .ms-opt .ic { stroke-width: 3; }
 .ms-opts:focus-within:has(:focus-visible) { opacity: 1; }
@@ -176,6 +176,8 @@ dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; ma
 @media (hover: hover) and (pointer: fine) {
   .ms-m:hover { background: color-mix(in srgb, var(--navy) 4%, transparent); } .ms-m:hover .ms-opts { opacity: 1; pointer-events: auto; }
   .ms-opts button:hover { background: var(--floor); }
+  /* They reach down over their own message, so a mouse gets to them in a straight line, and a link keeps out of their way. */
+  .ms-said:has(.ms-url) { max-width: min(100% - 84px, 640px); }
 }
 
 .ms-unseen > .ic { width: 18px; height: 18px; }

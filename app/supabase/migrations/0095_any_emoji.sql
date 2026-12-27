@@ -38,7 +38,7 @@ $$;
 revoke all on function public.one_emoji(text) from public, anon, authenticated;
 
 alter table public.message_reactions drop constraint if exists message_reactions_emoji_check;
-alter table public.message_reactions add constraint message_reactions_emoji_check check (emoji in ('up', 'heart', 'laugh', 'party', 'skate', 'fire') or public.one_emoji(emoji));
+alter table public.message_reactions add constraint message_reactions_emoji_check check (emoji in ('up', 'heart', 'laugh', 'party', 'skate', 'fire') or (public.one_emoji(emoji) and strpos(emoji, U&'\FE0F') = 0));
 
 -- Whether this person can see a message at all, the way read_chat shows it: not one hidden by a block or a pause, a club post by someone paused
 -- included, and not a reply in a thread they can't open. Reading the chat is asked before this.
@@ -63,16 +63,16 @@ declare
   times integer;
 begin
   for part in select * from (values
-    -- One of the six picked from the keyboard is the same as its button.
+    -- One of the six picked from the keyboard is the same as its button. Any other is kept without U+FE0F, so one picture written two ways is one
+    -- reaction. Never by looking at what others put on: that would tell someone what a person hidden from them reacted with.
     (1, $w$  select x.id, x.chat_id, x.sender, x.official into m from public.messages x where x.id = p_id and x.gone_at is null;$w$,
-      $w$  p_emoji := case replace(left(p_emoji, 40), U&'\FE0F', '') when U&'\+01F44D' then 'up' when U&'\2764' then 'heart' when U&'\+01F602' then 'laugh' when U&'\+01F389' then 'party' when U&'\26F8' then 'skate' when U&'\+01F525' then 'fire' else left(p_emoji, 40) end;
+      $w$  p_emoji := case replace(left(p_emoji, 40), U&'\FE0F', '') when U&'\+01F44D' then 'up' when U&'\2764' then 'heart' when U&'\+01F602' then 'laugh' when U&'\+01F389' then 'party' when U&'\26F8' then 'skate' when U&'\+01F525' then 'fire' else replace(left(p_emoji, 40), U&'\FE0F', '') end;
   select x.id, x.chat_id, x.sender, x.official into m from public.messages x where x.id = p_id and x.gone_at is null;$w$),
     (2, $w$p_emoji not in ('up', 'heart', 'laugh', 'party', 'skate', 'fire')$w$, $w$not (p_emoji in ('up', 'heart', 'laugh', 'party', 'skate', 'fire') or public.one_emoji(p_emoji))$w$),
-    -- The chat is held here, so two people can't both be the fortieth. The same picture written another way (U+FE0F) is the same reaction. Someone who sees
-    -- fewer than 40 isn't told why: that would say someone hidden from them reacted.
+    -- The chat is held here, so two people can't both be the fortieth. Someone who sees fewer than 40 isn't told why: that
+    -- would say someone hidden from them reacted.
     (3, $w$  if not public.safety_try('react', 1000) then$w$,
-      $w$  p_emoji := coalesce((select min(r.emoji) from public.message_reactions r where r.message_id = p_id and replace(r.emoji, U&'\FE0F', '') = replace(p_emoji, U&'\FE0F', '')), p_emoji);
-  if coalesce(p_on, false) and not exists (select 1 from public.message_reactions r where r.message_id = p_id and r.user_id = me and r.emoji = p_emoji)
+      $w$  if coalesce(p_on, false) and not exists (select 1 from public.message_reactions r where r.message_id = p_id and r.user_id = me and r.emoji = p_emoji)
      and ((select count(*) from public.message_reactions r where r.message_id = p_id and r.user_id = me) >= 10
        or (not exists (select 1 from public.message_reactions r where r.message_id = p_id and r.emoji = p_emoji)
          and (select count(distinct r.emoji) from public.message_reactions r where r.message_id = p_id) >= 40)) then

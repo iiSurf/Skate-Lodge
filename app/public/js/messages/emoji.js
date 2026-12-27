@@ -8,6 +8,9 @@ const ONE = new RegExp(`\\p{Regional_Indicator}{2}|[0-9#*]\\uFE0F?\\u20E3|\\u{1F
 /* The first emoji in what was typed, whole, or "". */
 export const firstEmoji = (text) => ONE.exec(String(text ?? ""))?.[0] || "";
 
+/* The database keeps an emoji without U+FE0F, so one picture is one reaction. Put back to draw it: without it some phones draw ☀ as a black sign. */
+export const drawn = (e) => String(e).replaceAll("\uFE0F", "").replace(new RegExp(`(?!\\p{Emoji_Presentation})\\p{Emoji}(?![${TONE}])`, "gu"), "$&\uFE0F");
+
 /* The groups a phone's keyboard has, by where they sit in Unicode. What fits none of them is under Things. */
 const GROUPS = [
   ["Smileys", [[0x1f600, 0x1f644], [0x1f910, 0x1f917], [0x1f920, 0x1f925], [0x1f927, 0x1f92f], [0x1f970, 0x1f976], [0x1f978, 0x1f97a], [0x1f9d0], [0x1fae0, 0x1faea], [0x1f479, 0x1f47b], [0x1f47d, 0x1f480], [0x1f4a9]]],
