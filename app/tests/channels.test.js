@@ -141,6 +141,10 @@ test("what the sweep of 2026-12-26 found on the page stays fixed", () => {
   for (const s of [js, read("messages/thread.js")]) assert.match(s, /shown\.filter\(\(m\) => !m\.gone\)\.length/, "a deleted photo is no reply");
   assert.match(words, /s\.scrollTop = s\.scrollHeight - rest/, "a chat stays at its end however its photos shrink");
   assert.match(words, /b\.offsetParent && !document\.querySelector\("dialog\[open\]"\)/, "a late photo opens over nothing else, and once");
+  assert.match(words, /if \(opener\.offsetParent\) window\.scrollBy\(0, place\(\) - was\)/, "closing a photo gives back the place in the chat");
+  assert.match(css, /\.ms-big\.is-zoomed \{ touch-action: auto; overscroll-behavior: auto; \}/, "a zoomed photo can be moved");
+  assert.match(js, /now\.thread \|\| now\.side\) && chat && !canRemove\(\)/, "a block leaves its thread, beside the chat too");
+  assert.match(read("team/orders.js"), /inTime\(myProfile\(\), 4000\)/, "a slow answer never keeps the sheet from opening");
   assert.match(css, /\.ms-gone > p \{ overflow-wrap: anywhere; \}/, "a long name wraps");
   assert.match(css, /dialog\.ms-big \{[^}]*overscroll-behavior: contain/, "the chat stays still behind an opened photo");
 });

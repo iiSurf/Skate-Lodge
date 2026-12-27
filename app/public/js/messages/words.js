@@ -100,14 +100,19 @@ function big(url, who, opener, id) {
   x.append(icon("close"));
   d.append(x, i);
   d.addEventListener("click", (e) => e.target === d && d.close());
-  const zoom = window.visualViewport, zoomed = () => d.classList.toggle("is-zoomed", (zoom?.scale ?? 1) > 1.02);
+  const home = opener.closest(".ms-side") || document, zoom = window.visualViewport, zoomed = () => d.classList.toggle("is-zoomed", (zoom?.scale ?? 1) > 1.02),
+    place = () => (home === document ? opener.getBoundingClientRect().top : -window.scrollY), was = place();
   zoom?.addEventListener("resize", zoomed);
+  let touched = false;
+  d.addEventListener("pointerdown", () => (touched = true));
+  d.addEventListener("keydown", () => (touched = false));
   swipeAway(d, i);
   d.addEventListener("close", () => {
     zoom?.removeEventListener("resize", zoomed);
     d.remove();
+    if (opener.offsetParent) window.scrollBy(0, place() - was); // Safari moves the chat behind a zoomed photo
     /* The message may have been drawn again, or be gone, while its photo was open. */
-    (opener.isConnected ? opener : document.querySelector(`[data-key="${CSS.escape(id)}"] .ms-photo`) || document.getElementById("ms-h"))?.focus({ preventScroll: true });
+    (opener.isConnected ? opener : home.querySelector(`[data-key="${CSS.escape(id)}"] .ms-photo`) || document.getElementById("ms-h"))?.focus({ preventScroll: true, ...(touched && { focusVisible: false }) }); // the ring is for the keyboard
   });
   document.body.append(d);
   d.showModal();

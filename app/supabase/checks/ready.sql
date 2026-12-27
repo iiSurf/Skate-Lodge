@@ -704,7 +704,8 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'deleted_messages' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 5),
   (117, 'A deleted message can still be reported after a block, and reading a chat stays quick (0094)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'read_chat' and p.prosrc like '%public.deleted_for(me, z)%' and p.prosrc like '%offset 0))%')
-      or (p.proname = 'deleted_messages' and p.prosrc like '%public.deleted_for(me, z)%') or (p.proname = 'deleted_for' and not has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 3
+      or (p.proname = 'deleted_messages' and p.prosrc like '%public.deleted_for(me, z)%') or (p.proname = 'deleted_for' and not has_function_privilege('authenticated', p.oid, 'execute'))
+      or (p.proname = 'report_message' and p.prosrc like '%not (not public.shown_to(me, m.sender)%'))$q$) = 4
     and pg_temp.n($q$select count(*) from pg_catalog.pg_indexes i where i.schemaname = 'public' and i.indexname = 'messages_held'$q$) = 1)
 ) as t(n, what, ok)
 order by n;

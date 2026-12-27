@@ -246,7 +246,7 @@ body.ms-cols #people { max-width: 980px; margin: 0 auto; padding-bottom: 30px; }
 body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; margin: 0 auto; padding-bottom: 30px; }
 .ms-cols #ms-write .ms-tools, .ms-cols #ms-write .ms-as { width: fit-content; }
 .ms-cols #chat .ms-bub { max-width: 430px; } .ms-cols #chat .ms-photo:not(.is-in) { width: 320px; height: 200px; } .ms-cols #chat .ms-photo.is-in img { --pw: 320px; --ph: 200px; }
-@media (hover: hover) and (pointer: fine) { .ms-cols #chat .ms-opt { top: calc(50% - 16px); right: -46px; } .ms-cols #chat .is-mine .ms-opt { right: auto; left: -46px; } .ms-cols #chat .ms-opt::before { content: ""; position: absolute; inset: -6px -14px; } }
+@media (hover: hover) and (pointer: fine) { .ms-cols #chat .ms-w { max-width: calc(100% - 46px); } .ms-cols #chat .ms-opt { top: calc(50% - 16px); right: -46px; } .ms-cols #chat .is-mine .ms-opt { right: auto; left: -46px; } .ms-cols #chat .ms-opt::before { content: ""; position: absolute; inset: -6px -14px; } }
 .ms-left { position: fixed; z-index: 5; top: 0; bottom: 0; left: var(--side); width: var(--list); overflow-y: auto; scrollbar-width: thin; padding: 20px 10px; border-right: 1px solid var(--line-soft); background: var(--card); }
 .ms-left > h2 { margin: 0 10px 13px; font-size: 1.75rem; font-weight: 730; letter-spacing: -0.04em; }
 .ms-find { position: relative; display: block; margin: 0 8px; } .ms-find .ic { position: absolute; left: 15px; top: 12px; width: 20px; height: 20px; color: var(--mute); pointer-events: none; }

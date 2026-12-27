@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "72005521896f";
+const VERSION = "36fef33776b9";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -452,7 +452,7 @@ const SUMS = {
   "/css/challenge.css": "464d57c754b57dff",
   "/css/club.css": "12564e2a8c4b9607",
   "/css/coach.css": "9813812222483e22",
-  "/css/desktop.css": "c856448afdd00a2f",
+  "/css/desktop.css": "9e370d6190092e9f",
   "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "54696405cdb2d979",
@@ -463,7 +463,7 @@ const SUMS = {
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "9c202a59b7bf85fa",
-  "/css/messages.css": "70814b6f19d2d7b0",
+  "/css/messages.css": "f1a9938d53c6a834",
   "/css/music.css": "95db0a8f65ed9a4b",
   "/css/passport.css": "f980b7a0a99061c6",
   "/css/pond.css": "15d3379581b10e52",
@@ -845,7 +845,7 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "73ec5b76d0d0a288",
+  "/js/messages.js": "185ec5583ac44711",
   "/js/messages/api.js": "e041b18619882ab2",
   "/js/messages/channel.js": "dbfc831b4adc463d",
   "/js/messages/el.js": "aee54b9631158f5d",
@@ -854,7 +854,7 @@ const SUMS = {
   "/js/messages/person.js": "98cad131638fe47d",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
   "/js/messages/thread.js": "08e65dcd117875c7",
-  "/js/messages/words.js": "b5d098c48c5759c8",
+  "/js/messages/words.js": "3dc023f18914d506",
   "/js/music.js": "e8ba0e528e8ef5e2",
   "/js/music/clean.js": "69717520c2f201c0",
   "/js/music/model.js": "44f6196651a220bd",
@@ -963,7 +963,7 @@ const SUMS = {
   "/js/team/hours.js": "80320cf6ec1b197a",
   "/js/team/ics.js": "a29885e16a23b173",
   "/js/team/model.js": "c911c8e1ce6d7f9d",
-  "/js/team/orders.js": "21af25b144703877",
+  "/js/team/orders.js": "7e50afc4c0afa424",
   "/js/team/parts.js": "0bcc7085c09a1dc8",
   "/js/team/phone.js": "1f5ff4419c7af257",
   "/js/team/photo.js": "9ddf7b680925445b",

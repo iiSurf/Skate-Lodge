@@ -135,7 +135,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 /* Opened: clear glass over the chat, in the theme's own color. */
 dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; outline: none; color: var(--navy); overscroll-behavior: contain; touch-action: pinch-zoom;
   background: linear-gradient(180deg, var(--glass), var(--glass-2)); -webkit-backdrop-filter: blur(22px) saturate(2); backdrop-filter: blur(22px) saturate(2); }
-.ms-big.is-zoomed { touch-action: auto; } .ms-big::backdrop { background: none; }
+.ms-big.is-zoomed { touch-action: auto; overscroll-behavior: auto; } html:has(.ms-big[open]) { overflow: hidden; } .ms-big::backdrop { background: none; }
 .ms-big[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; }
 .ms-big button { display: grid; place-items: center; justify-self: end; width: 48px; height: 48px; margin: calc(12px + env(safe-area-inset-top)) 16px 10px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(180deg, var(--bar-a), var(--bar-b)); box-shadow: inset 0 1.5px 0.5px var(--bar-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.42), 0 8px 22px var(--glass-shadow); color: var(--navy); cursor: pointer; }
 .ms-big button svg { width: 22px; height: 22px; }

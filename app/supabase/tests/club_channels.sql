@@ -243,7 +243,9 @@ select pg_temp.act_as('a1');
 select pg_temp.want((public.read_chat(pg_temp.c('gen')) ->> 'deleted')::boolean and exists (select 1 from jsonb_array_elements(public.deleted_messages(pg_temp.c('gen')) -> 'messages') m
   where m ->> 'id' = pg_temp.mid(33)::text and (m ->> 'can_report')::boolean and (m ->> 'nameless')::boolean) and public.deleted_messages(pg_temp.c('gen'))::text not like '%sam_ch%', 'the president finds it, with no name');
 select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(33), 'unkind', false, false)), 'and can report it');
+select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(30), 'unkind', false, true)) and public.my_reports()::text not like '%sam_ch%', 'which tells them no name either, nor blocks anyone');
 reset role;
+select pg_temp.want(exists (select 1 from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1' and reported = '00000000-0000-0000-0000-0000000056c1') and not exists (select 1 from public.blocks where user_id = '00000000-0000-0000-0000-0000000056a1' and blocked = '00000000-0000-0000-0000-0000000056c1'), 'and the owner knows whose it is');
 update public.profiles set closed_at = now() where id = '00000000-0000-0000-0000-0000000056c1';
 select pg_temp.act_as('b1');
 select pg_temp.want(jsonb_array_length(public.deleted_messages(pg_temp.c('gen')) -> 'messages') = 0, 'a paused account stays out, as before');

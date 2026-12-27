@@ -6,7 +6,7 @@ import { ask } from "../messages/api.js";
 import { shrink, pictureUrl } from "../messages/pictures.js";
 import { wordsOf } from "../messages/words.js";
 import { uid } from "../util.js";
-import { ringPush } from "../push.js";
+import { inTime, ringPush } from "../push.js";
 import { oneDate } from "./phone.js";
 import { channelsOf } from "./fundraisers.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
@@ -334,8 +334,8 @@ export async function build(t) {
     const r = o.draft ? await save(from, false) : { id };
     if (!r) return;
     if (!id) t.rename((id = r.id)); // kept once, however many things are added or given up on
-    const mine = await myProfile().catch(() => null), young = Boolean(mine) && mine.age_band !== "18+"; // only 18 and over add a picture (0092)
-    if (!from.isConnected && !document.contains(f)) return;
+    const mine = await inTime(myProfile(), 4000).catch(() => null), young = Boolean(mine) && mine.age_band !== "18+"; // only 18 and over add a picture (0092)
+    if ((!from.isConnected && !document.contains(f)) || document.querySelector("dialog[open]")) return; // gone by now, or tapped twice
     itemSheet(t, id, side, i, from, o.pictures === false ? "unchecked" : young ? "age" : null, () => (typed = { id, o: { name: name.value, pay: pay.value, at: { day: day.value, time: time.value } } }));
   };
   const pages = SIDES.map(([s, word]) => {

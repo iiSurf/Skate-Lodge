@@ -956,7 +956,7 @@ function sheet(m, opener, inThread = false) {
     box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act(m.gone ? "close" : "back", "quiet", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("flag", "warmup", "Report this message", () => go({ ...here, report: m.id })),
       ...(m.official || !m.from ? [] : [act("minus", "jumplab", `Block ${inFull(held, m.from)}`, () => sure(`Block ${inFull(held, m.from)}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }).then((r) => (r?.ok && ringSweep(), r)), () => {
         /* A thread its blocked writer started can't be read any more: back to its chat. */
-        if (now.thread && chat && !canRemove() && root?.from === m.from) {
+        if ((now.thread || now.side) && chat && !canRemove() && found(now.thread || now.side)?.from === m.from) {
           sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
           return leaveTo(placeOf({ chat: chat.id }));
         }
@@ -980,9 +980,9 @@ function sheet(m, opener, inThread = false) {
     return !is || is.gone === "deleted" ? { ok: true } : r;
   }, () => {
     dropLines((l) => l.id === m.id);
-    /* The start of an open thread nobody has replied to leaves nothing, so back to the chat. */
-    const open = now.thread === m.id ? shown : now.side === m.id ? side.messages : null;
-    if (open && !m.replies?.n && !open.some((x) => !x.gone)) return leaveTo(placeOf({ chat: chat.id }));
+    /* An open thread with nothing left in it goes back to the chat. */
+    const at = now.thread || now.side, open = now.thread ? [root, ...shown] : side.messages;
+    if (at && open.some((x) => x?.id === m.id) && !(at === m.id && m.replies?.n) && !open.some((x) => x && x.id !== m.id && !x.gone)) return leaveTo(placeOf({ chat: chat.id }));
     refresh();
   });
   const sure = (words, note, label, run, then) => {
@@ -1369,7 +1369,8 @@ function tick(type, text, value) {
   return [l, i];
 }
 async function openReport() {
-  const m = found(now.report), f = $("report"), back = placeOf({ chat: now.chat, thread: now.thread || now.side });
+  const on = found(now.report), m = on?.gone && !on.can_report ? deletedOnes.find((x) => x.id === on.id) || on : on; // the president's nameless one, from inside its thread
+  const f = $("report"), back = placeOf({ chat: now.chat, thread: now.thread || now.side });
   if (!m || (m.gone && !m.can_report) || m.mine) return leaveTo(back);
   const mine = turn, dm = Boolean(chat.with);
   head(chatTitle(chat), "Report", back);
@@ -1422,9 +1423,11 @@ function placeHere() {
 }
 /* The column on the right follows the address. */
 function besideIt() {
+  const end = nearEnd();
   if (now.side && chat) side.show(now.chat, now.side);
   else side.clear();
   document.body.classList.toggle("ms-sided", Boolean(now.side && chat));
+  if (end && chat && !$("chat").hidden) toEnd(); // the chat is narrower now, and so longer
 }
 async function move() {
   const was = now, had = chat;
