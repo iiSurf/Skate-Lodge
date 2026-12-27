@@ -109,7 +109,7 @@ end;
 $$;
 
 -- ---------- badges, the inbox, and marking it read ----------
-insert into public.practice_sessions (id, date, minutes, saved_at) values ('g1', (now() at time zone 'America/Los_Angeles')::date, 0, now());
+insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('g1', (now() at time zone 'America/Los_Angeles')::date, 0, now(), 'skated');
 do $$
 declare b jsonb := public.my_badges();
 declare i jsonb;
@@ -144,8 +144,8 @@ end;
 $$;
 -- Four more sessions today: 5 sessions (Getting regular) and a level. Today: 5 x 20 + this week's ring 30 = 130; last week:
 -- ring 30 + 25 for each challenge done (1 or 2). Total 185 or 210: level 2 either way.
-insert into public.practice_sessions (id, date, minutes, saved_at)
-  select 'g' || n, (now() at time zone 'America/Los_Angeles')::date, 0, now() from generate_series(2, 5) n;
+insert into public.practice_sessions (id, date, minutes, saved_at, note)
+  select 'g' || n, (now() at time zone 'America/Los_Angeles')::date, 0, now(), 'skated' from generate_series(2, 5) n;
 do $$
 declare i jsonb := public.my_inbox();
 declare p jsonb := public.my_progress();

@@ -34,7 +34,7 @@ export function sessionNumbers(session, history = []) {
     const before = Math.max(0, ...earlier.flatMap((s) => (s.entries || []).filter((x) => x.skillId === e.skillId).map((x) => x.stars || 0)));
     if (before > 0 && e.stars > before && (!pb || e.stars > pb.stars)) pb = { skillId: e.skillId, stars: e.stars };
   }
-  return { minutes: Math.max(0, session.minutes || 0), practiced, landed, tries, met: withTarget.filter(Boolean).length, targets: withTarget.length, pb };
+  return { minutes: Math.max(0, session.minutes || 0), practiced, landed, tries, met: withTarget.filter(Boolean).length, targets: withTarget.length, pb, empty: !(session.minutes > 0) && !entries.length && !String(session.note || "").trim() };
 }
 
 /* The XP breakdown for the scoreboard, from the database's parts for that session. */

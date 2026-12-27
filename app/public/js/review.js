@@ -31,7 +31,7 @@ async function load() {
   const [v, held] = await Promise.all([gameCall("review_reports"), gameCall("reported_message_counts").catch(() => null)]);
   counts = held && !held.error ? held : {};
   $("loading").hidden = true;
-  if (!v || v.error || !Array.isArray(v.accounts)) return showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"
+  if (!v || v.error || !Array.isArray(v.accounts)) return void showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"
   $("pw").hidden = false; // the owner's only: anyone who opened this address saw the form, though the database refuses them (2026-12-26)
   const open = v.accounts.filter((a) => !a.paused).length;
   $("summary").hidden = false;
@@ -39,6 +39,7 @@ async function load() {
   $("accounts").replaceChildren(...v.accounts.map(card));
   $("done").hidden = !v.done?.length;
   $("done-list").replaceChildren(...(v.done || []).map((d) => el("li", null, `${day(d.at)} · ${d.action.replace("new-password", "password")} ${d.username}`)));
+  return true;
 }
 
 function card(a) {
@@ -417,8 +418,5 @@ $("pw-form").addEventListener("submit", (e) => {
   if (n) $("pw-out").replaceChildren(...pwCodeForm(n, null));
 });
 
-load();
-loadFaces();
-loadClubs();
-loadPresidents();
-loadShows();
+/* The rest only once the first has answered: for anyone but the owner the database refuses them all. */
+if (await load()) loadFaces(), loadClubs(), loadPresidents(), loadShows();

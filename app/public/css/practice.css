@@ -73,3 +73,4 @@
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .pr-row ::-webkit-calendar-picker-indicator { filter: invert(1); }
 .lv-card .lv-facts > div { align-content: start; } .pr-seg button { white-space: nowrap; }
 @media (max-width: 350px) { .pr-seg button { padding-inline: 4px; font-size: 0.95rem; } #pr-when { font-size: 0.9rem; white-space: nowrap; } }
+@media (max-width: 19.9em) { .pr-seg button { white-space: normal; } .pr-more { grid-template-columns: minmax(0, 1fr); } .pr-more > * { min-width: 0; } }

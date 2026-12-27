@@ -9039,3 +9039,44 @@ The owner said yes to pushing `alerts-and-names` and then to making it live. It 
 **Checked:** GitHub's tests passed on the branch and on `main`. All 648 files on the live site match. The live database has the new functions, and each refuses someone who isn't signed in.
 
 **Not checked yet:** a real alert on a real phone. The agent can't see `ready.sql`'s answers in Supabase; the owner read them.
+
+## 2026-12-27 (midday): the outside check's bugs, fixed (branch `other-eyes-fixes`)
+
+**Asked for (the owner):** another tool had looked for bugs and left a report and a patch. The owner asked whether the problems were real, and then: "Yes, fix them." Eight checkers tried each one: all ten were real, or partly. The patch itself wasn't used. It could leave Profile on "Can't reach your account", still cut off some animals' buttons, and had no tests.
+
+**What could a stranger do with this?** Nothing new. Who may see or do what is the same. One way to earn XP for nothing is gone: starting and ending a session at once was worth 20 XP each time, up to 300 a day, and counted for the weekly goal, streaks and the club's challenge.
+
+**Pages:**
+- Friends: the button beside "Their username" was cut off on phones. On the smallest phones it now sits under the box.
+- A friend's page: "Show mine to friends" for Jump Lab never came up. It does now.
+- The skate button: "Cancel it" threw a running session away at one tap. It asks first now, as Home does, and a quick second tap keeps the session. On most pages its two buttons also touched each other.
+- Profile drew itself three times at opening. Now once: 35 calls to the database in place of 76. If the account is slow to answer, it tries twice more by itself, and a card whose answer didn't come asks again.
+- Skate shops could say "NaN mi". Now it says no distance.
+- Sign up: the age circles were stretched, and a space was missing before "privacy page".
+- Wardrobe on a computer: "Club challenge" was cut off in smaller windows. The button sits under the words now.
+- The club challenge on the smallest phones: long words ran over the animal.
+- Reports: the page asked for the owner's lists before it knew who was asking. The database refused, as it should; now it isn't asked.
+- Practice saves a night with only its minutes or a note. The minutes filled in from the plan don't count until the skater types them, so one tap on Save never keeps an hour nobody skated.
+- Club comes on whole. It used to show "Have an invite?" first and then jump twice.
+- With the browser's text at its largest, no page slides sideways any more, checked on 22 pages at six widths.
+- The README said the site wasn't online and showed no sessions.
+
+**Database, `0097_same_moment.sql`:** five functions now hold things in the same order as the rest, so two people at the same moment can't each wait for the other (leaving a club, giving up a fundraiser time, leaving a channel, posting a fundraiser, asking a friend). A session with 0 minutes, no skill and no note earns nothing, and a note written into it weeks later doesn't change that. It stays in the log. When an empty session is ended, the sheet says so and offers to cancel it.
+
+**Old empty sessions lose the XP they had,** with any streaks and badge counts that came from them.
+
+**Two rounds of separate reviews found 18 mistakes in these fixes, all fixed.** The ones that mattered most:
+- "Cancel the session" stayed under Save after minutes were added, and one tap lost them. It goes away now, and it asks first. It never touches a clock started since in another tab.
+- Minutes alone, changed before midnight, were saved on the next day.
+- Minutes being typed could be put back to the plan's hour by a sync, and that hour was then saved.
+- Profile's second try never came when the first was slow.
+- Club could stay on "Loading…" after an invite was turned down with no signal.
+- A note written weeks later gave an old empty session its XP back.
+
+**Checked:** 1,837 page tests (0 failed; one waits for a drawing, nine need the testing project) and 76 database files (0 failed). `0097` run twice gives the same result, and `ready.sql` finds nothing missing. Each of the seventeen changed page files put back as it was makes a test fail, and so does each of the seven database changes taken away. In a real browser: every fix, at phone and computer sizes, and Profile with Supabase's own sign-in library.
+
+**Not checked:** a real iPhone, Supabase itself, and two people at the very same moment: the order things are held in was read from the database, not raced.
+
+**Known and left:** signing in on Profile with a password still draws twice at each step, as before.
+
+**Going live:** the new pages and `0097` in either order. `0097` goes in the testing project first, then the main one, with `ready.sql` after each.

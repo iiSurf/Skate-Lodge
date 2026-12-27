@@ -93,7 +93,8 @@
   .wd-seg, .rk-top > .wd-tabs { display: none; }
   .wd-page .wd-sec, .wd-page .wd-sec > .lk-h { display: block; } .wd-page .wd-sec + .wd-sec { margin-top: 28px; }
   #clothes:not([hidden]) { display: flex; flex-direction: column; } .wd-page #t-toys:not([hidden]) { order: -1; margin: 0 0 28px; } .wd-page #t-toys[hidden] { display: none; }
-  .wd-tgrid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .wd-notoy { grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; gap: 18px; padding: 8px 20px 8px 10px; } .wd-notoy img { width: 104px; } .wd-notoy .btn { margin: 0; }
+  .wd-tgrid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .wd-notoy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: 10px 18px; padding: 14px 20px; text-align: start; } .wd-notoy .btn { margin: 0; min-width: 0; padding-inline: 14px; text-align: center; }
+  .wd-notoy:has(img) { grid-template-columns: auto minmax(0, 1fr); padding: 12px 20px 14px 10px; } .wd-notoy img { grid-row: span 2; width: 100px; } .wd-notoy img ~ b { align-self: end; } .wd-notoy img ~ .btn { align-self: start; }
   .wd-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); } .wd-pics { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 14px 12px; }
   .wd-colors { display: grid; grid-template-columns: 1fr 1fr; } .wd-row.wd-full { border: 0; }
   #look:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 26px 22px; } #look .wd-sec { margin: 0; } #l-hair, #l-beard { grid-column: 1 / -1; }
@@ -105,3 +106,4 @@
 }
 /* The smallest phones: the skater stands below the title and the bell, not behind them (2026-12-26). */
 @media (max-width: 379.98px) { .rk-top > .wd-c { top: 44px; height: calc(100% - 58px); } }
+@media (max-width: 19.9em) { .wd-tabs { flex-wrap: wrap; border-radius: 28px; } }

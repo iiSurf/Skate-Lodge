@@ -18,6 +18,7 @@ import { punchChoice } from "../practice/punchcard.js";
 import { stamp } from "../account/stamps.js";
 import { thing, goIcon } from "../frame/icons.js";
 import { clockTime } from "../sessions/model.js";
+import { askCancel } from "../frame/go.js";
 
 /* "4:10 to 5:15 pm", or "11:50 am to 1:05 pm" across noon. */
 export function fromTo(startedAt, endedAt) {
@@ -228,6 +229,13 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
   msg.setAttribute("role", "alert");
   const acts = el("div", "sk-row2");
   let saved = null;
+  /* Offered under Save only while there's nothing in it, and asked first: it comes up under a finger that taps Save twice. */
+  const drop = btn("Cancel the session", "btn btn--warn", () => (readClock()?.startedAt === clock.startedAt ? askCancel(drop, () => d.close()) : d.close())); // never a clock started since, in another tab
+  in_.addEventListener("click", (e) => {
+    if (!drop.isConnected || acts.contains(e.target) || e.target === drop || !e.target.closest("button")) return;
+    drop.remove();
+    msg.textContent = "";
+  });
   function save() {
     if (saved) return saved;
     if (spot && !side) {
@@ -242,6 +250,7 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
     const r = saveTimed({ day: end.day, minutes: min, pairId: skates.pairs.length ? pairId : "", rink: placeIn(place, other), times: end.times, entries: lines });
     if (r.error) {
       msg.textContent = r.error;
+      if (r.empty) acts.after(drop), drop.scrollIntoView({ block: "end" });
       return null;
     }
     saved = r.session;

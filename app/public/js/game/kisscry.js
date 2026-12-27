@@ -201,7 +201,7 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       /* What this session added to the total: its own XP and any goal ring it closed, within the day's limit. */
       xpTarget = Math.max(0, Number(s.added) || 0);
       said.textContent = `${xpTarget} XP.`;
-      const lines = breakdown(s.parts);
+      const nothing = !s.eligible && numbers.empty, lines = nothing ? [] : breakdown(s.parts);
       for (const [label, n] of lines) parts.append(el("span", null, label), el("b", null, String(n)));
       if (s.parts?.checked_in) parts.append(el("span", "times", "Checked in at the rink"), el("b", "times", "× 1.5"));
       for (const [label, n] of afterBonus(s.parts)) parts.append(el("span", null, label), el("b", null, String(n)));
@@ -210,7 +210,8 @@ export function showKissAndCry({ numbers, when, who, pbName, progress }) {
       if (hw) parts.append(el("span", null, hw === 1 ? "Coach homework done" : `${hw} homework skills done`), el("b", null, String(15 * hw)));
       /* The limit of the session's own day, which Double XP doubles (bug hunt GAME-2). */
       const limit = `${s.today === false ? "That day's" : "Today's"} limit is ${s.cap || p.cap} XP${s.fresh ? " (Double XP)" : ""}`;
-      why.textContent = !s.eligible
+      why.textContent = nothing ? "Nothing in this session yet. Add minutes, a skill or a note and it earns XP."
+        : !s.eligible
         ? "This session is older than your account, or reached your account more than 2 days later, so it earns no XP."
         : s.capped ? `${limit}, so this session added ${xpTarget}.`
         : s.ring_closed ? "30 of these XP are for closing your weekly goal ring." : "";

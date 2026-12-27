@@ -247,7 +247,7 @@ $$;
 reset role;
 insert into public.fresh_ice_days (user_id, day) values (pg_temp.u('09'), pg_temp.d(0));
 select pg_temp.act_as(pg_temp.u('09'));
-insert into public.practice_sessions (id, date, minutes, saved_at) values ('fi1', (now() at time zone 'America/Los_Angeles')::date, 0, now());
+insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('fi1', (now() at time zone 'America/Los_Angeles')::date, 0, now(), 'skated');
 do $$
 declare p jsonb := public.my_progress('fi1');
 begin
@@ -266,13 +266,13 @@ declare
   a date := case when extract(isodow from (now() at time zone 'America/Los_Angeles')::date) = 1 then t else t - 1 end;
   p jsonb;
 begin
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('rg1', a + 1, 0, now()), ('rg2', a + 1, 0, now());
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('rg3', a, 0, now());
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('rg1', a + 1, 0, now(), 'skated'), ('rg2', a + 1, 0, now(), 'skated');
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('rg3', a, 0, now(), 'skated');
   p := public.my_progress('rg3');
   if not (p #>> '{session,ring_closed}')::boolean or (p #>> '{session,added}')::int <> 50 then
     raise exception 'TEST FAILED: a backdated session that closed the ring gave %', p -> 'session';
   end if;
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('rg4', a, 0, now());
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('rg4', a, 0, now(), 'skated');
   p := public.my_progress('rg4');
   if (p #>> '{session,ring_closed}')::boolean or (p #>> '{session,added}')::int <> 20 then
     raise exception 'TEST FAILED: a session after the ring closed gave %', p -> 'session';

@@ -741,8 +741,14 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - [x] The menus should be quicker: the pauses came from the 3-D skaters (built 2026-12-26, live the same day).
 - [x] Music, Programs and Journal give their 10 XP on Explore (fixed 2026-12-26, live the same day).
 
+### From an outside check, 2026-12-27 (the owner: "Yes, fix them")
+
+- [x] A session with 0 minutes, no skill and no note earns nothing: no XP, no streak, and nothing toward the weekly goal or the club's challenge. It takes back what old empty sessions had earned. One minute, one skill or a note is enough. Built, waiting to go live (`0097`).
+
 ## Suggested (waiting for a yes or no)
 
+- [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
+- [ ] On a phone set to save data, show the pictures of the skater and leave the 3-D files until asked for (the agent, 2026-12-27, from the outside check). Not built.
 - [ ] Around the new alerts (the agent, 2026-12-26), none built: quieting one channel for yourself; a "Send me a test alert" button; the president seeing how many members have alerts on (a number, never who); tapping an alert to open that very chat; the alert saying which channel it is; a number on the app's icon.
 - [ ] "Also send to the channel" (the agent, 2026-12-26, from the picture the owner chose for the chat): a box to tick when replying in a thread, so the reply shows in the channel too. Not built.
 - [ ] On a phone, all the emoji laid out in the app too (the agent, 2026-12-26, found in the iPhone simulator). The 7th button opens the phone's own keyboard, as the owner asked, but iPhones open it on letters every time and no page can change that, so it takes one more tap on the smiley key. A computer already shows them all.

@@ -134,8 +134,8 @@ export function sortShops(shops, rinks, mine) {
   return out.sort((a, b) => (a.mi === null) - (b.mi === null) || (a.mi ?? 0) - (b.mi ?? 0) || a.name.localeCompare(b.name));
 }
 
-/* "2.1 mi", or nothing when it's at your rink or there's nothing to measure from. */
-export const milesWords = (mi) => (mi === null || mi < 0.3 ? "" : mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`);
+/* "2.1 mi", or nothing when it's at your rink, there's nothing to measure from, or it wasn't measured (a shop waiting for a second skater). */
+export const milesWords = (mi) => (!(mi >= 0.3) ? "" : mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi)} mi`);
 
 /* Which shops a filter shows: near your rinks (all of them, when you have none yet), all, or one service. */
 export function filterShops(sorted, filter, haveRinks) {

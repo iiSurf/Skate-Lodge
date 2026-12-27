@@ -233,6 +233,8 @@ test("an empty draft left from an earlier day takes today's date; one with somet
   started.entries[0].tries.landed = 1;
   assert.equal(draftDate(started, "2026-11-30"), "2026-11-29");
   assert.equal(draftDate({ ...empty, note: "tired legs" }, "2026-11-30"), "2026-11-29");
+  assert.equal(draftDate({ ...empty, minutes: 45, minutesHere: true }, "2026-11-30"), "2026-11-29", "minutes changed by hand are last night's too");
+  assert.equal(draftDate({ ...empty, minutes: 0, minutesHere: true }, "2026-11-30"), "2026-11-30", "a box set to 0 is nothing");
   assert.equal(draftDate({ ...empty, date: "2026-12-05" }, "2026-11-30"), "2026-11-30", "never a future day");
   assert.equal(draftDate(undefined, "2026-11-30"), "2026-11-30");
 });
@@ -250,7 +252,7 @@ test("a log on screen keeps the date the skater picked when the plan changes, ev
 test("the Practice page uses the log on screen when it rebuilds tonight's log", () => {
   const src = readFileSync(new URL("../public/js/practice.js", import.meta.url), "utf8");
   /* A session New ice session saved keeps its own day (the owner, 2026-12-09). */
-  assert.match(src, /function syncDraft\(\) \{[\s\S]{0,300}?date: stored\?\.timed \? stored\.date : nextDraftDate\(draft, stored, today\(\)\)/);
+  assert.match(src, /function syncDraft\(\) \{[\s\S]{0,420}?date: stored\?\.timed \? stored\.date : nextDraftDate\(draft, stored, today\(\)\)/);
 });
 
 /* Where things sit (the owner approved the drawing, 2026-12-13, design/layout-before-after.html). */

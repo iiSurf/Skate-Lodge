@@ -564,6 +564,9 @@ input[type="radio"]:not(.sr)::after { width: 44%; height: 44%; border-radius: 50
 .go-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 70px; padding: 8px 6px; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .go-words b { display: block; font-size: 1.15rem; font-weight: 690; letter-spacing: -0.02em; }
 .go-words small { color: var(--mute); font-size: 0.93rem; }
+/* Two buttons side by side in a sheet. Here, since the skate button opens one on every page (2026-12-27: they touched on most). */
+.sk-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sk-row2 .btn { width: 100%; text-align: center; line-height: 1.2; }
 .go-big { margin: 0; font-size: 3.6rem; font-weight: 720; letter-spacing: -0.06em; line-height: 0.95; font-variant-numeric: tabular-nums; }
 
 /* The +10 XP for a page opened for the first time (js/frame/plusxp.js; the owner, 2026-12-24): only that, in gold. It
@@ -612,3 +615,7 @@ dialog.lp-sheet { max-width: 620px; } .lp-sheet .bell-in { max-height: 85dvh; ov
 .mr-thumb { flex: none; position: relative; width: 66px; height: 66px; border-radius: 19px; overflow: hidden; } .mr-thumb img { position: absolute; left: 50%; bottom: 3px; translate: -50% 0; height: 88%; width: auto; opacity: 0; } .mr-thumb img.is-in { opacity: 1; }
 /* A scene that fills the phone has no corners to round (2026-12-26). */
 @media (max-width: 599px) { dialog:is(.tour, .moment, .eg, .ah, .wk, .ms-big) { border-radius: 0; } }
+
+/* Text made bigger in the browser: 19.9em is under 320 px at the usual size, so nothing here touches anyone else. What stood side by side goes under,
+   where it had pushed the page sideways (2026-12-27). */
+@media (max-width: 19.9em) { .lk-h, .seg { flex-wrap: wrap; } .lk-h :is(a, button)::after { inset: -7px 0; } .seg button { white-space: normal; } }

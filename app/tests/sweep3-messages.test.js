@@ -21,6 +21,7 @@ class Ev {
   constructor(type, o = {}) { Object.assign(this, { type, bubbles: true, defaultPrevented: false }, o); }
   preventDefault() { this.defaultPrevented = true; }
   stopPropagation() { this.stopped = true; }
+  stopImmediatePropagation() { this.stopped = this.atOnce = true; }
 }
 class Target {
   constructor() { this.on = {}; }
@@ -31,6 +32,7 @@ class Target {
     for (let n = this; n; n = e.bubbles && !e.stopped ? n.parentNode : null) {
       e.currentTarget = n;
       for (const x of [...(n.on[e.type] || [])]) {
+        if (e.atOnce) break;
         if (x.once) n.removeEventListener(e.type, x.f);
         x.f.call(n, e);
       }
@@ -1198,4 +1200,82 @@ test("night: a reaction keeps the keyboard's place, and one that works takes the
   assert.doesNotMatch(react, /disabled/);
   assert.match(react, /\$\("ms-msg"\)\.textContent = "";\n  await refresh\(\);/);
   assert.match(m, /for \(const d of document\.querySelectorAll\("dialog\[open\]"\)\) d\.close\(\); \/\/ its buttons are about a chat that's gone/);
+});
+
+/* ---------- the outside check, 2026-12-27 ---------- */
+
+test("Club comes on whole: nothing of it shows until the hours, doors and challenge have answered, or a second and a half has passed", async () => {
+  const p = await openPage("club.html", "js/club.js", { account: { ...clubAccount(), hold: {} } });
+  await until(() => !p.$("page").hidden, "the club");
+  assert.equal(p.$("loading").hidden, true);
+  for (const slow of ["club_life", "club_challenge"]) {
+    let free = null;
+    const wait = new Promise((r) => (free = r)), acc = clubAccount();
+    acc.rpc[slow] = () => wait;
+    const q = await openPage("club.html", "js/club.js", { account: acc });
+    await until(() => q.$("roster-list").children.length, "the members");
+    assert.equal(q.$("page").hidden, true, `${slow}: "Have an invite?" and the list wait`);
+    assert.equal(q.$("loading").hidden, false);
+    free(null);
+    await until(() => !q.$("page").hidden, "the club, once it answered");
+    assert.equal(q.$("loading").hidden, true);
+  }
+  const none = clubAccount();
+  none.rpc.my_clubs = () => ({ clubs: [] });
+  const n = await openPage("club.html", "js/club.js", { account: none });
+  await until(() => !n.$("page").hidden, "someone in no club sees the invite box at once");
+});
+
+test("a friend's page draws Show mine to friends once they show theirs, and a tap turns it on", async () => {
+  let on = false;
+  const p = await openPage("friends.html", "js/friends.js", { hash: "#u=mossy", account: mates({
+    friend_card: () => ({ ok: true, username: "mossy", level: 3, since: "2026-12-01T00:00:00Z" }),
+    friend_profile: () => ({ ok: true, username: "mossy", level: 3, since: "2026-12-01T00:00:00Z", badges: [], badge_count: 0, stamps: 0, jumps: ["loop"] }),
+    show_jumps: (a) => { if (typeof a?.p_on === "boolean") on = a.p_on; return { ok: true, on }; },
+  }) });
+  await until(() => p.one('[data-k="jumps"]'), "the switch");
+  const box = p.one('[data-k="jumps"]').querySelectorAll("input")[0];
+  assert.equal(p.one('[data-k="jumps"]').tagName.toLowerCase(), "label", "a real browser refuses a tag name with spaces");
+  assert.equal(p.one('[data-k="jumps"]').querySelectorAll("b")[0].textContent, "Show mine to friends");
+  box.checked = true;
+  box.dispatchEvent(new Ev("change"));
+  await until(() => on, "kept");
+});
+
+test("an invite opened while Club is still loading has no Loading above it", async () => {
+  let free = null;
+  const wait = new Promise((r) => (free = r)), acc = clubAccount();
+  acc.hold = { club_roster: wait };
+  acc.rpc.see_club_link = () => ({ ok: true, id: 9, club: "Gamma Club", sign: "Gamma", checked: true });
+  const p = await openPage("club.html", "js/club.js", { account: acc });
+  holds.push(free); // let go whatever happens
+  await until(() => names().includes("club_roster"), "the club asked for");
+  assert.equal(p.$("loading").hidden, false);
+  p.go("#join=ABCDE23456");
+  await until(() => !p.$("meet").hidden, "the invite");
+  assert.equal(p.$("loading").hidden, true);
+  free();
+  await until(() => p.$("roster-list").children.length, "the club behind it");
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(p.$("loading").hidden, true, "nor once the club has come");
+  assert.equal(p.$("meet").hidden, false);
+});
+
+test("an invite turned down when the club can't be read again leaves the club on the screen, never only Loading", async () => {
+  let free = null, n = 0;
+  const wait = new Promise((r) => (free = r)), acc = clubAccount(), roster = acc.rpc.club_roster;
+  acc.hold = { club_roster: wait };
+  acc.rpc.club_roster = (a) => { if (++n > 1) throw new Error("no signal"); return roster(a); };
+  acc.rpc.see_club_link = () => ({ ok: true, id: 9, club: "Gamma Club", sign: "Gamma", checked: true });
+  const p = await openPage("club.html", "js/club.js", { account: acc });
+  holds.push(free);
+  await until(() => names().includes("club_roster"), "the club asked for");
+  p.go("#join=ABCDE23456");
+  await until(() => !p.$("meet").hidden, "the invite");
+  free();
+  await until(() => p.$("roster-list").children.length, "the club behind it");
+  assert.equal(p.$("page").hidden, true, "never beside the invite");
+  p.$("meet-no").click();
+  await until(() => !p.$("page").hidden, "the club");
+  assert.equal(p.$("loading").hidden, true);
 });

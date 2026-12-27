@@ -85,3 +85,5 @@
 @media (max-width: 350px) {
   .wu-acts { grid-template-columns: 48px minmax(0, 1fr) 48px 48px; gap: 8px; } .wu-run[data-count] .wu-acts { grid-template-columns: 48px minmax(0, 1fr) 48px; } .wu-round { min-height: 48px; }
 }
+.wu-side .lk-h { flex-wrap: wrap; }
+@media (max-width: 19.9em) { .wu-mv, .wu-mv > * { min-width: 0; overflow-wrap: anywhere; } }

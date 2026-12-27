@@ -90,6 +90,11 @@ function forgetWaitingCodes() {
   } catch {}
 }
 
+/* The first draw reads the sign-in itself, and the library then says it twice more (SIGNED_IN, then INITIAL_SESSION), which drew
+   and synced everything again: 76 calls to the database for one look at the page, now 35 (2026-12-27). INITIAL_SESSION is its last
+   word about opening; anything after it draws. */
+let opening = true;
+const soon = (ms) => new Promise((go) => setTimeout(go, ms));
 const sb = await getClient();
 show("loading", false);
 if (!sb) {
@@ -110,18 +115,34 @@ if (!sb) {
       me = null;
       forgetWaitingCodes();
     }
-    if (event !== "TOKEN_REFRESHED") setTimeout(render, 0);
+    const again = opening && (event === "SIGNED_IN" || event === "INITIAL_SESSION");
+    if (event === "INITIAL_SESSION") opening = false;
+    if (event !== "TOKEN_REFRESHED" && !again) setTimeout(render, 0);
     /* Signed in or out in this tab: the cloud beside You looks again (no storage event reaches the same tab). */
     if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "MFA_CHALLENGE_VERIFIED") setTimeout(() => dispatchEvent(new Event(CHANGED)), 0);
   });
   /* The Look card waits for the first account card, so the page settles once instead of moving down under a finger: a
      tap meant for a look landed in the password box (simulator test, 2026-12-05). */
   render().finally(() => {
+    opening = false;
     show("look");
     show("season-card");
     show("first-day-card");
+    tryAgain();
   });
 }
+
+/* A slow moment at the database: tried twice more by itself, one after the other, as those two extra draws used to. */
+async function tryAgain() {
+  for (const ms of [1500, 5000]) {
+    if ($("off").hidden) return;
+    await soon(ms);
+    await drawing;
+    if (!$("off").hidden) await render();
+  }
+}
+/* And a card whose own answer didn't come: only that one is asked for again, twice at most. */
+const onceMore = (left, again) => left > 0 && soon(2500).then(again);
 
 /* No one signed in: the lines that need no account. */
 function noAccount() {
@@ -546,8 +567,10 @@ function bringCode() {
 }
 
 /* The invite box shows only while sign-ups are closed. The database decides either way. */
-async function prepareSignUp() {
+async function prepareSignUp(left = 2) {
   const { data, error } = await sb.rpc("signups_open");
+  if (error) onceMore(left, () => !$("out").hidden && !signupsOpen && prepareSignUp(left - 1));
+  if (left < 2 && (document.activeElement === $("up-code") || $("up-code").value)) return; // never taken away from under someone typing a code
   signupsOpen = !error && data === true;
   show("up-invite", !signupsOpen);
   $("up-code").required = !signupsOpen;
@@ -640,6 +663,12 @@ $("reset-out").addEventListener("click", () => {
 
 /* ---------- signed in ---------- */
 
+async function drawOwner(who, left = 2) {
+  const { data: owner, error } = await sb.rpc("am_i_owner");
+  if (!isStill(who)) return;
+  if (error) onceMore(left, () => isStill(who) && drawOwner(who, left - 1));
+  show("owner", owner === true);
+}
 async function signedIn(user, profile) {
   me = { user, profile };
   /* A club half started: its own page opens it. Once in each tab, as below. */
@@ -671,8 +700,7 @@ async function signedIn(user, profile) {
   for (const id of ["home", "ac-card", "in", "leave"]) show(id);
   atHome();
   /* The invite form shows only for the owner; the database refuses anyone else anyway. */
-  const { data: owner } = await sb.rpc("am_i_owner");
-  show("owner", owner === true);
+  await drawOwner(user.id);
   drawBlocked();
   drawSharing();
   drawAlerts();
@@ -988,11 +1016,12 @@ setUpWipe({
    2026-12-23: blocked names showed on the signed-out page). */
 const isStill = (who) => Boolean(who) && me?.user?.id === who && !mailing;
 
-async function drawSharing() {
+async function drawSharing(left = 2) {
   const who = me?.user?.id;
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
   const { data, error } = await sb.rpc("my_ice", { p_from: today, p_to: today });
   if (!isStill(who)) return;
+  if (error) onceMore(left, () => isStill(who) && drawSharing(left - 1));
   if (error || !data || typeof data.count_me !== "boolean") return show("sharing", false);
   $("count-me").checked = data.count_me;
   /* Counting starts at 18 (the owner, 2026-12-02); the database refuses it below that too. */
@@ -1050,10 +1079,11 @@ $("push-on").addEventListener("change", async (e) => {
 
 /* ---------- blocked accounts: the only list of blocks, and only your own ---------- */
 
-async function drawBlocked() {
+async function drawBlocked(left = 2) {
   const who = me?.user?.id;
   const { data, error } = await sb.rpc("my_blocks");
   if (!isStill(who)) return;
+  if (error) onceMore(left, () => isStill(who) && drawBlocked(left - 1));
   if (error || !Array.isArray(data)) return say("v-blocked", ""), show("blocked", false);
   say("v-blocked", data.length ? String(data.length) : "None");
   say("blocked-why", data.length ? "They can't see you, find you or ask to be friends. They aren't told." : "No one. To block someone, tap ⋯ beside their name.");

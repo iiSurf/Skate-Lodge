@@ -29,7 +29,7 @@ test("the scoreboard's lines come from the session itself, with a personal best 
       { skillId: "edge", tries: null, stars: 0, target: null, note: "just a note" },
     ],
   };
-  assert.deepEqual(sessionNumbers(session, before), { minutes: 62, practiced: 2, landed: 3, tries: 5, met: 2, targets: 2, pb: { skillId: "spin", stars: 4 } });
+  assert.deepEqual(sessionNumbers(session, before), { minutes: 62, practiced: 2, landed: 3, tries: 5, met: 2, targets: 2, pb: { skillId: "spin", stars: 4 }, empty: false });
   assert.equal(sessionNumbers(session, []).pb, null, "a first rating isn't a personal best");
 });
 

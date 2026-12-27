@@ -7,8 +7,6 @@
 .sk-num { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .sk-num small { font-size: 0.95rem; font-weight: 700; margin: 0 4px 0 1px; opacity: 0.7; }
 .sk-wide { width: 100%; margin: 6px 0 6px; }
-.sk-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sk-row2 .btn { width: 100%; text-align: center; line-height: 1.2; }
 .sk-stack { display: grid; gap: 8px; }
 .sk-stack .btn { width: 100%; }
 .btn.sk-line { background: #fff; color: #0b5d57; border: 1.5px solid #13807a; box-shadow: none; }
@@ -176,3 +174,4 @@ a.sh-fact { background: var(--blue-soft); } a.sh-fact small { color: var(--blue-
   main.skt > #sk-rows, .skt-mini { display: none; } .skt-do .skt-wide { display: inline-flex; }
   main.sh { gap: 20px; } .sh-page .sh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .sh-page .sh-card { display: flex; flex-direction: column; } .sh-page .sh-badge { align-self: flex-start; } .sh-page .sh-does { margin-top: auto; } #sh-suggest { width: auto; justify-self: start; padding-inline: 28px; } .sh-big b { font-size: 7rem; }
 }
+@media (max-width: 19.9em) { .skt-n { font-size: clamp(3rem, 21vw, 6.6rem); } }

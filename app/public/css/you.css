@@ -93,7 +93,7 @@
 .ac-step { padding: 18px 18px 20px; gap: 16px; } .ac-step h2 { margin: 2px 0 0; font-size: 1.5rem; font-weight: 730; letter-spacing: -0.035em; } .ac-step > p { margin: 0; } .ac-step h2:focus { outline: none; }
 .ac-step form, .ac-step fieldset { gap: 15px; } .ac-step p { margin: 0; } .ac-step p:empty { display: none; }
 .ac-page .field > span, .ac-page .field > legend { font-size: 1rem; font-weight: 650; color: var(--navy); }
-.ac-page .field :is(input, select) { min-height: 56px; padding-inline: 16px; border-radius: 18px; background: var(--floor); }
+.ac-page .field :is(input:not([type="radio"], [type="checkbox"]), select) { min-height: 56px; padding-inline: 16px; border-radius: 18px; background: var(--floor); }
 .ac-step .btn[type="submit"] { width: 100%; min-height: 58px; font-size: 1.18rem; } .ac-step .cluster { justify-content: center; }
 .ac-link { justify-self: center; min-height: 44px; padding: 6px 14px; border: 0; background: none; color: var(--blue-deep); font: 660 1rem/1.2 var(--font); cursor: pointer; }
 .ac-step .age-opt { min-height: 56px; border-radius: 18px; }

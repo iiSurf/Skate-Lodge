@@ -191,9 +191,11 @@ function syncDraft() {
   const onPhone = draft ? null : read(DRAFT);
   if (!draft) knownDraft = draftText();
   const stored = draft || notSaved(cleanLog({ schema: 1, sessions: [onPhone] }).sessions[0]);
+  if (stored && onPhone?.minutesHere === true) stored.minutesHere = true; // before its day is chosen: minutes alone keep last night's
   const fresh = sessionFromPlan(log.plan, isJump, { id: stored?.id || uid(), date: stored?.timed ? stored.date : nextDraftDate(draft, stored, today()) });
   if (stored) {
     if (onPhone?.rinkHere === true) stored.rinkHere = true;
+    if (stored.minutesHere) fresh.minutesHere = true; // changed in Log today, not filled in from the plan
     fresh.minutes = stored.minutes;
     fresh.note = stored.note;
     fresh.skates = stored.skates;
@@ -415,7 +417,7 @@ $("booked").addEventListener("change", () => {
   const min = +$("booked").value;
   takeOthers();
   log.plan.bookedMin = min;
-  if (draft && !draft.timed) draft.minutes = log.plan.bookedMin; // a timed session's minutes are the clock's (sweep 4, 2026-12-25)
+  if (draft && !draft.timed) Object.assign(draft, { minutes: log.plan.bookedMin, minutesHere: false }); // a timed session's minutes are the clock's (sweep 4, 2026-12-25)
   planChanged();
 });
 
@@ -508,12 +510,9 @@ function renderLog() {
   $("log-timed").hidden = !draft.timed;
   $("log-date").disabled = draft.timed;
   if (!draft.entries.length) {
-    list.replaceChildren(el("p", "note", "Add skills to tonight's plan first."));
-    /* A timed session is saved already: its note and minutes can still be changed. */
-    $("log-save").disabled = !draft.timed;
+    list.replaceChildren(el("p", "note", "No skills in tonight's plan. You can still save your minutes or a note."));
     return;
   }
-  $("log-save").disabled = false;
   const fresh = [];
   list.replaceChildren(...draft.entries.map((e, i) => {
     const s = skill(e.skillId), row = el("article", "lk-card logrow");
@@ -585,7 +584,10 @@ const touched = () => {
 /* The draft whose day the skater picked here: that day stays (newDay). */
 let dayPicked = null;
 $("log-date").addEventListener("change", () => { if (/^\d{4}-\d{2}-\d{2}$/.test($("log-date").value)) { draft.date = $("log-date").value; dayPicked = draft.id; } touched(); save(); });
-$("log-minutes").addEventListener("change", () => { draft.minutes = Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0)); touched(); save(); });
+const typedMinutes = () => Math.max(0, Math.min(600, Math.round(+$("log-minutes").value) || 0));
+/* As it's typed too: the planned number typed again tells no "change", and a redraw in between put the plan's hour back. */
+$("log-minutes").addEventListener("input", () => { if ($("log-minutes").value !== "") Object.assign(draft, { minutes: typedMinutes(), minutesHere: true }); });
+$("log-minutes").addEventListener("change", () => { draft.minutes = typedMinutes(); draft.minutesHere = true; touched(); save(); });
 $("log-note").addEventListener("input", () => { draft.note = $("log-note").value.slice(0, 1000); touched(); save(); });
 
 /* One save per tap: a quick second tap, while the first waited on Jump Lab's store, opened a second kiss and cry and sent
@@ -617,7 +619,10 @@ $("log-save").addEventListener("click", async () => {
   const was = again && log.sessions.find((s) => s.id === draft.id);
   const session = withPair(keepFilled({ ...draft, savedAt, ...(was ? { firstSaved: was.firstSaved || was.savedAt } : {}), rink: draft.timed ? draft.rink : chosenPlace($("log-rink"), $("log-rink-other")) }), readSkates());
   if (draft.timed) rememberPlace(session.rink);
-  if (!session.entries.length && !again) return ($("log-msg").textContent = "Log at least one try, rating or note first.");
+  /* A night with only its minutes or a note is a session too (2026-12-27). The minutes fill themselves in from the plan, so on their
+     own they count only once they've been changed: one tap on Save never keeps an hour nobody skated. */
+  const own = session.note.trim() || (session.minutes > 0 && draft.minutesHere === true);
+  if (!session.entries.length && !again && !own) return ($("log-msg").textContent = "Log a skill, change the minutes or write a note first.");
   saving = true;
   let jumps = [];
   try {
@@ -1167,6 +1172,7 @@ function staleStore() {
 function takesDraft(stored) {
   if (!draft || stored?.timed) return true;
   const mine = keepFilled(draft).entries, theirs = cleanLog({ schema: 1, sessions: [stored] }).sessions[0];
+  if (draft.minutesHere === true && draft.minutes > 0 && stored?.minutesHere !== true) return false; // minutes changed by hand here
   const there = new Map((theirs?.entries || []).map((e) => [e.skillId, e]));
   const filled = (e) => [e?.stars > 0, totalTries(e?.tries) > 0, Boolean(e?.note.trim())];
   return mine.every((e) => filled(there.get(e.skillId)).every((has, i) => has || !filled(e)[i])) && (!draft.note.trim() || Boolean(theirs?.note.trim()));
