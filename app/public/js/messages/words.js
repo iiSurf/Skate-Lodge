@@ -3,15 +3,16 @@ import { ask } from "./api.js";
 import { blocksOf, piecesOf, linkWords } from "./model.js";
 import { pictureUrl } from "./pictures.js";
 import { icon } from "../frame/icons.js";
+import { tagOf, withNames } from "./atname.js";
 import { el, button, hidden, sheetOf } from "./el.js";
 
-/* m.words with its lists, the @s that reached someone, and links, which say where they go and ask before leaving. */
-export function wordsOf(m, me) {
+/* m.words with its lists, the @s that reached someone (everyone by the name this reader may know them by: held is club/names.js's answer), and links, which say where they go and ask before leaving. */
+export function wordsOf(m, me, held) {
   if (m.broken) return el("p", "ms-words", "This message can't be opened.");
   const box = el("div", "ms-words");
   const put = (into, line) => into.append(...piecesOf(line, m.at_names || [], me).map((p) => {
-    if (p.at) return el("span", `ms-at${p.you ? " is-you" : ""}`, `@${p.at}`);
-    if (!p.link) return p.text;
+    if (p.at) return el("span", `ms-at${p.you ? " is-you" : ""}`, `@${tagOf(held, p.at)}`);
+    if (!p.link) return withNames(p.text, held);
     const b = button(linkWords(p.link), "ms-url", () => leave(p.link, b), `Link to ${p.link.host}`);
     b.append(hidden(" ↗"));
     return b;

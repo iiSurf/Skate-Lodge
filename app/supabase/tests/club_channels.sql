@@ -202,17 +202,17 @@ select pg_temp.want(pg_temp.ok(public.send_message(pg_temp.c('gen'), pg_temp.mid
 select pg_temp.act_as('b1');
 select pg_temp.want((public.read_chat(pg_temp.c('gen')) #>> '{messages,-1,at_me}')::boolean and public.read_chat(pg_temp.c('gen')) #> '{messages,-1,at_names}' = '["bo_ch"]', 'only someone who can read it');
 reset role;
-select pg_temp.want((select array_agg(user_id) = array['00000000-0000-0000-0000-0000000056b1'::uuid] from public.message_alerts), 'and only they are alerted');
-update public.message_alerts set pushed_at = now() - interval '11 minutes';
+select pg_temp.want((select array_agg(user_id) = array['00000000-0000-0000-0000-0000000056b1'::uuid] from public.message_alerts where mention) and not exists (select 1 from public.message_alerts where user_id = '00000000-0000-0000-0000-0000000056f1'), 'and only they are told they were named (0096: everyone gets an alert)');
+update public.message_alerts set pushed_at = now() - interval '16 seconds', rang_at = now() - interval '16 seconds';
 select pg_temp.act_as('c1');
 select public.send_message(pg_temp.c('gen'), pg_temp.mid(21), pg_temp.lk('at'), p_at => array['bo_ch']);
 reset role;
-select pg_temp.want((select pushed_at is null from public.message_alerts), 'rings again after ten minutes');
-update public.message_alerts set pushed_at = now() - interval '1 minute';
+select pg_temp.want((select bool_and(pushed_at is null and ring_at <= now()) from public.message_alerts), 'rings again after 15 seconds');
+update public.message_alerts set pushed_at = now() - interval '5 seconds', rang_at = now() - interval '5 seconds';
 select pg_temp.act_as('c1');
 select public.send_message(pg_temp.c('gen'), pg_temp.mid(22), pg_temp.lk('at'), p_at => array['bo_ch']);
 reset role;
-select pg_temp.want((select pushed_at is not null from public.message_alerts), 'but not sooner');
+select pg_temp.want((select bool_and(ring_at > now() + interval '9 seconds') from public.message_alerts), 'but not sooner');
 
 -- ---------- photos ----------
 select pg_temp.act_as('c1');

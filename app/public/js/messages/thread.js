@@ -5,12 +5,13 @@
 import { gameCall } from "../account/auto.js";
 import { ringPush } from "../push.js";
 import { ask, readBack } from "./api.js";
-import { rowsOf, repliesWords, say } from "./model.js";
+import { rowsOf, repliesWords, sayTo, putIn } from "./model.js";
+import { mentions } from "./mention.js";
 import { icon } from "../frame/icons.js";
 import { leftOver } from "./words.js";
 import { el, button, likeIt } from "./el.js";
 
-/* page: { row(m, next, inThread), where(), known(m), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
+/* page: { row(m, next, inThread), out(words), people(), held(), awake(), where(), known(m), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
 export function besideThread(page) {
   const box = el("aside", "ms-side"), top = el("div", "ms-side-top"), h = el("h2", null, "Thread"), where = el("p", "ms-side-where"), log = el("div", "ms-side-log"), more = button("Show earlier replies", "btn btn--plain btn--small", () => load(true)), msg = el("p", "note"), form = el("form", "ms-side-form ms-box"), words = el("textarea"), send = el("button", "ms-send");
   h.tabIndex = -1;
@@ -34,7 +35,13 @@ export function besideThread(page) {
   names.append(h, where);
   top.append(names, shut);
   form.append(plus, words, send);
-  box.append(top, log, msg, form);
+  const list = el("div", "ms-names"), said = el("span", "sr");
+  list.setAttribute("role", "group");
+  list.setAttribute("aria-label", "People to @");
+  list.hidden = true;
+  said.setAttribute("role", "status");
+  list.addEventListener("pointerdown", (e) => document.activeElement === words && e.preventDefault()); // the keyboard stays up
+  box.append(top, log, msg, said, list, form);
 
   let at = null, turn = 0, root = null, shown = [], rest = false, writes = false, last = 0, read = 0, stamp = null, line = Promise.resolve();
   const draft = () => page.draft(at);
@@ -104,7 +111,7 @@ export function besideThread(page) {
   });
 
   async function markRead() {
-    if (!at || document.visibilityState !== "visible" || last <= read) return;
+    if (!at || !page.awake() || last <= read) return;
     const mine = turn, n = last, r = await gameCall("mark_chat_read", { p_chat: at.chat, p_seq: n, p_thread: at.thread }).catch(() => null);
     if (mine !== turn || !r?.ok) return;
     read = Math.max(read, n);
@@ -122,11 +129,22 @@ export function besideThread(page) {
     words.style.setProperty("height", "auto");
     if (words.value) words.style.setProperty("height", `${Math.min(words.scrollHeight, 160)}px`);
   };
+  const picker = mentions({ box: words, list, said, people: () => page.people(), held: () => page.held(), here: () => `${turn} ${at?.thread}`, put: (from, to, text) => {
+    const now = putIn(words.value, from, to, text);
+    if (now.text.length > words.maxLength || !at) return;
+    draft().words = words.value = now.text;
+    size();
+    words.focus({ preventScroll: true });
+    words.setSelectionRange(now.at, now.at);
+  } });
   words.addEventListener("input", () => {
     if (at) draft().words = words.value;
     size();
+    picker.look();
   });
+  document.addEventListener("selectionchange", () => document.activeElement === words && picker.look());
   words.addEventListener("keydown", (e) => {
+    if (picker.key(e)) return;
     if (e.key !== "Enter" || e.shiftKey || e.isComposing || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     e.preventDefault();
     form.requestSubmit();
@@ -142,7 +160,9 @@ export function besideThread(page) {
     if (d.for !== all) (d.id = crypto.randomUUID()), (d.for = all);
     d.sending = send.disabled = true;
     msg.textContent = "";
-    const r = await ask("send", { ...place, id: d.id, words: text });
+    const out = await page.out(text);
+    if (out === null) return;
+    const r = await ask("send", { ...place, id: d.id, words: out });
     d.sending = false;
     if (r.ok) {
       d.for = null;
@@ -153,7 +173,7 @@ export function besideThread(page) {
     /* The same thread, even if it was closed and opened again meanwhile: its box never keeps what has gone. */
     if (!at || draft() !== d) return;
     refill();
-    if (!r.ok) return void (msg.textContent = say(r.why));
+    if (!r.ok) return void (msg.textContent = sayTo(r.why, text, out));
     if (mine === turn) words.focus({ preventScroll: true });
     await load();
     log.scrollTop = log.scrollHeight;

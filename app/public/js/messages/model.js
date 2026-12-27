@@ -156,8 +156,7 @@ export function nextLine(t, at) {
   if (t.slice(a, b).trim() === "•") return { text: t.slice(0, a) + t.slice(b), at: a };
   return { text: `${t.slice(0, at)}\n• ${t.slice(at)}`, at: at + 3 };
 }
-/* The name being typed after an @, or null. */
-export const atPart = (t, at) => /(?:^|[^A-Za-z0-9_.@/-])@([A-Za-z0-9_]{0,20})$/.exec(t.slice(0, at))?.[1] ?? null;
+/* Words put in the box where the cursor is, with a space before them if they need one. */
 export function putIn(t, from, to, words) {
   const gap = from && !/\s/.test(t[from - 1]) && !t.slice(0, from).endsWith("(") ? " " : "";
   return { text: t.slice(0, from) + gap + words + t.slice(to), at: from + gap.length + words.length };
@@ -189,3 +188,5 @@ const SAY = {
   space: "There's no room for more photos right now. You can still send your words.",
 };
 export const say = (why) => SAY[why] || "You can't write in this chat any more.";
+/* The same, for words that were short enough until each @name became a username. */
+export const sayTo = (why, typed, sent) => (why === "long" && typed.length <= LONGEST && sent.length > LONGEST ? `That's a little too long with the @ names in it. Take out about ${sent.length - LONGEST} characters.` : say(why));

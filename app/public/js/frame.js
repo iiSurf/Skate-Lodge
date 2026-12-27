@@ -228,6 +228,11 @@ function renewAlertsWhenNoted() {
     if (e.data && e.data.type === "push-renewed") go();
   });
   navigator.serviceWorker.startMessages?.();
+  /* And one that lost its address without a word is given a new one (push.js, keepAlertsOn): asked about once an hour. */
+  const keep = () => storedSession()?.ready && globalThis.Notification?.permission === "granted" && import("./push.js").then((m) => m.keepAlertsOn()).catch(() => {});
+  if (document.readyState === "complete") keep();
+  else window.addEventListener("load", keep, { once: true });
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && keep());
 }
 
 /* Friends see when you're on (account/online.js), and the time trophies count (game/minutes.js): only signed in, after the page

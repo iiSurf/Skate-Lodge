@@ -183,12 +183,13 @@ select pg_temp.want(not exists (select 1 from public.messages where chat_id = pg
 delete from public.account_reports where reported = '00000000-0000-0000-0000-0000000054b1';
 select pg_temp.want(not exists (select 1 from public.message_reports), 'dismissed together');
 
--- ---------- alerts: once for each chat until read ----------
+-- ---------- alerts: one line for each chat until read ----------
 truncate public.message_alerts;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a1');
 select public.send_message(pg_temp.c('news'), pg_temp.mid(40), pg_temp.lk('one'), p_official => true), public.send_message(pg_temp.c('news'), pg_temp.mid(41), pg_temp.lk('two'), p_official => true), public.send_message(pg_temp.c('gen'), pg_temp.mid(42), pg_temp.lk('quiet'));
 reset role;
-select pg_temp.want((select array_agg(p.username order by p.username) from public.message_alerts l join public.profiles p on p.id = l.user_id) = array['ben_msg', 'cam_msg', 'fin_msg', 'tia_msg'], 'the club, once each, the blocked one too, not for a plain channel message');
+select pg_temp.want((select array_agg(p.username order by p.username) from public.message_alerts l join public.profiles p on p.id = l.user_id where l.chat_id = pg_temp.c('news')) = array['ben_msg', 'cam_msg', 'fin_msg', 'tia_msg'], 'the club, once each, the blocked one too');
+select pg_temp.want((select count(*) > 0 and count(*) < 4 from public.message_alerts l where l.chat_id = pg_temp.c('gen')), 'a plain channel message too (0096), but not to the blocked one');
 
 -- ---------- limits, the switch, two-step sign-in ----------
 insert into public.messages (id, chat_id, sender, body) select pg_temp.mid(100 + n), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000054e1', pg_temp.lk('many') from generate_series(1, 60) n;

@@ -464,6 +464,8 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [x] In every chat (the owner, 2026-12-22): a time on each message, and the weekday and date above the first message of each day, like Slack; reply in a thread; react to a message. The plan is in `MESSAGES.md`.
 - [ ] The chat's new look (the owner, 2026-12-26), after a picture the owner chose: no chat bubbles, words straight on the page with everyone at the left; smaller profile pictures; a smaller box to type in, with a smaller + and send button; "1 reply" under the message it answers; copying a message; and a date line like "Dec 26th" with a very thin line, only on days someone wrote. This replaces the weekday and date above.
 - [ ] Any emoji as a reaction (the owner, 2026-12-26): the six stay, and a 7th button opens the phone's own emoji keyboard. The emoji shows just below the message, never on its corner.
+- [ ] @ someone with their name, not their username (the owner, 2026-12-26: a username "would be hard to remember"). Built on the branch `alerts-and-names`.
+- [ ] An alert on the phone for every message, in every channel someone is in and in direct messages (the owner, 2026-12-26: "We can not rely on people needing to check if there are messages", "I really want this app to be reliable"). Built on the branch `alerts-and-names`, `0096`. The alert's words stay as chosen on 2026-12-02: never the message or a name.
 - [x] Only messages in channels can be forwarded, never direct messages between two skaters (the owner, 2026-12-22).
 - [x] Someone who joins a channel can read everything written before (the owner, 2026-12-22).
 - [x] The look of messages in `design/messages.jpg` (the owner, 2026-12-22: "Yes but I would have a report button more in a discreet place"). Report and Block sit behind a small ⋯, away from replies and reactions.
@@ -741,6 +743,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+- [ ] Around the new alerts (the agent, 2026-12-26), none built: quieting one channel for yourself; a "Send me a test alert" button; the president seeing how many members have alerts on (a number, never who); tapping an alert to open that very chat; the alert saying which channel it is; a number on the app's icon.
 - [ ] "Also send to the channel" (the agent, 2026-12-26, from the picture the owner chose for the chat): a box to tick when replying in a thread, so the reply shows in the channel too. Not built.
 - [ ] On a phone, all the emoji laid out in the app too (the agent, 2026-12-26, found in the iPhone simulator). The 7th button opens the phone's own keyboard, as the owner asked, but iPhones open it on letters every time and no page can change that, so it takes one more tap on the smiley key. A computer already shows them all.
 - [ ] Each club makes its own list of positions (the agent, 2026-12-26). Today every club is offered the same seven, which are UW Figure Skating's, and any other title can be typed.

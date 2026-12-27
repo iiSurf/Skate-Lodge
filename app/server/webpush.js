@@ -100,6 +100,8 @@ export const MESSAGE = JSON.stringify({ kind: "ice" });
 
 /* A new message (0054_messages.sql): the kind, and nothing else. Never the words, the name or the chat. */
 export const NEW_MESSAGE = JSON.stringify({ kind: "message" });
+/* The same, for someone it names with an @ (0096). A phone on an older version shows it as a new message. */
+export const MENTION = JSON.stringify({ kind: "message", at: true });
 /* A reminder on a club's calendar (0060_club_life.sql): the kind only, never the date, the club or what it is. */
 export const CLUB_DATE = JSON.stringify({ kind: "clubdate" });
 
@@ -108,7 +110,7 @@ export const sharpenMessage = (minutes) => JSON.stringify({ kind: "sharpen", min
 
 /* Sends one push. Returns "sent", "gone" (the push service says this address is over, or the phone's saved key is not one
    anything can be sent to: forget it) or "failed". */
-export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs = 5000, message = MESSAGE } = {}) {
+export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs = 5000, message = MESSAGE, urgent = false } = {}) {
   if (!pushAddressOk(phone.endpoint)) return "gone";
   /* The database checks only the key's spelling (0020): 87 letters that are not a point on the curve can never be
      encrypted to, so the phone would be claimed and fail on every flush. It is forgotten like a gone one (sweep, 2026-12-13). */
@@ -127,8 +129,9 @@ export async function sendPush(phone, keys, { transport = httpsPost, timeoutMs =
         "content-encoding": "aes128gcm",
         "content-type": "application/octet-stream",
         "content-length": String(body.length),
-        ttl: "86400",
-        urgency: "normal",
+        /* A message wakes a sleeping phone, and waits three days for one that's switched off (the owner, 2026-12-26). */
+        ttl: urgent ? "259200" : "86400",
+        urgency: urgent ? "high" : "normal",
       },
       body,
       signal: controller.signal,

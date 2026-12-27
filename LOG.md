@@ -8996,3 +8996,37 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 **Not checked:** a real iPhone, Supabase itself, and picking from the emoji keyboard itself: the simulator opens it but draws it empty. An iPhone opens its keyboard on letters each time and no page can change that, so it takes one tap on the smiley key first.
 
 **Going live, in this order:** the new pages first, then `0094` and `0095` on both Supabase projects. An old page shows a new emoji as an empty button.
+
+## 2026-12-27 (just after midnight): an alert for every message, and @ with a real name (branch `alerts-and-names`)
+
+**Asked for (the owner, 2026-12-26):** an @ with the skater's name, "not username because that would be hard to remember"; and "all users in the club should get a notification on their phone so that everyone knows a message was sent. We can not rely on people needing to check", in every channel they're in and in direct messages.
+
+**What was there before:** an ordinary message in a channel alerted nobody. Direct messages, an @, a post as the club, and replies in a thread did, but could be lost: a second message stayed quiet until the first was read, everything after 20 in a day was dropped, the writer's own phone had to stay open to start them, and one hiccup at Apple's or Google's alert service ended it.
+
+**What could a stranger do with this?** Nothing: only people who can read a chat are alerted, and only people who can write in it can cause one. What someone in it could try:
+- Ring everyone's phones by writing a lot. 20 messages a minute and 500 a day each, as before, and one chat rings a phone at most once every 15 seconds, or every 5 minutes after 500 rings in a day. Sending and deleting over and over is no faster. Blocking them or leaving the channel stops it at once.
+- Learn something from an alert on someone's lock screen. It never says who, where, or what: "New message in Skate Lodge", or "Someone mentioned you in Skate Lodge".
+- Find out who is looking at a chat. The time is kept so a phone stays quiet for what's being read, and nobody is shown it.
+- Use the @ to learn a last name that is hidden from them (under 18, only the first name shows). What is sent and kept is the username, and each reader's own list of names is laid over it.
+
+**Built:**
+- Database, `0096_every_message_rings.sql`: every message rings everyone who can read the channel, or the friend; a reply in a thread rings the thread's people and whoever it names. With the chat open in front of someone, it waits 20 seconds and rings only if they haven't read it. The database starts the alerts itself, and a timer looks every 20 seconds for any still owed. An alert that doesn't get through is tried again, seven times over about four and a half hours, until the message is read.
+- Phones: Apple and Google are asked to deliver at once and to hold an alert for three days if the phone is off. When a phone's alert address stops working, Skate Lodge gives it a new one the next time it's opened. Messages shows a card, "Get every message", with one button, until alerts are on; "Not now" puts it away for a while.
+- Typing @ lists everyone in the channel with their picture, name and role. Any part of a name finds them. It reads "@Grace Obi" in the box, in the chat, in the list, in a copied message and in a forwarded one.
+
+**Two rounds of separate reviews found 27 mistakes, all fixed before saving.** The ones that mattered most:
+- A chat left open on a computer at home read everything by itself, because the page's own scrolling counted as a person. That phone rang once and then went quiet. Now only a hand counts: a tap, a key, the wheel, or a finger moving.
+- After 500 rings in a day everything was dropped, and one member could use up everyone's. Now it slows down and drops nothing.
+- Three quick messages rang twice, and sending and deleting over and over rang every 2 seconds. The 15 seconds are now counted from the last ring itself.
+- Someone reading a channel was rung for messages they had read, if any thread there had an unread reply. Someone named in a thread's first message wasn't alerted to its replies.
+- Turning alerts off while the hourly check was running turned them back on. With notifications blocked in the phone's settings, the switch still said On.
+- "@Wes" and Enter could become "@Wes Park". "@Will will you be there?" lost its "will". "@Sam Lee", who gave no name, could name Sam Park instead; now it's left as typed.
+- A forwarded message showed usernames in place of names.
+
+**Checked:** 1,821 page tests (0 failed; one waits for a drawing, nine need the testing project) and 75 database files (0 failed). `0096` run twice gives the same result, and `ready.sql` finds nothing missing. Taking out 21 of `0096`'s protections one at a time makes the tests fail each time. Over 7,000 random steps of sending, reading, deleting and failed alerts lost none. A send takes about 13 thousandths of a second with 60 members. In the iPhone simulator, by touch: typing "@gra", picking Grace Obi, and sending, with the keyboard still up.
+
+**Known and left:** "@Wes Park", typed by hand for a Wes Park who gave no name, still goes to a "Wes" who did. Picking from the list always gets the right person.
+
+**Not checked:** a real alert on a real phone, Supabase itself (with its timer every 20 seconds), and two people at the very same moment. From memory: that iPhones keep an alert address after notifications are switched off in Settings, and that Supabase's sign-in server refuses a session that was signed out everywhere.
+
+**Going live, in this order:** the new pages first, then `0094`, `0095` and `0096` on both Supabase projects. If `0096` ran before the new pages, each alert would ring again up to seven times, because the old site can't say which ones got through.

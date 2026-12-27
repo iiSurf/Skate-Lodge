@@ -213,10 +213,12 @@ a.ms-unseen { display: flex; align-items: center; justify-content: center; gap: 
 .ms-pic { position: relative; flex: 0 0 100%; padding: 6px 6px 8px; }
 .ms-pic img { display: block; max-width: 220px; max-height: 120px; border-radius: 17px; }
 .ms-pic button { position: absolute; top: -4px; left: 0; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid var(--card); border-radius: 50%; background: #13284a; color: #fff; cursor: pointer; } .ms-pic button .ic { width: 16px; height: 16px; stroke-width: 3; }
-.ms-names { margin-bottom: 9px; padding: 4px 14px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
+.ms-names { max-height: min(274px, 38vh); overflow-y: auto; overscroll-behavior: contain; margin-bottom: 9px; padding: 4px 14px; border-radius: 26px; background: var(--card); box-shadow: var(--shadow); }
 .ms-names button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 5px 0; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font-weight: 670; text-align: left; cursor: pointer; }
 .ms-names button:first-child { border-top: 0; }
-.ms-names small { margin-left: auto; color: var(--mute); font-weight: 500; }
+.ms-names button > .pd-head { flex: none; --hs: 42px; } .ms-names-who { display: grid; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.ms-side > .ms-names { margin: 0 0 9px; box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.ms-names small { color: var(--mute); font-size: 0.85rem; font-weight: 500; }
 
 /* Hold a message. */
 .ms-sheet { overflow-y: auto; }
@@ -252,3 +254,11 @@ a.ms-unseen { display: flex; align-items: center; justify-content: center; gap: 
 .ms-reported { padding: 8px 0; }
 .ms-line-in { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .ms-plus .ic { transition: none; } .ms-tools { animation: none; } }
+
+/* This device won't be alerted yet (messages/alerts.js). */
+.ms-ring { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 13px; padding: 16px 18px; }
+.ms-ring > div:not(.ms-ring-acts) { flex: 1 1 170px; min-width: 0; }
+.ms-ring h2 { margin: 0; font-size: 1.12rem; letter-spacing: -0.02em; } .ms-ring p { margin: 2px 0 0; color: var(--mute); font-size: 0.92rem; }
+.ms-ring-acts { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.ms-ring-no { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--mute); font: 620 0.92rem/1 var(--font); cursor: pointer; }
+.ms-left .ms-ring { margin: 0 8px; padding: 12px; border-radius: 18px; background: var(--floor); }

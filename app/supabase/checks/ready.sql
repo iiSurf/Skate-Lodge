@@ -634,7 +634,7 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'delete_message' and p.prosrc like '%delete from public.message_alerts%') or (p.proname = 'see_club_link' and p.prosrc like '%(public.my_role(k.club_id) is not null or (%')
       or (p.proname = 'club_name_taken' and p.prosrc like '%public.club_members%') or (p.proname = 'buddy_days' and p.prosrc like '%p.created_at at time zone%')
       or (p.proname = 'leave_sticker' and p.prosrc like '%public.progress_state(me%') or (p.proname = 'delete_my_account' and p.prosrc like '%''president''%')
-      or (p.proname = 'forget_closed' and p.prosrc like '%public.club_loses_president(r.id)%') or (p.proname = 'send_message' and p.prosrc like '%public.new_in_chat(l.user_id%'))$q$) = 9
+      or (p.proname = 'forget_closed' and p.prosrc like '%public.club_loses_president(r.id)%') or (p.proname = 'send_message' and (p.prosrc like '%public.new_in_chat(l.user_id%' or p.prosrc like '%public.ring_messages()%')))$q$) = 9
     and pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.report_words(text,text)', 'execute') or has_function_privilege('authenticated', 'public.club_loses_president(uuid)', 'execute')$q$) = 0),
   -- The ice times' timer (0082).
   (103, 'Ice times timer: tickets are closed to everyone, and only the server can spend one (0082)',
@@ -712,6 +712,14 @@ select what, coalesce(ok, false) as ok from (values
   (118, 'Any one emoji as a reaction, and everyone in the chat can see who reacted (0095)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'react' and p.prosrc like '%public.one_emoji(p_emoji)%' and p.prosrc like '%public.message_open_to(me, p_id)%' and p.prosrc like '%''emojis''%')
       or (p.proname in ('one_emoji', 'message_open_to') and not has_function_privilege('authenticated', p.oid, 'execute')) or (p.proname = 'who_reacted' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 4
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conname = 'message_reactions_emoji_check' and pg_get_constraintdef(c.oid) like '%one_emoji%'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conname = 'message_reactions_emoji_check' and pg_get_constraintdef(c.oid) like '%one_emoji%'$q$) = 1),
+  (119, 'An alert for every message, sent by the database and tried until it arrives (0096)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.push_tries') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'send_message' and p.prosrc like '%public.ring_messages()%') or (p.proname in ('mark_chat_read', 'delete_message') and p.prosrc like '%public.still_to_ring(%')
+      or (p.proname in ('push_due_messages', 'push_sent') and p.prosrc like '%public.push_tries%' and has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
+      or (p.proname in ('ring_messages', 'still_to_ring') and not has_function_privilege('authenticated', p.oid, 'execute')) or (p.proname = 'looking_at' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 8),
+  (120, 'Scheduled: message alerts checked every 20 seconds (0096)',
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'ring-messages' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

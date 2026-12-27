@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanJpeg } from "../server/picture.js";
 import { atNames } from "../server/messages.js";
-import { readPlace, linkOf, linkWords, piecesOf, blocksOf, toggleList, nextLine, atPart, putIn, inList, rowsOf } from "../public/js/messages/model.js";
+import { atPart } from "../public/js/messages/atname.js";
+import { readPlace, linkOf, linkWords, piecesOf, blocksOf, toggleList, nextLine, putIn, inList, rowsOf } from "../public/js/messages/model.js";
 import { shortSign } from "../public/js/messages/pictures.js";
 import { keepClubCode, waitingClubCode, forgetClubCode, CLUB_WAIT } from "../public/js/friends/code.js";
 import { PHONE_KEYS, TAB_KEYS } from "../public/js/account/clear.js";
@@ -81,7 +82,7 @@ test("the list button, and Return inside a list", () => {
 test("the name after an @, and putting it in", () => {
   assert.equal(atPart("hi @to", 6), "to");
   assert.equal(atPart("hi @", 4), "");
-  for (const t of ["a@to", "hi @to ", "hi", "https://a.example/@to"]) assert.equal(atPart(t, t.length), null, t);
+  for (const t of ["a@to", "hi @to, x", "hi", "https://a.example/@to"]) assert.equal(atPart(t, t.length), null, t);
   assert.deepEqual(putIn("hi @to", 3, 6, "@toe_pixel "), { text: "hi @toe_pixel ", at: 14 });
   assert.deepEqual(putIn("hi", 2, 2, "@"), { text: "hi @", at: 4 });
 });

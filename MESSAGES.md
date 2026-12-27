@@ -15,7 +15,10 @@
 - **Forward** (the owner) a channel's message to any chat you can already write in, with a line of your own if you like. Messages between two friends can't be forwarded at all, by either of them.
 - **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥, or any other emoji (the owner, 2026-12-26, `0095`): the 7th button opens the phone's own keyboard, and a computer shows them all. They sit just below the message. Tap your own again to take it back. "Who reacted" shows everyone in the chat who put which.
 - **Copy** any message's words. **Delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Nobody else's: only the club's president can also delete what someone else wrote, in the channels they can read (the owner, 2026-12-26). **What stays (the owner, 2026-12-26):** a deleted photo leaves one line, "glide_owl deleted a photo"; a deleted message leaves nothing, unless people replied to it.
-- **An alert** says only "New message in Skate Lodge", never the words or the name.
+- **@ someone by their name** (the owner, 2026-12-26: a username "would be hard to remember"). Type @ and the start of a name, pick the person, and it reads "@Grace Obi" to everyone. What is kept is still the username, and each reader sees the name they may know that person by: for someone under 18, only the first name.
+- **Every message sends an alert** (the owner, 2026-12-26, `0096`: "We can not rely on people needing to check"): each message in a channel you're in, and each direct message. A reply in a thread alerts the people in that thread and anyone it names with an @. One chat rings a phone at most once every 15 seconds. With the chat open in front of you, it rings only if you haven't read it 20 seconds later. If Apple's or Google's alert service doesn't take an alert, it is tried again, seven times over about four and a half hours.
+- **An alert** says only "New message in Skate Lodge", or "Someone mentioned you in Skate Lodge": never the words or a name.
+- **Alerts are per phone.** Each person turns them on once on each device, and on an iPhone Skate Lodge has to be on the Home Screen first; no website can get around either. Messages shows a card with one button until they're on.
 
 ## Who can read a message
 
@@ -90,7 +93,7 @@ Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). Wh
 | Inviting someone who blocked them | Refused with the same words as any other failure |
 | Using a locked channel to be alone with someone under 18 | Four people are needed, unless the owner has turned that club's switch on. **Where it is on, this is allowed**, by the owner's choice; reporting still works |
 | Posting as the club | Only the president can, checked by the database when it is sent. The club's history keeps who sent it, and a report reaches the real person |
-| Filling everyone's phones with alerts | A daily limit on posts as the club and on @, and one waiting alert a chat, as now |
+| Filling everyone's phones with alerts | 20 messages a minute and 500 a day each, and one chat rings a phone at most once every 15 seconds (every 5 minutes after 500 rings in a day), however messages are sent and deleted. Blocking or leaving stops it at once |
 | Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
 | Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
 | Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |

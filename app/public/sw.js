@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "7a67f44e9c13";
+const VERSION = "c361fb4225fb";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -274,10 +274,13 @@ const FILES = [
   "/js/map/sound.js",
   "/js/map/view.js",
   "/js/messages.js",
+  "/js/messages/alerts.js",
   "/js/messages/api.js",
+  "/js/messages/atname.js",
   "/js/messages/channel.js",
   "/js/messages/el.js",
   "/js/messages/emoji.js",
+  "/js/messages/mention.js",
   "/js/messages/model.js",
   "/js/messages/newest.js",
   "/js/messages/person.js",
@@ -443,7 +446,7 @@ const FILES = [
 ];
 const LIB_DIRS = ["/img/buddies/","/img/ponds/","/img/toys/","/img/trophies/","/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "53c37de25722ee1f",
+  "/account": "b4874d812375fac3",
   "/apple-touch-icon.png": "2063fd85c830e7f9",
   "/club": "ab20a13eaf3b7d49",
   "/coach": "bc4cef07b3e2c412",
@@ -464,7 +467,7 @@ const SUMS = {
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "9c202a59b7bf85fa",
-  "/css/messages.css": "7154f48950a3ce4c",
+  "/css/messages.css": "744e4c9a5c6a6882",
   "/css/music.css": "95db0a8f65ed9a4b",
   "/css/passport.css": "f980b7a0a99061c6",
   "/css/pond.css": "15d3379581b10e52",
@@ -693,11 +696,11 @@ const SUMS = {
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
   "/": "195055cf876187dc",
   "/journal": "cf58f4d40797b37a",
-  "/js/account.js": "3bce147deddfd8e0",
+  "/js/account.js": "8fb9d23ad721f42c",
   "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "e8f998c0c4ea6f00",
-  "/js/account/clear.js": "b87b18d9e36f843f",
+  "/js/account/clear.js": "a7358f0d44ed4f0e",
   "/js/account/client.js": "d4f240673991cfa1",
   "/js/account/coaches.js": "934730248ebe55af",
   "/js/account/home.js": "b9d1daa583124992",
@@ -759,7 +762,7 @@ const SUMS = {
   "/js/firstday.js": "c6a2d65b78dade8a",
   "/js/firstday/model.js": "fb98cb31051dc3b2",
   "/js/formmsg.js": "d87efc426ea7dccf",
-  "/js/frame.js": "411f8ddc36c380fb",
+  "/js/frame.js": "23ce648652a395f6",
   "/js/frame/bar.js": "ed015ab729e1542f",
   "/js/frame/cloud.js": "cc8c4b414e17c7a6",
   "/js/frame/columns.js": "016f21f757c9f933",
@@ -846,17 +849,20 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "fa345ea7df4f0af3",
+  "/js/messages.js": "d4aaeb7efe609103",
+  "/js/messages/alerts.js": "807f3661b87270d6",
   "/js/messages/api.js": "e041b18619882ab2",
+  "/js/messages/atname.js": "06fda8b9608c28c5",
   "/js/messages/channel.js": "dbfc831b4adc463d",
   "/js/messages/el.js": "99fb55be285207da",
   "/js/messages/emoji.js": "84bafd68120aafe1",
-  "/js/messages/model.js": "0d02961cb057b191",
+  "/js/messages/mention.js": "6ed3d5201e2a5826",
+  "/js/messages/model.js": "017c8b2280a0c766",
   "/js/messages/newest.js": "44c8b62ecb9b1170",
   "/js/messages/person.js": "98cad131638fe47d",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
-  "/js/messages/thread.js": "0446526565f14a6d",
-  "/js/messages/words.js": "9aa1a6e695592b2a",
+  "/js/messages/thread.js": "5d5243ff3d73dc1b",
+  "/js/messages/words.js": "46d721119d96ed43",
   "/js/music.js": "e8ba0e528e8ef5e2",
   "/js/music/clean.js": "69717520c2f201c0",
   "/js/music/model.js": "44f6196651a220bd",
@@ -896,7 +902,7 @@ const SUMS = {
   "/js/profile/art.js": "44afc4ab0a47f986",
   "/js/program/plan.js": "dbaef8f52c523710",
   "/js/programs.js": "c5f04c074f889750",
-  "/js/push.js": "54ff640f61bfd459",
+  "/js/push.js": "9624b94a59077340",
   "/js/report/model.js": "b554c0adf4c0d120",
   "/js/report/picks.js": "3607fa3f6fc675f0",
   "/js/report/picture.js": "7906d3c5e31c991c",
@@ -992,7 +998,7 @@ const SUMS = {
   "/learn": "7fd5d1faff14a67f",
   "/manifest.webmanifest": "810ef9f01dd856f7",
   "/map": "75e031039aecd47b",
-  "/messages": "8e0db9d0b31ff4c9",
+  "/messages": "6fa3b5698866c2d4",
   "/models/looks/braids-hat.bin": "30f18bd29d2f3561",
   "/models/looks/braids.bin": "d909a4756721eee6",
   "/models/looks/bun-hat.bin": "b546cda8bf342daa",
@@ -1036,7 +1042,7 @@ const SUMS = {
   "/passport": "b6ef7a157c5ad024",
   "/pond": "81f52e65c5fa5d6f",
   "/practice": "f7d827c16737ca3d",
-  "/privacy": "e4b78a09ce5d4804",
+  "/privacy": "9b895bce0fc13663",
   "/probe": "c3128cb001c339ba",
   "/profile": "09e8bc7d63033fde",
   "/programs": "ef91c45ce9c85938",
@@ -1046,7 +1052,7 @@ const SUMS = {
   "/skates": "4410274ce56fe442",
   "/skill": "8b0702e4a29994e6",
   "/start": "f0976f49421e0468",
-  "/team": "3ca1d4a51ce39c96",
+  "/team": "475da28661d79b97",
   "/trophies": "84619064c067d264",
   "/vendor/mediapipe-1.2.3/pose_landmarker_full.task": "4eaa5eb7a9836522",
   "/vendor/mediapipe-1.2.3/vision_bundle.mjs": "fb0c02c296f44ce0",
@@ -1235,9 +1241,10 @@ self.addEventListener("push", (e) => {
     e.waitUntil(self.registration.showNotification(s.club ? `New club: ${s.club}` : "Skate Lodge: worth a look", { body: s.club ? (s.what === "new_clubs" ? "Have a look when you can" : "Skaters under 18 are waiting to join") : `${s.n} ${SPIKE_WORDS[s.what]}.`, icon: "/icon-192.png", tag: `spike-${s.what}`, renotify: true }));
     return;
   }
-  /* A new message (0054_messages.sql): { kind: "message" } and nothing else, so the lock screen never shows a word or a name. */
+  /* A new message (0054_messages.sql): { kind: "message" } and, for an @, at: true. Nothing else, so the lock screen never shows a word or a name. */
   if (said && said.kind === "message") {
-    e.waitUntil(self.registration.showNotification("Skate Lodge", { body: "New message in Skate Lodge", icon: "/icon-192.png", tag: "message", renotify: true }));
+    const at = said.at === true; // someone named them with an @: said, and not covered up by the next message
+    e.waitUntil(self.registration.showNotification("Skate Lodge", { body: at ? "Someone mentioned you in Skate Lodge" : "New message in Skate Lodge", icon: "/icon-192.png", tag: at ? "mention" : "message", renotify: true }));
     return;
   }
   /* A reminder on a club's calendar (0060_club_life.sql): never which date, or whose. */
@@ -1285,7 +1292,7 @@ self.addEventListener("notificationclick", (e) => {
      owner, 2026-12-13: "The Reports page"): only one of these, whatever the alert says. That last page itself still shows
      nothing to anyone but the owner. */
   const tag = String(e.notification.tag || "");
-  const to = tag === "sharpen" ? "/skates" : tag === "message" ? "/messages" : tag === "clubdate" ? "/team" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
+  const to = tag === "sharpen" ? "/skates" : tag === "message" || tag === "mention" ? "/messages" : tag === "clubdate" ? "/team" : /^spike-[a-z0-9_]+$/.test(tag) ? "/review" : "/";
   e.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find((c) => new URL(c.url).origin === self.location.origin);
     if (open) {

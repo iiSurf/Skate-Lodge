@@ -179,8 +179,8 @@ test("alerts say only that there's a message, and open Messages", async () => {
   const { NEW_MESSAGE } = await import("../server/webpush.js");
   assert.equal(NEW_MESSAGE, '{"kind":"message"}');
   const sw = file("public/sw.js");
-  assert.match(sw, /said\.kind === "message"\) \{\s+e\.waitUntil\(self\.registration\.showNotification\("Skate Lodge", \{ body: "New message in Skate Lodge"/);
-  assert.match(sw, /tag === "message" \? "\/messages"/);
+  assert.match(sw, /said\.kind === "message"\) \{\s+const at = said\.at === true;[^\n]*\s+e\.waitUntil\(self\.registration\.showNotification\("Skate Lodge", \{ body: at \? "Someone mentioned you in Skate Lodge" : "New message in Skate Lodge"/);
+  assert.match(sw, /tag === "message" \|\| tag === "mention" \? "\/messages"/);
 });
 
 /* ---------- the new look: each chat's newest line (0069; design/new-look-rest-talk.jpg, 2026-12-24) ---------- */

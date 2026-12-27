@@ -1044,7 +1044,7 @@ $("push-on").addEventListener("change", async (e) => {
     e.target.checked = !on;
     return say("alerts-msg", r.why);
   }
-  say("alerts-msg", on ? "On. This device will show \"A session you picked changed\" when one does." : "Off for this device.");
+  say("alerts-msg", on ? "On. This device alerts you to every message, and when a session you picked changes." : "Off for this device.");
   if (on) ringPush();
 });
 
