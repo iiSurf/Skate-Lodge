@@ -33,6 +33,21 @@ export function startIce(say = () => {}) {
   return true;
 }
 
+/* Asked first, from Home's button and from here: one tap beside End session threw the whole session away (2026-12-27). Keep it
+   running is where Cancel it was, so a quick second tap keeps the session. */
+export function askCancel(opener, then = () => {}) {
+  const { d, in_ } = sheet("Cancel this session?", "Nothing is saved and the clock stops."), acts = el("div", "sk-row2");
+  d.addEventListener("close", () => opener?.isConnected && opener.focus({ preventScroll: true }));
+  acts.append(btn("Cancel it", "btn btn--warn", () => {
+    clearClock();
+    d.close();
+    then();
+    tell("skatelodge:clock");
+  }), btn("Keep it running", "btn btn--plain", () => d.close()));
+  in_.append(acts);
+  d.showModal();
+}
+
 export function openGo(opener) {
   const clock = readClock();
   const { d, in_ } = sheet(clock ? "On the ice" : "Skate");
@@ -46,9 +61,8 @@ export function openGo(opener) {
       if (onHome()) tell("skatelodge:end");
       else location.href = "/home#end";
     }), btn("Cancel it", "btn btn--plain", () => {
-      clearClock();
       d.close();
-      tell("skatelodge:clock");
+      askCancel(opener);
     }));
     in_.append(big, el("p", "sg-sub", `Since ${C.sinceWords(clock)}. Put your phone away.`), row);
   } else {

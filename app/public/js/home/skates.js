@@ -5,7 +5,7 @@
 
 import * as S from "../skates/model.js";
 import * as C from "../skates/clock.js";
-import { readSkates, writeSkates, readClock, clearClock, readLog } from "../skates/store.js";
+import { readSkates, writeSkates, readClock, readLog } from "../skates/store.js";
 import { bladePicture } from "../skates/blade.js";
 import { el, btn, link, longDay, sheet } from "../skates/ui.js";
 import { keyOf } from "./logic.js";
@@ -13,7 +13,7 @@ import { toMin } from "../ice.js";
 import { todayIn, minutesIn } from "../schedule.js";
 import { openAfter, showScoreboard } from "./after.js";
 import { icon } from "../frame/icons.js";
-import { startIce } from "../frame/go.js";
+import { startIce, askCancel } from "../frame/go.js";
 import { drawHero } from "./hero.js";
 
 const $ = (id) => document.getElementById(id);
@@ -64,7 +64,8 @@ function showIce(saved = null) {
   const box = $("hm-ice"), clock = readClock(), row = el("div", "hm-acts");
   if (clock) {
     const endBtn = btn("End session", "btn hm-end", () => openEnd(clock, endBtn));
-    row.append(endBtn, btn("Cancel it", "btn btn--plain", () => openCancel()));
+    const cancel = btn("Cancel it", "btn btn--plain", () => askCancel(cancel));
+    row.append(endBtn, cancel);
     box.replaceChildren(row);
     return drawHero();
   }
@@ -93,18 +94,6 @@ addEventListener("skatelodge:end", endNow);
 export function endNow() {
   const clock = readClock();
   if (clock) openEnd(clock, $("hm-ice").querySelector(".hm-end"));
-}
-
-function openCancel() {
-  const { d, in_ } = sheet("Cancel this session?", "Nothing is saved and the clock stops.");
-  const acts = el("div", "sk-row2");
-  acts.append(btn("Keep it running", "btn btn--plain", () => d.close()), btn("Cancel it", "btn btn--warn", () => {
-    clearClock();
-    d.close();
-    dispatchEvent(new Event("skatelodge:clock"));
-  }));
-  in_.append(acts);
-  d.showModal();
 }
 
 /* From Save until the kiss and cry closes, the full-blade alert waits: on a slow phone it opened first (the sweep, 2026-12-25). */

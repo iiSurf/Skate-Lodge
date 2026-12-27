@@ -462,10 +462,10 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [x] Chat in channels. Anyone in the club makes them (changed by the owner, 2026-12-22; it was club admins). Asked for again by the owner, 2026-12-22, "like what slack does or what discord does", with announcements.
 - [x] Messages work "Just sign in, like Slack" (the owner, 2026-12-22, chosen from two options): no code to save, and every message is there on any phone. The app shows a chat only to the people in it; Skate Lodge's server holds the key, so it could read messages, and the app says so. This replaces the owner's answer earlier the same day, "No, only the people in it".
 - [x] In every chat (the owner, 2026-12-22): a time on each message, and the weekday and date above the first message of each day, like Slack; reply in a thread; react to a message. The plan is in `MESSAGES.md`.
-- [ ] The chat's new look (the owner, 2026-12-26), after a picture the owner chose: no chat bubbles, words straight on the page with everyone at the left; smaller profile pictures; a smaller box to type in, with a smaller + and send button; "1 reply" under the message it answers; copying a message; and a date line like "Dec 26th" with a very thin line, only on days someone wrote. This replaces the weekday and date above.
-- [ ] Any emoji as a reaction (the owner, 2026-12-26): the six stay, and a 7th button opens the phone's own emoji keyboard. The emoji shows just below the message, never on its corner.
-- [ ] @ someone with their name, not their username (the owner, 2026-12-26: a username "would be hard to remember"). Built on the branch `alerts-and-names`.
-- [ ] An alert on the phone for every message, in every channel someone is in and in direct messages (the owner, 2026-12-26: "We can not rely on people needing to check if there are messages", "I really want this app to be reliable"). Built on the branch `alerts-and-names`, `0096`. The alert's words stay as chosen on 2026-12-02: never the message or a name.
+- [x] The chat's new look (the owner, 2026-12-26), after a picture the owner chose: no chat bubbles, words straight on the page with everyone at the left; smaller profile pictures; a smaller box to type in, with a smaller + and send button; "1 reply" under the message it answers; copying a message; and a date line like "Dec 26th" with a very thin line, only on days someone wrote. This replaces the weekday and date above.
+- [x] Any emoji as a reaction (the owner, 2026-12-26): the six stay, and a 7th button opens the phone's own emoji keyboard. The emoji shows just below the message, never on its corner.
+- [x] @ someone with their name, not their username (the owner, 2026-12-26: a username "would be hard to remember"). Live since 2026-12-27.
+- [x] An alert on the phone for every message, in every channel someone is in and in direct messages (the owner, 2026-12-26: "We can not rely on people needing to check if there are messages", "I really want this app to be reliable"). Live since 2026-12-27, `0096`. The alert's words stay as chosen on 2026-12-02: never the message or a name.
 - [x] Only messages in channels can be forwarded, never direct messages between two skaters (the owner, 2026-12-22).
 - [x] Someone who joins a channel can read everything written before (the owner, 2026-12-22).
 - [x] The look of messages in `design/messages.jpg` (the owner, 2026-12-22: "Yes but I would have a report button more in a discreet place"). Report and Block sit behind a small ⋯, away from replies and reactions.
@@ -741,8 +741,14 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - [x] The menus should be quicker: the pauses came from the 3-D skaters (built 2026-12-26, live the same day).
 - [x] Music, Programs and Journal give their 10 XP on Explore (fixed 2026-12-26, live the same day).
 
+### From an outside check, 2026-12-27 (the owner: "Yes, fix them")
+
+- [x] A session with 0 minutes, no skill and no note earns nothing: no XP, no streak, and nothing toward the weekly goal or the club's challenge. It takes back what old empty sessions had earned. One minute, one skill or a note is enough. Built, waiting to go live (`0097`).
+
 ## Suggested (waiting for a yes or no)
 
+- [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
+- [ ] On a phone set to save data, show the pictures of the skater and leave the 3-D files until asked for (the agent, 2026-12-27, from the outside check). Not built.
 - [ ] Around the new alerts (the agent, 2026-12-26), none built: quieting one channel for yourself; a "Send me a test alert" button; the president seeing how many members have alerts on (a number, never who); tapping an alert to open that very chat; the alert saying which channel it is; a number on the app's icon.
 - [ ] "Also send to the channel" (the agent, 2026-12-26, from the picture the owner chose for the chat): a box to tick when replying in a thread, so the reply shows in the channel too. Not built.
 - [ ] On a phone, all the emoji laid out in the app too (the agent, 2026-12-26, found in the iPhone simulator). The 7th button opens the phone's own keyboard, as the owner asked, but iPhones open it on letters every time and no page can change that, so it takes one more tap on the smiley key. A computer already shows them all.

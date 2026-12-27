@@ -87,9 +87,18 @@ async function start() {
   show(mine);
 }
 
+/* The first club opened here comes on whole, once its hours, doors and challenge have answered (a second and a half at most). The page
+   showed "Have an invite?" to someone in a club, then the member list, then pushed that off the screen twice (2026-12-27). */
+let settled = false;
+function settle(now = true) {
+  settled ||= now;
+  const invite = ["meet", "joined"].some((id) => !$(id).hidden);
+  $("loading").hidden = settled || Boolean(at) || invite || !$("need").hidden;
+  $("page").hidden = Boolean(at) || !settled || invite;
+}
 function show(mine) {
   clubs = mine.clubs || [];
-  $("page").hidden = false;
+  settle(!clubs.length);
   if (mine.asked) {
     $("ask-msg").textContent = mine.asked.status === "pending"
       ? `You asked for "${mine.asked.name}". Skate Lodge will look at it soon.`
@@ -124,6 +133,7 @@ function show(mine) {
 function noClub() {
   club = null;
   $("roster").hidden = $("run").hidden = $("history").hidden = $("my-name").hidden = true;
+  settled = true;
   clearLife();
   clearRooms();
   drawTop();
@@ -235,13 +245,15 @@ async function open(id) {
   const [r, held] = await Promise.all([gameCall("club_roster", { p_club: id }), clubNames(id, { fresh: true })]);
   if (current !== id) return;
   $("roster-msg").textContent = $("leave-msg").textContent = "";
+  const clear = () => ["meet", "joined", "need"].every((x) => $(x).hidden);
   if (!r?.ok) {
-    if (club?.id === id) return;
+    if (club?.id === id) return settle(clear()); // the club already here stays, and shows
     /* It didn't come: the tab goes back to the club still on the screen, unless that one was left (sweep, 2026-12-23). */
     const stays = club && clubs.some((c) => c.id === club.id);
     if (stays) {
       current = club.id;
       markTab();
+      settle(clear());
     } else noClub();
     /* No signal, and no club to show: that, and Try again. It was a club page with no club, still offering to leave it (2026-12-26). */
     if (!stays && r?.error) return ($("page").hidden = true), void explainNeed({ failed: true });
@@ -271,11 +283,14 @@ async function open(id) {
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
   drawShelves();
   drawTop();
-  drawLife(id, () => current === id, r.members.length);
+  const life = drawLife(id, () => current === id, r.members.length);
   drawRooms(id, () => current === id);
   /* No challenge here (it's switched off, or not in the database yet): its address shows the club. */
-  challengeOf(id);
+  const week = challengeOf(id);
   view();
+  if (settled) return;
+  await Promise.race([Promise.allSettled([life, week]), new Promise((go) => setTimeout(go, 1500))]);
+  if (current === id) settle(clear());
 }
 const challengeOf = (id) => drawChallenge(id, () => current === id, { none: () => at === "challenge" && (history.replaceState(null, "", location.pathname), view()) });
 
@@ -310,7 +325,7 @@ function view() {
   at = PLACES[want] && can ? want : null;
   if (!at && location.hash) history.replaceState(null, "", location.pathname);
   for (const v of Object.keys(PLACES)) $(v).hidden = v !== at;
-  $("page").hidden = Boolean(at);
+  settle(false);
   document.body.classList.toggle("ch-on", at === "challenge");
   $("club-back").hidden = !at;
   $("club-over").hidden = !at;
@@ -807,7 +822,7 @@ async function meet(code, here = true) {
     return mine && !mine.error ? show(mine) : explainNeed({ failed: true });
   }
   setup ||= setupStep();
-  $("page").hidden = true;
+  $("page").hidden = $("loading").hidden = true;
   $("meet").hidden = false;
   $("meet-real").hidden = !(r?.ok && r.checked);
   $("meet-wait").hidden = !r?.wait;
@@ -844,7 +859,7 @@ async function meet(code, here = true) {
 }
 $("meet-name").addEventListener("keydown", (e) => e.key === "Enter" && !e.isComposing && !$("meet-yes").disabled && $("meet-yes").click());
 function waits(r, again) {
-  $("page").hidden = $("meet-real").hidden = $("meet-wait").hidden = $("meet-as").hidden = true;
+  $("page").hidden = $("loading").hidden = $("meet-real").hidden = $("meet-wait").hidden = $("meet-as").hidden = true;
   $("meet").hidden = $("meet-yes").hidden = false;
   $("meet-logo").replaceChildren();
   $("meet-h").textContent = "Your invite is waiting";
@@ -907,7 +922,7 @@ async function join(code, again = false) {
     return waits(null, () => (($("meet").hidden = true), join(code, true)));
   }
   forgetClubCode();
-  $("page").hidden = $("meet").hidden = true;
+  $("page").hidden = $("loading").hidden = $("meet").hidden = true;
   $("joined").hidden = false;
   $("joined-ok").textContent = "See your club";
   joinedId = r?.ok ? r.id ?? null : null;

@@ -10,9 +10,10 @@ const LATER = "That didn't go through. Try again in a minute.";
 let data = null;
 
 /* still(): the same skater is still signed in. Each look asks its own, so a late answer for the last one never lands. */
-export async function drawChoices(still) {
+export async function drawChoices(still, left = 2) {
   const d = await gameCall("my_friends").catch(() => null);
   if (!still()) return;
+  if ((!d || d.error) && left > 0) setTimeout(() => still() && drawChoices(still, left - 1), 2500); // asked for again, twice at most (2026-12-27)
   const has = Boolean(d) && !d.error;
   $("go-who").hidden = !has;
   /* Not there while it's switched off for everyone. */

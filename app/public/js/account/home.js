@@ -110,7 +110,7 @@ export function forgetYou() {
 }
 
 /* still(): the same skater is still signed in. */
-export async function drawYou(name, { still, stamps }) {
+export async function drawYou(name, { still, stamps }, left = 2) {
   $("ac-name").textContent = name;
   const nums = (list) => $("ac-nums").replaceChildren(...list.map(([n, words]) => {
     const d = el("div");
@@ -125,11 +125,13 @@ export async function drawYou(name, { still, stamps }) {
   /* Changed on another device: drawn again in what the account says. */
   if (worn && JSON.stringify(localWorn()) !== before) yourPictures([{ img: $("ac-you"), id: "night-stand" }]).catch(() => {});
   if (worn) $("v-wardrobe").textContent = setOf(worn.wearing)?.name || "";
-  if (!look || look.error) return;
+  /* It didn't come: asked for again in a moment, twice at most (2026-12-27). */
+  if (!look || look.error) return void (left > 0 && setTimeout(() => still() && drawYou(name, { still, stamps }, left - 1), 2500));
   $("ac-title").textContent = look.title || "";
   $("ac-title").hidden = !look.title;
   $("ac-pic").replaceChildren(...(PICTURES[look.picture] ? [artNode(PICTURES[look.picture].svg, "")] : []));
   $("ac-charm").replaceChildren(...(CHARMS[look.charm] ? [artNode(CHARMS[look.charm].svg, "")] : []));
+  if (badges?.error && left > 0) setTimeout(() => still() && drawYou(name, { still, stamps }, left - 1), 2500);
   const won = Array.isArray(badges) ? badges.filter((b) => b.earned).length : null;
   nums([[look.level, "level"], [won, won === 1 ? "badge" : "badges"], [rinks, rinks === 1 ? "rink" : "rinks"]]);
 }

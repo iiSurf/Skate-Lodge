@@ -19,7 +19,7 @@ export async function setShown(on) {
 export async function drawShowMine(box, { still, say, row, theirs }) {
   const now = await shownNow();
   if (now === null || !still() || !(theirs || now)) return;
-  const r = row("clip", "jumplab", "Show mine to friends", now ? WORDS.on : WORDS.off, "label"), s = document.createElement("input"), sub = r.querySelector("small");
+  const r = row("jumplab", "Show mine to friends", now ? WORDS.on : WORDS.off, "label"), s = document.createElement("input"), sub = r.querySelector("small");
   s.type = "checkbox";
   s.className = "lk-switch";
   s.setAttribute("role", "switch");

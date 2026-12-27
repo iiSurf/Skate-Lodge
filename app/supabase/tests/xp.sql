@@ -157,9 +157,9 @@ $$;
 -- Changing a session after its window earns nothing from then on: its minutes, or an entry added later.
 reset role;
 set session_replication_role = replica;
-insert into public.practice_sessions (user_id, id, date, minutes, saved_at, first_synced_at) values
-  ('00000000-0000-0000-0000-0000000000a1', 'aged', (now() at time zone 'America/Los_Angeles')::date - 9, 0, now() - interval '9 days', now() - interval '9 days'),
-  ('00000000-0000-0000-0000-0000000000a1', 'aged2', (now() at time zone 'America/Los_Angeles')::date - 8, 0, now() - interval '8 days', now() - interval '8 days');
+insert into public.practice_sessions (user_id, id, date, minutes, saved_at, first_synced_at, note) values
+  ('00000000-0000-0000-0000-0000000000a1', 'aged', (now() at time zone 'America/Los_Angeles')::date - 9, 0, now() - interval '9 days', now() - interval '9 days', 'skated'),
+  ('00000000-0000-0000-0000-0000000000a1', 'aged2', (now() at time zone 'America/Los_Angeles')::date - 8, 0, now() - interval '8 days', now() - interval '8 days', 'skated');
 -- aged2 already had a skill: a session whose first skills arrive late is another thing (0085, sweep_six.sql).
 insert into public.practice_entries (user_id, session_id, position, skill_id, landed) values ('00000000-0000-0000-0000-0000000000a1', 'aged2', 1, 'another-made-up-skill', 1);
 set session_replication_role = default;
@@ -178,9 +178,9 @@ $$;
 do $$
 declare t date := (now() at time zone 'America/Los_Angeles')::date;
 begin
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('dupA', t, 0, now());
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('dupA', t, 0, now(), 'skated');
   insert into public.practice_entries (session_id, position, skill_id, stars) values ('dupA', 0, 'pre-free-skate.edge', 1);
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('dupB', t, 0, now());
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('dupB', t, 0, now(), 'skated');
   insert into public.practice_entries (session_id, position, skill_id, stars) values ('dupB', 0, 'pre-free-skate.edge', 2), ('dupB', 1, 'pre-free-skate.edge', 3);
   if (public.my_progress('dupB') #>> '{session,parts,pbs}')::int <> 1 then raise exception 'TEST FAILED: the same skill twice gave % personal bests', public.my_progress('dupB') #>> '{session,parts,pbs}'; end if;
 end;
@@ -193,8 +193,8 @@ do $$
 declare t date := (now() at time zone 'America/Los_Angeles')::date;
 declare p jsonb;
 begin
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('r1', t, 0, now()), ('r2', t, 0, now());
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('r3', t, 0, now());
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('r1', t, 0, now(), 'skated'), ('r2', t, 0, now(), 'skated');
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('r3', t, 0, now(), 'skated');
   p := public.my_progress('r3');
   if not (p #>> '{session,ring_closed}')::boolean or (p #>> '{session,added}')::int <> 50 or (p ->> 'total')::int <> 90 then
     raise exception 'TEST FAILED: the ring-closing session gave %, total %', p -> 'session', p ->> 'total';
@@ -211,7 +211,7 @@ do $$
 declare t date := (now() at time zone 'America/Los_Angeles')::date;
 declare p jsonb;
 begin
-  insert into public.practice_sessions (id, date, minutes, saved_at) values ('pw', t, 0, now());
+  insert into public.practice_sessions (id, date, minutes, saved_at, note) values ('pw', t, 0, now(), 'skated');
   insert into public.practice_entries (session_id, position, skill_id, landed) values ('pw', 0, 'pre-free-skate.waltz-jump', 2);
   p := public.my_progress('pw');
   if (p #>> '{session,parts,firsts}')::int <> 0 or (p ->> 'total')::int <> 170 then

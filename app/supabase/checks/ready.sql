@@ -720,6 +720,11 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname in ('push_due_messages', 'push_sent') and p.prosrc like '%public.push_tries%' and has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
       or (p.proname in ('ring_messages', 'still_to_ring') and not has_function_privilege('authenticated', p.oid, 'execute')) or (p.proname = 'looking_at' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 8),
   (120, 'Scheduled: message alerts checked every 20 seconds (0096)',
-    pg_temp.n($q$select count(*) from cron.job where jobname = 'ring-messages' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1)
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'ring-messages' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1),
+  (121, 'Two people at the same moment never stop each other, and a session with nothing in it earns nothing (0097)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'on_member_chats' and p.prosrc like '%where (c.club_id = old.club_id)%')
+      or (p.proname = 'free_time' and p.prosrc like '%m.user_id = who for share of m%') or (p.proname = 'leave_channel' and p.prosrc like '%for no key update of m%') or (p.proname = 'post_fundraiser' and p.prosrc like '%for key share%')
+      or (p.proname = 'ask_friend' and p.prosrc like '%if target <> me then%') or (p.proname = 'xp_items' and p.prosrc like '%s.minutes > 0 or%')
+      or (p.proname = 'stamp_row_facts' and p.prosrc like '%new.minutes = 0 and trim(old.note)%'))$q$) = 7)
 ) as t(n, what, ok)
 order by n;

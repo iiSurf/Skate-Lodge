@@ -173,10 +173,10 @@ export function sessionFromPlan(plan, isJump, { id, date, now = new Date() }) {
 export const keepFilled = (session) => ({ ...session, entries: session.entries.filter((e) => totalTries(e.tries) > 0 || e.stars > 0 || e.note.trim()) });
 
 /* The date for tonight's log. A draft with nothing logged in it yet (the empty one left after the last save) takes today's
-   date, so it never offers yesterday's; one with something logged keeps its own date (a skater finishing last night's log). */
+   date, so it never offers yesterday's; one with something logged, or its minutes changed by hand, keeps its own date (a skater finishing last night's log). */
 export function draftDate(stored, today) {
   if (!stored?.date || stored.date > today) return today;
-  const untouched = !keepFilled(stored).entries.length && !String(stored.note || "").trim();
+  const untouched = !keepFilled(stored).entries.length && !String(stored.note || "").trim() && !(stored.minutesHere === true && stored.minutes > 0);
   return untouched ? today : stored.date;
 }
 

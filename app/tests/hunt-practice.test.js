@@ -342,6 +342,66 @@ test("PR-8: with 2,000 sessions kept, Save says the log is full and keeps every 
   assert.equal(draft.entries[0].stars, 3);
 });
 
+/* ---------- minutes or a note alone (the outside check, 2026-12-27) ---------- */
+
+test("a night with only its minutes or a note saves, with or without a plan; an untouched log never saves the plan's hour", async () => {
+  for (const items of [[{ skillId: MOVE, target: null }], []]) {
+    const store = new Map([[KEY, logWith([], items)]]), save = async (p) => { p.$("log-save").click(); await wait(20); };
+    let p = page({ store });
+    await openPractice(p);
+    assert.notEqual(p.$("log-save").disabled, true, "never a button that does nothing");
+    await save(p);
+    assert.equal(p.$("log-msg").textContent, "Log a skill, change the minutes or write a note first.");
+    assert.equal(stored(store).sessions.length, 0);
+    p.$("log-minutes").value = "45";
+    await p.$("log-minutes").fire("change");
+    p = page({ store });
+    await openPractice(p); // the page left and opened again: still changed here
+    await save(p);
+    assert.deepEqual(stored(store).sessions.map((x) => [x.minutes, x.entries.length, "minutesHere" in x]), [[45, 0, false]]);
+    await closeAll(p);
+    await save(p);
+    assert.equal(stored(store).sessions.length, 1, "the next log starts untouched");
+    p.$("log-note").value = "Good edges";
+    await p.$("log-note").fire("input");
+    await save(p);
+    assert.deepEqual(stored(store).sessions.map((x) => x.note).sort(), ["", "Good edges"]);
+    await closeAll(p);
+  }
+});
+
+test("the planned minutes typed again count as the skater's own, and last night's minutes keep last night's date", async () => {
+  const store = new Map([[KEY, logWith([], [])]]);
+  let p = page({ store });
+  await openPractice(p);
+  await p.$("log-minutes").fire("input"); // 60 over 60: no change event comes
+  p.$("log-save").click();
+  await wait(20);
+  assert.deepEqual(stored(store).sessions.map((x) => x.minutes), [60]);
+  await closeAll(p);
+  /* Typed, not left yet, when another tab or a sync draws the log again: what was typed stays, and is what Save keeps. */
+  const two = new Map([[KEY, logWith([], [])]]);
+  p = page({ store: two });
+  await openPractice(p);
+  p.$("log-minutes").value = "45";
+  await p.$("log-minutes").fire("input");
+  two.set(KEY, logWith([session("other", "2026-12-01", "2026-12-01T20:00:00.000Z")], []));
+  p.fireWindow("storage", { key: KEY });
+  await wait(20);
+  assert.equal(String(p.$("log-minutes").value), "45");
+  p.$("log-save").click();
+  await wait(20);
+  assert.deepEqual(stored(two).sessions.map((x) => x.minutes).sort(), [45, 60]);
+  await closeAll(p);
+  const old = new Map([[KEY, logWith([], [])], [DRAFT, JSON.stringify({ id: "d9", date: "2026-12-01", savedAt: "2026-12-02T07:40:00.000Z", minutes: 45, minutesHere: true, note: "", entries: [] })]]);
+  p = page({ store: old });
+  await openPractice(p);
+  p.$("log-save").click();
+  await wait(20);
+  assert.deepEqual(stored(old).sessions.map((x) => [x.date, x.minutes]), [["2026-12-01", 45]]);
+  await closeAll(p);
+});
+
 /* ---------- PR-9: a date before 2000 ---------- */
 
 test("PR-9: a date on or before 1 January 2000 is refused when saving, and the date field starts at 2 January 2000", async () => {

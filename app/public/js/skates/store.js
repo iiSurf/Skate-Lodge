@@ -73,7 +73,10 @@ export function saveTimed({ day, minutes, pairId = "", rink = null, times = null
     savedAt: now.toISOString(), skates: pairId, timed: true, rink: rink || base.rink || null,
     ...(times ? cleanTimes(times.startedAt, times.endedAt) : {}),
   };
-  const next = cleanLog({ ...log, sessions: [...log.sessions, keepFilled(session)] });
+  const kept = keepFilled(session);
+  /* Started and ended at once: an empty session earned XP and counted for the club's challenge (2026-12-27; the database says so too, 0097). */
+  if (!kept.minutes && !kept.entries.length && !String(kept.note || "").trim()) return { empty: true, error: "No minutes yet. Add some at the top, or cancel the session." };
+  const next = cleanLog({ ...log, sessions: [...log.sessions, kept] });
   if (!next.sessions.some((s) => s.id === session.id)) return { error: "This session couldn't be saved." };
   if (!write(PRACTICE_KEY, next)) return { error: "This browser isn't saving the log. Are you in a private window?" };
   /* Log today carries on with this session, with every line of tonight's plan still there to fill in. */

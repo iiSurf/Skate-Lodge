@@ -751,6 +751,53 @@ test("AC-6: the You page back on screen with no signal says the account can't be
   }
 });
 
+test("AC-6b: opening Profile draws once, whatever the library says about the sign-in it was opened with, and tries again after a slow moment (2026-12-27)", async () => {
+  const phoneWith = (more = {}) => {
+    freshPhone();
+    keepSignIn("u1");
+    synced();
+    const fake = account({ tables: { profiles: [profileRow("u1")] }, rpc: { am_i_owner: false } });
+    Object.assign(fake.state, more);
+    /* What the real library does as soon as someone listens. */
+    const listen = fake.auth.onAuthStateChange;
+    fake.auth.onAuthStateChange = (f) => {
+      const r = listen(f);
+      queueMicrotask(() => (f("SIGNED_IN", fake.state.session), f("INITIAL_SESSION", fake.state.session)));
+      return r;
+    };
+    return fake;
+  };
+  const asked = (fake) => fake.state.calls.filter(([n]) => n === "am_i_owner").length;
+  const fake = phoneWith(), els = await openYouPage(fake);
+  await tick(40);
+  assert.deepEqual(shown(els), ["in", "leave"]);
+  assert.equal(asked(fake), 1, "one draw");
+  fake.emit("SIGNED_IN");
+  await tick(40);
+  assert.equal(asked(fake), 2, "a sign-in after that draws");
+  const slow = phoneWith({ profileError: true }), page = await openYouPage(slow);
+  assert.deepEqual(shown(page), ["off"]);
+  slow.state.profileError = false;
+  await tick(1700);
+  assert.deepEqual(shown(page), ["in", "leave"], "tried again by itself");
+});
+
+test("AC-6c: the second try waits for a slow first one, and a card or the invite box whose answer didn't come is asked for again", async () => {
+  const js = readFileSync(new URL("../public/js/account.js", import.meta.url), "utf8"), again = js.slice(js.indexOf("async function tryAgain"), js.indexOf("const onceMore"));
+  assert.match(again, /for \(const ms of \[1500, 5000\]\)[\s\S]*await soon\(ms\);\s*await drawing;[\s\S]*await render\(\)/, "one after the other");
+  freshPhone();
+  keepSignIn("u1");
+  synced();
+  const n = {}, fails = (name, then) => () => { n[name] = (n[name] || 0) + 1; if (n[name] === 1) throw new Error("slow"); return then; };
+  const fake = account({ tables: { profiles: [profileRow("u1")] }, rpc: { am_i_owner: fails("owner", true), my_blocks: fails("blocks", []), my_ice: fails("ice", { count_me: true, may_count: true }) } });
+  const rpc = fake.rpc;
+  fake.rpc = async (...a) => { try { return await rpc(...a); } catch (e) { return { data: null, error: { message: e.message } }; } };
+  const els = await openYouPage(fake);
+  assert.equal(els.owner.hidden, true);
+  await tick(2700);
+  assert.deepEqual([els.owner.hidden, els.blocked.hidden, els.sharing.hidden], [false, false, false], "each came on by itself");
+});
+
 test("AC-7: \"Change my password\" asks for the authenticator's code again first, and needs no email", async () => {
   freshPhone();
   keepSignIn("u1");
