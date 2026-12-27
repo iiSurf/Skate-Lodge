@@ -86,7 +86,10 @@ begin
     (9, 'public.keep_report(uuid,text,boolean,jsonb)', 1, $w$a.reported = p_reported;$w$, $w$a.reported = p_reported and a.club_at is distinct from a.at;$w$),
     (10, 'public.report_board_card(bigint,text,boolean)', 1, $w$a.reported = other)$w$, $w$a.reported = other and a.club_at is distinct from a.at)$w$),
     (11, 'public.report_club_photo(uuid,boolean)', 1, $w$a.reported = f.user_id)$w$, $w$a.reported = f.user_id and a.club_at is distinct from a.at)$w$),
-    (12, 'public.report_show(uuid)', 1, $w$a.reported = s.coach;$w$, $w$a.reported = s.coach and a.club_at is distinct from a.at;$w$)
+    (12, 'public.report_show(uuid)', 1, $w$a.reported = s.coach;$w$, $w$a.reported = s.coach and a.club_at is distinct from a.at;$w$),
+    -- A report holds the newest 60 messages. One reported as under 13 is never the one dropped.
+    (13, 'public.keep_report(uuid,text,boolean,jsonb)', 1, $w$order by n limit 60) z$w$, $w$order by (i ->> 'reason' = 'under-13') is true desc, n limit 60) z$w$),
+    (14, 'public.report_message(uuid,text,boolean,boolean)', 1, $w$order by n limit 60) z$w$, $w$order by (i ->> 'reason' = 'under-13') is true desc, n limit 60) z$w$)
   ) v(n, f, want, old, new) order by n loop
     def := pg_get_functiondef(part.f::regprocedure);
     if strpos(def, part.new) > 0 then

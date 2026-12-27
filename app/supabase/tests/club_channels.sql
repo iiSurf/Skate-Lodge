@@ -268,6 +268,16 @@ select public.report_message(pg_temp.mid(33), 'under-13', false, false);
 select public.report_account('sam_ch', 'other', null, false);
 select pg_temp.want(public.my_reports() #>> '{accounts,0,reason}' = 'other', 'a report by name never carries the other''s reason');
 reset role;
+-- A full report drops its oldest messages, never the one reported as under 13.
+update public.message_reports r set items = (select jsonb_agg('{"picked": false, "uid": null}'::jsonb) from generate_series(1, 59))
+    || (select jsonb_agg(i) from jsonb_array_elements(r.items) i where i ->> 'reason' = 'under-13')
+  where r.reporter = '00000000-0000-0000-0000-0000000056a1';
+select pg_temp.want((select jsonb_array_length(items) = 60 from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1'), 'a full report');
+delete from public.safety_tries where user_id = '00000000-0000-0000-0000-0000000056a1';
+select pg_temp.act_as('a1');
+select public.report_message(pg_temp.mid(33), 'other', false, false);
+reset role;
+select pg_temp.want((select jsonb_array_length(items) = 60 and items @> '[{"reason": "under-13"}]' and items @> '[{"reason": "other"}]' from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1'), 'under 13 is still in it');
 drop table spikes_before;
 delete from public.blocks where user_id = '00000000-0000-0000-0000-0000000056c1';
 delete from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1';

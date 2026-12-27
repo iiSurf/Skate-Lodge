@@ -145,6 +145,9 @@ test("what the sweep of 2026-12-26 found on the page stays fixed", () => {
   assert.match(css, /\.ms-big\.is-zoomed \{ touch-action: auto; overscroll-behavior: auto; \}/, "a zoomed photo can be moved");
   assert.match(js, /now\.thread \|\| now\.side\) && chat && !canRemove\(\)/, "a block leaves its thread, beside the chat too");
   assert.match(words, /place = gap\(\) < 160 \? gap/, "closing a photo at the end of a chat stays at the end, with what came in");
+  assert.match(words, /s\.clientWidth !== wide && opener\.scrollIntoView/, "a phone turned while a photo is open still shows that photo after");
+  assert.match(read("messages.js"), /addEventListener\("popstate"[^]{0,300}classList\.toggle\("ms-sided", Boolean\(p\.side\)\)/, "Back into a thread beside the chat puts the chat where it was");
+  assert.match(read("messages.js"), /if \(!r\?\.ok\) return \(go\.disabled = false\)/, "a report that went through isn't sent again while its block is on the way");
   assert.match(read("team/orders.js"), /inTime\(myProfile\(\), 4000\)/, "a slow answer never keeps the sheet from opening");
   assert.match(css, /\.ms-gone > p \{ overflow-wrap: anywhere; \}/, "a long name wraps");
   assert.match(css, /dialog\.ms-big \{[^}]*overscroll-behavior: contain/, "the chat stays still behind an opened photo");

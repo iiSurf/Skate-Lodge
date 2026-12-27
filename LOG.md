@@ -8940,28 +8940,29 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 
 ## 2026-12-26 (8 to 10 pm): a sweep of the chat photos and everything else from the evening
 
-**Asked for (the owner):** the same speed, bug and logic tests on the day's updates. Separate reviewers looked, a second one tried to prove each finding wrong, and the fixes were looked at twice more.
+**Asked for (the owner):** the same speed, bug and logic tests on the day's updates. Separate reviewers looked, a second one tried to prove each finding wrong, and the fixes were looked at three more times.
 
 | Round | Looked at | Real | Worst |
 | --- | --- | --- | --- |
 | 1 | `0092`, `0093`, the chat page, photos, orders, and speed | 20 found by reading and using it, 2 by the speed check (one the same) | medium |
 | 2 | the fixes from round 1 | 12 (4 older than the day) | medium |
 | 3 | the fixes from round 2 | 6 (1 older) | medium |
+| 4 | the fixes from round 3 | 3, and 1 older found while checking them | low |
 
 **What could a stranger do with this?** The worst found: write something cruel, delete it, then block the reader. It dropped off the list to report from. Now a block takes nothing off that list. The president sees "Someone hidden from you" there, and neither their reports nor "Download everything" says who it was.
 
 **Corrected, on the branch `sweep-chat-photos`:**
-- Database (`0094_deleted_list.sql`): the list above; a "Seems under 13" report made that way always reaches the owner's page and alert; and reading a chat no longer reads every club's messages to look for replies.
+- Database (`0094_deleted_list.sql`): the list above; a "Seems under 13" report made that way always reaches the owner's page and alert, and is never dropped from a long report; and reading a chat no longer reads every club's messages to look for replies.
 - A chat with wide photos opened above its newest message. Previews were cut at the right in narrow places. A long name ran off the screen in the line for a deleted photo.
-- An opened photo: the chat behind stays where it was, zooming in and moving it works, a slow photo no longer opens over another page or twice, and no blue ring is left on the preview after a touch.
+- An opened photo: the chat behind stays where it was, zooming in and moving it works, a slow photo no longer opens over another page or twice, and no blue ring is left on the preview after a touch. Closing it leaves a chat that was at its end there, with what came in meanwhile, and after turning the phone the photo is still on the screen.
 - When the president deletes someone's message that has replies, the chat no longer says its writer deleted it. Deleted photos aren't counted as replies. Deleting something already deleted closes the question in place of saying it failed. A thread with nothing left in it closes, and so does one whose writer was just blocked.
-- On a computer: opening a thread keeps the chat at its end, or near the line being read, and the ⋯ button of a long message is no longer off the edge.
-- "Download everything" now holds the photos you posted in channels. A purchaser under 18 is no longer offered a picture that would be refused.
+- On a computer: opening a thread keeps the chat at its end, or near the line being read, Back returns to the same line, and the ⋯ button of a long message is no longer off the edge.
+- "Download everything" now holds the photos you posted in channels. A purchaser under 18 is no longer offered a picture that would be refused. A report that went through can't be sent again by tapping while it finishes.
 
 **Speed:** at 50,000 messages, opening a chat in the database went from 25 to 15 thousandths of a second. 25 photos open as fast as before with the computer slowed four times, and scrolling stays at 60 frames a second.
 
-**Checked:** 1,811 page tests (0 failed; one waits for a drawing, nine need the testing project), 74 database files (0 failed), `0094` run twice with the same result, `ready.sql` with nothing missing, about 4,400 random taps over 30 screens after round 2 with no errors, and the reviewers' own scripts again on the final pages in Chrome. By touch in the iPhone simulator, before the last small fixes: the chat's end, whole previews, opening, zooming, moving and swiping a photo away, and the list of deleted messages after a block.
+**Checked:** 1,811 page tests (0 failed; one waits for a drawing, nine need the testing project), 74 database files (0 failed), `0094` run twice with the same result, `ready.sql` with nothing missing, about 4,400 random taps over 30 screens with no errors (after round 2) and about 4,900 more at the end, 300 random steps through chats, threads, forms, Back and Forward, and the reviewers' own scripts again in Chrome. By touch in the iPhone simulator, after round 3 (the list after round 2): the chat's end, whole previews, opening, zooming, moving and swiping a photo away, and the list of deleted messages after a block.
 
-**Known and left:** a message whose writer then blocks the reader, and never deleted, still has no button to report it by. The changes from round 3 had no fourth round of reviewers.
+**Known and left:** a message whose writer then blocks the reader, and never deleted, still has no button to report it by. The four small changes from round 4 were checked by running them, with no fifth round of reviewers. The phone turned with a photo open was tried in Chrome only.
 
 **Not checked:** a real iPhone, Supabase itself, and two people at the very same moment. Nothing is pushed, and `0094` isn't run on Supabase.

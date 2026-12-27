@@ -104,6 +104,7 @@ function big(url, who, opener, id) {
     s = document.scrollingElement, gap = () => s.scrollHeight - s.scrollTop - s.clientHeight, // a chat at its end stays there, whatever came in
     place = gap() < 160 ? gap : () => (home === document ? opener.getBoundingClientRect().top : -window.scrollY), was = place();
   zoom?.addEventListener("resize", zoomed);
+  const wide = s.clientWidth;
   let touched = false;
   d.addEventListener("pointerdown", () => (touched = true));
   d.addEventListener("keydown", () => (touched = false));
@@ -111,7 +112,7 @@ function big(url, who, opener, id) {
   d.addEventListener("close", () => {
     zoom?.removeEventListener("resize", zoomed);
     d.remove();
-    if (opener.offsetParent) window.scrollBy(0, place() - was); // Safari moves the chat behind a zoomed photo
+    if (opener.offsetParent) window.scrollBy(0, place() - was), home === document && s.clientWidth !== wide && opener.scrollIntoView({ block: "center" }); // Safari moves the chat behind a zoomed photo; a turned phone shows the photo again
     /* The message may have been drawn again, or be gone, while its photo was open. */
     (opener.isConnected ? opener : home.querySelector(`[data-key="${CSS.escape(id)}"] .ms-photo`) || document.getElementById("ms-h"))?.focus({ preventScroll: true, ...(touched && { focusVisible: false }) }); // the ring is for the keyboard
   });

@@ -1402,8 +1402,7 @@ async function openReport() {
     e.preventDefault();
     go.disabled = true;
     const r = await gameCall("report_message", { p_id: m.id, p_reason: f.querySelector('input[name="ms-why"]:checked')?.value, p_before: before.checked, p_block: block.checked }).catch(() => null);
-    go.disabled = false;
-    if (!r?.ok) return (msg.textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
+    if (!r?.ok) return (go.disabled = false), (msg.textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
     if (block.checked) await gameCall("block_user", { p_username: m.from }).catch(() => null), ringSweep(); // the report itself blocks nobody for a president who was blocked meanwhile
     if (!stillMe() || mine !== turn) return;
     const said = `Thank you. Your report went to Skate Lodge${block.checked ? `, and ${m.from} is blocked. You can unblock them on your account page.` : "."}`;
@@ -1531,6 +1530,12 @@ function leaveTo(place) {
   history.replaceState({ from: null }, "", "/messages");
   move();
 }
+/* On Back and Forward the browser puts the page where it was, so the column has to be there, or gone, before it does. */
+window.addEventListener("popstate", () => {
+  if (!history.state || !chat || $("chat").hidden) return;
+  const p = placeHere();
+  if (p.chat === now.chat && p.thread === now.thread && !p.forward && !p.report) document.body.classList.toggle("ms-sided", Boolean(p.side));
+});
 window.addEventListener("hashchange", (e) => {
   stepped = !history.state;
   if (!history.state) history.replaceState({ from: swapped || !e?.oldURL ? null : new URL(e.oldURL).hash }, "");
