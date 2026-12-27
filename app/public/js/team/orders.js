@@ -406,6 +406,7 @@ function itemSheet(t, orderId, side, i, opener, allowed, keep) {
       save.disabled = true;
       const p = await ask("order-picture", { item: itemId, picture });
       save.disabled = false;
+      if (p.why === "age") picture = null; // the next Save closes the sheet
       if (!p.ok) return (msg.textContent = `It's saved, but not its picture. ${no(p.why)}`);
     }
     done();

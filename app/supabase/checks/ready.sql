@@ -694,6 +694,9 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where not t.tgisinternal and t.tgname in ('on_seat', 'on_off_board') and t.tgrelid = to_regclass('public.club_members')$q$) = 2
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname in ('club_board', 'set_board_card', 'clear_board_card', 'report_board_card', 'start_board', 'set_club_photo', 'drop_club_photo', 'read_club_photos',
         'report_club_photo', 'owner_club_photos', 'owner_club_photo', 'owner_keep_club_photo', 'owner_club_photo_done') or (p.proname = 'club_names' and p.prosrc like '%club_photo_ids%') or (p.proname = 'club_life' and p.prosrc like '%seat_year%'))
-      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 15)
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 15),
+  (115, 'Only accounts of 18 and over can add a picture in a club (0092)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('send_message', 'read_chat', 'set_order_picture', 'set_club_sign', 'set_club_photo') and p.prosrc like '%public.is_adult(%'
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 5)
 ) as t(n, what, ok)
 order by n;

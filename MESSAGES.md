@@ -92,6 +92,7 @@ Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). Wh
 | Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
 | Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
 | Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |
+| Someone under 18 adding a photo | Refused by the database (`0092`), and the Photo button isn't there for them. Ages are what each person picked, not proven. They still see the photos in their channels |
 | Posting a harmful photo | Report works on photos, and keeps the photo for the owner to see. The law's part is below |
 | Guessing a club's link, or passing it on | Ten random letters, and a limit on tries. By default the president says yes to each person, and everyone joins as a skater. It shows the club's name and logo, never who is in it |
 | Coming back after being removed or told no | The link gives the same answer as a new ask, and the president isn't asked again. Someone removed needs a one-person invite. Someone told no can ask again after 30 days |
@@ -116,4 +117,8 @@ Read on 2026-12-22 from US law (18 U.S.C. 2258A, at law.cornell.edu) and missing
 
 On Reports, a reported photo stays closed until the owner taps it. Under it are the steps, and a button that keeps a locked copy for a year.
 
-**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and how one registers with NCMEC. Photos stay switched off until the owner has read this and decides.
+The owner said on 2026-12-26 that they have read this.
+
+**Registering with NCMEC** (looked up 2026-12-26 through web searches; NCMEC's own page was not opened): a copy of its CyberTipline page saved in 2017 says a US company that offers this kind of service to the public may register by emailing its name, company name, phone number and email address to espteam@ncmec.org, and someone writes back to finish it. That address may be out of date. Anyone can report through the public form without registering, but testimony to the US Senate says people who report as the public don't have the legal protection registered services have when they send the actual picture.
+
+**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and whether that address still works. The owner decided on 2026-12-26 to switch photos on without registering first, as Skate Lodge is a personal project and not a company. The page says such a service "may" register, and the public form needs no registration. The duty to report doesn't mention being a company, so we still act as if it applies. The switch goes on once `0092` is in the database and the pages are live.

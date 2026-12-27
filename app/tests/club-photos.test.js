@@ -120,3 +120,12 @@ test("what a page says after a block, a lost answer or Back is true", () => {
   assert.match(read("public/js/team.js"), /!to \|\| to === "\/club" \? \(at\.club \? `\/club#roster=\$\{at\.club\}`/);
   assert.match(read("public/js/club.js"), /e\.persisted && \$\("meet"\)\.hidden && \$\("joined"\)\.hidden && \(current \?/);
 });
+
+test("only 18 and over add a picture anywhere in a club, and whoever is refused is told why (0092)", () => {
+  const sql = read("supabase/migrations/0092_photos_18_and_over.sql");
+  assert.equal(sql.match(/'why', 'age'/g).length, 3);
+  assert.match(sql, /club_checked\(c\.club_id\) and public\.is_adult\(me\),/);
+  for (const f of ["js/messages/model.js", "js/team/model.js", "js/club.js"]) assert.match(read(`public/${f}`), /age: "Only members of 18 or over can add a (photo|picture)\."/, f);
+  /* A refused logo doesn't keep the short name from being saved. */
+  assert.match(read("public/js/club.js"), /r\?\.why === "age" && signFor === form && logo\) \{\s*logo = null;/);
+});

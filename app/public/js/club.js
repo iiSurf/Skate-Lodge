@@ -671,6 +671,7 @@ function drawSign(fresh) {
     logo = null;
     $("sign-short").value = club.short || "";
     $("sign-msg").textContent = "";
+    myProfile().then((p) => ($("sign-pick").hidden = Boolean(p) && p.age_band !== "18+")); // only 18 and over add a picture (0092)
   }
   const name = $("sign-short").value.trim() || club.name, has = logo === null ? club.logo : logo;
   $("sign-logo").replaceChildren(logo ? logoOf({ name, logo: logos }, "new", async () => ({ ok: true, jpeg: logo }), "cl-logo--big") : logoOf({ name, logo: has || null }, club.id, () => askServer("logo", { club: club.id }), "cl-logo--big"));
@@ -706,7 +707,12 @@ $("sign").addEventListener("submit", async (e) => {
   b.disabled = true;
   const r = await askServer("sign", { club: form.id, short: $("sign-short").value, logo });
   b.disabled = false;
-  if (!r?.ok) return ($("sign-msg").textContent = about(form, { short: "Short names are 2 to 12 letters, numbers and spaces.", word: "Choose a different short name.", photo: "That picture couldn't be used. Try another one.", limit: "That's the most for today. Try again tomorrow." }[r?.why] || "That didn't go through. Try again in a minute."));
+  /* Refused for the age: the picture is let go, so the short name can still be saved. */
+  if (r?.why === "age" && signFor === form && logo) {
+    logo = null;
+    drawSign(false);
+  }
+  if (!r?.ok) return ($("sign-msg").textContent = about(form, { short: "Short names are 2 to 12 letters, numbers and spaces.", age: "Only members of 18 or over can add a picture.", word: "Choose a different short name.", photo: "That picture couldn't be used. Try another one.", limit: "That's the most for today. Try again tomorrow." }[r?.why] || "That didn't go through. Try again in a minute."));
   if (signFor === form) logo = null;
   $("sign-msg").textContent = about(form, "Saved.");
   reopen(form.id);

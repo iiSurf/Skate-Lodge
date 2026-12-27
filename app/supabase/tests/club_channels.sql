@@ -110,6 +110,13 @@ select pg_temp.act_as('a1');
 select pg_temp.want(not pg_temp.ok(public.send_message(pg_temp.c('two'), pg_temp.mid(5), pg_temp.lk('x'))), 'and not once it is off');
 
 -- ---------- as the club ----------
+reset role;
+update public.profiles set age_band = (select p.age_band from public.profiles p where p.username = 'kit_ch') where username = 'pia_ch';
+select pg_temp.act_as('a1');
+select pg_temp.want(public.set_club_sign(pg_temp.c('club'), 'CTC', pg_temp.pic()) ->> 'why' = 'age' and pg_temp.ok(public.set_club_sign(pg_temp.c('club'), 'CTC')), 'under 18: the short name, not a logo');
+reset role;
+update public.profiles set age_band = '18+' where username = 'pia_ch';
+select pg_temp.act_as('a1');
 select pg_temp.want(pg_temp.ok(public.set_club_sign(pg_temp.c('club'), 'CTC', pg_temp.pic())) and public.set_club_sign(pg_temp.c('club'), 'Skate-Lodge') ->> 'why' = 'word' and public.set_club_sign(pg_temp.c('club'), 'CTC', 'plain') ->> 'why' = 'photo', 'its name and logo');
 reset role;
 insert into public.blocks (user_id, blocked, at) values ('00000000-0000-0000-0000-0000000056d1', '00000000-0000-0000-0000-0000000056a1', now() - interval '1 hour');
@@ -179,6 +186,12 @@ select public.make_friends('00000000-0000-0000-0000-0000000056c1', '00000000-000
 select pg_temp.act_as('c1');
 insert into ch select 'dm', (public.chat_with('bo_ch') ->> 'chat')::bigint;
 select pg_temp.want(pg_temp.ok(public.send_message(pg_temp.c('gen'), pg_temp.mid(30), null, p_photo => pg_temp.pic())), 'a photo with no words');
+select pg_temp.want((public.read_chat(pg_temp.c('gen')) -> 'chat' ->> 'photos')::boolean, 'and the button');
+-- Under 18: sees them, adds none (0092).
+select pg_temp.act_as('e1');
+select pg_temp.want(public.send_message(pg_temp.c('gen'), pg_temp.mid(36), null, p_photo => pg_temp.pic()) ->> 'why' = 'age' and not (public.read_chat(pg_temp.c('gen')) -> 'chat' ->> 'photos')::boolean, 'no photo from under 18, and no button');
+select pg_temp.want(public.read_photo(pg_temp.mid(30)) ->> 'body' = pg_temp.pic() and pg_temp.ok(public.send_message(pg_temp.c('gen'), pg_temp.mid(37), pg_temp.lk('hi'))), 'but they see it, and can write');
+select pg_temp.act_as('c1');
 select pg_temp.want(public.send_message(pg_temp.c('gen'), pg_temp.mid(31), null, p_photo => 'not locked at all, and long enough to pass if only its length were checked') ->> 'why' = 'photo', 'one our server did not lock');
 select pg_temp.want(public.send_message(pg_temp.c('dm'), pg_temp.mid(31), null, p_photo => pg_temp.pic()) ->> 'why' = 'photos' and public.send_message(pg_temp.c('dm'), pg_temp.mid(31), null, null, pg_temp.mid(30)) ->> 'why' = 'forward', 'never between friends, by forwarding either');
 select pg_temp.want(pg_temp.ok(public.send_message(pg_temp.c('open'), pg_temp.mid(32), null, null, pg_temp.mid(30))), 'to another channel of the club');

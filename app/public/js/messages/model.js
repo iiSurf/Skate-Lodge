@@ -180,6 +180,7 @@ const SAY = {
   official: "The club can post 10 times a day. Send this one as yourself, or try tomorrow.",
   photo: "That picture couldn't be used. Try another one.",
   photos: "Photos aren't switched on.",
+  age: "Only members of 18 or over can add a photo.",
   photolimit: "That's the most photos for today. Try again tomorrow.",
   space: "There's no room for more photos right now. You can still send your words.",
 };

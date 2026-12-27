@@ -8891,3 +8891,23 @@ exactly what the page showed. About 13,000 random taps over more than 30 screens
 
 **Not checked:** a real iPhone, two real accounts, and two people pressing at the same instant against a real database (the copy here has one connection, so
 the order of locks was read, not raced). `0088` to `0091` are not run on Supabase, and nothing is pushed or live. Own photos stay switched off.
+
+## 2026-12-26 (4 to 5 pm): only 18 and over can add a picture in a club
+
+`overnight-polish` was pushed and GitHub's tests passed. The owner ran `0088` to `0091` and `ready.sql` on both Supabase projects ("Both are in"). It isn't merged or live yet.
+
+**The owner decided:** only accounts of 18 and over can upload a photo in a club. They also said they have read the steps in `MESSAGES.md` for a reported photo of a child being abused.
+
+**Why it needed building:** one switch turns on both a member's own photo, which was already 18 and over, and photos in channels, which anyone in the club could have sent.
+
+**What could a stranger do with this?** Pick "18 or older" at sign-up when it isn't true, as before: ages aren't proven. Calling the database without our page gives the same refusal. The refusal is only ever about the person asking.
+
+**What changed** (`0092`, on the branch `photos-18-and-over`): the database refuses a channel photo, a team order's picture and a club's logo from anyone under 18, and the Photo button isn't there for them. The last two are the agent's own reading of "upload a photo". They never waited for the photos switch, so one added earlier by someone under 18 stays. Everyone in the club still sees pictures, and someone under 18 can still forward a photo inside the same club. `0092` changes the four functions where they are, so nothing added to them since is lost.
+
+**Checked:** the new database tests fail on `0091` and pass on `0092`; it runs twice with the same result and changes only those four functions. All 74 database files and 1,807 page tests ran with 0 failures (one still waits for a drawing). A separate reviewer read it and found no way round the rule. They found that an under 18 president whose logo was refused couldn't save the short name: corrected.
+
+**Not checked:** a real phone, and a real account under 18. `0092` isn't run on Supabase, and photos are still switched off. How to register with NCMEC comes from a page saved in 2017 (`MESSAGES.md`).
+
+**Later the same day:** The owner decided on 2026-12-26 to switch photos on without registering first, as Skate Lodge is a personal project and not a company. It goes on last, after `0092` and the pages.
+
+**A name corrected (the owner, 2026-12-26):** the branch and the database file for this rule first had a badly worded name. Both are now called "18 and over". What the file does is the same, so nothing needs running again on Supabase.

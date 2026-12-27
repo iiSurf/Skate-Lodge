@@ -156,6 +156,13 @@ select pg_temp.want(pg_temp.no(public.save_order(t.club, t.o, 'Team jackets', no
 update t set i1 = (public.save_order_item(t.o, null, 'women', 'Crewneck, purple', 4200, array['S','M','L']) ->> 'id')::bigint;
 update t set i2 = (public.save_order_item(t.o, null, 'men', 'Joggers', 3800, array['M','L','M']) ->> 'id')::bigint;
 select pg_temp.want(pg_temp.no(public.save_order_item(t.o, null, 'men', 'Joggers', -5, array['M']), 'price') and pg_temp.no(public.save_order_item(t.o, null, 'men', 'Joggers', 5, array['<b>']), 'sizes'), 'things are checked') from t;
+reset role;
+update public.profiles set age_band = '13-17' where username = 'pam_cl';
+select pg_temp.act_as('a4');
+select pg_temp.want(pg_temp.no(public.set_order_picture(t.i1, '1.1.' || repeat('A', 300)), 'age') and pg_temp.ok(public.set_order_picture(t.i1, '')), 'no picture from under 18; taking one away is fine') from t;
+reset role;
+update public.profiles set age_band = '18+' where username = 'pam_cl';
+select pg_temp.act_as('a4');
 select pg_temp.want(pg_temp.no(public.set_order_picture(t.i1, 'hello'), 'photo') and pg_temp.ok(public.set_order_picture(t.i1, '1.1.' || repeat('A', 300))), 'only a locked picture') from t;
 select pg_temp.act_as('a5');
 select pg_temp.want(not pg_temp.ok(public.club_order(t.o)) and public.order_picture(t.i1) is null and jsonb_array_length(public.club_orders_list(t.club) -> 'list') = 0 and not pg_temp.ok(public.send_order(t.o, '{}')), 'a draft is the purchaser''s') from t;

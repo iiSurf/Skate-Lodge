@@ -182,7 +182,7 @@ const NO = {
   gone: "Something changed while you were looking. Here it is again.", overlap: "Those days are already in another quarter.", closed: "This order has closed.",
   changed: "The order changed while you were choosing. Look it over again.", empty: "Add at least one item first.", price: "Type a price, like 42 or 42.50.",
   sizes: "Type up to 12 sizes, with commas between them: S, M, L.", ordered: "Someone has already chosen this, so it stays as it is.", pay: "Choose different words for how to pay.",
-  photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
+  photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", age: "Only members of 18 or over can add a picture.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
   waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You're already signed up for another fundraiser then.",
   early: "Mark who came once it's over.", late: "It's been more than 14 days, so the list has closed.", small: "Club trophies start once your club has four members.",
   themself: "Someone else on the board has to mark you as there.", ticked: "Someone is already marked as there, so its day and kind can't change.",
