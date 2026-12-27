@@ -128,4 +128,13 @@ test("photos in a chat: the whole picture, glass behind an opened one, and one l
   assert.match(js, /deleted a photo/);
   assert.match(js, /isAdmin = canRemove\(\) && !m\.mine/);
   assert.match(js, /"Report a deleted message"/, "deleting first still never stops a report");
+  const words = readFileSync(new URL("../public/js/messages/words.js", import.meta.url), "utf8");
+  assert.match(css, /\.ms-big img \{[^}]*width: min\(calc\(100vw - 16px\)/, "an opened photo fills the screen, however small its file");
+  assert.match(words, /"Close the photo"/);
+  assert.match(words, /swipeAway\(d, i\)/);
+});
+test("a swipe down closes an opened photo when it's far or fast, not when it's a small slip", async () => {
+  const { goesAway } = await import("../public/js/messages/words.js");
+  assert.ok(goesAway(140, 900) && goesAway(60, 80));
+  assert.ok(!goesAway(12, 10) && !goesAway(70, 600) && !goesAway(0, 0));
 });
