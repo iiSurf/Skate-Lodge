@@ -8911,3 +8911,5 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 **Later the same day:** The owner decided on 2026-12-26 to switch photos on without registering first, as Skate Lodge is a personal project and not a company. It goes on last, after `0092` and the pages.
 
 **A name corrected (the owner, 2026-12-26):** the branch and the database file for this rule first had a badly worded name. Both are now called "18 and over". What the file does is the same, so nothing needs running again on Supabase.
+
+**Live (2026-12-26, evening):** the owner ran `0092` and `ready.sql` on both Supabase projects ("both are in") and said to make it live. `photos-18-and-over`, which holds all of `overnight-polish`, was merged into `main`. All 644 files on the live site match the ones here, a wrong address shows our own page, and six pages opened in a real browser with no errors, signed out. **Not checked:** the new pages signed in on the live site, or on a real iPhone. Photos are still switched off: turning them on is one line the owner runs on the main project.
