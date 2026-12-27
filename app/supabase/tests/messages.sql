@@ -210,7 +210,12 @@ select public.send_message(pg_temp.c('kk'), pg_temp.mid(301), pg_temp.lk('threat
 select public.delete_message(pg_temp.mid(301));
 select pg_temp.want(jsonb_array_length(public.read_chat(pg_temp.c('kk')) -> 'messages') = 1, 'gone for its writer');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a4');
-select pg_temp.want(public.read_chat(pg_temp.c('kk')) #>> '{messages,0,can_report}' = 'true' and not (public.read_chat(pg_temp.c('kk')) #> '{messages,0}') ? 'body', 'the other sees that something was deleted, not the words');
+select pg_temp.want(jsonb_array_length(public.read_chat(pg_temp.c('kk')) -> 'messages') = 1, 'and for the other: nothing in its place (0093)');
+select pg_temp.want((public.read_chat(pg_temp.c('kk')) ->> 'deleted')::boolean and jsonb_array_length(public.deleted_messages(pg_temp.c('kk')) -> 'messages') = 1 and public.deleted_messages(pg_temp.c('kk')) #>> '{messages,0,can_report}' = 'true'
+  and not (public.deleted_messages(pg_temp.c('kk')) #> '{messages,0}') ? 'body', 'the other can find it to report, not the words');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a1');
+select pg_temp.want(public.deleted_messages(pg_temp.c('kk')) = '{"ok": false}', 'nobody outside the chat can');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054a4');
 select pg_temp.want(public.report_message(pg_temp.mid(301), 'under-13', false, false) = '{"ok": true}', 'a deleted message can be reported');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a3');
 select public.remove_friend('kit_msg');
@@ -276,6 +281,7 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000054a2');
 select pg_temp.want(public.read_chat(pg_temp.c('two')) #>> '{messages,0,gone}' = 'hidden' and public.read_chat(pg_temp.c('two'))::text not like '%fin_msg%' and not (public.read_chat(pg_temp.c('two')) #> '{messages,0}') ? 'body', 'the admin sees a place, no name and no words');
 select pg_temp.want(not (public.report_message(pg_temp.mid(330), 'other', false, false) ->> 'ok')::boolean, 'and learns no name by reporting it');
 select pg_temp.want((public.delete_message(pg_temp.mid(330)) ->> 'ok')::boolean, 'and can delete it');
+select pg_temp.want(public.read_chat(pg_temp.c('two'), pg_temp.mid(330))::text not like '%fin_msg%' and public.deleted_messages(pg_temp.c('two'))::text not like '%fin_msg%', 'deleting it names nobody either (0093)');
 -- a threat, then the channel deleted, or the reader removed
 select public.send_message(pg_temp.c('two'), pg_temp.mid(331), pg_temp.lk('threat-two'));
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a3');

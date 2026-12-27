@@ -120,3 +120,22 @@ test("photos: none between friends on the page, and no page code writes HTML", (
   assert.match(read("messages.js"), /\$\("ms-photo"\)\.hidden = !\(channel && chat\.photos\)/);
   assert.match(read("messages/words.js"), /rel = "noopener noreferrer"/);
 });
+
+test("photos in a chat: the whole picture, glass behind an opened one, and one line where one was deleted (the owner, 2026-12-26)", () => {
+  const css = readFileSync(new URL("../public/css/messages.css", import.meta.url), "utf8"), js = readFileSync(new URL("../public/js/messages.js", import.meta.url), "utf8");
+  assert.match(css, /\.ms-photo\.is-in img \{[^}]*width: auto; height: auto;[^}]*max-height: var\(--ph\)/);
+  assert.match(css, /dialog\.ms-big \{[^}]*var\(--glass\)[^}]*backdrop-filter: blur/);
+  assert.match(js, /deleted a photo/);
+  assert.match(js, /isAdmin = canRemove\(\) && !m\.mine/);
+  assert.match(js, /"Report a deleted message"/, "deleting first still never stops a report");
+  const words = readFileSync(new URL("../public/js/messages/words.js", import.meta.url), "utf8");
+  assert.match(css, /\.ms-big img \{[^}]*width: min\(calc\(100vw - 16px\)/, "an opened photo fits the screen");
+  assert.match(words, /`\$\{i\.naturalWidth\}px`/, "and a small one is never stretched");
+  assert.match(words, /"Close the photo"/);
+  assert.match(words, /swipeAway\(d, i\)/);
+});
+test("a swipe down closes an opened photo when it's far or fast, not when it's a small slip", async () => {
+  const { goesAway } = await import("../public/js/messages/words.js");
+  assert.ok(goesAway(140, 900) && goesAway(60, 80));
+  assert.ok(!goesAway(12, 10) && !goesAway(70, 600) && !goesAway(0, 0));
+});

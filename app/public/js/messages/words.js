@@ -2,6 +2,7 @@
 import { ask } from "./api.js";
 import { blocksOf, piecesOf, linkWords } from "./model.js";
 import { pictureUrl } from "./pictures.js";
+import { icon } from "../frame/icons.js";
 import { el, button, hidden, sheetOf } from "./el.js";
 
 /* m.words with its lists, the @s that reached someone, and links, which say where they go and ask before leaving. */
@@ -54,6 +55,16 @@ const fetchPhoto = (id) => {
 const near = globalThis.IntersectionObserver ? new IntersectionObserver((all) => {
   for (const x of all) if (x.isIntersecting) near.unobserve(x.target), x.target.load();
 }, { rootMargin: "300px" }) : null;
+/* The whole picture shows, so its height is known only once it's here: the chat stays at its end, or where it's being read
+   (Safari doesn't hold the place by itself). */
+function keepPlace(at, change) {
+  let s = at.parentElement;
+  while (s && s !== document.body && !/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement;
+  if (!s || s === document.body) s = document.scrollingElement;
+  const end = s.scrollHeight - s.scrollTop - s.clientHeight < 160, above = at.getBoundingClientRect().bottom < 0 && !CSS.supports("overflow-anchor", "auto"), tall = s.scrollHeight;
+  change();
+  if (end || above) s.scrollTop += s.scrollHeight - tall;
+}
 export function photoOf(id, who) {
   const b = button("Photo", "ms-photo", async () => {
     const u = await b.load();
@@ -67,25 +78,73 @@ export function photoOf(id, who) {
       const i = new Image();
       i.alt = "";
       i.src = u;
-      b.replaceChildren(i);
+      await i.decode?.().catch(() => null);
+      if (!b.querySelector("img")) keepPlace(b, () => (b.replaceChildren(i), b.classList.add("is-in")));
     }
     return u;
   };
   near ? near.observe(b) : b.load();
   return b;
 }
+/* A photo opened, on glass: its own size, made smaller to fit the screen and never stretched, which looks soft (the owner, 2026-12-26). The X, a swipe down, Escape or a tap beside it goes back. */
 function big(url, who, opener) {
-  const d = el("dialog", "ms-big"), i = new Image();
+  const d = el("dialog", "ms-big"), i = new Image(), x = button(null, null, () => d.close(), "Close the photo");
   d.setAttribute("aria-label", `Photo from ${who}`);
+  const fit = () => i.naturalHeight && (i.style.setProperty("--r", i.naturalWidth / i.naturalHeight), i.style.setProperty("--n", `${i.naturalWidth}px`));
+  i.addEventListener("load", fit);
   i.src = url;
   i.alt = `Photo from ${who}`;
-  d.append(button("Close", null, () => d.close()), i);
+  i.draggable = false;
+  fit();
+  d.tabIndex = -1; // opened on the photo, with no ring around the X
+  x.append(icon("close"));
+  d.append(x, i);
+  d.addEventListener("click", (e) => e.target === d && d.close());
+  swipeAway(d, i);
   d.addEventListener("close", () => {
     d.remove();
     opener.focus({ preventScroll: true });
   });
   document.body.append(d);
   d.showModal();
+  d.focus({ preventScroll: true });
+}
+/* The photo follows one finger down, and goes when it's let go far enough or fast enough. Two fingers still zoom, and a
+   zoomed photo moves as the browser moves it. */
+export const goesAway = (down, ms) => down > 110 || (down > 30 && down / Math.max(ms, 1) > 0.55);
+function swipeAway(d, i) {
+  let from = null, down = 0;
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const put = (y) => ((down = Math.max(0, y)), i.style.setProperty("--down", `${down}px`));
+  const back = () => {
+    from = null;
+    i.classList.remove("is-held");
+    put(0);
+  };
+  d.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1.02) return back();
+    from = { y: e.touches[0].clientY, x: e.touches[0].clientX, at: e.timeStamp };
+  }, { passive: true });
+  d.addEventListener("touchmove", (e) => {
+    if (!from) return;
+    if (e.touches.length > 1) return back();
+    const y = e.touches[0].clientY - from.y, x = e.touches[0].clientX - from.x;
+    if (!down && (Math.abs(y) < 8 || y < Math.abs(x))) return;
+    if (e.cancelable) e.preventDefault();
+    i.classList.add("is-held");
+    put(y);
+  }, { passive: false });
+  d.addEventListener("touchend", (e) => {
+    if (!from) return;
+    const go = goesAway(down, e.timeStamp - from.at);
+    if (!go) return back();
+    from = null;
+    i.classList.remove("is-held");
+    if (calm()) return d.close();
+    put(window.innerHeight);
+    setTimeout(() => d.close(), 200);
+  });
+  d.addEventListener("touchcancel", back);
 }
 
 /* What stays in the box once a message has gone: the words typed while it was on its way, without the ones just sent

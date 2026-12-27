@@ -8915,3 +8915,23 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 **Live (2026-12-26, evening):** the owner ran `0092` and `ready.sql` on both Supabase projects ("both are in") and said to make it live. `photos-18-and-over`, which holds all of `overnight-polish`, was merged into `main`. All 644 files on the live site match the ones here, a wrong address shows our own page, and six pages opened in a real browser with no errors, signed out. **Not checked:** the new pages signed in on the live site, or on a real iPhone. Photos are still switched off: turning them on is one line the owner runs on the main project.
 
 **Photos are on (2026-12-26, evening):** the owner ran the switch on the main project and said photos are on. The line only works where the 18 and over rule is in place. GitHub's tests passed on `main`. **Not checked:** the switch can't be seen from outside, so this is the owner's word, and nobody has yet reported adding a photo on the live site.
+
+**Photos tried in the iPhone simulator (2026-12-26, 5 pm),** on a made-up club on this computer with the real pages, server code and database rules, and two pictures from the owner's resources folder (a drawn face and a snowboard; neither is in the repository). By touch: a member of 18 or over added their own photo from the iPhone's photo library, made it bigger, saved it and changed it; it showed in the member list and in the channel, and the skater stayed everywhere else. They posted a photo in a channel, opened it full size, and deleted one. A member under 18 saw both photos and had no Photo button, and the server refused a channel photo and an own photo sent past the page for them.
+
+**Found and corrected:** on the page where you place your photo, "Use this photo" started out hidden behind the bottom bar. The picture is now a little smaller where the screen is short, so the button shows at once, checked in the simulator. On the smallest iPhones (375 by 553 in Safari) you still scroll to it. All 1,808 page tests: 0 failed. **Not checked:** the owner's own iPhone and the live database.
+
+## 2026-12-26: Photos in a chat, and what stays when something is deleted
+
+**Asked for (the owner):** the picture in a chat shows whole, still as a small preview until it's tapped; members delete their own photos and messages and nobody else's; a deleted photo leaves one line in its place and a deleted message leaves nothing; and an opened photo sits on glass, not on near black. The window for placing your own photo stays: the owner likes it.
+
+**What could a stranger do with this?** Write something cruel, then delete it, so nobody can report it. A deleted message leaves no line now, so "Who can read this" at the top of a chat has "Report a deleted message": who and when for 14 days, never the words.
+
+**What changed:** `0093_deleted_photos.sql` (who deletes, the photo's line, the list to report from), the chat page and its css, the privacy page. The president can still delete what others wrote, as a club needs someone who can; people who only look after a locked channel no longer can.
+
+**A separate review found five things, all corrected:** the way to report was hidden in long chats; twenty more deletions hid an older one; a photo deleted inside a deleted thread, and photos deleted before `0093`, couldn't be found to report; and deleting a message from someone a block hides told the president their name (the last was there before today for words).
+
+**Checked:** the database tests (74 files) and `0093` run twice; the page tests; and by touch in the iPhone simulator with made-up members. The new page also works with the old database. **Not checked:** a real iPhone, and Supabase itself: `0093` isn't run there yet. The pages go live first and the database after, as the old page has no way to report a deleted message once `0093` is in.
+
+**An opened photo fills the screen (the owner, the same evening):** the test picture was a file of 120 by 258 pixels, shown near its own size with glass all around. Any photo now grows to the width of the screen, or the height under the X, up to four times its own size. An X at the top right replaces the word Close, and the photo follows a finger swiping down and goes back to the chat; a small slip springs back. Two fingers still zoom. With Reduce Motion it closes at once. Tried by touch in the simulator: the X, a short slip and a full swipe. **Not checked:** zooming with two fingers, and a real iPhone.
+
+**Changed back the same evening (the owner):** a small photo stretched to fill the screen looks too soft, so an opened photo shows at its own size, made smaller only to fit the screen. The X and the swipe down stay.

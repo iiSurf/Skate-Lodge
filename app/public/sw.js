@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d09242243987";
+const VERSION = "5b54606991e2";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -448,11 +448,11 @@ const SUMS = {
   "/coach": "bc4cef07b3e2c412",
   "/css/addhome.css": "2a9ebe34f67259aa",
   "/css/app.css": "4e2a961842650d5e",
-  "/css/board.css": "fbca48db63b62398",
+  "/css/board.css": "b6e037ca5dc93490",
   "/css/challenge.css": "464d57c754b57dff",
   "/css/club.css": "12564e2a8c4b9607",
   "/css/coach.css": "9813812222483e22",
-  "/css/desktop.css": "e1f4b3238afd3152",
+  "/css/desktop.css": "c856448afdd00a2f",
   "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "54696405cdb2d979",
@@ -463,7 +463,7 @@ const SUMS = {
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "9c202a59b7bf85fa",
-  "/css/messages.css": "41adf7920da64097",
+  "/css/messages.css": "90cac7349f11e1f7",
   "/css/music.css": "95db0a8f65ed9a4b",
   "/css/passport.css": "f980b7a0a99061c6",
   "/css/pond.css": "15d3379581b10e52",
@@ -845,7 +845,7 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "6840201de8a692f3",
+  "/js/messages.js": "5c34df0fa4b27bc8",
   "/js/messages/api.js": "394c3bb1556bda72",
   "/js/messages/channel.js": "dbfc831b4adc463d",
   "/js/messages/el.js": "aee54b9631158f5d",
@@ -854,7 +854,7 @@ const SUMS = {
   "/js/messages/person.js": "98cad131638fe47d",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
   "/js/messages/thread.js": "514abebd0ad3c0b3",
-  "/js/messages/words.js": "524b72da36212c6a",
+  "/js/messages/words.js": "ea5ee293d42d21c4",
   "/js/music.js": "e8ba0e528e8ef5e2",
   "/js/music/clean.js": "69717520c2f201c0",
   "/js/music/model.js": "44f6196651a220bd",
@@ -1034,7 +1034,7 @@ const SUMS = {
   "/passport": "b6ef7a157c5ad024",
   "/pond": "81f52e65c5fa5d6f",
   "/practice": "f7d827c16737ca3d",
-  "/privacy": "5a071c2c9625221b",
+  "/privacy": "8128be4227ddfb6c",
   "/probe": "c3128cb001c339ba",
   "/profile": "09e8bc7d63033fde",
   "/programs": "ef91c45ce9c85938",
