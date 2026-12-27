@@ -120,3 +120,12 @@ test("photos: none between friends on the page, and no page code writes HTML", (
   assert.match(read("messages.js"), /\$\("ms-photo"\)\.hidden = !\(channel && chat\.photos\)/);
   assert.match(read("messages/words.js"), /rel = "noopener noreferrer"/);
 });
+
+test("photos in a chat: the whole picture, glass behind an opened one, and one line where one was deleted (the owner, 2026-12-26)", () => {
+  const css = readFileSync(new URL("../public/css/messages.css", import.meta.url), "utf8"), js = readFileSync(new URL("../public/js/messages.js", import.meta.url), "utf8");
+  assert.match(css, /\.ms-photo\.is-in img \{[^}]*width: auto; height: auto;[^}]*max-height: var\(--ph\)/);
+  assert.match(css, /dialog\.ms-big \{[^}]*var\(--glass\)[^}]*backdrop-filter: blur/);
+  assert.match(js, /deleted a photo/);
+  assert.match(js, /isAdmin = canRemove\(\) && !m\.mine/);
+  assert.match(js, /"Report a deleted message"/, "deleting first still never stops a report");
+});

@@ -208,8 +208,32 @@ select public.send_message(pg_temp.c('gen'), pg_temp.mid(33), null, p_photo => p
 select public.delete_message(pg_temp.mid(30)), public.delete_message(pg_temp.mid(33));
 select pg_temp.act_as('b1');
 select pg_temp.want(public.read_photo(pg_temp.mid(30)) = '{"ok": false}', 'deleted: gone at once');
+-- One line stays where a photo was (0093), for its writer too, and nobody but the writer or the president deletes.
+select pg_temp.want((select count(*) from jsonb_array_elements(public.read_chat(pg_temp.c('gen')) -> 'messages') m where m ->> 'photo_gone' = 'writer' and m ->> 'from' = 'sam_ch') = 2, 'who deleted the photo');
+select public.send_message(pg_temp.c('gen'), pg_temp.mid(38), null, p_photo => pg_temp.pic());
+select pg_temp.act_as('c1');
+select pg_temp.want((select count(*) from jsonb_array_elements(public.read_chat(pg_temp.c('gen')) -> 'messages') m where m ->> 'photo_gone' = 'writer' and (m ->> 'mine')::boolean) = 2, 'its writer sees the line too');
+select pg_temp.want(not pg_temp.ok(public.delete_message(pg_temp.mid(38))) and not (public.read_chat(pg_temp.c('gen')) -> 'chat' ->> 'can_remove')::boolean, 'not someone else''s');
+select pg_temp.act_as('a1');
+select pg_temp.want((public.read_chat(pg_temp.c('gen')) -> 'chat' ->> 'can_remove')::boolean, 'the president can');
+select pg_temp.want(pg_temp.ok(public.delete_message(pg_temp.mid(38))), 'and does');
+select pg_temp.act_as('b1');
+select pg_temp.want(exists (select 1 from jsonb_array_elements(public.read_chat(pg_temp.c('gen')) -> 'messages') m where m ->> 'photo_gone' = 'president' and m ->> 'id' = pg_temp.mid(38)::text), 'the president deleted it, said as that');
+-- 60 deleted after it, and a photo in a thread whose start is gone too: still found to report (0093).
+select pg_temp.act_as('c1');
+select public.send_message(pg_temp.c('gen'), pg_temp.mid(39), pg_temp.lk('start')), public.send_message(pg_temp.c('gen'), pg_temp.mid(40), null, pg_temp.mid(39), p_photo => pg_temp.pic());
+select public.delete_message(pg_temp.mid(40));
+select public.delete_message(pg_temp.mid(39));
 reset role;
-update public.messages set gone_at = now() - interval '15 days' where id in (pg_temp.mid(30), pg_temp.mid(33));
+insert into public.messages (id, chat_id, sender, body, gone_at) select gen_random_uuid(), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000056c1', pg_temp.lk('filler'), now() from generate_series(1, 60);
+select pg_temp.act_as('b1');
+select pg_temp.want((public.deleted_messages(pg_temp.c('gen')) ->> 'more')::boolean and (select count(*) from jsonb_array_elements(public.deleted_messages(pg_temp.c('gen'), (public.deleted_messages(pg_temp.c('gen')) #>> '{messages,49,seq}')::bigint) -> 'messages') m
+  where m ->> 'id' in (pg_temp.mid(39)::text, pg_temp.mid(40)::text)) = 2, 'deleting more never hides one');
+reset role;
+delete from public.messages where chat_id = pg_temp.c('gen') and (body = pg_temp.lk('filler') or id = pg_temp.mid(39) or id = pg_temp.mid(40));
+select pg_temp.act_as('b1');
+reset role;
+update public.messages set gone_at = now() - interval '15 days' where id in (pg_temp.mid(30), pg_temp.mid(33), pg_temp.mid(38));
 select public.tidy_messages();
 select pg_temp.want((select array_agg(id) = array[pg_temp.mid(30)] from public.message_photos), 'wiped after 14 days, unless a report holds it');
 delete from public.account_reports where reported = '00000000-0000-0000-0000-0000000056c1';

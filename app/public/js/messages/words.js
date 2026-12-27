@@ -54,6 +54,16 @@ const fetchPhoto = (id) => {
 const near = globalThis.IntersectionObserver ? new IntersectionObserver((all) => {
   for (const x of all) if (x.isIntersecting) near.unobserve(x.target), x.target.load();
 }, { rootMargin: "300px" }) : null;
+/* The whole picture shows, so its height is known only once it's here: the chat stays at its end, or where it's being read
+   (Safari doesn't hold the place by itself). */
+function keepPlace(at, change) {
+  let s = at.parentElement;
+  while (s && s !== document.body && !/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement;
+  if (!s || s === document.body) s = document.scrollingElement;
+  const end = s.scrollHeight - s.scrollTop - s.clientHeight < 160, above = at.getBoundingClientRect().bottom < 0 && !CSS.supports("overflow-anchor", "auto"), tall = s.scrollHeight;
+  change();
+  if (end || above) s.scrollTop += s.scrollHeight - tall;
+}
 export function photoOf(id, who) {
   const b = button("Photo", "ms-photo", async () => {
     const u = await b.load();
@@ -67,7 +77,8 @@ export function photoOf(id, who) {
       const i = new Image();
       i.alt = "";
       i.src = u;
-      b.replaceChildren(i);
+      await i.decode?.().catch(() => null);
+      if (!b.querySelector("img")) keepPlace(b, () => (b.replaceChildren(i), b.classList.add("is-in")));
     }
     return u;
   };
@@ -79,13 +90,16 @@ function big(url, who, opener) {
   d.setAttribute("aria-label", `Photo from ${who}`);
   i.src = url;
   i.alt = `Photo from ${who}`;
+  d.tabIndex = -1; // opened on the photo, with no ring around Close
   d.append(button("Close", null, () => d.close()), i);
+  d.addEventListener("click", (e) => e.target === d && d.close());
   d.addEventListener("close", () => {
     d.remove();
     opener.focus({ preventScroll: true });
   });
   document.body.append(d);
   d.showModal();
+  d.focus({ preventScroll: true });
 }
 
 /* What stays in the box once a message has gone: the words typed while it was on its way, without the ones just sent

@@ -13,7 +13,7 @@
 - **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
 - **Forward** (the owner) a channel's message to any chat you can already write in, with a line of your own if you like. Messages between two friends can't be forwarded at all, by either of them.
 - **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥. Tap your own again to take it back.
-- **Copy and delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Club admins can delete any message in their channels.
+- **Copy and delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Nobody else's: only the club's president can also delete what someone else wrote, in the channels they can read (the owner, 2026-12-26). **What stays (the owner, 2026-12-26):** a deleted photo leaves one line, "glide_owl deleted a photo"; a deleted message leaves nothing, unless people replied to it.
 - **An alert** says only "New message in Skate Lodge", never the words or the name.
 
 ## Who can read a message
@@ -45,7 +45,7 @@ Nothing directly: every chat needs an accepted friend, an adult clubmate or a cl
 | Lying in a report | The server opens the stored message itself, so the words can't be changed |
 | Flooding a chat | A limit a minute and a day. Reactions and forwards count |
 | Writing something that runs on another phone | Words are only ever put on the page as text. Links aren't made tappable at first |
-| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody |
+| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody. Since `0093` a deleted message leaves nothing in the chat, so it is reported from the line at the top ("Who can read this", then "Report a deleted message"), which lists who and when, 50 at a time, so deleting more never hides one |
 | An admin deleting the channel, or removing the reader, so it can't be reported | What the reader had seen can still be reported for 14 days |
 | Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it |
 | Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages. The owner can open one club's channels from its first member, and has chosen to for UW Figure Skating (2026-12-22): there, an adult and a teen could be the only two |
