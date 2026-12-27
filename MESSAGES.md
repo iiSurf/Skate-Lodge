@@ -45,9 +45,9 @@ Nothing directly: every chat needs an accepted friend, an adult clubmate or a cl
 | Lying in a report | The server opens the stored message itself, so the words can't be changed |
 | Flooding a chat | A limit a minute and a day. Reactions and forwards count |
 | Writing something that runs on another phone | Words are only ever put on the page as text. Links aren't made tappable at first |
-| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody. Since `0093` a deleted message leaves nothing in the chat, so it is reported from the line at the top ("Who can read this", then "Report a deleted message"), which lists who wrote it and when, 50 at a time, so deleting more never hides one |
+| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody. Since `0093` a deleted message leaves nothing in the chat, so it is reported from the line at the top ("Who can read this", then "Report a deleted message"), which lists who wrote it and when, 50 at a time, so deleting more never hides one. Since `0094` a block made after the message takes nothing off that list |
 | An admin deleting the channel, or removing the reader, so it can't be reported | What the reader had seen can still be reported for 14 days |
-| Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it |
+| Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it. They can report it too, and nothing they can read afterwards says whose it was (`0094`); the owner sees it |
 | Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages. The owner can open one club's channels from its first member, and has chosen to for UW Figure Skating (2026-12-22): there, an adult and a teen could be the only two |
 | Staying after being removed | Checked on every request, so it ends at once |
 | Stealing the database | The words are locked with a key that isn't in it |

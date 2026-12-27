@@ -8937,3 +8937,31 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 **Changed back the same evening (the owner):** a small photo stretched to fill the screen looks too soft, so an opened photo shows at its own size, made smaller only to fit the screen. The X and the swipe down stay.
 
 **Live (2026-12-26, evening):** the owner said yes, and `photo-save-button` was merged into `main`. All 644 files on the live site match the ones here, six pages opened in a real browser with no errors, signed out, and GitHub's tests passed on `main`. The owner then ran `0093` and `ready.sql` on both Supabase projects ("Both are in"). **Not checked:** a real chat signed in on the live site, and a real iPhone.
+
+## 2026-12-26 (8 to 10 pm): a sweep of the chat photos and everything else from the evening
+
+**Asked for (the owner):** the same speed, bug and logic tests on the day's updates. Separate reviewers looked, a second one tried to prove each finding wrong, and the fixes were looked at twice more.
+
+| Round | Looked at | Real | Worst |
+| --- | --- | --- | --- |
+| 1 | `0092`, `0093`, the chat page, photos, orders, and speed | 20 found by reading and using it, 2 by the speed check (one the same) | medium |
+| 2 | the fixes from round 1 | 12 (4 older than the day) | medium |
+| 3 | the fixes from round 2 | 6 (1 older) | medium |
+
+**What could a stranger do with this?** The worst found: write something cruel, delete it, then block the reader. It dropped off the list to report from. Now a block takes nothing off that list. The president sees "Someone hidden from you" there, and neither their reports nor "Download everything" says who it was.
+
+**Corrected, on the branch `sweep-chat-photos`:**
+- Database (`0094_deleted_list.sql`): the list above; a "Seems under 13" report made that way always reaches the owner's page and alert; and reading a chat no longer reads every club's messages to look for replies.
+- A chat with wide photos opened above its newest message. Previews were cut at the right in narrow places. A long name ran off the screen in the line for a deleted photo.
+- An opened photo: the chat behind stays where it was, zooming in and moving it works, a slow photo no longer opens over another page or twice, and no blue ring is left on the preview after a touch.
+- When the president deletes someone's message that has replies, the chat no longer says its writer deleted it. Deleted photos aren't counted as replies. Deleting something already deleted closes the question in place of saying it failed. A thread with nothing left in it closes, and so does one whose writer was just blocked.
+- On a computer: opening a thread keeps the chat at its end, or near the line being read, and the ⋯ button of a long message is no longer off the edge.
+- "Download everything" now holds the photos you posted in channels. A purchaser under 18 is no longer offered a picture that would be refused.
+
+**Speed:** at 50,000 messages, opening a chat in the database went from 25 to 15 thousandths of a second. 25 photos open as fast as before with the computer slowed four times, and scrolling stays at 60 frames a second.
+
+**Checked:** 1,811 page tests (0 failed; one waits for a drawing, nine need the testing project), 74 database files (0 failed), `0094` run twice with the same result, `ready.sql` with nothing missing, about 4,400 random taps over 30 screens after round 2 with no errors, and the reviewers' own scripts again on the final pages in Chrome. By touch in the iPhone simulator, before the last small fixes: the chat's end, whole previews, opening, zooming, moving and swiping a photo away, and the list of deleted messages after a block.
+
+**Known and left:** a message whose writer then blocks the reader, and never deleted, still has no button to report it by. The changes from round 3 had no fourth round of reviewers.
+
+**Not checked:** a real iPhone, Supabase itself, and two people at the very same moment. Nothing is pushed, and `0094` isn't run on Supabase.

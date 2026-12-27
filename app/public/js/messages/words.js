@@ -101,7 +101,8 @@ function big(url, who, opener, id) {
   d.append(x, i);
   d.addEventListener("click", (e) => e.target === d && d.close());
   const home = opener.closest(".ms-side") || document, zoom = window.visualViewport, zoomed = () => d.classList.toggle("is-zoomed", (zoom?.scale ?? 1) > 1.02),
-    place = () => (home === document ? opener.getBoundingClientRect().top : -window.scrollY), was = place();
+    s = document.scrollingElement, gap = () => s.scrollHeight - s.scrollTop - s.clientHeight, // a chat at its end stays there, whatever came in
+    place = gap() < 160 ? gap : () => (home === document ? opener.getBoundingClientRect().top : -window.scrollY), was = place();
   zoom?.addEventListener("resize", zoomed);
   let touched = false;
   d.addEventListener("pointerdown", () => (touched = true));

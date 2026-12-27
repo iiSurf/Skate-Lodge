@@ -82,7 +82,18 @@ $("main").append(side.box);
 /* Nothing of a thread stays beside a list or a form: blocked, left, deleted or shut (review, 2026-12-23). */
 const closeSide = () => {
   side.clear();
-  document.body.classList.remove("ms-sided");
+  sided(false);
+};
+/* The column beside the chat makes it narrower, and so longer: the end stays the end, and a line being read stays on the screen. On Back and Forward
+   the browser has already placed the page. */
+let stepped = true;
+const sided = (on) => {
+  if (document.body.classList.contains("ms-sided") === on) return;
+  const end = nearEnd(), at = [...$("ms-log").children].find((n) => n.getBoundingClientRect().bottom > 100), y = at?.getBoundingClientRect().top;
+  document.body.classList.toggle("ms-sided", on);
+  if ($("chat").hidden) return;
+  if (end) toEnd();
+  else if (at && stepped) window.scrollBy(0, at.getBoundingClientRect().top - y);
 };
 const column = () => {
   const on = isWide();
@@ -958,6 +969,7 @@ function sheet(m, opener, inThread = false) {
         /* A thread its blocked writer started can't be read any more: back to its chat. */
         if ((now.thread || now.side) && chat && !canRemove() && found(now.thread || now.side)?.from === m.from) {
           sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
+          if (now.side && chat.club_id) clubNames(chat.club_id, { fresh: true }), everyone(true); // who is here, without them
           return leaveTo(placeOf({ chat: chat.id }));
         }
         if (!chat?.with) return dropLines((l) => !l.official && !l.mine && l.from === m.from), hideFrom();
@@ -1392,7 +1404,7 @@ async function openReport() {
     const r = await gameCall("report_message", { p_id: m.id, p_reason: f.querySelector('input[name="ms-why"]:checked')?.value, p_before: before.checked, p_block: block.checked }).catch(() => null);
     go.disabled = false;
     if (!r?.ok) return (msg.textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
-    if (block.checked) ringSweep();
+    if (block.checked) await gameCall("block_user", { p_username: m.from }).catch(() => null), ringSweep(); // the report itself blocks nobody for a president who was blocked meanwhile
     if (!stillMe() || mine !== turn) return;
     const said = `Thank you. Your report went to Skate Lodge${block.checked ? `, and ${m.from} is blocked. You can unblock them on your account page.` : "."}`;
     if (block.checked && dm) {
@@ -1423,11 +1435,9 @@ function placeHere() {
 }
 /* The column on the right follows the address. */
 function besideIt() {
-  const end = nearEnd();
   if (now.side && chat) side.show(now.chat, now.side);
   else side.clear();
-  document.body.classList.toggle("ms-sided", Boolean(now.side && chat));
-  if (end && chat && !$("chat").hidden) toEnd(); // the chat is narrower now, and so longer
+  sided(Boolean(now.side && chat));
 }
 async function move() {
   const was = now, had = chat;
@@ -1522,6 +1532,7 @@ function leaveTo(place) {
   move();
 }
 window.addEventListener("hashchange", (e) => {
+  stepped = !history.state;
   if (!history.state) history.replaceState({ from: swapped || !e?.oldURL ? null : new URL(e.oldURL).hash }, "");
   swapped = false;
   leaving = 0;

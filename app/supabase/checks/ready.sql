@@ -705,7 +705,9 @@ select what, coalesce(ok, false) as ok from (values
   (117, 'A deleted message can still be reported after a block, and reading a chat stays quick (0094)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'read_chat' and p.prosrc like '%public.deleted_for(me, z)%' and p.prosrc like '%offset 0))%')
       or (p.proname = 'deleted_messages' and p.prosrc like '%public.deleted_for(me, z)%') or (p.proname = 'deleted_for' and not has_function_privilege('authenticated', p.oid, 'execute'))
-      or (p.proname = 'report_message' and p.prosrc like '%not (not public.shown_to(me, m.sender)%'))$q$) = 4
+      or (p.proname = 'report_message' and p.prosrc like '%not (not public.shown_to(me, m.sender)%')
+      or (p.proname in ('review_reports', 'delete_under_13', 'spike_counts') and p.prosrc like '%public.message_reports%')
+      or (p.proname in ('report_account', 'keep_report', 'report_board_card', 'report_club_photo', 'report_show') and p.prosrc like '%club_at is distinct from%'))$q$) = 12
     and pg_temp.n($q$select count(*) from pg_catalog.pg_indexes i where i.schemaname = 'public' and i.indexname = 'messages_held'$q$) = 1)
 ) as t(n, what, ok)
 order by n;
