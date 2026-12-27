@@ -8966,3 +8966,13 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 **Known and left:** a message whose writer then blocks the reader, and never deleted, still has no button to report it by. The four small changes from round 4 were checked by running them, with no fifth round of reviewers. The phone turned with a photo open was tried in Chrome only.
 
 **Not checked:** a real iPhone, Supabase itself, and two people at the very same moment. Nothing is pushed, and `0094` isn't run on Supabase.
+
+## 2026-12-26 (night): the chat without bubbles, and any emoji (branch `chat-no-bubbles`)
+
+**Asked for (the owner):** the box you type in, its + and its send button smaller; smaller profile pictures; no chat bubbles, only words on the page; everyone's at the left; a date line, "Dec 26th", with a very thin line, only on days someone wrote; replies as "1 reply" under the message; copying a message; and a 7th button after the six reactions that opens the phone's own emoji keyboard, with the picked emoji just below the message. The owner's example is a picture of a chat with small square pictures at the left and a thread's replies counted under the message.
+
+**What could a stranger do with this?** Nothing: only people in a chat can react. What someone in it could try:
+- Send words or a link as a "reaction", past the page. The database takes exactly one emoji and nothing else: no letters, no made-up flags that spell something, no strings of them.
+- Put something rude on a young skater's message without being seen. The middle finger is refused, and everyone in the chat can now see who reacted with what, so nobody can do it unseen. A blocked person's reactions stay hidden, and so does their name.
+- Cover a message in emoji. One person can put 10 different ones on a message, and a message holds 40 different ones. The day's limit stays.
+

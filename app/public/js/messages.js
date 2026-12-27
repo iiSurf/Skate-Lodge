@@ -11,7 +11,8 @@ import { ringSweep } from "./coachclip/api.js";
 import { inTime, ringPush } from "./push.js";
 import { ask, readBack } from "./messages/api.js";
 import { dayLong, clock, placeOf as teamPlace } from "./team/model.js";
-import { REACTIONS, readPlace, placeOf, time, shortWhen, listWhen, lineWords, lineFrom, lookOf, rowsOf, repliesWords, say, linkOf, inList, toggleList, nextLine, atPart, putIn } from "./messages/model.js";
+import { pickAny } from "./messages/emoji.js";
+import { REACTIONS, readPlace, placeOf, time, shortWhen, listWhen, lineWords, lineFrom, lookOf, rowsOf, repliesWords, lastReply, say, linkOf, inList, toggleList, nextLine, atPart, putIn } from "./messages/model.js";
 import { el, button, hidden, jewel, act, clockOf, sheetOf } from "./messages/el.js";
 import { wordsOf as drawWords, photoOf, forgetPhotos, leftOver } from "./messages/words.js";
 import { shrink, logoOf } from "./messages/pictures.js";
@@ -52,6 +53,7 @@ const side = besideThread({
   row: (m, next) => row(m, next, true),
   known: (m) => [people[m.from], held.names.get(m.from), chat ? roleOf(m) : ""],
   learn: (p) => Object.assign(people, p),
+  where: () => (chat ? (chat.with ? `With ${chat.with}` : chatTitle(chat)) : ""),
   who: () => (chat?.with ? `Only you and ${chat.with}` : chat ? `Everyone in ${chatTitle(chat)} can read this` : ""),
   close: () => (chat ? (location.hash = placeOf({ chat: chat.id })) : closeSide()),
   wide: async () => {
@@ -746,10 +748,10 @@ function draw() {
     d.append(el("span", null, text));
     return d;
   };
-  const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), held.photos?.ids.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => [people[w], held.photos?.ids.get(w)])]), () => row(m, next));
+  const one = (m, next) => put(m.id, JSON.stringify([m, next, (m.forwarded || m.replies) && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), held.photos?.ids.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => [people[w], held.photos?.ids.get(w)])]), () => row(m, next));
   if (root) {
     for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
-    if (replies) put("replies", String(replies), () => dayLine(repliesWords(replies)));
+    if (replies) put("replies", String(replies), () => countLine(replies));
     const first = new Date(root.at).toDateString();
     for (const r of rowsOf(shown)) if (r.m) one(r.m, r.next); else if (new Date(shown.find((m) => r.key === dayOf(m)).at).toDateString() !== first) put(r.key, r.day, () => dayLine(r.day));
   } else for (const r of rowsOf(shown)) r.m ? one(r.m, r.next) : put(r.key, r.day, () => dayLine(r.day));
@@ -757,6 +759,12 @@ function draw() {
   for (const n of [...log.children]) if (!keep.has(n)) n.remove();
   want.forEach((n, i) => log.children[i] !== n && log.insertBefore(n, log.children[i] || null));
 }
+/* Between a message and its replies: "2 replies", and a thin line. */
+const countLine = (n) => {
+  const d = el("p", "ms-day ms-count");
+  d.append(el("span", null, repliesWords(n)));
+  return d;
+};
 const dayOf = (m) => ((d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`)(new Date(m.at));
 
 const personOf = (name) => ({ username: name, ...(people[name] || {}) });
@@ -764,7 +772,7 @@ const wordsOf = (m) => drawWords(m, chats?.me || (shown.find((x) => x.mine && x.
 const when = (m) => clockOf(m.at, time(m.at), shortWhen(m.at));
 /* The writer's place in the club, beside their name: "President", a title, "Coach". Nothing for everyone else. */
 function roleOf(m) {
-  const p = !m.official && !m.mine && !chat.with && m.from ? inRoster(m.from) : null;
+  const p = !m.official && !chat.with && m.from ? inRoster(m.from) : null;
   return p && (p.role !== "skater" || p.title) ? roleWords(p) : "";
 }
 function quote(f, label = "Forwarded") {
@@ -791,8 +799,8 @@ function reactions(m) {
   for (const x of m.reactions) {
     const b = button(null, null, () => react(m, x.e, !x.mine));
     b.setAttribute("aria-pressed", String(x.mine));
-    b.setAttribute("aria-label", `${NAMES[x.e]}, ${x.n}`);
-    b.append(hidden(EMOJI[x.e]));
+    b.setAttribute("aria-label", `${NAMES[x.e] || x.e}, ${x.n}`);
+    b.append(hidden(EMOJI[x.e] || x.e));
     if (!chat.with || x.n > 1) b.append(hidden(` ${x.n}`));
     if (chat.with && !chat.can_write) b.disabled = true;
     r.append(b);
@@ -803,9 +811,8 @@ function threadLink(m, inThread = false) {
   if (!m.replies || now.thread || inThread) return null;
   const a = el("a", "ms-thread"), faces = el("span", "lk-faces");
   a.href = placeOf({ chat: chat.id, thread: m.id });
-  a.title = `Last ${shortWhen(m.replies.last)}`;
   for (const w of m.replies.who || []) faces.append(clubHead(personOf(w), held));
-  a.append(faces, el("b", null, repliesWords(m.replies.n)));
+  a.append(faces, el("b", null, repliesWords(m.replies.n)), el("small", null, lastReply(m.replies.last)));
   return a;
 }
 
@@ -814,42 +821,58 @@ const photoGone = (m) => (m.photo_gone === "president" ? "The president deleted 
 /* Only the president deletes what someone else wrote. */
 const canRemove = () => chat.can_remove ?? chat.admin;
 
-/* One message: whose it is and when, its bubble, then the reactions and its thread. Yours are on the right. */
+/* One message (the owner, 2026-12-26: no bubbles, everyone's at the left): the writer's small picture, their name and the time, the
+   words straight on the page, then the reactions and the replies. One that follows its writer's last shows its time where the picture was. */
 function row(m, next, inThread = false) {
-  const mine = Boolean(m.mine && !m.official), dm = Boolean(chat.with), plain = dm || mine;
-  const r = el("div", `ms-m${dm ? " ms-dm" : ""}${mine ? " is-mine" : ""}${next ? " is-next" : ""}${m.official ? " is-club" : ""}`);
-  const name = m.official ? clubName() : mine ? "You" : m.from && called(held, m.from), small = !m.official && !mine && m.from && beside(held, m.from);
-  const face = () => plain ? [] : [next || m.gone ? el("span", "ms-nohead") : m.official ? clubLogo() : clubHead(personOf(m.from), held)];
+  const mine = Boolean(m.mine && !m.official);
+  const r = el("div", `ms-m${mine ? " is-mine" : ""}${next ? " is-next" : ""}${m.official ? " is-club" : ""}`);
+  const name = m.official ? clubName() : m.from ? called(held, m.from) : "You", small = !m.official && m.from && beside(held, m.from);
+  const face = () => {
+    if (!next && !m.gone) return m.official ? clubLogo() : clubHead(personOf(m.from || ""), held);
+    const g = el("span", "ms-gut");
+    if (!m.gone) g.append(when(m));
+    return g;
+  };
+  /* The way in for a mouse or a keyboard: reply, and the rest. */
+  const tools = (...all) => {
+    const t = el("div", "ms-opts");
+    t.append(...all);
+    return t;
+  };
   const w = el("div", "ms-w");
   if (m.gone) {
     w.classList.add("ms-gone");
     if (m.photo_gone) w.classList.add("ms-gone--photo");
     w.append(el("p", "note", m.gone === "hidden" ? "A message hidden from you" : m.photo_gone ? photoGone(m) : m.can_report && (m.from || m.official) ? `A message from ${m.from ? called(held, m.from) : clubName()} was deleted` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
-    r.append(...face(), w);
+    r.append(face(), w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
     const admins = m.gone === "hidden" && canRemove();
     if (m.can_report || admins) {
       const more = button(null, "ms-opt", () => sheet(m, more, inThread), admins ? `Delete a message hidden from you, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.photo_gone ? photoGone(m) : `a message from ${m.from || clubName()}, deleted`}`);
       more.append(icon("dots"));
-      w.append(more);
+      w.append(tools(more));
       holdable(r, w, () => sheet(m, more, inThread));
     }
     return r;
   }
   const options = button(null, "ms-opt", () => sheet(m, options, inThread), `React, reply and more: ${name}, ${time(m.at)}`);
   options.append(icon("dots"));
-  const top = !plain && !next;
-  if (top) {
+  if (!next) {
     const p = el("p", "ms-who"), role = roleOf(m);
     p.append(el("b", null, name), ...(small ? [el("span", "ms-user", small)] : []), ...(m.official ? [el("span", "ms-official", "Official")] : role ? [pill(inRoster(m.from))] : []), when(m));
     w.append(p);
   }
-  const line = el("div", "ms-line"), bubble = el("div", "ms-bub");
-  if (!top) bubble.append(el("span", "sr", `${name}:`));
-  bubble.append(...[m.photo ? photoOf(m.id, name) : null, m.words != null || m.broken ? wordsOf(m) : null, m.forwarded ? quote(m.forwarded) : null, m.card ? fundraiserCard(m.card) : null].filter(Boolean));
-  line.append(bubble, ...(top ? [] : [when(m)]));
-  w.append(line, ...[reactions(m), threadLink(m, inThread)].filter(Boolean), options);
-  r.append(...face(), w);
+  const said = el("div", "ms-said");
+  if (next) said.append(el("span", "sr", `${name}:`));
+  said.append(...[m.photo ? photoOf(m.id, name) : null, m.words != null || m.broken ? wordsOf(m) : null, m.forwarded ? quote(m.forwarded) : null, m.card ? fundraiserCard(m.card) : null].filter(Boolean));
+  const all = [options];
+  if (!now.thread && !inThread && (chat.can_write || m.replies)) {
+    const reply = button(null, "ms-opt-reply", () => (location.hash = placeOf({ chat: chat.id, thread: m.id })), `${chat.can_write ? "Reply in thread" : "Open the thread"}: ${name}, ${time(m.at)}`);
+    reply.append(icon("reply"));
+    all.unshift(reply);
+  }
+  w.append(said, ...[reactions(m), threadLink(m, inThread)].filter(Boolean), tools(...all));
+  r.append(face(), w);
   holdable(r, w, () => sheet(m, options, inThread));
   return r;
 }
@@ -901,7 +924,7 @@ async function react(m, e, on) {
   const r = await gameCall("react", { p_id: m.id, p_emoji: e, p_on: on }).catch(() => null);
   reacting.delete(key);
   if (!stillMe()) return;
-  if (!r?.ok) return ($("ms-msg").textContent = r?.why === "limit" ? say("limit") : "That didn't go through. Try again in a minute.");
+  if (!r?.ok) return ($("ms-msg").textContent = ["limit", "emojis"].includes(r?.why) ? say(r.why) : r && !r.error && !EMOJI[e] ? "That emoji can't be used here. Try another one." : "That didn't go through. Try again in a minute.");
   $("ms-msg").textContent = "";
   await refresh();
 }
@@ -940,20 +963,47 @@ function sheet(m, opener, inThread = false) {
       b.append(hidden(e));
       pick.append(b);
     }
+    /* The 7th: every other emoji, from the phone's own keyboard. */
+    const any = button(null, "ms-any", () => {
+      pickAny(box, { back: main, done: (e) => {
+        d.close();
+        react(m, e, true);
+      } });
+    }, "More emoji");
+    any.append(icon("smileplus"));
+    pick.append(any);
     const acts = [];
     if (!chat.with || chat.can_write) acts.push(pick);
     if (!now.thread && !inThread && (chat.can_write || m.replies)) acts.push(act("reply", "ice", chat.can_write ? "Reply in thread" : "Open the thread", () => go({ chat: chat.id, thread: m.id })));
-    if (!chat.with && !chat.locked && !m.forwarded) acts.push(act("go", "map", "Forward", () => go({ ...here, forward: m.id })));
-    if (m.words) acts.push(act("page", "programs", "Copy the words", async () => {
+    const words = m.words || m.forwarded?.words;
+    if (words) acts.push(act("copy", "programs", "Copy message", async () => {
       d.close();
-      const ok = await navigator.clipboard?.writeText(m.words).then(() => true, () => false);
+      const ok = await navigator.clipboard?.writeText(words).then(() => true, () => false);
       $("ms-msg").textContent = ok ? "Copied." : "This device didn't let the page copy.";
     }));
+    if (!chat.with && !chat.locked && !m.forwarded) acts.push(act("go", "map", "Forward", () => go({ ...here, forward: m.id })));
+    if (m.reactions?.length) acts.push(act("smile", "friends", "Who reacted", who));
     if (m.mine) acts.push(act("bin", "jumplab", "Delete", () => remove(m.photo ? "Delete your photo for everyone?" : "Delete your message for everyone?")));
     const dots = m.mine ? null : button(null, "ms-dots", rest, "More");
     dots?.append(icon("dots"));
     box.replaceChildren(el("div", "bell-grab"), ...[dots].filter(Boolean), ...acts);
     box.querySelector(".ms-pick button, .ms-act")?.focus();
+  };
+  /* Who reacted with what, so nobody can react unseen (0095). */
+  const who = async () => {
+    const list = el("div", "ms-whos"), note = el("p", "note", "Loading…");
+    note.setAttribute("role", "status");
+    box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "Who reacted"), act("back", "quiet", "Back", main), list, note);
+    box.querySelector(".ms-act").focus();
+    const r = await gameCall("who_reacted", { p_id: m.id }).catch(() => null);
+    if (!stillMe() || !list.isConnected) return;
+    note.textContent = r?.ok ? (r.list.length ? "" : "Nobody now.") : "Can't reach that. Try again in a minute.";
+    for (const x of r?.ok ? r.list : []) {
+      const p = el("p", "ms-whos-row"), names = el("span");
+      names.append(...x.who.flatMap((n, i) => [i ? ", " : "", inFull(held, n)]));
+      p.append(hidden(EMOJI[x.e] || x.e), el("span", "sr", `${NAMES[x.e] || x.e}: `), names);
+      list.append(p);
+    }
   };
   /* The quiet rest, out of the way of the fun (the owner, 2026-12-22). */
   const rest = () => {

@@ -124,7 +124,7 @@ test("the address: refuses other methods, no sign-in and big bodies, and logs no
 
 /* ---------- the page ---------- */
 const { readPlace, placeOf, rowsOf, dayWords, time, REACTIONS } = await import("../public/js/messages/model.js");
-const { listWhen, lineWords, lineFrom, lookOf } = await import("../public/js/messages/model.js");
+const { listWhen, lineWords, lineFrom, lookOf, lastReply } = await import("../public/js/messages/model.js");
 const { readFileSync } = await import("node:fs");
 const file = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
@@ -140,8 +140,10 @@ test("a day above each day's first message, midnight starts a new one, and quick
     { id: 1, from: "a", at: at(20, 19, 41) }, { id: 2, from: "a", at: at(21, 23, 59) }, { id: 3, from: "a", at: at(22, 0, 1) },
     { id: 4, from: "a", at: at(22, 0, 3) }, { id: 5, from: "b", at: at(22, 0, 4) }, { id: 6, from: "b", at: at(22, 0, 40) },
   ], now);
-  assert.deepEqual(rows.map((r) => (r.m ? `${r.m.id}${r.next ? "+" : ""}` : r.day)), ["Sunday, December 20", "1", "Yesterday", "2", "Today", "3", "4+", "5", "6"]);
-  assert.match(dayWords(new Date(2025, 0, 2), now), /2025/);
+  assert.deepEqual(rows.map((r) => (r.m ? `${r.m.id}${r.next ? "+" : ""}` : r.day)), ["Dec 20th", "1", "Dec 21st", "2", "Dec 22nd", "3", "4+", "5", "6"]);
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 30, 31].map((d) => dayWords(new Date(2026, 11, d), now)), ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "30th", "31st"].map((d) => `Dec ${d}`));
+  assert.equal(dayWords(new Date(2025, 0, 2), now), "Jan 2nd, 2025");
+  assert.deepEqual([at(22, 13, 9), at(21, 13, 9), at(20, 13, 9)].map((t) => lastReply(t, now, "en-US")), ["Last reply today at 1:09 pm", "Last reply yesterday at 1:09 pm", "Last reply Dec 20th at 1:09 pm"]);
   assert.equal(time(at(22, 17, 2), "en-US"), "5:02 pm");
 });
 
@@ -153,6 +155,21 @@ test("the same six reactions on the page and in the database; Report sits away f
   assert.ok(main.includes("REACTIONS") && !/Report|Block/.test(main));
   assert.doesNotMatch(js + file("public/js/review.js"), /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.doesNotMatch(js + file("public/js/messages/api.js"), /localStorage|sessionStorage|indexedDB/);
+});
+
+test("any emoji: the page and the database (0095) both take every emoji there is, whole, and nothing else", async () => {
+  const { firstEmoji, allEmoji } = await import("../public/js/messages/emoji.js");
+  const sql = file("supabase/migrations/0095_any_emoji.sql"), u = (s) => s.replace(/\\U0*([0-9A-F]{4,6})|\\u([0-9A-F]{4})/g, (_, a, b) => `\\u{${a || b}}`);
+  const flags = new RegExp(/~ '(\^\(A\[[^']+\)\$)'/.exec(sql)[1]), one = new RegExp(u([...sql.slice(sql.indexOf("else t ~ (")).split(" end, false)")[0].matchAll(/'([^']*)'/g)].map((m) => m[1]).join("")), "u");
+  const letters = (s) => [...s].map((c) => String.fromCharCode(c.codePointAt(0) - 0x1f1e6 + 65)).join("");
+  const takes = (s) => !s.includes("\u{1F595}") && (/^\p{Regional_Indicator}{2}$/u.test(s) ? flags.test(letters(s)) : one.test(s));
+  const shown = allEmoji().flatMap(([, l]) => l);
+  assert.ok(shown.length > 1300 && new Set(shown).size === shown.length && !shown.includes("\u{1F595}"), `${shown.length}`);
+  const more = ["👍🏽", "❤️", "👨‍👩‍👧‍👦", "🧑🏿‍🚀", "🏳️‍🌈", "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "7️⃣", "🇺🇸", "🇰🇷", "⛸️", "❤️‍🔥", "👩🏻‍❤️‍💋‍👨🏿"];
+  for (const e of [...shown, ...more]) assert.ok(takes(e) && firstEmoji(e) === e, e);
+  for (const e of ["", "a", "hi", "7", "#", "<b>", "🇫🇺", "🖕", "🖕🏽", "😀😀", "😀x", "👩‍🍆"]) assert.ok(!takes(e), e);
+  assert.equal(firstEmoji("so 👍🏽🎉 good"), "👍🏽");
+  assert.equal(firstEmoji("words 12 #"), "");
 });
 
 test("alerts say only that there's a message, and open Messages", async () => {

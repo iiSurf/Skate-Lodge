@@ -10,9 +10,9 @@ import { icon } from "../frame/icons.js";
 import { leftOver } from "./words.js";
 import { el, button } from "./el.js";
 
-/* page: { row(m, next, inThread), known(m), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
+/* page: { row(m, next, inThread), where(), known(m), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
 export function besideThread(page) {
-  const box = el("aside", "ms-side"), top = el("div", "ms-side-top"), h = el("h2", null, "Replies"), log = el("div", "ms-side-log"), more = button("Show earlier replies", "btn btn--plain btn--small", () => load(true)), msg = el("p", "note"), form = el("form", "ms-side-form ms-box"), words = el("textarea"), send = el("button", "ms-send");
+  const box = el("aside", "ms-side"), top = el("div", "ms-side-top"), h = el("h2", null, "Thread"), where = el("p", "ms-side-where"), log = el("div", "ms-side-log"), more = button("Show earlier replies", "btn btn--plain btn--small", () => load(true)), msg = el("p", "note"), form = el("form", "ms-side-form ms-box"), words = el("textarea"), send = el("button", "ms-send");
   h.tabIndex = -1;
   h.id = "ms-side-h";
   box.setAttribute("aria-labelledby", h.id);
@@ -30,7 +30,9 @@ export function besideThread(page) {
   const shut = button(null, "ms-side-btn", () => page.close(), "Close the replies"), plus = button(null, "ms-plus", () => page.wide(), "Open this thread wide, with photos, @ and links");
   shut.append(icon("close"));
   plus.append(icon("plus"));
-  top.append(h, shut);
+  const names = el("div");
+  names.append(h, where);
+  top.append(names, shut);
   form.append(plus, words, send);
   box.append(top, log, msg, form);
 
@@ -59,11 +61,15 @@ export function besideThread(page) {
     });
     writes = canWrite;
     const n = Math.max(root?.replies?.n || 0, shown.filter((m) => !m.gone).length);
-    h.textContent = n ? repliesWords(n) : "Replies";
+    where.textContent = page.where();
     /* A thread is never a private side room, and says so. */
     if (!rest && root) put("who", page.who(), () => el("p", "ms-day ms-side-who", page.who()));
     if (root) one(root, false);
-    if (shown.length) put("replies", "", () => el("hr", "ms-rule"));
+    if (n) put("replies", String(n), () => {
+      const d = el("p", "ms-day ms-count");
+      d.append(el("span", null, repliesWords(n)));
+      return d;
+    });
     if (rest) put("more", "", () => more);
     const first = root && new Date(root.at).toDateString(), rows = rowsOf(shown);
     /* The first day's name is left out when it's the day of the message itself. */
@@ -186,7 +192,7 @@ export function besideThread(page) {
       at = root = stamp = null;
       shown = [];
       last = read = 0;
-      msg.textContent = words.value = "";
+      msg.textContent = words.value = where.textContent = "";
       log.replaceChildren();
       box.hidden = true;
     },

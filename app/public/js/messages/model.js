@@ -27,12 +27,15 @@ const dayKey = (t) => {
   const d = new Date(t);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 };
-/* "Today", "Yesterday", "Sunday, December 20"; the year too when it isn't this one. */
-export function dayWords(t, now = new Date(), lang) {
-  const d = new Date(t), n = new Date(now);
-  const words = d.toLocaleDateString(lang, { weekday: "long", month: "long", day: "numeric", ...(d.getFullYear() === n.getFullYear() ? {} : { year: "numeric" }) });
-  const before = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
-  return dayKey(d) === dayKey(n) ? "Today" : dayKey(d) === dayKey(before) ? "Yesterday" : words;
+/* "Dec 26th", today too (the owner, 2026-12-26); the year when it isn't this one. */
+export function dayWords(t, now = new Date()) {
+  const d = new Date(t), n = d.getDate(), end = n > 10 && n < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
+  return `${d.toLocaleDateString("en-US", { month: "short" })} ${n}${end}${d.getFullYear() === new Date(now).getFullYear() ? "" : `, ${d.getFullYear()}`}`;
+}
+/* Beside "2 replies": "Last reply today at 1:09 pm". */
+export function lastReply(t, now = new Date(), lang) {
+  const n = new Date(now), before = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1);
+  return `Last reply ${dayKey(t) === dayKey(n) ? "today" : dayKey(t) === dayKey(before) ? "yesterday" : dayWords(t, n)} at ${time(t, lang)}`;
 }
 /* For the list: the time today, "Tue" this week, "Dec 14" before that. */
 export function listWhen(t, now = new Date(), lang) {
@@ -162,6 +165,7 @@ export function putIn(t, from, to, words) {
 
 /* Words for what the server said no to. */
 const SAY = {
+  emojis: "That's as many different emoji as one message can hold.",
   slow: "That's a lot of messages at once. Wait a minute, then send again.",
   limit: "That's the most for today. Try again tomorrow.",
   long: `Messages can be up to ${LONGEST} characters.`,

@@ -149,8 +149,18 @@ test("what the sweep of 2026-12-26 found on the page stays fixed", () => {
   assert.match(read("messages.js"), /addEventListener\("popstate"[^]{0,300}classList\.toggle\("ms-sided", Boolean\(p\.side\)\)/, "Back into a thread beside the chat puts the chat where it was");
   assert.match(read("messages.js"), /if \(!r\?\.ok\) return \(go\.disabled = false\)/, "a report that went through isn't sent again while its block is on the way");
   assert.match(read("team/orders.js"), /inTime\(myProfile\(\), 4000\)/, "a slow answer never keeps the sheet from opening");
-  assert.match(css, /\.ms-gone > p \{ overflow-wrap: anywhere; \}/, "a long name wraps");
+  assert.match(css, /\.ms-gone > p \{[^}]*overflow-wrap: anywhere; \}/, "a long name wraps");
   assert.match(css, /dialog\.ms-big \{[^}]*overscroll-behavior: contain/, "the chat stays still behind an opened photo");
+});
+
+test("the chat has no bubbles, everyone is at the left, and any emoji comes with who reacted (the owner, 2026-12-26)", () => {
+  const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"), js = read("js/messages.js"), css = read("css/messages.css");
+  assert.doesNotMatch(js + css + read("css/desktop.css"), /ms-bub|justify-content: flex-end|row-reverse/);
+  const main = js.slice(js.indexOf("const main = () => {"), js.indexOf("const rest = () => {"));
+  assert.match(main, /for \(const \[k, e, n\] of REACTIONS\)[^]+"More emoji"\);[^]+pick\.append\(any\)/, "six, then the one for the rest");
+  assert.match(main, /"Copy message"/);
+  assert.match(js, /"who_reacted", \{ p_id: m\.id \}/);
+  assert.match(read("js/messages/emoji.js"), /  field\.focus\(\);\n\}\n$/, "the keyboard opens inside the tap itself");
 });
 
 test("a swipe down closes an opened photo when it's far or fast, not when it's a small slip", async () => {
