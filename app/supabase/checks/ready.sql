@@ -725,6 +725,9 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'on_member_chats' and p.prosrc like '%where (c.club_id = old.club_id)%')
       or (p.proname = 'free_time' and p.prosrc like '%m.user_id = who for share of m%') or (p.proname = 'leave_channel' and p.prosrc like '%for no key update of m%') or (p.proname = 'post_fundraiser' and p.prosrc like '%for key share%')
       or (p.proname = 'ask_friend' and p.prosrc like '%if target <> me then%') or (p.proname = 'xp_items' and p.prosrc like '%s.minutes > 0 or%')
-      or (p.proname = 'stamp_row_facts' and p.prosrc like '%new.minutes = 0 and trim(old.note)%'))$q$) = 7)
+      or (p.proname = 'stamp_row_facts' and p.prosrc like '%new.minutes = 0 and trim(old.note)%'))$q$) = 7),
+  (122, 'The club challenge starts on January 11, 2027, and no week before it is kept (0098)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'challenge_from' and p.prosrc like '%2027-01-11%'$q$) = 1
+    and pg_temp.n($q$select count(*) from public.club_weeks where week < '2027-01-11'$q$) = 0)
 ) as t(n, what, ok)
 order by n;

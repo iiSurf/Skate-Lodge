@@ -1,8 +1,8 @@
 /* Which stuffed animal each week's club challenge is for (the owner, 2026-12-25: "There's a new animal each week"). The database
    only knows the week (0083); the animal is worked out here, so a new one needs no database change.
    ORDER: one a week from FIRST, and round again after the last. Add new ones only to the end, and before the week they'd be for: nine
-   last until Sunday, February 28, 2027. A change to one that's been given out would change what skaters already have. No three.js here. */
-export const FIRST = "2026-12-28";
+   last until Sunday, March 14, 2027. A change to one that's been given out would change what skaters already have. No three.js here. */
+export const FIRST = "2027-01-11";
 export const ORDER = ["teddy", "orca", "bunny", "elephant", "puppy", "octopus", "lamb", "moose", "dino"];
 /* name; with "a" or "an" in front; and many of them. */
 const WORDS = {

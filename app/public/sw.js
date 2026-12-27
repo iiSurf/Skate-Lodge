@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "e72ed41b7d8a";
+const VERSION = "a8d03a08dc40";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -733,7 +733,7 @@ const SUMS = {
   "/js/challenge/ends.js": "c3e9b77e58a096da",
   "/js/challenge/home.js": "5bf134d1f1fbea8d",
   "/js/challenge/lanterns.js": "26249a4340b9fd2f",
-  "/js/challenge/logic.js": "423e9007b5170082",
+  "/js/challenge/logic.js": "93728b3521804982",
   "/js/challenge/page.js": "f9cea9ed46b58423",
   "/js/challenge/show.js": "38cfe82cf4b58e9a",
   "/js/club.js": "fc28d6e7b56f80b3",
@@ -984,7 +984,7 @@ const SUMS = {
   "/js/tour/preview.js": "cce64eaec7ef8060",
   "/js/tour/tries.js": "7edfb4a94e9fcc33",
   "/js/toy/hold.js": "dbbc4263287898ee",
-  "/js/toy/list.js": "37dd26ab80f255b7",
+  "/js/toy/list.js": "e1b084da4ff39ddc",
   "/js/toy/plush.js": "92e5d60706ee27e3",
   "/js/trophies.js": "2a884592deb333f2",
   "/js/util.js": "67f5be858cc1ff95",
