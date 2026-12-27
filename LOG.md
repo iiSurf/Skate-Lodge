@@ -8937,3 +8937,97 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 **Changed back the same evening (the owner):** a small photo stretched to fill the screen looks too soft, so an opened photo shows at its own size, made smaller only to fit the screen. The X and the swipe down stay.
 
 **Live (2026-12-26, evening):** the owner said yes, and `photo-save-button` was merged into `main`. All 644 files on the live site match the ones here, six pages opened in a real browser with no errors, signed out, and GitHub's tests passed on `main`. The owner then ran `0093` and `ready.sql` on both Supabase projects ("Both are in"). **Not checked:** a real chat signed in on the live site, and a real iPhone.
+
+## 2026-12-26 (8 to 10 pm): a sweep of the chat photos and everything else from the evening
+
+**Asked for (the owner):** the same speed, bug and logic tests on the day's updates. Separate reviewers looked, a second one tried to prove each finding wrong, and the fixes were looked at three more times.
+
+| Round | Looked at | Real | Worst |
+| --- | --- | --- | --- |
+| 1 | `0092`, `0093`, the chat page, photos, orders, and speed | 20 found by reading and using it, 2 by the speed check (one the same) | medium |
+| 2 | the fixes from round 1 | 12 (4 older than the day) | medium |
+| 3 | the fixes from round 2 | 6 (1 older) | medium |
+| 4 | the fixes from round 3 | 3, and 1 older found while checking them | low |
+
+**What could a stranger do with this?** The worst found: write something cruel, delete it, then block the reader. It dropped off the list to report from. Now a block takes nothing off that list. The president sees "Someone hidden from you" there, and neither their reports nor "Download everything" says who it was.
+
+**Corrected, on the branch `sweep-chat-photos`:**
+- Database (`0094_deleted_list.sql`): the list above; a "Seems under 13" report made that way always reaches the owner's page and alert, and is never dropped from a long report; and reading a chat no longer reads every club's messages to look for replies.
+- A chat with wide photos opened above its newest message. Previews were cut at the right in narrow places. A long name ran off the screen in the line for a deleted photo.
+- An opened photo: the chat behind stays where it was, zooming in and moving it works, a slow photo no longer opens over another page or twice, and no blue ring is left on the preview after a touch. Closing it leaves a chat that was at its end there, with what came in meanwhile, and after turning the phone the photo is still on the screen.
+- When the president deletes someone's message that has replies, the chat no longer says its writer deleted it. Deleted photos aren't counted as replies. Deleting something already deleted closes the question in place of saying it failed. A thread with nothing left in it closes, and so does one whose writer was just blocked.
+- On a computer: opening a thread keeps the chat at its end, or near the line being read, Back returns to the same line, and the ⋯ button of a long message is no longer off the edge.
+- "Download everything" now holds the photos you posted in channels. A purchaser under 18 is no longer offered a picture that would be refused. A report that went through can't be sent again by tapping while it finishes.
+
+**Speed:** at 50,000 messages, opening a chat in the database went from 25 to 15 thousandths of a second. 25 photos open as fast as before with the computer slowed four times, and scrolling stays at 60 frames a second.
+
+**Checked:** 1,811 page tests (0 failed; one waits for a drawing, nine need the testing project), 74 database files (0 failed), `0094` run twice with the same result, `ready.sql` with nothing missing, about 4,400 random taps over 30 screens with no errors (after round 2) and about 4,900 more at the end, 300 random steps through chats, threads, forms, Back and Forward, and the reviewers' own scripts again in Chrome. By touch in the iPhone simulator, after round 3 (the list after round 2): the chat's end, whole previews, opening, zooming, moving and swiping a photo away, and the list of deleted messages after a block.
+
+**Known and left:** a message whose writer then blocks the reader, and never deleted, still has no button to report it by. The four small changes from round 4 were checked by running them, with no fifth round of reviewers. The phone turned with a photo open was tried in Chrome only.
+
+**Not checked:** a real iPhone, Supabase itself, and two people at the very same moment. Nothing is pushed, and `0094` isn't run on Supabase.
+
+## 2026-12-26 (night): the chat without bubbles, and any emoji (branch `chat-no-bubbles`)
+
+**Asked for (the owner):** the box you type in, its + and its send button smaller; smaller profile pictures; no chat bubbles, only words on the page; everyone's at the left; a date line, "Dec 26th", with a very thin line, only on days someone wrote; replies as "1 reply" under the message; copying a message; and a 7th button after the six reactions that opens the phone's own emoji keyboard, with the picked emoji just below the message. The owner's example is a picture of a chat with small square pictures at the left and a thread's replies counted under the message.
+
+**What could a stranger do with this?** Nothing: only people in a chat can react. What someone in it could try:
+- Send words or a link as a "reaction", past the page. The database takes exactly one emoji and nothing else: no letters, no made-up flags that spell something, no strings of them.
+- Put something rude on a young skater's message without being seen. The middle finger is refused, and everyone in the chat can now see who reacted with what, so nobody can do it unseen. A blocked person's reactions stay hidden, and so does their name.
+- Cover a message in emoji. One person can put 10 different ones on a message, and a message holds 40 different ones. The day's limit stays.
+
+**Built, on the branch `chat-no-bubbles`:**
+- No bubbles. Everyone's messages start at the left, yours too, with a 36 px picture (it was 50), the name and time, and the words on the page. That indent beside the big picture, and yours at the right, is why the chat looked pushed to the middle.
+- "Dec 26th" on a very thin line, only above a day someone wrote on. The typing box is 46 px high (it was 58), with a 34 px + and send button; a finger still gets 44 px.
+- Under a message: small pictures, "1 reply" and "Last reply today at 1:09 pm". On a phone it opens a page with only that message and its replies. On a computer it opens beside the chat, and pointing at a message shows a reply button.
+- "Copy message" in the menu, for anyone's words.
+- A 7th button after the six: on a phone it opens the phone's own keyboard, on a computer it shows them all. Reactions sit just below the words. "Who reacted" names everyone.
+- The tour's practice chat has the same look.
+- Database: `0095_any_emoji.sql`.
+
+**Two separate reviews found 12 mistakes, all fixed:** a line of replies made the chat wider than some phones; a tap on a message's words could add a reaction, and holding them did nothing; hover buttons covered a link; the database took made-up strings of pictures (a knife, a girl, a bang) and signs that aren't emoji, and refused 126 real ones; the same picture written two ways counted twice; the limit of 40 hinted that someone hidden had reacted; and names were given for a message hidden by a pause or a block.
+
+**Back from a thread (the owner, the same night):** on a phone, coming back from a thread went to the newest message, because the thread's page threw the chat away and a fresh chat opens at its end. The chat is now kept while you're in its thread (in memory only), so Back puts the message where it was on the screen, by the arrow, the browser's Back, and a swipe from the edge, after sending a reply, and when someone wrote meanwhile. Safari put the page back to its top a moment later, which Chrome doesn't; seen in the simulator and fixed. Someone blocked, or a message deleted, inside the thread isn't brought back.
+
+**Two fresh reviewers looked at the fixes and found 3 more, all fixed:** on a computer the buttons that show beside a message vanished when the mouse went straight to them, and were cut off on the first message of a thread with over 50 replies; and by sending an emoji written another way, someone could work out which one a person hidden from them had used. The database now keeps every emoji one way (without U+FE0F) and the page puts it back to draw it.
+
+**Checked:** 1,814 page tests (0 failed; one waits for a drawing, nine need the testing project) and 74 database files (0 failed). All 3,898 emoji of this Mac's newest system are taken, only the middle finger and bare skin tones refused. In the iPhone simulator: the chat, a thread's page, the box above the keyboard, the 7th button, a letter refused, an emoji pasted in, and copying.
+
+**Not checked:** a real iPhone, Supabase itself, and picking from the emoji keyboard itself: the simulator opens it but draws it empty. An iPhone opens its keyboard on letters each time and no page can change that, so it takes one tap on the smiley key first.
+
+**Going live, in this order:** the new pages first, then `0094` and `0095` on both Supabase projects. An old page shows a new emoji as an empty button.
+
+## 2026-12-27 (just after midnight): an alert for every message, and @ with a real name (branch `alerts-and-names`)
+
+**Asked for (the owner, 2026-12-26):** an @ with the skater's name, "not username because that would be hard to remember"; and "all users in the club should get a notification on their phone so that everyone knows a message was sent. We can not rely on people needing to check", in every channel they're in and in direct messages.
+
+**What was there before:** an ordinary message in a channel alerted nobody. Direct messages, an @, a post as the club, and replies in a thread did, but could be lost: a second message stayed quiet until the first was read, everything after 20 in a day was dropped, the writer's own phone had to stay open to start them, and one hiccup at Apple's or Google's alert service ended it.
+
+**What could a stranger do with this?** Nothing: only people who can read a chat are alerted, and only people who can write in it can cause one. What someone in it could try:
+- Ring everyone's phones by writing a lot. 20 messages a minute and 500 a day each, as before, and one chat rings a phone at most once every 15 seconds, or every 5 minutes after 500 rings in a day. Sending and deleting over and over is no faster. Blocking them or leaving the channel stops it at once.
+- Learn something from an alert on someone's lock screen. It never says who, where, or what: "New message in Skate Lodge", or "Someone mentioned you in Skate Lodge".
+- Find out who is looking at a chat. The time is kept so a phone stays quiet for what's being read, and nobody is shown it.
+- Use the @ to learn a last name that is hidden from them (under 18, only the first name shows). What is sent and kept is the username, and each reader's own list of names is laid over it.
+
+**Built:**
+- Database, `0096_every_message_rings.sql`: every message rings everyone who can read the channel, or the friend; a reply in a thread rings the thread's people and whoever it names. With the chat open in front of someone, it waits 20 seconds and rings only if they haven't read it. The database starts the alerts itself, and a timer looks every 20 seconds for any still owed. An alert that doesn't get through is tried again, seven times over about four and a half hours, until the message is read.
+- Phones: Apple and Google are asked to deliver at once and to hold an alert for three days if the phone is off. When a phone's alert address stops working, Skate Lodge gives it a new one the next time it's opened. Messages shows a card, "Get every message", with one button, until alerts are on; "Not now" puts it away for a while.
+- Typing @ lists everyone in the channel with their picture, name and role. Any part of a name finds them. It reads "@Grace Obi" in the box, in the chat, in the list, in a copied message and in a forwarded one.
+
+**Three rounds of separate reviews found 29 mistakes, all fixed.** The ones that mattered most:
+- A chat left open on a computer at home read everything by itself, because the page's own scrolling counted as a person. That phone rang once and then went quiet. Now only a hand counts: a tap, a key, the wheel, or a finger moving.
+- After 500 rings in a day everything was dropped, and one member could use up everyone's. Now it slows down and drops nothing.
+- Three quick messages rang twice, and sending and deleting over and over rang every 2 seconds. The 15 seconds are now counted from the last ring itself.
+- Someone reading a channel was rung for messages they had read, if any thread there had an unread reply. Someone named in a thread's first message wasn't alerted to its replies.
+- Turning alerts off while the hourly check was running turned them back on. With notifications blocked in the phone's settings, the switch still said On.
+- "@Wes" and Enter could become "@Wes Park". "@Will will you be there?" lost its "will". "@Sam Lee", who gave no name, could name Sam Park instead; now it's left as typed.
+- A forwarded message showed usernames in place of names.
+- From the last round: a reply that came into the thread beside the chat while nobody was there stayed unread after they came back, and an @ already read could still say "Someone mentioned you" on a later try.
+
+**Checked:** 1,821 page tests (0 failed; one waits for a drawing, nine need the testing project) and 75 database files (0 failed). `0096` run twice gives the same result, and `ready.sql` finds nothing missing. Taking out 22 of `0096`'s protections one at a time makes the tests fail each time. Over 30,000 random steps of sending, reading, deleting and failed alerts lost none. A send takes about 13 thousandths of a second with 60 members. In the iPhone simulator, by touch: typing "@gra", picking Grace Obi, and sending, with the keyboard still up.
+
+**Known and left:** "@Wes Park", typed by hand for a Wes Park who gave no name, still goes to a "Wes" who did. Picking from the list always gets the right person.
+
+**Not checked:** a real alert on a real phone, Supabase itself (with its timer every 20 seconds), and two people at the very same moment. From memory: that iPhones keep an alert address after notifications are switched off in Settings, and that Supabase's sign-in server refuses a session that was signed out everywhere.
+
+**Going live, in this order:** the new pages first, then `0094`, `0095` and `0096` on both Supabase projects. If `0096` ran before the new pages, each alert would ring again up to seven times, because the old site can't say which ones got through.

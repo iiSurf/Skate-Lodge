@@ -22,8 +22,8 @@ test("one flush of the most the database can hand it ends inside the function's 
   const sharp = Array.from({ length: 500 }, (_, i) => ({ ...phone(1000 + i), minutes: 100 }));
   const max = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8")).functions["api/push.js"].maxDuration;
   assert.ok(Number.isInteger(max) && max > 0 && max <= 300, `maxDuration ${max} s is within Vercel Hobby's 300 s`);
-  /* The ring check, then the two lists side by side, each one call; then the budget; then whatever started last. */
-  const worst = (FLUSH.callMs + FLUSH.callMs + FLUSH.budgetMs + FLUSH.callMs) / 1000;
+  /* The ring check, then the two lists side by side, each one call; then the budget; then whatever started last, then saying which got through. */
+  const worst = (FLUSH.callMs + FLUSH.callMs + FLUSH.budgetMs + FLUSH.callMs + FLUSH.callMs) / 1000;
   assert.ok(worst <= max, `worst case ${worst} s against maxDuration ${max} s`);
   /* A key that is a real point, so each send reaches the transport (the made-up one above is forgotten before sending). */
   const ua = crypto.createECDH("prime256v1");

@@ -41,6 +41,7 @@ class Target {
 }
 const camel = (s) => s.replace(/-(.)/g, (_, c) => c.toUpperCase());
 class El extends Target {
+  getBoundingClientRect() { return { left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100 }; }
   constructor(tag) {
     super();
     Object.assign(this, { tagName: tag.toUpperCase(), kids: [], parentNode: null, attrs: {}, dataset: {}, hidden: false, disabled: false, checked: false, _v: "", text: null, scrollHeight: 0, scrollTop: 0, clientHeight: 0, selectionStart: 0, selectionEnd: 0 });

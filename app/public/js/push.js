@@ -3,6 +3,7 @@
    What is sent, to whom, and the words are decided on the server. */
 
 import { getClient } from "./account/client.js";
+import { storedSession } from "./frame/cloud.js";
 
 /* "yes", "home-screen" (an iPhone in the browser: add it to the Home Screen first) or "no". */
 export function pushSupport() {
@@ -59,15 +60,16 @@ export async function pushState() {
   if (error || !data) return { on: false, saved: false, key: true };
   /* Made with keys the server no longer uses: it can't reach this phone, so the switch shows off until it's turned on again. */
   const current = madeWith(sub) === null || madeWith(sub) === key;
-  return { on: data.on === true, saved: data.saved === true && current, key: true };
+  /* Not allowed in the phone's settings any more: an address may still be there, but nothing it's sent shows (second look, 2026-12-27). */
+  return { on: data.on === true, saved: data.saved === true && current && globalThis.Notification?.permission === "granted", key: true };
 }
 
 /* Called from the switch's tap: the phone asks for permission here, never on its own. */
-export async function turnOn() {
+export async function turnOn({ ask = () => Notification.requestPermission() } = {}) {
   const sb = await getClient();
   const key = await pushKey();
   if (!sb || !key) return { ok: false, why: "Lock screen alerts aren't set up on this site yet." };
-  const permission = await Notification.requestPermission();
+  const permission = await ask();
   if (permission !== "granted") return { ok: false, why: "Alerts aren't allowed here. On a phone, you can allow them in Settings, under Notifications; on a computer, in your browser's settings for this site." };
   let sub, reg;
   try {
@@ -99,7 +101,84 @@ export async function turnOn() {
     return { ok: false, why: saved.why };
   }
   await forgetRenewal().catch(() => {});
+  noteAlerts({ on: true });
   return { ok: true };
+}
+
+/* ---------- alerts that stay on (the owner, 2026-12-26: "I really want this app to be reliable") ----------
+   A phone can lose its push address without a word: iPhones do it, and so does clearing a browser. The account then has
+   nowhere to send to, and nobody notices until a message is missed. So this phone remembers that alerts were turned on
+   here, and for which account, and each time the app opens (once an hour at most) it checks that the account still has a
+   working address, and quietly makes a new one if not. Turned off, or signed out, there is nothing to look after. */
+export const ALERTS_KEY = "skatelodge.alerts.v1"; // { user, on, at, later }: at is the last check, later is when "Not now" was tapped
+export const HOUR = 60 * 60 * 1000;
+function alertsNote() {
+  try {
+    const n = JSON.parse(localStorage.getItem(ALERTS_KEY) || "null"), user = storedSession()?.user;
+    return n && typeof n === "object" && user && n.user === user ? n : {};
+  } catch {
+    return {};
+  }
+}
+function noteAlerts(more) {
+  try {
+    const user = storedSession()?.user;
+    if (user) localStorage.setItem(ALERTS_KEY, JSON.stringify({ ...alertsNote(), user, ...more }));
+  } catch {
+    /* Private browsing: checked again next time. */
+  }
+}
+let offs = 0; // goes up each time alerts are turned off here, so a check already on its way never turns them back on
+const forgetAlerts = () => {
+  offs++;
+  try {
+    localStorage.removeItem(ALERTS_KEY);
+  } catch {
+    /* nothing kept */
+  }
+};
+/* "fine", "mended" (it had stopped, and works again), "off", "lost" (it stopped, and only a tap can turn it on again), or null when it couldn't tell. */
+/* The sign-in server still knows this session. After "Sign out on every device" or a new password, a device that hasn't noticed yet mustn't save itself again. */
+async function stillSignedIn() {
+  const { data, error } = await inTime((await getClient()).auth.getUser());
+  return !error && Boolean(data?.user);
+}
+export async function keepAlertsOn({ state = pushState, known = stillSignedIn, mend = () => turnOn({ ask: async () => "granted" }), undo = () => turnOff(), allowed = () => globalThis.Notification?.permission === "granted", now = Date.now() } = {}) {
+  if (pushSupport() !== "yes" || !storedSession()?.ready) return null;
+  const n = alertsNote();
+  if (!allowed()) return n.on ? "lost" : "off";
+  if (n.at <= now && now - n.at < HOUR) return n.on ? "fine" : "off";
+  const was = offs, off = () => offs !== was || (n.on && !alertsNote().on); // here, or in another tab
+  const s = await state().catch(() => null);
+  if (off()) return "off";
+  if (!s || !s.key || !s.on) return null;
+  if (s.saved) return noteAlerts({ on: true, at: now }), "fine";
+  if (!n.on) return noteAlerts({ at: now }), "off";
+  if (!(await known().catch(() => false))) return "lost"; // or no signal: asked again next time
+  if (off()) return "off";
+  const r = await mend().catch(() => ({ ok: false }));
+  if (offs !== was) return await undo().catch(() => {}), "off";
+  return r.ok ? (noteAlerts({ on: true, at: now }), "mended") : "lost";
+}
+/* What the card in Messages asks for: "ask", "blocked" (said no before: only the phone's settings can change it),
+   "home-screen", or null for nothing. "Not now" is kept for three days. */
+export async function alertsAsk({ state = pushState, now = Date.now() } = {}) {
+  const can = pushSupport();
+  if (can === "no" || !storedSession()?.ready || now - (alertsNote().later || 0) < 72 * HOUR) return null;
+  if (can === "home-screen") return can;
+  const s = await state().catch(() => null);
+  if (!s || !s.key || !s.on || s.saved) return null;
+  return globalThis.Notification?.permission === "denied" ? "blocked" : "ask";
+}
+export const askLater = (now = Date.now()) => noteAlerts({ later: now });
+/* Messages is open: its alerts leave the lock screen. */
+export async function clearShown() {
+  try {
+    const reg = await inTime(navigator.serviceWorker.getRegistration("/"), 3000);
+    for (const tag of ["message", "mention"]) for (const n of await inTime(reg.getNotifications({ tag }), 3000)) n.close();
+  } catch {
+    /* Not every browser can. */
+  }
 }
 
 /* This phone's push address saved for the signed-in account: the one way in, for turning alerts on and for a renewed
@@ -109,6 +188,7 @@ async function savePhone(sb, sub) {
   const { data, error } = await sb.rpc("save_phone", { p_endpoint: sub.endpoint, p_p256dh: unpad(j.keys && j.keys.p256dh), p_auth: unpad(j.keys && j.keys.auth) });
   if (error || !data) return { ok: false, why: "That didn't save. Try again in a minute." };
   if (!data.ok) return { ok: false, refused: true, why: data.why || "That didn't save." };
+  globalThis.dispatchEvent?.(new Event("skatelodge:alerts")); // turned on, mended or renewed: the card in Messages goes
   return { ok: true };
 }
 
@@ -180,6 +260,7 @@ export async function renewAlerts({
    forget the phone either way; the phone letting go is what stops the alerts. Its helpers can be swapped in a test. */
 const STUCK_OFF = "This device didn't finish turning alerts off. Try again in a minute. If it keeps happening, restart it.";
 export async function turnOff({ client = getClient, current = () => ("serviceWorker" in navigator ? subscription() : null) } = {}) {
+  forgetAlerts();
   const sb = await client();
   let sub = null;
   try {
@@ -202,6 +283,7 @@ export async function turnOff({ client = getClient, current = () => ("serviceWor
 
 /* Before signing out everywhere: every phone of this account forgotten, and this one unsubscribed. */
 export async function forgetEverywhere() {
+  forgetAlerts();
   try {
     const sb = await getClient();
     if (sb) await sb.rpc("forget_all_phones");

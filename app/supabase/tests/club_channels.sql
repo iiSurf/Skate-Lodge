@@ -129,6 +129,43 @@ do $$ declare r jsonb := public.read_chat(pg_temp.c('gen')); m jsonb := r #> '{m
     raise exception 'TEST FAILED: a post from the club, for someone who blocked its president %', r; end if; end $$;
 select pg_temp.want(pg_temp.ok(public.react(pg_temp.mid(10), 'up', true)) and public.club_logo(pg_temp.c('club')) = pg_temp.pic(), 'and can react');
 select pg_temp.want((public.my_chats() #>> '{clubs,0,channels,0,new}')::int >= 1, 'and it counts as new');
+-- Who reacted (0095): never someone hidden by a block, from either side, and nothing about who posted as the club.
+select pg_temp.act_as('a1');
+select pg_temp.want(pg_temp.ok(public.react(pg_temp.mid(10), U&'\+01F9AD', true)), 'any emoji');
+select pg_temp.want(public.who_reacted(pg_temp.mid(10)) #> '{list,0,who}' = '["pia_ch"]' and jsonb_array_length(public.who_reacted(pg_temp.mid(10)) -> 'list') = 1, 'not the one who blocked her');
+select pg_temp.act_as('d1');
+select pg_temp.want(public.who_reacted(pg_temp.mid(10))::text not like '%pia_ch%' and jsonb_array_length(public.who_reacted(pg_temp.mid(10)) -> 'list') = 1, 'nor the one blocked');
+-- The separate review, 2026-12-26: who reacted is only for a message you can see.
+reset role;
+update public.profiles set closed_at = now() where username = 'pia_ch';
+select pg_temp.act_as('c1');
+select pg_temp.want(not pg_temp.ok(public.who_reacted(pg_temp.mid(10))) and not pg_temp.ok(public.react(pg_temp.mid(10), 'up', true)), 'a post hidden by a pause says nothing');
+reset role;
+update public.profiles set closed_at = null where username = 'pia_ch';
+insert into public.messages (id, chat_id, sender, body, parent) values
+  (pg_temp.mid(901), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000056a1', pg_temp.lk('hers'), null), (pg_temp.mid(902), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000056b1', pg_temp.lk('reply'), pg_temp.mid(901));
+insert into public.message_reactions (message_id, user_id, emoji) values (pg_temp.mid(902), '00000000-0000-0000-0000-0000000056b1', 'up');
+select pg_temp.act_as('d1');
+select pg_temp.want(not pg_temp.ok(public.read_chat(pg_temp.c('gen'), pg_temp.mid(901))) and not pg_temp.ok(public.who_reacted(pg_temp.mid(902))) and not pg_temp.ok(public.react(pg_temp.mid(902), 'up', true)), 'nor a reply in a thread hidden by a block');
+select pg_temp.act_as('b1');
+select pg_temp.want(pg_temp.ok(public.who_reacted(pg_temp.mid(902))), 'anyone else sees it');
+-- 40 on a message, ten of them by someone hidden from her: she isn't told it's full.
+reset role;
+insert into public.message_reactions (message_id, user_id, emoji) select pg_temp.mid(902), ('00000000-0000-0000-0000-0000000056' || (array['a1','b1','c1','e1'])[1 + i / 10])::uuid, chr(128512 + i) from generate_series(0, 39) i;
+delete from public.message_reactions where emoji = 'up' and message_id = pg_temp.mid(902);
+insert into public.message_reactions (message_id, user_id, emoji) values (pg_temp.mid(10), '00000000-0000-0000-0000-0000000056b1', U&'\+01F98B');
+update public.messages set parent = null where id = pg_temp.mid(902);
+select pg_temp.act_as('d1');
+select pg_temp.want(public.react(pg_temp.mid(902), U&'\+01F98B', true) = '{"ok": false}', 'full, and no word on why');
+select pg_temp.act_as('f1');
+select pg_temp.want(not pg_temp.ok(public.who_reacted(pg_temp.mid(902))), 'not for someone outside');
+select pg_temp.act_as('d1');
+select pg_temp.want(pg_temp.ok(public.react(pg_temp.mid(10), U&'\+01F98B\FE0F', true)), 'the same picture written another way');
+reset role;
+select pg_temp.want((select count(*) = 2 and count(distinct r.emoji) = 1 from public.message_reactions r where r.message_id = pg_temp.mid(10) and r.emoji like U&'\+01F98B%'), 'counts as one');
+-- One written the other way comes back the same whether or not someone hidden from you used it.
+select pg_temp.want(not exists (select 1 from public.message_reactions r where r.emoji like U&'%\FE0F%'), 'always kept without it');
+delete from public.messages where id in (pg_temp.mid(901), pg_temp.mid(902));
 select pg_temp.act_as('c1');
 select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(10), 'other', false, true)), 'it can be reported');
 -- The security review, 2026-12-22: reporting it, or asking name by name, told a member who wrote it.
@@ -165,17 +202,17 @@ select pg_temp.want(pg_temp.ok(public.send_message(pg_temp.c('gen'), pg_temp.mid
 select pg_temp.act_as('b1');
 select pg_temp.want((public.read_chat(pg_temp.c('gen')) #>> '{messages,-1,at_me}')::boolean and public.read_chat(pg_temp.c('gen')) #> '{messages,-1,at_names}' = '["bo_ch"]', 'only someone who can read it');
 reset role;
-select pg_temp.want((select array_agg(user_id) = array['00000000-0000-0000-0000-0000000056b1'::uuid] from public.message_alerts), 'and only they are alerted');
-update public.message_alerts set pushed_at = now() - interval '11 minutes';
+select pg_temp.want((select array_agg(user_id) = array['00000000-0000-0000-0000-0000000056b1'::uuid] from public.message_alerts where mention) and not exists (select 1 from public.message_alerts where user_id = '00000000-0000-0000-0000-0000000056f1'), 'and only they are told they were named (0096: everyone gets an alert)');
+update public.message_alerts set pushed_at = now() - interval '16 seconds', rang_at = now() - interval '16 seconds';
 select pg_temp.act_as('c1');
 select public.send_message(pg_temp.c('gen'), pg_temp.mid(21), pg_temp.lk('at'), p_at => array['bo_ch']);
 reset role;
-select pg_temp.want((select pushed_at is null from public.message_alerts), 'rings again after ten minutes');
-update public.message_alerts set pushed_at = now() - interval '1 minute';
+select pg_temp.want((select bool_and(pushed_at is null and ring_at <= now()) from public.message_alerts), 'rings again after 15 seconds');
+update public.message_alerts set pushed_at = now() - interval '5 seconds', rang_at = now() - interval '5 seconds';
 select pg_temp.act_as('c1');
 select public.send_message(pg_temp.c('gen'), pg_temp.mid(22), pg_temp.lk('at'), p_at => array['bo_ch']);
 reset role;
-select pg_temp.want((select pushed_at is not null from public.message_alerts), 'but not sooner');
+select pg_temp.want((select bool_and(ring_at > now() + interval '9 seconds') from public.message_alerts), 'but not sooner');
 
 -- ---------- photos ----------
 select pg_temp.act_as('c1');
@@ -231,6 +268,58 @@ select pg_temp.want((public.deleted_messages(pg_temp.c('gen')) ->> 'more')::bool
   where m ->> 'id' in (pg_temp.mid(39)::text, pg_temp.mid(40)::text)) = 2, 'deleting more never hides one');
 reset role;
 delete from public.messages where chat_id = pg_temp.c('gen') and (body = pg_temp.lk('filler') or id = pg_temp.mid(39) or id = pg_temp.mid(40));
+-- Deleted, and then its writer blocks the reader: still found to report, with nothing changed that shows the block. The president sees no name (0094).
+select pg_temp.act_as('b1');
+create temporary table list_before as select public.deleted_messages(pg_temp.c('gen')) as j;
+select pg_temp.act_as('c1');
+select public.block_user('bo_ch'), public.block_user('pia_ch');
+select pg_temp.act_as('b1');
+select pg_temp.want(jsonb_array_length((select j from list_before) -> 'messages') > 0 and public.deleted_messages(pg_temp.c('gen')) = (select j from list_before), 'a block takes nothing off the list');
+select pg_temp.want((public.read_chat(pg_temp.c('gen')) ->> 'deleted')::boolean, 'and the way to it stays');
+select pg_temp.act_as('a1');
+select pg_temp.want((public.read_chat(pg_temp.c('gen')) ->> 'deleted')::boolean and exists (select 1 from jsonb_array_elements(public.deleted_messages(pg_temp.c('gen')) -> 'messages') m
+  where m ->> 'id' = pg_temp.mid(33)::text and (m ->> 'can_report')::boolean and (m ->> 'nameless')::boolean) and public.deleted_messages(pg_temp.c('gen'))::text not like '%sam_ch%', 'the president finds it, with no name');
+select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(33), 'unkind', false, false)), 'and can report it');
+select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(30), 'unkind', false, true)) and public.my_reports()::text not like '%sam_ch%', 'which tells them no name either, nor blocks anyone');
+reset role;
+select pg_temp.want(exists (select 1 from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1' and reported = '00000000-0000-0000-0000-0000000056c1') and not exists (select 1 from public.blocks where user_id = '00000000-0000-0000-0000-0000000056a1' and blocked = '00000000-0000-0000-0000-0000000056c1'), 'and the owner knows whose it is');
+update public.profiles set closed_at = now() where id = '00000000-0000-0000-0000-0000000056c1';
+select pg_temp.act_as('b1');
+select pg_temp.want(jsonb_array_length(public.deleted_messages(pg_temp.c('gen')) -> 'messages') = 0, 'a paused account stays out, as before');
+reset role;
+update public.profiles set closed_at = null where id = '00000000-0000-0000-0000-0000000056c1';
+-- Reported by name first, then with no name as under 13: the owner still learns it, and a later report by name says nothing of it.
+delete from public.account_reports where reporter = '00000000-0000-0000-0000-0000000056a1';
+insert into public.account_reports (reporter, reported, reason, at) values ('00000000-0000-0000-0000-0000000056a1', '00000000-0000-0000-0000-0000000056c1', 'unkind', now() - interval '3 days');
+create temporary table spikes_before as select (public.spike_counts(now() - interval '1 hour') ->> 'under13')::int as n;
+grant select on spikes_before to authenticated;
+select pg_temp.act_as('a1');
+select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(33), 'under-13', false, false)), 'under 13, with no name');
+select pg_temp.want(public.my_reports() #>> '{accounts,0,reason}' = 'unkind', 'their own file says only what they said by name');
+reset role;
+select pg_temp.want((public.spike_counts(now() - interval '1 hour') ->> 'under13')::int = (select n + 1 from spikes_before), 'the owner is alerted');
+select pg_temp.want(prosrc like '%public.message_reports%', 'and can see and act on it: ' || proname) from pg_proc where pronamespace = 'public'::regnamespace and proname in ('review_reports', 'delete_under_13');
+delete from public.account_reports where reporter = '00000000-0000-0000-0000-0000000056a1';
+select pg_temp.act_as('a1');
+select public.report_message(pg_temp.mid(33), 'under-13', false, false);
+select public.report_account('sam_ch', 'other', null, false);
+select pg_temp.want(public.my_reports() #>> '{accounts,0,reason}' = 'other', 'a report by name never carries the other''s reason');
+reset role;
+-- A full report drops its oldest messages, never the one reported as under 13.
+update public.message_reports r set items = (select jsonb_agg('{"picked": false, "uid": null}'::jsonb) from generate_series(1, 59))
+    || (select jsonb_agg(i) from jsonb_array_elements(r.items) i where i ->> 'reason' = 'under-13')
+  where r.reporter = '00000000-0000-0000-0000-0000000056a1';
+select pg_temp.want((select jsonb_array_length(items) = 60 from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1'), 'a full report');
+delete from public.safety_tries where user_id = '00000000-0000-0000-0000-0000000056a1';
+select pg_temp.act_as('a1');
+select public.report_message(pg_temp.mid(33), 'other', false, false);
+reset role;
+select pg_temp.want((select jsonb_array_length(items) = 60 and items @> '[{"reason": "under-13"}]' and items @> '[{"reason": "other"}]' from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1'), 'under 13 is still in it');
+drop table spikes_before;
+delete from public.blocks where user_id = '00000000-0000-0000-0000-0000000056c1';
+delete from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1';
+delete from public.account_reports where reporter = '00000000-0000-0000-0000-0000000056a1';
+drop table list_before;
 select pg_temp.act_as('b1');
 reset role;
 update public.messages set gone_at = now() - interval '15 days' where id in (pg_temp.mid(30), pg_temp.mid(33), pg_temp.mid(38));

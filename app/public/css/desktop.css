@@ -245,8 +245,7 @@ body.ms-cols #chat { max-width: 900px; }
 body.ms-cols #people { max-width: 980px; margin: 0 auto; padding-bottom: 30px; } .ms-cols .ms-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 2px 8px; padding: 8px; } .ms-cols .ms-people .ms-row { border-radius: 20px; } .ms-cols .ms-people .ms-row::before { content: none; } .ms-cols .ms-people button.ms-row:hover { background: var(--floor); }
 body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; margin: 0 auto; padding-bottom: 30px; }
 .ms-cols #ms-write .ms-tools, .ms-cols #ms-write .ms-as { width: fit-content; }
-.ms-cols #chat .ms-bub { max-width: 430px; } .ms-cols #chat .ms-photo:not(.is-in) { width: 320px; height: 200px; } .ms-cols #chat .ms-photo.is-in img { --pw: 320px; --ph: 200px; }
-@media (hover: hover) and (pointer: fine) { .ms-cols #chat .ms-opt { top: calc(50% - 16px); right: -46px; } .ms-cols #chat .is-mine .ms-opt { right: auto; left: -46px; } .ms-cols #chat .ms-opt::before { content: ""; position: absolute; inset: -6px -14px; } }
+.ms-cols #chat .ms-photo:not(.is-in) { width: 320px; height: 200px; } .ms-cols #chat .ms-photo.is-in img { --pw: 320px; --ph: 200px; }
 .ms-left { position: fixed; z-index: 5; top: 0; bottom: 0; left: var(--side); width: var(--list); overflow-y: auto; scrollbar-width: thin; padding: 20px 10px; border-right: 1px solid var(--line-soft); background: var(--card); }
 .ms-left > h2 { margin: 0 10px 13px; font-size: 1.75rem; font-weight: 730; letter-spacing: -0.04em; }
 .ms-find { position: relative; display: block; margin: 0 8px; } .ms-find .ic { position: absolute; left: 15px; top: 12px; width: 20px; height: 20px; color: var(--mute); pointer-events: none; }
@@ -264,13 +263,13 @@ body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; marg
 .ms-side { position: fixed; z-index: 5; top: 0; right: 0; bottom: 0; width: var(--reply); display: flex; flex-direction: column; border-left: 1px solid var(--line-soft); background: var(--card); }
 .ms-side[hidden] { display: none; }
 .ms-side-top { display: flex; align-items: center; gap: 4px; min-height: 76px; padding: 8px 12px 0 20px; }
-.ms-side-top h2 { flex: 1; margin: 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; } .ms-side-top h2:focus { outline: none; }
+.ms-side-top > div { flex: 1; min-width: 0; } .ms-side-where { margin: 0; overflow: hidden; color: var(--mute); font-size: 0.85rem; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; } .ms-side-where:empty { display: none; }
+.ms-side-top h2 { margin: 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; } .ms-side-top h2:focus { outline: none; }
 .ms-side-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; } .ms-side-btn .ic { width: 21px; height: 21px; }
 .ms-side-btn:hover { background: var(--floor); }
+.ms-side .ms-opts { top: -9px; }
 .ms-side-log { flex: 1; overflow-y: auto; scrollbar-width: thin; padding: 4px 14px 14px; }
-.ms-rule { width: 100%; height: 1px; margin: 4px 0; border: 0; background: var(--line-soft); }
-.ms-side .ms-m:not(.is-mine) .ms-bub { background: var(--floor); box-shadow: none; } .ms-side .ms-re button:not([aria-pressed="true"]) { box-shadow: 0 2px 9px rgba(27, 37, 80, 0.13); }
-.ms-side .ms-bub { max-width: 230px; }
+.ms-side .ms-photo.is-in img { --pw: 210px; }
 .ms-side > .note { margin: 0 18px 6px; } .ms-side > .note:empty { display: none; }
 .ms-side-form { margin: 0 10px 12px; } .ms-side-form[hidden] { display: none; }
 

@@ -16,7 +16,7 @@ do $$
 declare
   kept text[] := array['profiles', 'account_reports', 'blocks', 'change_reports', 'club_invites', 'club_members', 'clubs', 'coach_clips_as_coach',
     'coach_links', 'coach_shares', 'cue_cards', 'fresh_starts', 'friend_asks', 'friend_codes', 'friend_requests', 'friends', 'homework', 'invites',
-    'phone_settings', 'push_phones', 'push_rings', 'push_sends', 'rink_map_limits', 'crowd_limits', 'rink_share_asks', 'rink_shares', 'safety_tries',
+    'phone_settings', 'push_phones', 'push_tries', 'push_rings', 'push_sends', 'rink_map_limits', 'crowd_limits', 'rink_share_asks', 'rink_shares', 'safety_tries',
     'session_changes', 'shared_sessions', 'shop_reports', 'shop_suggestions', 'listed_shops', 'signup_ages', 'staff',
     -- Messages (0054): half of each chat is someone else's, and the privacy page says Start fresh keeps them.
     -- A club's records (0060): hours the board approved, times taken and orders sent belong with the club.

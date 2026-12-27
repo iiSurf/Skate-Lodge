@@ -7,7 +7,7 @@
 
 import { send, hasSecret } from "../server/http.js";
 import { checkKey } from "../server/store.js";
-import { vapidKeys, sendPush, sharpenMessage, NEW_MESSAGE, CLUB_DATE } from "../server/webpush.js";
+import { vapidKeys, sendPush, sharpenMessage, NEW_MESSAGE, MENTION, CLUB_DATE } from "../server/webpush.js";
 import { spikeMessage } from "../server/spikes.js";
 
 /* Asked with the caller's own sign-in: only a ready account (two-step sign-in, a profile, not closed) may ring, and the
@@ -44,8 +44,8 @@ async function rpc(env, name, body) {
    already claimed but this flush did not start are logged as a count.
    The whole call fits in api/push.js's maxDuration (vercel.json, 30 s): the ring check and the two lists (asked side by
    side) are one callMs each, then budgetMs of starting sends and forgets, then at most one more callMs for whatever
-   started last: 5 + 5 + 12 + 5 = 27 s (tests/sweep-12-push.test.js reads these numbers). */
-export const FLUSH = Object.freeze({ concurrent: 200, budgetMs: 12000, callMs: 5000 });
+   started last, and one to say which message alerts got through: 5 + 5 + 8 + 5 + 5 = 28 s (tests/sweep-12-push.test.js reads these numbers). */
+export const FLUSH = Object.freeze({ concurrent: 200, budgetMs: 8000, callMs: 5000 });
 
 async function pool(items, size, work) {
   let next = 0;
@@ -70,19 +70,24 @@ export async function flush(env = process.env, opts = {}) {
     return [];
   });
   const [ice, sharpen, words, clubs, dates] = await Promise.all([due("push_due"), due("push_due_sharpen"), due("push_due_messages"), due("push_due_clubs"), due("push_due_reminders")]);
-  const phones = [...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : []),
-    ...(Array.isArray(words) ? words.map((p) => ({ ...p, message: NEW_MESSAGE })) : []),
+  /* Messages first: people wait for those. */
+  const phones = [...(Array.isArray(words) ? words.map((p) => ({ ...p, message: p.at === true ? MENTION : NEW_MESSAGE, urgent: true })) : []),
+    ...(Array.isArray(ice) ? ice : []), ...(Array.isArray(sharpen) ? sharpen.map((p) => ({ ...p, message: sharpenMessage(p.minutes) })) : []),
     ...(Array.isArray(dates) ? dates.map((p) => ({ ...p, message: CLUB_DATE })) : []),
     ...(Array.isArray(clubs) ? clubs.map((p) => ({ ...p, message: spikeMessage(p.what, p.n, p.club) })) : [])]; // the owner's phones only (0058)
   if (!phones.length) return { sent: 0 };
   let sent = 0, gone = 0, failed = 0, late = 0;
+  const through = []; // message alerts Apple or Google took: the database tries the rest again (0096)
   const send = { timeoutMs: FLUSH.callMs, ...opts };
   delete send.clock;
   delete send.budgetMs;
   await pool(phones, FLUSH.concurrent, async (p) => {
     if (clock() >= deadline) return void late++;
-    const r = await sendPush(p, keys, p.message ? { ...send, message: p.message } : send);
-    if (r === "sent") sent++;
+    const r = await sendPush(p, keys, p.message ? { ...send, message: p.message, urgent: p.urgent === true } : send);
+    if (r === "sent") {
+      sent++;
+      if (Number.isSafeInteger(p.id) && Number.isSafeInteger(p.turn)) through.push({ id: p.id, turn: p.turn });
+    }
     else if (r === "gone") {
       gone++;
       /* In the same pool, so a hundred gone phones are forgotten side by side, not one 5-second call after another.
@@ -90,6 +95,7 @@ export async function flush(env = process.env, opts = {}) {
       if (clock() < deadline) await rpc(env, "forget_dead_phone", { p_endpoint: p.endpoint }).catch(() => {});
     } else failed++;
   });
+  if (through.length) await rpc(env, "push_sent", { p_done: through }).catch((err) => console.log(`push: push_sent stopped (${err && err.name ? err.name : "error"})`)); // they ring once more, rather than never
   /* Counts only: never an address, a key or who. */
   console.log(`push: ${phones.length} phones, ${sent} sent, ${gone} gone, ${failed} failed${late ? `, ${late} not started (out of time)` : ""}`);
   return { sent };
@@ -110,7 +116,7 @@ export default async function handler(req, res) {
       await flush(env);
       return send(res, 200, { ok: true }, { "cache-control": "no-store" });
     }
-    /* The database's own timer (0062), every 5 minutes when a reminder is due. Its ticket works once, for 2 minutes. */
+    /* The database itself: with each new message (0096), and on its timers (0062, 0096) when something is due. A ticket works once, for 2 minutes. */
     const ticket = /^Ticket ([0-9a-f]{64})$/.exec(String(req.headers.authorization || ""));
     if (ticket) {
       if ((await rpc(env, "take_push_ticket", { p_ticket: ticket[1] })) !== true) return send(res, 401, { error: "Sign in first." });

@@ -8,13 +8,17 @@
 - **Channels** in a club: open ones anyone in it can make, and locked ones only the people invited know about. Everyone posts in **# general**, and the president can post there as the club.
 - **Messages between two friends** who both accepted. Never between an adult and someone under 18.
 - **Messages between two clubmates who are both 18 or over**, without being friends (the owner, 2026-12-24, `0079`). Each can switch it off under Club members. Under 18 stays friends only. A block, or one of them leaving the club, ends the chat.
-- **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
+- **No bubbles** (the owner, 2026-12-26): everyone's messages start at the left, yours too, with a small picture, the name and the time, and the words straight on the page. Several in a row from one person show the picture once.
+- **A time on every message, and the date on a very thin line above each day's first message** (the owner): "Dec 26th". A day nobody wrote on has no line. Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
 - **The list shows each chat's newest line** (`0069`, drawn and approved 2026-12-23): who wrote it, the start of it, and when. Looking at the list marks nothing as read.
-- **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
+- **Reply in a thread** (the owner). Under the message: "2 replies", with small pictures of who replied and when the last one came. On a phone that opens a page with only that message and its replies, and Back returns to the same message in the chat; on a computer it opens beside the chat. Everyone in the chat can read its threads: a thread is never a private side room.
 - **Forward** (the owner) a channel's message to any chat you can already write in, with a line of your own if you like. Messages between two friends can't be forwarded at all, by either of them.
-- **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥. Tap your own again to take it back.
-- **Copy and delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Nobody else's: only the club's president can also delete what someone else wrote, in the channels they can read (the owner, 2026-12-26). **What stays (the owner, 2026-12-26):** a deleted photo leaves one line, "glide_owl deleted a photo"; a deleted message leaves nothing, unless people replied to it.
-- **An alert** says only "New message in Skate Lodge", never the words or the name.
+- **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥, or any other emoji (the owner, 2026-12-26, `0095`): the 7th button opens the phone's own keyboard, and a computer shows them all. They sit just below the message. Tap your own again to take it back. "Who reacted" shows everyone in the chat who put which.
+- **Copy** any message's words. **Delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Nobody else's: only the club's president can also delete what someone else wrote, in the channels they can read (the owner, 2026-12-26). **What stays (the owner, 2026-12-26):** a deleted photo leaves one line, "glide_owl deleted a photo"; a deleted message leaves nothing, unless people replied to it.
+- **@ someone by their name** (the owner, 2026-12-26: a username "would be hard to remember"). Type @ and the start of a name, pick the person, and it reads "@Grace Obi" to everyone. What is kept is still the username, and each reader sees the name they may know that person by: for someone under 18, only the first name.
+- **Every message sends an alert** (the owner, 2026-12-26, `0096`: "We can not rely on people needing to check"): each message in a channel you're in, and each direct message. A reply in a thread alerts the people in that thread and anyone it names with an @. One chat rings a phone at most once every 15 seconds. With the chat open in front of you, it rings only if you haven't read it 20 seconds later. If Apple's or Google's alert service doesn't take an alert, it is tried again, seven times over about four and a half hours.
+- **An alert** says only "New message in Skate Lodge", or "Someone mentioned you in Skate Lodge": never the words or a name.
+- **Alerts are per phone.** Each person turns them on once on each device, and on an iPhone Skate Lodge has to be on the Home Screen first; no website can get around either. Messages shows a card with one button until they're on.
 
 ## Who can read a message
 
@@ -43,11 +47,12 @@ Nothing directly: every chat needs an accepted friend, an adult clubmate or a cl
 | Learning about a channel through a forward | Its name and the writer's show only to people who can read that channel. Anyone else sees "Forwarded" |
 | Joining a channel to read old words | Only a club admin's invite lets anyone in. The channel says that new members can read everything |
 | Lying in a report | The server opens the stored message itself, so the words can't be changed |
+| Sending words, a link or something rude as a "reaction" | The database takes exactly one emoji and nothing else, not the middle finger, and only a real country's flag. Everyone in the chat can see who reacted with what, without the people a block hides from them. One person can put 10 on a message, and a message holds 40 different ones |
 | Flooding a chat | A limit a minute and a day. Reactions and forwards count |
 | Writing something that runs on another phone | Words are only ever put on the page as text. Links aren't made tappable at first |
-| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody. Since `0093` a deleted message leaves nothing in the chat, so it is reported from the line at the top ("Who can read this", then "Report a deleted message"), which lists who and when, 50 at a time, so deleting more never hides one |
+| Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody. Since `0093` a deleted message leaves nothing in the chat, so it is reported from the line at the top ("Who can read this", then "Report a deleted message"), which lists who wrote it and when, 50 at a time, so deleting more never hides one. Since `0094` a block made after the message takes nothing off that list |
 | An admin deleting the channel, or removing the reader, so it can't be reported | What the reader had seen can still be reported for 14 days |
-| Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it |
+| Blocking a club's admins, to write what they can't see | They see an empty place, with no name or words, and can delete it. They can report it too, and nothing they can read afterwards says whose it was (`0094`); the owner sees it |
 | Making a club for one adult and one teen | A club's channels take new messages only while it has four or more members, whatever their ages. The owner can open one club's channels from its first member, and has chosen to for UW Figure Skating (2026-12-22): there, an adult and a teen could be the only two |
 | Staying after being removed | Checked on every request, so it ends at once |
 | Stealing the database | The words are locked with a key that isn't in it |
@@ -88,7 +93,7 @@ Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). Wh
 | Inviting someone who blocked them | Refused with the same words as any other failure |
 | Using a locked channel to be alone with someone under 18 | Four people are needed, unless the owner has turned that club's switch on. **Where it is on, this is allowed**, by the owner's choice; reporting still works |
 | Posting as the club | Only the president can, checked by the database when it is sent. The club's history keeps who sent it, and a report reaches the real person |
-| Filling everyone's phones with alerts | A daily limit on posts as the club and on @, and one waiting alert a chat, as now |
+| Filling everyone's phones with alerts | 20 messages a minute and 500 a day each, and one chat rings a phone at most once every 15 seconds (every 5 minutes after 500 rings in a day), however messages are sent and deleted. Blocking or leaving stops it at once |
 | Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
 | Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
 | Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |

@@ -53,9 +53,22 @@ select public.mark_chat_read(pg_temp.c('ab'), (public.read_chat(pg_temp.c('ab'))
 select pg_temp.want((public.my_chats() -> 'friends' -> 0 ->> 'new')::int = 0, 'read');
 select pg_temp.want(public.react(pg_temp.mid(1), 'heart', true) = '{"ok": true}' and public.react(pg_temp.mid(1), 'heart', true) = '{"ok": true}', 'reacted, twice');
 select pg_temp.want(public.read_chat(pg_temp.c('ab')) #> '{messages,0,reactions}' = '[{"e": "heart", "n": 1, "mine": true}]', 'counted once');
-select pg_temp.want(not (public.react(pg_temp.mid(1), 'poop', true) ->> 'ok')::boolean, 'only the six');
+select pg_temp.want(not (public.react(pg_temp.mid(1), 'poop', true) ->> 'ok')::boolean, 'never a word');
 select public.react(pg_temp.mid(1), 'heart', false);
 select pg_temp.want(public.read_chat(pg_temp.c('ab')) #> '{messages,0,reactions}' = '[]', 'taken back');
+-- Any one emoji (0095), the six from the keyboard counted as their buttons, and who reacted.
+select public.react(pg_temp.mid(1), e, true) from unnest(array[U&'\2764\FE0F', U&'\+01F98B', U&'\+01F468\200D\+01F469\200D\+01F467', U&'\+01F1FA\+01F1F8']) e;
+select pg_temp.want((select jsonb_agg(x ->> 'e' order by x ->> 'e') from jsonb_array_elements(public.read_chat(pg_temp.c('ab')) #> '{messages,0,reactions}') x) @> jsonb_build_array('heart', U&'\+01F98B', U&'\+01F468\200D\+01F469\200D\+01F467', U&'\+01F1FA\+01F1F8'), 'any emoji, and a typed heart is the heart');
+select pg_temp.want(not exists (select 1 from unnest(array['a', '7', '', 'hi', U&'\+01F98B\+01F98B', U&'\+01F98Bx', U&'\+01F1EB\+01F1FA', U&'\+01F595', U&'\+01F595\+01F3FD', U&'\+01F98B ', U&'\+01F52A\200D\+01F467\200D\+01F4A5', U&'\262D', U&'\+01F98B\+01F3FD', repeat(U&'\+01F98B', 500)]) e
+  where (public.react(pg_temp.mid(1), e, true) ->> 'ok')::boolean), 'one emoji and nothing else');
+reset role;
+select pg_temp.want(public.one_emoji(U&'\+01F9D1\200D\+01FA70') and public.one_emoji(U&'\+01F3F3\FE0F\200D\+01F308'), 'a dancer, and the rainbow flag');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054b1');
+select pg_temp.want(jsonb_array_length(public.who_reacted(pg_temp.mid(1)) -> 'list') = 4 and jsonb_array_length(public.who_reacted(pg_temp.mid(1)) #> '{list,0,who}') = 1, 'who reacted with what');
+select public.react(pg_temp.mid(1), e, true) from unnest(array[U&'\+01F600', U&'\+01F601', U&'\+01F603', U&'\+01F604', U&'\+01F605', U&'\+01F606']) e;
+select pg_temp.want(public.react(pg_temp.mid(1), U&'\+01F607', true) ->> 'why' = 'emojis' and (public.react(pg_temp.mid(1), U&'\+01F606', true) ->> 'ok')::boolean, 'ten each, and the same one again is fine');
+select public.react(pg_temp.mid(1), x ->> 'e', false) from jsonb_array_elements(public.read_chat(pg_temp.c('ab')) #> '{messages,0,reactions}') x;
+select pg_temp.want(public.read_chat(pg_temp.c('ab')) #> '{messages,0,reactions}' = '[]' and public.who_reacted(pg_temp.mid(1)) -> 'list' = '[]', 'all taken back');
 select pg_temp.want(not (public.delete_message(pg_temp.mid(1)) ->> 'ok')::boolean, 'not yours to delete');
 -- a thread
 select pg_temp.want((public.send_message(pg_temp.c('ab'), pg_temp.mid(2), pg_temp.lk('re'), pg_temp.mid(1)) ->> 'ok')::boolean, 'a reply');
@@ -73,7 +86,7 @@ do $$ declare n bigint; begin
       and not (public.send_message(n, gen_random_uuid(), pg_temp.lk('x')) ->> 'ok')::boolean, 'a stranger gets nothing');
   end loop;
   perform pg_temp.want(public.read_chat(987654321) = public.read_chat(pg_temp.c('ab')), 'the same answer for a chat that does not exist');
-  perform pg_temp.want(not (public.react(pg_temp.mid(1), 'up', true) ->> 'ok')::boolean and not (public.delete_message(pg_temp.mid(1)) ->> 'ok')::boolean
+  perform pg_temp.want(not (public.react(pg_temp.mid(1), 'up', true) ->> 'ok')::boolean and not (public.who_reacted(pg_temp.mid(1)) ->> 'ok')::boolean and not (public.delete_message(pg_temp.mid(1)) ->> 'ok')::boolean
     and not (public.report_message(pg_temp.mid(1), 'unkind') ->> 'ok')::boolean, 'nor by a message');
   perform pg_temp.want(public.chat_with('ann_msg') = '{"ok": false}' and public.chat_with('ann_msg') = public.chat_with('nobody_here'), 'no chat without a friend');
   perform pg_temp.want(jsonb_array_length(public.my_messages()) = 0, 'and no copy');
@@ -170,12 +183,13 @@ select pg_temp.want(not exists (select 1 from public.messages where chat_id = pg
 delete from public.account_reports where reported = '00000000-0000-0000-0000-0000000054b1';
 select pg_temp.want(not exists (select 1 from public.message_reports), 'dismissed together');
 
--- ---------- alerts: once for each chat until read ----------
+-- ---------- alerts: one line for each chat until read ----------
 truncate public.message_alerts;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000054a1');
 select public.send_message(pg_temp.c('news'), pg_temp.mid(40), pg_temp.lk('one'), p_official => true), public.send_message(pg_temp.c('news'), pg_temp.mid(41), pg_temp.lk('two'), p_official => true), public.send_message(pg_temp.c('gen'), pg_temp.mid(42), pg_temp.lk('quiet'));
 reset role;
-select pg_temp.want((select array_agg(p.username order by p.username) from public.message_alerts l join public.profiles p on p.id = l.user_id) = array['ben_msg', 'cam_msg', 'fin_msg', 'tia_msg'], 'the club, once each, the blocked one too, not for a plain channel message');
+select pg_temp.want((select array_agg(p.username order by p.username) from public.message_alerts l join public.profiles p on p.id = l.user_id where l.chat_id = pg_temp.c('news')) = array['ben_msg', 'cam_msg', 'fin_msg', 'tia_msg'], 'the club, once each, the blocked one too');
+select pg_temp.want((select count(*) > 0 and count(*) < 4 from public.message_alerts l where l.chat_id = pg_temp.c('gen')), 'a plain channel message too (0096), but not to the blocked one');
 
 -- ---------- limits, the switch, two-step sign-in ----------
 insert into public.messages (id, chat_id, sender, body) select pg_temp.mid(100 + n), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000054e1', pg_temp.lk('many') from generate_series(1, 60) n;

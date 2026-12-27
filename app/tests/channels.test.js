@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanJpeg } from "../server/picture.js";
 import { atNames } from "../server/messages.js";
-import { readPlace, linkOf, linkWords, piecesOf, blocksOf, toggleList, nextLine, atPart, putIn, inList, rowsOf } from "../public/js/messages/model.js";
+import { atPart } from "../public/js/messages/atname.js";
+import { readPlace, linkOf, linkWords, piecesOf, blocksOf, toggleList, nextLine, putIn, inList, rowsOf } from "../public/js/messages/model.js";
 import { shortSign } from "../public/js/messages/pictures.js";
 import { keepClubCode, waitingClubCode, forgetClubCode, CLUB_WAIT } from "../public/js/friends/code.js";
 import { PHONE_KEYS, TAB_KEYS } from "../public/js/account/clear.js";
@@ -81,7 +82,7 @@ test("the list button, and Return inside a list", () => {
 test("the name after an @, and putting it in", () => {
   assert.equal(atPart("hi @to", 6), "to");
   assert.equal(atPart("hi @", 4), "");
-  for (const t of ["a@to", "hi @to ", "hi", "https://a.example/@to"]) assert.equal(atPart(t, t.length), null, t);
+  for (const t of ["a@to", "hi @to, x", "hi", "https://a.example/@to"]) assert.equal(atPart(t, t.length), null, t);
   assert.deepEqual(putIn("hi @to", 3, 6, "@toe_pixel "), { text: "hi @toe_pixel ", at: 14 });
   assert.deepEqual(putIn("hi", 2, 2, "@"), { text: "hi @", at: 4 });
 });
@@ -129,11 +130,54 @@ test("photos in a chat: the whole picture, glass behind an opened one, and one l
   assert.match(js, /isAdmin = canRemove\(\) && !m\.mine/);
   assert.match(js, /"Report a deleted message"/, "deleting first still never stops a report");
   const words = readFileSync(new URL("../public/js/messages/words.js", import.meta.url), "utf8");
-  assert.match(css, /\.ms-big img \{[^}]*width: min\(calc\(100vw - 16px\)/, "an opened photo fits the screen");
+  assert.match(css, /\.ms-big img \{[^}]*width: min\(calc\(100vw - 16px - env\(safe-area-inset-left\)/, "an opened photo fits the screen");
   assert.match(words, /`\$\{i\.naturalWidth\}px`/, "and a small one is never stretched");
   assert.match(words, /"Close the photo"/);
   assert.match(words, /swipeAway\(d, i\)/);
 });
+test("what the sweep of 2026-12-26 found on the page stays fixed", () => {
+  const read = (f) => readFileSync(new URL(`../public/js/${f}`, import.meta.url), "utf8");
+  const js = read("messages.js"), words = read("messages/words.js"), css = readFileSync(new URL("../public/css/messages.css", import.meta.url), "utf8");
+  assert.doesNotMatch(js, /\} deleted a message`/, "only a photo's line knows who deleted it, so a message's names its writer and no more");
+  for (const s of [js, read("messages/thread.js")]) assert.match(s, /shown\.filter\(\(m\) => !m\.gone\)\.length/, "a deleted photo is no reply");
+  assert.match(words, /s\.scrollTop = s\.scrollHeight - rest/, "a chat stays at its end however its photos shrink");
+  assert.match(words, /b\.offsetParent && !document\.querySelector\("dialog\[open\]"\)/, "a late photo opens over nothing else, and once");
+  assert.match(words, /if \(opener\.offsetParent\) window\.scrollBy\(0, place\(\) - was\)/, "closing a photo gives back the place in the chat");
+  assert.match(css, /\.ms-big\.is-zoomed \{ touch-action: auto; overscroll-behavior: auto; \}/, "a zoomed photo can be moved");
+  assert.match(js, /now\.thread \|\| now\.side\) && chat && !canRemove\(\)/, "a block leaves its thread, beside the chat too");
+  assert.match(words, /place = gap\(\) < 160 \? gap/, "closing a photo at the end of a chat stays at the end, with what came in");
+  assert.match(words, /s\.clientWidth !== wide && opener\.scrollIntoView/, "a phone turned while a photo is open still shows that photo after");
+  assert.match(read("messages.js"), /addEventListener\("popstate"[^]{0,300}classList\.toggle\("ms-sided", Boolean\(p\.side\)\)/, "Back into a thread beside the chat puts the chat where it was");
+  assert.match(read("messages.js"), /if \(!r\?\.ok\) return \(go\.disabled = false\)/, "a report that went through isn't sent again while its block is on the way");
+  assert.match(read("team/orders.js"), /inTime\(myProfile\(\), 4000\)/, "a slow answer never keeps the sheet from opening");
+  assert.match(css, /\.ms-gone > p \{[^}]*overflow-wrap: anywhere; \}/, "a long name wraps");
+  assert.match(css, /dialog\.ms-big \{[^}]*overscroll-behavior: contain/, "the chat stays still behind an opened photo");
+});
+
+test("the chat has no bubbles, everyone is at the left, and any emoji comes with who reacted (the owner, 2026-12-26)", () => {
+  const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"), js = read("js/messages.js"), css = read("css/messages.css");
+  assert.doesNotMatch(js + css + read("css/desktop.css"), /ms-bub|justify-content: flex-end|row-reverse/);
+  const main = js.slice(js.indexOf("const main = (from) => {"), js.indexOf("const rest = () => {"));
+  assert.match(main, /for \(const \[k, e, n\] of REACTIONS\)[^]+"More emoji"\);[^]+pick\.append\(any\)/, "six, then the one for the rest");
+  assert.match(main, /"Copy message"/);
+  /* The separate review, 2026-12-26. */
+  assert.match(css, /\.ms-w \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/, "a long line of replies never widens the page");
+  assert.match(css, /\.ms-re button::after \{ content: ""; position: absolute; inset: 0 /, "a tap on the words is never a reaction");
+  assert.match(js, /"who_reacted", \{ p_id: m\.id \}/);
+  assert.match(read("css/messages.css"), /\.ms-opts \{[^}]*top: -13px;[^]+\.ms-said:has\(\.ms-url\) \{ max-width: min\(100% - 84px, 640px\)/, "a mouse gets to the buttons in a straight line, and a link keeps clear");
+  assert.match(read("js/messages/emoji.js"), /  field\.focus\(\);\n\}\n$/, "the keyboard opens inside the tap itself");
+});
+
+test("Back from a thread comes back to its message, and nothing kept for that outlives the chat (the owner, 2026-12-26)", () => {
+  const js = readFileSync(new URL("../public/js/messages.js", import.meta.url), "utf8");
+  assert.match(js, /if \(out && behind\) \{\n    comeBack\(was\.thread\);/);
+  assert.match(js, /refresh\(\{ stay: true \}\)/, "what came in meanwhile doesn't move it");
+  assert.match(js, /scrollRestoration = now\.chat && !roomy\(\) \? "manual" : "auto"/, "an iPhone threw it to the top a moment later");
+  assert.match(js, /else if \(!out\) behind = null;/, "gone with any other move");
+  assert.match(js, /roster = behind = null;/, "gone on signing out");
+  assert.match(js, /if \(behind\) behind\.shown = behind\.shown\.filter/, "someone blocked, or a deleted message, isn't brought back");
+});
+
 test("a swipe down closes an opened photo when it's far or fast, not when it's a small slip", async () => {
   const { goesAway } = await import("../public/js/messages/words.js");
   assert.ok(goesAway(140, 900) && goesAway(60, 80));

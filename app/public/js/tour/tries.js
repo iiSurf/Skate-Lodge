@@ -127,15 +127,18 @@ export const TRIES = {
     say: ["Pick a reply", "It sends in one tap."],
     done: "Sent!",
     build(stage, { done }) {
-      const chat = el("div", "pv-chat"), said = el("p", "pv-bub", "Rink at 8?"), pick = el("div", "pv-chips"), from = el("div", "pv-from");
+      const chat = el("div", "pv-chat"), said = el("div", "pv-said"), pick = el("div", "pv-chips"), from = el("div", "pv-from");
       chat.setAttribute("role", "log");
+      said.append(el("b", null, "mossy_axel"), el("p", null, "Rink at 8?"));
       from.append(friend("M", "mint"), said);
-      chat.append(el("small", "pv-name", "mossy_axel"), from);
+      chat.append(from);
       pick.append(...["On my way", "See you there", "Not tonight"].map((t) => button(t, "btn btn--card", () => {
         if (!pick.isConnected) return;
         pick.remove();
-        const mine = el("p", "pv-bub is-mine", t);
-        chat.append(mine);
+        const row = el("div", "pv-from is-mine"), mine = el("div", "pv-said");
+        mine.append(el("b", null, "You"), el("p", null, t));
+        row.append(you(), mine);
+        chat.append(row);
         later(stage, 900, () => mine.append(el("span", "pv-react", t === "Not tonight" ? "👍" : "🎉")));
         later(stage, 2000, done);
       })));

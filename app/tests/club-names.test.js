@@ -38,7 +38,7 @@ test("names stay inside the club's own pages, and are never kept on the device o
     }
   };
   walk("");
-  assert.deepEqual(users.sort(), ["club.js", "club/faces.js", "messages.js", "messages/channel.js", "messages/person.js", "team.js", "team/photo.js"], "a new page that shows names: is it only for that club's members?");
+  assert.deepEqual(users.sort(), ["club.js", "club/faces.js", "messages.js", "messages/atname.js", "messages/channel.js", "messages/mention.js", "messages/person.js", "team.js", "team/photo.js"], "a new page that shows names: is it only for that club's members?");
   assert.doesNotMatch(read("public/js/club/names.js"), /localStorage|sessionStorage|indexedDB/);
   for (const f of ["public/sw.js", "server/webpush.js", "api/push.js", "server/messages.js"]) assert.doesNotMatch(read(f), /club_names|my_name/, f);
 });
