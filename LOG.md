@@ -9080,3 +9080,11 @@ The owner said yes to pushing `alerts-and-names` and then to making it live. It 
 **Known and left:** signing in on Profile with a password still draws twice at each step, as before.
 
 **Going live:** the new pages and `0097` in either order. `0097` goes in the testing project first, then the main one, with `ready.sql` after each.
+
+## 2026-12-27: live, with the outside check's bugs fixed
+
+The owner said yes to pushing `other-eyes-fixes`, ran `0097` and `ready.sql` in the testing project and in the main one, and said both are in and to merge.
+
+**Checked:** all 648 files on the live site match, and the pages opened (Home, schedules, Club, the challenge, the pond and the Wardrobe) show no errors. The live database still refuses someone who isn't signed in.
+
+**Not checked yet:** a real iPhone. The agent can't see `ready.sql`'s answers in Supabase; the owner read them.

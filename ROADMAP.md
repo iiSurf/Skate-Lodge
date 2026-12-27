@@ -743,7 +743,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ### From an outside check, 2026-12-27 (the owner: "Yes, fix them")
 
-- [x] A session with 0 minutes, no skill and no note earns nothing: no XP, no streak, and nothing toward the weekly goal or the club's challenge. It takes back what old empty sessions had earned. One minute, one skill or a note is enough. Built, waiting to go live (`0097`).
+- [x] A session with 0 minutes, no skill and no note earns nothing: no XP, no streak, and nothing toward the weekly goal or the club's challenge. It takes back what old empty sessions had earned. One minute, one skill or a note is enough. Live since 2026-12-27 (`0097`).
 
 ## Suggested (waiting for a yes or no)
 
