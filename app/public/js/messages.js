@@ -813,7 +813,9 @@ function threadLink(m, inThread = false) {
   const a = el("a", "ms-thread"), faces = el("span", "lk-faces");
   a.href = placeOf({ chat: chat.id, thread: m.id });
   for (const w of m.replies.who || []) faces.append(clubHead(personOf(w), held));
-  a.append(faces, el("b", null, repliesWords(m.replies.n)), el("small", null, lastReply(m.replies.last)));
+  const last = el("small"), words = lastReply(m.replies.last);
+  last.append(el("span", null, "Last reply "), words.slice(11)); // a phone leaves the first two words out when several people replied, so the time fits
+  a.append(faces, el("b", null, repliesWords(m.replies.n)), last);
   return a;
 }
 
@@ -988,6 +990,7 @@ function sheet(m, opener, inThread = false) {
       d.close();
       const ok = await navigator.clipboard?.writeText(words).then(() => true, () => false);
       $("ms-msg").textContent = ok ? "Copied." : "This device didn't let the page copy.";
+      if (ok) setTimeout(() => $("ms-msg").textContent === "Copied." && $("ms-msg").replaceChildren(), 2200); // it sits over the newest message
     }));
     if (!chat.with && !chat.locked && !m.forwarded) acts.push(act("go", "map", "Forward", () => go({ ...here, forward: m.id })));
     if (m.reactions?.length) acts.push(act("smile", "friends", "Who reacted", who));

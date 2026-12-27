@@ -8976,3 +8976,19 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 - Put something rude on a young skater's message without being seen. The middle finger is refused, and everyone in the chat can now see who reacted with what, so nobody can do it unseen. A blocked person's reactions stay hidden, and so does their name.
 - Cover a message in emoji. One person can put 10 different ones on a message, and a message holds 40 different ones. The day's limit stays.
 
+**Built, on the branch `chat-no-bubbles`:**
+- No bubbles. Everyone's messages start at the left, yours too, with a 36 px picture (it was 50), the name and time, and the words on the page. That indent beside the big picture, and yours at the right, is why the chat looked pushed to the middle.
+- "Dec 26th" on a very thin line, only above a day someone wrote on. The typing box is 46 px high (it was 58), with a 34 px + and send button; a finger still gets 44 px.
+- Under a message: small pictures, "1 reply" and "Last reply today at 1:09 pm". On a phone it opens a page with only that message and its replies. On a computer it opens beside the chat, and pointing at a message shows a reply button.
+- "Copy message" in the menu, for anyone's words.
+- A 7th button after the six: on a phone it opens the phone's own keyboard, on a computer it shows them all. Reactions sit just below the words. "Who reacted" names everyone.
+- The tour's practice chat has the same look.
+- Database: `0095_any_emoji.sql`.
+
+**Two separate reviews found 12 mistakes, all fixed:** a line of replies made the chat wider than some phones; a tap on a message's words could add a reaction, and holding them did nothing; hover buttons covered a link; the database took made-up strings of pictures (a knife, a girl, a bang) and signs that aren't emoji, and refused 126 real ones; the same picture written two ways counted twice; the limit of 40 hinted that someone hidden had reacted; and names were given for a message hidden by a pause or a block.
+
+**Checked:** 1,813 page tests (0 failed; one waits for a drawing, nine need the testing project) and 74 database files (0 failed). All 3,898 emoji of this Mac's newest system are taken, only the middle finger and bare skin tones refused. In the iPhone simulator: the chat, a thread's page, the box above the keyboard, the 7th button, a letter refused, an emoji pasted in, and copying.
+
+**Not checked:** a real iPhone, Supabase itself, and picking from the emoji keyboard itself: the simulator opens it but draws it empty. An iPhone opens its keyboard on letters each time and no page can change that, so it takes one tap on the smiley key first.
+
+**Going live, in this order:** the new pages first, then `0094` and `0095` on both Supabase projects. An old page shows a new emoji as an empty button.
