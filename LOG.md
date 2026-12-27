@@ -9014,7 +9014,7 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 - Phones: Apple and Google are asked to deliver at once and to hold an alert for three days if the phone is off. When a phone's alert address stops working, Skate Lodge gives it a new one the next time it's opened. Messages shows a card, "Get every message", with one button, until alerts are on; "Not now" puts it away for a while.
 - Typing @ lists everyone in the channel with their picture, name and role. Any part of a name finds them. It reads "@Grace Obi" in the box, in the chat, in the list, in a copied message and in a forwarded one.
 
-**Two rounds of separate reviews found 27 mistakes, all fixed before saving.** The ones that mattered most:
+**Three rounds of separate reviews found 29 mistakes, all fixed.** The ones that mattered most:
 - A chat left open on a computer at home read everything by itself, because the page's own scrolling counted as a person. That phone rang once and then went quiet. Now only a hand counts: a tap, a key, the wheel, or a finger moving.
 - After 500 rings in a day everything was dropped, and one member could use up everyone's. Now it slows down and drops nothing.
 - Three quick messages rang twice, and sending and deleting over and over rang every 2 seconds. The 15 seconds are now counted from the last ring itself.
@@ -9022,8 +9022,9 @@ the order of locks was read, not raced). `0088` to `0091` are not run on Supabas
 - Turning alerts off while the hourly check was running turned them back on. With notifications blocked in the phone's settings, the switch still said On.
 - "@Wes" and Enter could become "@Wes Park". "@Will will you be there?" lost its "will". "@Sam Lee", who gave no name, could name Sam Park instead; now it's left as typed.
 - A forwarded message showed usernames in place of names.
+- From the last round: a reply that came into the thread beside the chat while nobody was there stayed unread after they came back, and an @ already read could still say "Someone mentioned you" on a later try.
 
-**Checked:** 1,821 page tests (0 failed; one waits for a drawing, nine need the testing project) and 75 database files (0 failed). `0096` run twice gives the same result, and `ready.sql` finds nothing missing. Taking out 21 of `0096`'s protections one at a time makes the tests fail each time. Over 7,000 random steps of sending, reading, deleting and failed alerts lost none. A send takes about 13 thousandths of a second with 60 members. In the iPhone simulator, by touch: typing "@gra", picking Grace Obi, and sending, with the keyboard still up.
+**Checked:** 1,821 page tests (0 failed; one waits for a drawing, nine need the testing project) and 75 database files (0 failed). `0096` run twice gives the same result, and `ready.sql` finds nothing missing. Taking out 22 of `0096`'s protections one at a time makes the tests fail each time. Over 30,000 random steps of sending, reading, deleting and failed alerts lost none. A send takes about 13 thousandths of a second with 60 members. In the iPhone simulator, by touch: typing "@gra", picking Grace Obi, and sending, with the keyboard still up.
 
 **Known and left:** "@Wes Park", typed by hand for a Wes Park who gave no name, still goes to a "Wes" who did. Picking from the list always gets the right person.
 

@@ -182,4 +182,7 @@ test("a chat left open on a computer isn't read by nobody", () => {
   const heard = JSON.parse(/for \(const t of (\[[^\]]+\])\) window\.addEventListener\(t, \(\) => \(touched = /.exec(js)[1]);
   assert.deepEqual(heard, ["pointerdown", "keydown", "wheel", "touchmove"]);
   assert.match(side, /!page\.awake\(\) \|\| last <= read/);
+  /* And read once somebody is there again, in the thread beside the chat too. */
+  assert.match(js, /markRead\(\);\s+side\.seen\(\);\s+here\(\);/);
+  assert.match(side, /seen: \(\) => markRead\(\)/);
 });

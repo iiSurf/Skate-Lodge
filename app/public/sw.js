@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "c361fb4225fb";
+const VERSION = "b95035aff115";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -849,7 +849,7 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "d4aaeb7efe609103",
+  "/js/messages.js": "ca6f0e122b8aa692",
   "/js/messages/alerts.js": "807f3661b87270d6",
   "/js/messages/api.js": "e041b18619882ab2",
   "/js/messages/atname.js": "06fda8b9608c28c5",
@@ -861,7 +861,7 @@ const SUMS = {
   "/js/messages/newest.js": "44c8b62ecb9b1170",
   "/js/messages/person.js": "98cad131638fe47d",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
-  "/js/messages/thread.js": "5d5243ff3d73dc1b",
+  "/js/messages/thread.js": "76415b66b44858d8",
   "/js/messages/words.js": "46d721119d96ed43",
   "/js/music.js": "e8ba0e528e8ef5e2",
   "/js/music/clean.js": "69717520c2f201c0",

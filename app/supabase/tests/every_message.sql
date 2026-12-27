@@ -110,6 +110,12 @@ select pg_temp.act_as('b1');
 select public.send_message(pg_temp.c('gen'), pg_temp.mid(5), pg_temp.lk('five'));
 reset role;
 select pg_temp.want(pg_temp.due() = 'a1 d1 e1' and (select ring_at > now() + interval '15 seconds' from public.message_alerts where user_id = pg_temp.id('c1')), 'they get 20 seconds to read it first');
+-- More messages don't push it further away: a page left open in a busy chat still rings.
+update public.message_alerts set ring_at = now() + interval '5 seconds' where user_id = pg_temp.id('c1');
+select pg_temp.act_as('b1');
+select public.send_message(pg_temp.c('gen'), pg_temp.mid(81), pg_temp.lk('busy'));
+reset role;
+select pg_temp.want((select ring_at < now() + interval '6 seconds' from public.message_alerts where user_id = pg_temp.id('c1')), 'counted from the first one waiting');
 select pg_temp.act_as('c1');
 select public.mark_chat_read(pg_temp.c('gen'), 9999);
 reset role;
@@ -287,6 +293,26 @@ select public.send_message(pg_temp.c('gen'), pg_temp.mid(80), pg_temp.lk('plain'
 reset role;
 insert into got values ('still', public.push_due_messages());
 select pg_temp.want((select count(*) = 1 from got, jsonb_array_elements(j) x where k = 'still' and (x ->> 'at')::boolean), 'a mention that didn''t get through is still a mention');
+-- It's read on a computer, and a plain reply is still owed: the next try, and the next message, are only messages.
+select pg_temp.act_as('c1');
+select public.send_message(pg_temp.c('gen'), pg_temp.mid(82), pg_temp.lk('mine'));
+select pg_temp.act_as('d1');
+select public.send_message(pg_temp.c('gen'), pg_temp.mid(83), pg_temp.lk('plain'), p_thread => pg_temp.mid(82));
+select pg_temp.act_as('c1');
+select public.mark_chat_read(pg_temp.c('gen'), 999999);
+reset role;
+update public.message_alerts set ring_at = now() where pushed_at is null;
+insert into got values ('read1', public.push_due_messages());
+select pg_temp.want((select count(*) = 1 from got, jsonb_array_elements(j) x join public.push_phones p on p.id = (x ->> 'id')::bigint where k = 'read1' and p.user_id = pg_temp.id('c1') and not (x ->> 'at')::boolean), 'the @ was read: what''s left is only a message');
+update public.push_tries set next_at = now() - interval '1 second';
+insert into got values ('read2', public.push_due_messages());
+select pg_temp.want((select count(*) = 1 from got, jsonb_array_elements(j) x join public.push_phones p on p.id = (x ->> 'id')::bigint where k = 'read2' and p.user_id = pg_temp.id('c1') and not (x ->> 'at')::boolean), 'and so is the next try');
+-- Named again, and that one rings and gets through, still unread.
+select pg_temp.act_as('b1');
+select public.send_message(pg_temp.c('gen'), pg_temp.mid(84), pg_temp.lk('named'), p_at => array['sam_em']);
+reset role;
+update public.message_alerts set ring_at = now() where pushed_at is null;
+select public.push_due_messages();
 truncate public.push_tries;
 update public.message_alerts set pushed_at = now() - interval '1 minute', rang_at = now() - interval '1 minute';
 select pg_temp.act_as('b1');

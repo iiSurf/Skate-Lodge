@@ -181,6 +181,7 @@ export function besideThread(page) {
 
   return {
     box,
+    seen: () => markRead(), // asked at every look: a reply that came while nobody was there is read once somebody is
     get messages() {
       return [root, ...shown].filter(Boolean);
     },

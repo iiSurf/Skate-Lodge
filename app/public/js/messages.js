@@ -1763,6 +1763,7 @@ async function look(force = false) {
         if (mine !== turn) return;
       }
       markRead();
+      side.seen();
       here();
       /* One that never answers doesn't stop the next look. */
       const s = await inTime(gameCall("chat_stamp", { p_chat: chat.id }), 10000);

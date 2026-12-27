@@ -120,9 +120,14 @@ begin
     select t.phone_id from public.push_tries t where t.next_at <= now() order by t.next_at, t.phone_id limit 500 for update skip locked
   ), taken as (
     update public.push_tries t set tries = t.tries + 1, next_at = now() + (array[1, 2, 5, 15, 60, 180, 360])[t.tries + 1] * interval '1 minute'
-      from next where t.phone_id = next.phone_id returning t.phone_id, t.turn, t.mention
+      from next where t.phone_id = next.phone_id returning t.phone_id, t.turn, t.mention, t.since
   )
-  select coalesce(jsonb_agg(jsonb_build_object('endpoint', p.endpoint, 'p256dh', p.p256dh, 'auth', p.auth, 'id', k.phone_id, 'turn', k.turn, 'at', k.mention)), '[]'::jsonb) into out
+  select coalesce(jsonb_agg(jsonb_build_object('endpoint', p.endpoint, 'p256dh', p.p256dh, 'auth', p.auth, 'id', k.phone_id, 'turn', k.turn,
+      -- "Someone mentioned you" only while one that names them is still unread.
+      'at', k.mention and exists (select 1 from public.message_mentions n join public.messages m on m.id = n.message_id and m.gone_at is null
+        join public.message_alerts l on l.user_id = n.user_id and l.chat_id = m.chat_id and l.rang_at >= k.since
+        where n.user_id = p.user_id and m.seq > coalesce(case when m.parent is null then (select r.seq from public.chat_reads r where r.chat_id = m.chat_id and r.user_id = n.user_id)
+          else (select r.seq from public.thread_reads r where r.root = m.parent and r.user_id = n.user_id) end, 0)))), '[]'::jsonb) into out
     from taken k join public.push_phones p on p.id = k.phone_id;
   return out;
 end;
