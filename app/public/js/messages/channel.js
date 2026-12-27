@@ -2,7 +2,7 @@
    (0056_club_channels.sql); a locked channel is never shown, or said to exist, to anyone outside it. */
 import { gameCall } from "../account/auto.js";
 import { clubNames, called, beside, inFull } from "../club/names.js";
-import { headOf } from "../pond/heads.js";
+import { clubHead } from "../club/faces.js";
 import { say } from "./model.js";
 import { el, button, jewel, act, sheetOf } from "./el.js";
 
@@ -11,9 +11,10 @@ const ROLE = { admin: "President", coach: "Coach", skater: "Skater" };
 export const roleWords = (p) => (p.role === "admin" ? ROLE.admin : p.title || ROLE[p.role] || "Skater");
 export const pill = (p) => el("span", `cl-role cl-role--${p.role !== "admin" && p.title ? "title" : p.role}`, roleWords(p));
 
-/* Someone's place in the club when they have one, and the parts of a small line with a dot between. */
+/* Someone's place in the club when they have one, and the parts of a small line with a dot between, but none before a pill: it
+   stands apart by itself, and on a narrow phone the dot hung at the end of a line. */
 const place = (p) => (p.role !== "skater" || p.title ? pill(p) : null);
-const said = (parts) => parts.filter(Boolean).flatMap((x, i) => (i ? [" · ", x] : [x]));
+export const said = (parts) => parts.filter(Boolean).flatMap((x, i) => (i ? [typeof x === "string" ? " · " : " ", x] : [x]));
 
 /* People to tick, from the club's roster, leaving out `not`. picked() gives the names. */
 async function choose(club, not, changed) {
@@ -27,7 +28,7 @@ async function choose(club, not, changed) {
     i.type = "checkbox";
     i.value = m.username;
     i.addEventListener("change", changed);
-    l.append(headOf(m), who, i);
+    l.append(clubHead(m, held), who, i);
     return l;
   });
   return { rows, picked: () => rows.map((x) => x.querySelector("input")).filter((i) => i.checked).map((i) => i.value) };
@@ -109,7 +110,7 @@ export async function peopleSheet(chat, opener, { changed, left, note }) {
       const l = el("div", "ms-who-row"), who = el("span", "sf-who", called(held, p.username)), under = el("span");
       under.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p), p.made && "Made this channel"]));
       who.append(under);
-      l.append(headOf(p), who);
+      l.append(clubHead(p, held), who);
       if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${inFull(held, p.username)}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
       return l;
     });

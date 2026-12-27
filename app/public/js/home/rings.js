@@ -4,6 +4,7 @@
 import { rings } from "../frame/ring.js";
 import { sessionsThisWeek, streakDays, hoursNice } from "./logic.js";
 import { placeOf } from "../team/model.js";
+import { weekKey } from "../util.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -15,9 +16,11 @@ const $ = (id) => document.getElementById(id);
 
 export const GOAL = 3; // the weekly goal until a skater sets their own (0007_xp.sql uses the same)
 
+/* The account's week is Pacific: early on Monday further east it is still the last one, and isn't this week's (2026-12-26). */
 /* The three lines: { n, of, words, href, part }. week: the account's own count of this week, once it's here; hours: the
    club's quarter ({ club, needed, served } in minutes), or null; skills: tonight's (practice/tonight.js). */
-export function ringLines({ sessions, today, week = null, goal = null, hours = null, skills = [] }) {
+export function ringLines({ sessions, today, week: theirs = null, goal = null, hours = null, skills = [] }) {
+  const week = theirs?.start === weekKey(today) ? theirs : null;
   const n = Math.max(sessionsThisWeek(sessions, today), week ? (week.sessions || 0) + (week.off_ice || 0) : 0), of = goal || GOAL, run = streakDays(sessions, today), done = skills.filter((x) => x.done).length;
   return [
     { c: "a", n: String(n), of: String(of), words: "Sessions this week", say: `${n} of ${of} sessions this week`, href: "/sessions#week", part: n / of },

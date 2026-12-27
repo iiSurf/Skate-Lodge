@@ -677,6 +677,26 @@ select what, coalesce(ok, false) as ok from (values
   (110, 'Starred shops: each skater''s own, and a fresh start clears them (0087)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid = to_regclass('public.shop_stars') and c.relrowsecurity and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
     and pg_temp.n($q$select count(*) from pg_catalog.pg_policy where polrelid = to_regclass('public.shop_stars') and polname in ('own shop stars', 'ready: shop stars')$q$) = 2
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'start_fresh' and p.prosrc like '%public.shop_stars%'$q$) = 1)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'start_fresh' and p.prosrc like '%public.shop_stars%'$q$) = 1),
+  (111, 'An animal won in two clubs is still tossed after leaving one (0088)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'club_challenge' and p.prosrc like '%public.my_role(t.club_id) is null%'$q$) = 1),
+  (112, 'Club calendar, hours and team: approved hours stay approved, a moved reminder is new again, nothing saved twice (0089)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'tidy_club_life' and p.prosrc like '%delete from public.fundraiser_places%')
+      or (p.proname = 'move_reminders' and p.prosrc like '%public.inbox_read%') or (p.proname = 'set_team' and p.prosrc like '%m.board or m.purchaser%')
+      or (p.proname = 'add_hours' and p.prosrc like '%public.school_year(public.la_today() - 60)%') or (p.proname = 'my_hours' and p.prosrc like '%public.la_today() - 60%') or (p.proname = 'on_member_gone_life' and p.prosrc like '%public.stamp_cards%')
+      or (p.proname in ('give_homework', 'save_fundraiser', 'save_order') and p.prosrc like '%interval ''2 minutes''%') or (p.proname in ('save_club_date', 'save_order_item') and p.prosrc like '%lost on the way%') or (p.proname = 'hours_waiting' and p.prosrc like '%p.user_id <> auth.uid()%') or (p.proname = 'clip_reply' and p.prosrc like '%lost on the way%'))$q$) = 13),
+  (113, 'Whoever runs an order can take off someone who has left (0090)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'order_list' and p.prosrc like '%''left''%') or (p.proname = 'take_off_order' and p.prosrc like '%public.hold_order(p_id)%'))
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 2),
+  (114, 'The board page, a new board in one save, and club photos, locked away (0091)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid in (to_regclass('public.club_board_cards'), to_regclass('public.club_photos'), to_regclass('public.club_photo_reports')) and c.relrowsecurity
+      and not has_table_privilege('anon', c.oid, 'select, insert, update, delete') and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete')$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where not t.tgisinternal and t.tgname in ('on_seat', 'on_off_board') and t.tgrelid = to_regclass('public.club_members')$q$) = 2
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname in ('club_board', 'set_board_card', 'clear_board_card', 'report_board_card', 'start_board', 'set_club_photo', 'drop_club_photo', 'read_club_photos',
+        'report_club_photo', 'owner_club_photos', 'owner_club_photo', 'owner_keep_club_photo', 'owner_club_photo_done') or (p.proname = 'club_names' and p.prosrc like '%club_photo_ids%') or (p.proname = 'club_life' and p.prosrc like '%seat_year%'))
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 15),
+  (115, 'Only accounts of 18 and over can add a picture in a club (0092)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('send_message', 'read_chat', 'set_order_picture', 'set_club_sign', 'set_club_photo') and p.prosrc like '%public.is_adult(%'
+      and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 5)
 ) as t(n, what, ok)
 order by n;

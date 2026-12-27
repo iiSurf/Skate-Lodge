@@ -10,6 +10,7 @@ import * as P from "./program/plan.js";
 import * as J from "./journal/model.js";
 import { journalStore as store } from "./journal/store.js";
 import { face, dots, ic } from "./journal/look.js";
+import { thumb } from "./music/parts.js";
 import { WORDS } from "./words.js";
 import { autoSync, syncSoon, forgetPage } from "./account/auto.js";
 import { later } from "./account/stamps.js";
@@ -171,7 +172,7 @@ function save({ gone = false } = {}) {
       let kept = null;
       await store.update(page.id, (c) => {
         const p = withNewer(c);
-        return p ? (kept = { ...p, acct: c?.acct ?? null, ...(session ? { session } : {}) }) : undefined;
+        return p ? (kept = { ...p, acct: c?.acct ?? null, synced: c?.synced, ...(session ? { session } : {}) }) : undefined;
       });
       if (tooLong) {
         state.msg = "This page was also changed somewhere else, and the two versions together are too long to save. Copy your words, then open the page again.";
@@ -257,15 +258,18 @@ function renderPick() {
   const count = (p) => state.pages.filter((x) => x.program === p.id).length;
   main.innerHTML = String(html`
     ${state.ok ? "" : html`<p class="note warn">This browser can't keep journal pages. In Safari, turn off Private Browsing and try again.</p>`}
-    ${state.list.length ? html`<div class="lk-card jn-programs">${state.list.map((p) => {
+    ${state.list.length ? html`<div class="lk-card jn-programs">${state.list.map((p, i) => {
       const n = count(p), last = J.pagesOf(state.pages, p.id)[0];
       return html`<a class="lk-ln jn-pick" href="${hashFor({ p: p.id, d: state.day, from: "practice" })}">
-        <span class="jelly" data-c="programs" data-pic="programs" aria-hidden="true"></span>
+        ${thumb(i)}
         <span class="lk-words"><b>${p.name}</b><small>${n ? `${n} ${n === 1 ? "page" : "pages"}, last on ${J.shortDay(last.day)}` : "No pages yet"}</small></span>
         ${last?.feel ? face(last.feel) : html`<span class="lk-end is-mute" aria-hidden="true">${ic("go")}</span>`}
       </a>`;
     })}</div>` : html`<div class="lk-card jn-none"><span class="jelly" data-c="journal" data-pic="journal" aria-hidden="true"></span><h2>Each program has a journal</h2>
       <a class="btn" href="/programs">Start a program</a><a class="btn btn--plain" href="/music">Music room</a></div>`}`);
+  /* The same picture each program has in the music room. */
+  const pics = [...main.querySelectorAll("img[data-pose]")];
+  if (pics.length) import("./skill/pictures.js").then((m) => m.yourPictures(pics.map((img) => ({ img, id: img.dataset.pose })))).catch(() => {});
 }
 
 /* Step 1: how it went. */

@@ -6,8 +6,8 @@
 import { gameCall } from "../account/auto.js";
 import { storedSession } from "../frame/cloud.js";
 
-/* mine: my own name here, null when the club still has to ask me for one, undefined when it couldn't be asked. */
-export const NO_NAMES = Object.freeze({ names: new Map(), asks: new Map(), mine: undefined });
+/* photos: whose own photo shows here (club/faces.js), null while photos are off. mine: my own name here, null when the club still has to ask me for one, undefined when it couldn't be asked. */
+export const NO_NAMES = Object.freeze({ names: new Map(), asks: new Map(), mine: undefined, photos: null });
 const FRESH = 5 * 60 * 1000, MISSING = 60 * 1000, PATIENCE = 5000;
 const kept = new Map(); // account and club: { at, held, asking }
 const me = () => storedSession()?.user || "";
@@ -17,13 +17,16 @@ const me = () => storedSession()?.user || "";
    next one on the same device, not even an answer that was on its way (the separate review, 2026-12-23). */
 export async function clubNames(club, { fresh = false, wanted = [] } = {}) {
   if (!Number.isSafeInteger(club)) return NO_NAMES;
-  const who = me(), key = `${who}:${club}`, k = kept.get(key) || { at: 0, held: NO_NAMES, asking: null };
+  const who = me(), key = `${who}:${club}`, k = kept.get(key) || { at: 0, held: NO_NAMES, asking: null, missed: false };
   kept.set(key, k);
   if (!k.asking) {
     const age = Date.now() - k.at;
-    if (!fresh && k.at && age < (wanted.some((n) => n && !k.held.names.has(n)) ? MISSING : FRESH)) return k.held;
+    if (!fresh && k.at && age < (k.missed || wanted.some((n) => n && !k.held.names.has(n)) ? MISSING : FRESH)) return k.held;
+    k.missed = true; // until an answer comes, so no answer is asked about again after a minute
     const asked = gameCall("club_names", { p_club: club }).catch(() => null).then((r) => {
-      if (r?.ok) k.held = { names: new Map(Object.entries(r.names || {})), asks: new Map(Object.entries(r.asks || {})), mine: r.mine ?? null };
+      if (r && !r.error) k.missed = false;
+      if (r?.ok) k.held = { names: new Map(Object.entries(r.names || {})), asks: new Map(Object.entries(r.asks || {})), mine: r.mine ?? null,
+        photos: r.photos ? { can: Boolean(r.photos.can), waiting: Boolean(r.photos.waiting), hidden: Boolean(r.photos.hidden), ids: new Map(Object.entries(r.photos.ids || {})) } : null };
       else if (r?.ok === false) k.held = NO_NAMES; // not in the club any more
     });
     let timer;

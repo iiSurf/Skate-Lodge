@@ -207,7 +207,7 @@ async function draw() {
   if (level?.nextLevel === "aal2") keepSetup(null); // it's set up, so its key is kept nowhere here
   if (level?.currentLevel !== "aal2") {
     if (level?.nextLevel === "aal2") return askCode();
-    if (waitingStart(user.id)) clubStep(2);
+    if (waitingStart(user.id, { email: user.email })) clubStep(2);
     return startSetup();
   }
   if (!recovering && recoveringFor(user.id)) recovering = true;
@@ -221,7 +221,7 @@ async function draw() {
   if (profileError) return bare(), topOf("band"), away();
   if (!profile || profile.closed_at) bare(), toHome(), topOf("band");
   if (!profile) {
-    if (waitingStart(user.id)) clubStep(3);
+    if (waitingStart(user.id, { email: user.email })) clubStep(3);
     show("profile");
     return $("pf-name").focus();
   }
@@ -644,7 +644,7 @@ async function signedIn(user, profile) {
   me = { user, profile };
   /* A club half started: its own page opens it. Once in each tab, as below. */
   try {
-    if (waitingStart(user.id) && !sessionStorage.getItem("skatelodge.startclub.sent")) {
+    if (waitingStart(user.id, { email: user.email }) && !sessionStorage.getItem("skatelodge.startclub.sent")) {
       sessionStorage.setItem("skatelodge.startclub.sent", "1");
       return location.replace("/start");
     }
@@ -902,6 +902,13 @@ async function download() {
     /* So is what a coach's students wear and practiced, which they can stop showing at any time (0073; the separate review, 2026-12-24). */
     if (name === "my_students" && Array.isArray(data)) all[key] = data.map(({ username, since, club }) => ({ username, since, club }));
   }
+  /* Your own photo in a club (0091), the picture itself, unless photos are switched off or someone reported it. */
+  const pics = all.club_life?.club_photos || [];
+  for (let i = 0; i < pics.length; i += 12) {
+    const some = pics.slice(i, i + 12), r = await (await import("./messages/api.js")).ask("faces", { ids: some.map((f) => f.id) });
+    if (!r?.ok) throw new Error("photos"); // a file is never quietly short
+    for (const f of some) if (r.photos?.[f.id]) f.jpeg_base64 = r.photos[f.id];
+  }
   /* What you wrote, unlocked by the server (0054). Other people's messages are theirs. */
   all.messages = await (await import("./messages/api.js")).allMine();
   return all;
@@ -941,6 +948,7 @@ async function wipeCounts(kind) {
 
 setUpWipe({
   kinds: () => (me ? "account" : "phone"),
+  paused: () => Boolean(me?.profile.closed_at),
   notMine: () => Boolean(me) && !pushAllowed(lastSync(), me.user.id),
   counts: wipeCounts,
   download: () => $("download").click(),

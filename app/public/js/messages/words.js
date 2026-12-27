@@ -87,3 +87,7 @@ function big(url, who, opener) {
   document.body.append(d);
   d.showModal();
 }
+
+/* What stays in the box once a message has gone: the words typed while it was on its way, without the ones just sent
+   (2026-12-26: "Running late" and then "Save me a spot" went out as one message). */
+export const leftOver = (box, sent) => (box.trimStart().startsWith(sent) ? box.trimStart().slice(sent.length).trimStart() : box);

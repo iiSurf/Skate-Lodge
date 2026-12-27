@@ -6,7 +6,6 @@ import { ask } from "../messages/api.js";
 import { openPersonMenu } from "../safety/menu.js";
 import { ringPush } from "../push.js";
 import { uid } from "../util.js";
-import { headOf } from "../pond/heads.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { dayBrief, clock, span, slotsOf, many, no, hoursBig, hoursShort, SMALL_CLUB } from "./model.js";
 import { duo } from "../club/duo.js";
@@ -66,7 +65,7 @@ export async function fundraiser(t) {
     const left = f.people - s.taken, key = `${f.id} ${s.n}`, wide = open === key, can = !s.mine && left > 0 && !s.started && !f.over, box = el("div", `tm-time${s.mine ? " is-mine" : ""}`), names = el("div", "tm-names"), more = s.taken - s.who.length;
     const [n, half] = clock(s.from).split(" "), at = el("b", "tm-at", n), faces = hidden("", "lk-faces"), told = [s.who.map((w) => t.who(w.username, w.name)).join(", "), more > 0 && (f.over ? many(more, "person", "people") : `${more} more`)].filter(Boolean).join(", ") || (s.taken ? many(s.taken, "person", "people") : "Nobody yet");
     at.append(el("small", null, ` ${half}`));
-    faces.append(...s.who.slice(0, 5).map((w) => headOf(w)));
+    faces.append(...s.who.slice(0, 5).map((w) => t.head(w)));
     const end = s.mine ? solid("Signed up") : s.started || f.over ? ends(f.over ? "" : "Started", "is-mute") : left ? soft(`${left} open`) : ends("Full", "is-mute");
     const top = row(at, s.taken ? (s.who.length ? faces : el("span", "tm-nobody", told)) : el("span", "tm-nobody", "Nobody yet"), end, { say: `${span(s.from, s.until)}: ${told}. ${end.textContent}`, run: () => {
       open = wide ? null : key;
@@ -80,7 +79,7 @@ export async function fundraiser(t) {
       const name = t.who(w.username, w.name);
       if (w.me) return names.append(el("span", "tm-name", `${!f.can_type && called ? t.first(called) : name} (you)`));
       const b = button(name, "tm-name", () => openPersonMenu(w.username, b, f.can_run && !s.started ? [{
-        label: "Remove them from this time", sub: `${f.name}, ${span(s.from, s.until)}`, icon: "−", sure: { title: `Remove ${t.full(w.username)} from this time?`, words: "The spot opens again. The club's history shows that you did it.", yes: "Remove them" },
+        label: "Remove them from this time", sub: `${f.name}, ${span(s.from, s.until)}`, icon: "minus", sure: { title: `Remove ${t.full(w.username)} from this time?`, words: "The spot opens again. The club's history shows that you did it.", yes: "Remove them" },
         run: async () => ((await gameCall("free_time", { p_id: f.id, p_slot: s.n, p_username: w.username }))?.ok ? `${t.full(w.username)} is off that time.` : null),
       }] : [], { onDone: () => t.redraw() }), `${name}, username ${w.username}: more`);
       names.append(b);
@@ -148,7 +147,7 @@ export async function makeFundraiser(t) {
   };
   for (const i of [from, until, each, people]) i.addEventListener("input", count);
   count();
-  const rooms = writable(all), [tell, on] = check("Post it in a channel", true), room = select(rooms.map((c) => [c.id, `${c.locked ? "🔒" : "#"} ${c.name}`]), rooms.find((c) => c.main)?.id), words = input("text", CALL, { max: 300 }), where = el("div", "stack");
+  const rooms = writable(all), [tell, on] = check("Post it in a channel", true), room = select(rooms.map((c) => [c.id, c.locked ? `${c.name} (locked)` : `# ${c.name}`]), rooms.find((c) => c.main)?.id), words = input("text", CALL, { max: 300 }), where = el("div", "stack");
   room.setAttribute("aria-label", "Channel");
   where.append(field("Channel", room), field("What to say", words));
   on.addEventListener("change", () => (where.hidden = !on.checked));
@@ -175,7 +174,7 @@ async function postSheet(t, f, opener) {
   const all = await channelsOf(t.club), rooms = writable(all);
   opener.disabled = false;
   if (!rooms.length) return t.say(all?.length ? SMALL_CLUB : no());
-  const s = sheetOf(opener, "Post it in a channel"), form = el("form", "stack"), room = select(rooms.map((c) => [c.id, `${c.locked ? "🔒" : "#"} ${c.name}`]), rooms.find((c) => c.main)?.id), words = input("text", CALL, { max: 300, need: true }), msg = said(), go = el("button", "btn sf-wide", "Post"), id = uid();
+  const s = sheetOf(opener, "Post it in a channel"), form = el("form", "stack"), room = select(rooms.map((c) => [c.id, c.locked ? `${c.name} (locked)` : `# ${c.name}`]), rooms.find((c) => c.main)?.id), words = input("text", CALL, { max: 300, need: true }), msg = said(), go = el("button", "btn sf-wide", "Post"), id = uid();
   go.type = "submit";
   form.append(field("Channel", room), field("What to say", words), msg, go);
   form.addEventListener("submit", async (e) => {

@@ -5,6 +5,7 @@
 
 import { gameCall } from "../account/auto.js";
 import { ringSweep } from "../coachclip/api.js";
+import { icon as drawn } from "../frame/icons.js";
 
 const REASONS = [
   ["under-13", "Seems under 13"],
@@ -29,7 +30,7 @@ const button = (text, cls, onClick) => {
 };
 
 /* extras: actions the page adds above Block and Report, e.g. Remove friend: [{ label, sub, icon, run, sure }], where form fills the
-   sheet with the page's own, sure
+   sheet with the page's own, go opens another page, sure
    ({ title, words, yes }) asks once more first, and run()
    resolves to the words to show when it's done (or null if it didn't go through). onDone(what): called when the sheet
    closes after anything went through ("block", "report" or "extra"), so the page can redraw: a blocked person stayed on
@@ -45,7 +46,12 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   dialog.append(sheet);
   const close = () => dialog.close();
   dialog.addEventListener("click", (e) => e.target === dialog && close());
-  let changed = null;
+  let changed = null, busy = false;
+  /* Closed while the answer was on its way: the page hears now, or a blocked person stayed on it (bug hunt, 2026-12-26). */
+  const went = (what) => {
+    changed = what;
+    if (!dialog.open && onDone) onDone(what);
+  };
   dialog.addEventListener("close", () => {
     dialog.remove();
     opener?.focus();
@@ -63,7 +69,8 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   };
   const option = (icon, kind, head, sub, onClick) => {
     const b = button("", "sf-opt", onClick);
-    const i = el("span", `sf-ic sf-ic--${kind}`, icon);
+    const i = el("span", `sf-ic sf-ic--${kind}`);
+    i.append(drawn(icon));
     i.setAttribute("aria-hidden", "true");
     const words = el("span", "sf-words");
     words.append(el("b", null, head), el("span", null, sub));
@@ -83,15 +90,17 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     page(
       title(name),
       el("p", "note", about || (extras.length ? "They aren't told about any of these." : "They aren't told about either of these.")),
-      ...extras.map((x) => option(x.icon || "–", "block", x.label, x.sub || "", () => (x.form ? formOf(x) : x.sure ? sure(x) : act(x)))),
-      option("⊘", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
-      option("!", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
+      ...extras.map((x) => option(x.icon || "minus", "block", x.label, x.sub || "", () => (x.go ? location.assign(x.go) : x.form ? formOf(x) : x.sure ? sure(x) : act(x)))),
+      option("block", "block", "Block", "They can't see you, find you or ask to be friends.", blockIt),
+      option("flag", "report", "Report", "Skate Lodge looks at it. You can block too.", report),
       button("Cancel", "btn btn--plain sf-wide", close)
     );
 
   async function act(x) {
-    const said = await x.run();
-    if (said && changed !== "block") changed = "extra";
+    if (busy) return; // a second tap was refused, and said the first hadn't worked
+    busy = true;
+    const said = await Promise.resolve(x.run()).finally(() => (busy = false));
+    if (said && changed !== "block") went("extra");
     page(title(name), el("p", "note", said || "That didn't go through. Try again in a minute."), ...(said ? more(x.after) : []), button("Done", "btn sf-wide", close));
   }
   /* An action that can't be taken back asks once more. */
@@ -108,7 +117,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
     if (!r?.ok) return page(title(name), el("p", "note", failed(r)), button("Done", "btn sf-wide", close));
     /* A block ends a coach link both ways, and with it any clips sent between them: their files go now. */
     ringSweep();
-    changed = "block";
+    went("block");
     done(`${name} is blocked. They aren't told. You can unblock them on your account page.`);
   }
 
@@ -154,7 +163,7 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
       const r = await gameCall("report_account", { p_username: name, p_reason: reason, p_note: note.value.slice(0, 200), p_block: box.checked });
       send.disabled = false;
       if (!r?.ok) return (msg.textContent = failed(r));
-      changed = box.checked ? "block" : "report";
+      went(box.checked ? "block" : "report");
       if (box.checked) ringSweep();
       done(`Your report went to Skate Lodge${box.checked ? `, and ${name} is blocked` : ""}. They aren't told${box.checked ? " either. You can unblock them on your account page" : ""}.`);
     });

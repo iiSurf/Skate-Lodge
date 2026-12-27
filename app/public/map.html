@@ -39,6 +39,7 @@
   <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/schedule.js">
   <link rel="modulepreload" href="/js/crowd.js">
+  <link rel="modulepreload" href="/js/friends/same.js">
   <link rel="modulepreload" href="/js/pond/heads.js">
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/map/layout.js">
@@ -69,6 +70,8 @@
   <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -95,15 +98,18 @@
   <main id="main" class="rm">
     <p class="note" id="loading">Loading…</p>
 
-    <section class="card stack" id="need" hidden>
+    <section class="lk-card is-empty" id="need" hidden>
+      <span class="jelly" data-c="map" data-pic="map" aria-hidden="true"></span>
       <h2>The rink map needs an account</h2>
       <p>Only skaters who are signed in can see the map, and only while they share where they are.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
 
-    <section class="card stack" id="off" hidden>
+    <section class="lk-card is-empty" id="off" hidden>
+      <span class="jelly" data-c="map" data-pic="map" aria-hidden="true"></span>
       <h2>The rink map isn't open yet</h2>
-      <p class="note">It opens once its safety review is done. Your friends and passport work as usual.</p>
+      <p class="note">It opens once its safety review is done.</p>
+      <a class="btn" href="/passport">Your rink passport</a>
     </section>
 
     <div class="rm-list" id="rm-list" hidden>

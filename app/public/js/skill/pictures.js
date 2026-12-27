@@ -252,5 +252,3 @@ export async function dropOthers() {
   for (const r of (await store?.keys().catch(() => [])) || []) if (/^\/skater-(faces\/|pictures-(?!(sets|sets-one|start)\/))/.test(new URL(r.url).pathname)) await store.delete(r);
 }
 
-/* Every picture off this device: signing out and clearing it (account/clear.js). */
-export const dropPictures = async () => globalThis.caches?.delete?.(STORE);

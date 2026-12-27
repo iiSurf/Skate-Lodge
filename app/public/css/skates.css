@@ -2,26 +2,10 @@
    design/blade-real.html). The blade card is a white studio sweep, like a product photo, in every theme, so its words
    keep their own dark ink. */
 
-.sk-card { position: relative; display: grid; gap: 4px; border-radius: var(--r); padding: 12px 14px 8px; border: 1.5px solid #dde5ee; box-shadow: var(--shadow); color: #13284a; overflow: hidden; }
-.sk-studio { background: radial-gradient(120% 90% at 50% 20%, #ffffff 0%, #eef2f7 60%, #dfe6ee 100%); }
-.sk-ember { background: radial-gradient(110% 90% at 50% 70%, #fff3ef 0%, #fde3df 70%, #f8cfc8 100%); border-color: #f1b3a9; padding-bottom: 14px; gap: 6px; }
-.sk-cardlink { display: grid; gap: 4px; color: inherit; text-decoration: none; border-radius: 12px; }
-.sk-cardlink:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
 /* A sheet's heading takes the focus as it opens (so the keyboard stays shut); it isn't something to press, so no ring. */
 .sg-dlg h2[tabindex="-1"]:focus { outline: none; }
-.sk-split { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.sk-end { align-items: flex-end; margin-top: 4px; }
-.sk-eb { margin: 0; font-size: 0.9rem; font-weight: 650; color: #5c7090; }
-.sk-eb--due { color: #a3321f; }
-.sk-lead { margin: 2px 0 0; font-weight: 700; font-size: 1.02rem; }
-.sk-dim { color: #5c7090; font-size: 0.9rem; text-align: right; }
 .sk-num { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .sk-num small { font-size: 0.95rem; font-weight: 700; margin: 0 4px 0 1px; opacity: 0.7; }
-.sk-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 800; border-radius: 99px; padding: 4px 10px; white-space: nowrap; }
-.sk-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.sk-chip--sharp { background: #d5f2ec; color: #0b5d57; }
-.sk-chip--dull { background: #fbf0d6; color: #7a5208; }
-.sk-chip--due { background: #fbe5e1; color: #a3321f; }
 .sk-wide { width: 100%; margin: 6px 0 6px; }
 .sk-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sk-row2 .btn { width: 100%; text-align: center; line-height: 1.2; }
@@ -36,52 +20,36 @@
 .blade-line { stroke: #fffaf0; stroke-width: 5; stroke-linecap: round; }
 
 /* New ice session: the big button, and the bar while you're on the ice. */
-.sk-ice { display: grid; gap: 6px; }
-.sk-go { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 58px; padding: 6px 8px; border: 0; border-radius: 18px; background: var(--solid); color: var(--on-solid); font: inherit; line-height: 1.15; font-weight: 800; font-size: 1.1rem; box-shadow: 0 6px 16px rgba(19, 60, 110, 0.22); cursor: pointer; touch-action: manipulation; transition: transform 0.18s var(--spring); }
-.sk-go:active { transform: scale(0.98); }
-.sk-go i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: grid; place-items: center; font-style: normal; font-size: 1.3rem; line-height: 1; }
 .sk-hint { margin: 0; color: var(--mute); font-size: 0.9rem; text-align: center; }
-.sk-c { text-align: center; }
 .sk-saved { margin: 0; background: var(--blue-soft); color: var(--navy); border-radius: 14px; padding: 10px 12px; font-weight: 600; }
 .sk-saved a { font-weight: 800; color: var(--blue-deep); }
-.sk-onice { display: grid; gap: 10px; background: var(--card); border: 2px solid var(--solid); border-radius: 18px; padding: 12px 14px; box-shadow: var(--shadow); }
-.sk-onice-words { display: grid; gap: 2px; }
-.sk-onice-words b { font-size: 1.15rem; }
-.sk-onice-words span { color: var(--mute); font-size: 0.92rem; }
-.sk-onice-acts { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
-.sk-onice-acts .btn { width: 100%; }
 
 /* End session's minutes, with − and +. */
 .sk-step { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 6px 0 0; }
 .sk-big { min-width: 7.5ch; text-align: center; font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.sk-round { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--solid); background: var(--card); color: var(--navy); font: inherit; font-size: 1.6rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.sk-round { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--blue-soft); color: var(--blue-deep); font: inherit; font-size: 1.6rem; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; }
 .sk-round:active { transform: scale(0.94); }
 .sk-msg { margin: 0; color: var(--coral); font-weight: 700; }
 .sk-msg:empty { display: none; }
 
 /* Warm up and Past sessions on either side of New ice session (the owner, 2026-12-13 and 2026-12-22). */
-.sk-gorow { display: grid; grid-template-columns: 78px minmax(0, 1fr) 78px; gap: 8px; }
-.sk-warm { display: grid; align-content: center; justify-items: center; gap: 3px; min-height: 68px; padding: 6px 2px; text-align: center; border-radius: 18px; border: 2px solid var(--blue); background: var(--card); color: var(--blue-deep); font-weight: 800; font-size: 0.82rem; line-height: 1.1; text-decoration: none; touch-action: manipulation; transition: transform 0.18s var(--spring); }
-.sk-warm .ic { width: 24px; height: 24px; stroke-width: 2.3; flex: none; }
-.sk-warm:active { transform: scale(0.98); }
-.sk-warm:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .sk-saved:focus { outline: none; }
 
 /* The After skating sheet (home/after.js): the app's own pieces (sheet, field, chips, stars, tryline), laid out as drawn. */
 .af-skills { display: grid; gap: 8px; }
 .af-skills:empty { display: none; }
 .af-list { display: grid; }
-.af-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1.5px solid var(--line-soft); }
+.af-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line-soft); } .af-row:first-child { border-top: 0; }
 .af-row > b { font-size: 1rem; }
 .af-try { grid-template-columns: auto 44px 3ch 44px; }
 .af-try .count { text-align: center; font-weight: 800; font-size: 1.1rem; }
 /* Five smaller stars, so a skill's name and its rating share a line as drawn (each still 32 by 44 points to tap). */
 .af-row .stars .star { width: 32px; height: 44px; font-size: 1.45rem; }
 .af-dlg .chip { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; }
-.af-more { justify-self: start; font-weight: 800; color: var(--blue-deep); }
+.af-more { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; gap: 4px; font-weight: 660; color: var(--blue-deep); text-decoration: none; }
 .af-punchbox .note { margin: 0; }
 .af-punch { width: 100%; }
-.af-punch[aria-pressed="true"] { background: var(--navy); }
+.af-punch[aria-pressed="true"] { background: var(--solid); }
 .af-punch[aria-pressed="true"]::before { content: "✓ "; }
 .af-journal { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--chip); color: var(--navy); text-decoration: none; }
 .af-journal > span:last-child { display: grid; gap: 1px; }
@@ -89,8 +57,8 @@
 .af-journal:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sk-go, .sk-round, .sk-warm { transition: none; }
-  .sk-go:active, .sk-round:active, .sk-warm:active { transform: none; }
+  .sk-round { transition: none; }
+  .sk-round:active { transform: none; }
 }
 
 /* ---------- My skates (design/new-look-more-gear.jpg, the owner's yes 2026-12-24) ---------- */
@@ -148,9 +116,10 @@ button.lk-ln { cursor: pointer; } .skt-mini { flex: none; width: 58px; height: 2
 .sk-hm { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .sk-hm legend { font-size: 0.94rem; font-weight: 650; color: var(--mute); padding: 0; margin: 0 6px 7px; }
 .sk-hm label { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--mute); }
-.sk-hm input, .sk-other { font: inherit; font-weight: 700; color: var(--navy); min-height: 50px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); text-align: center; }
+.sk-hm input, .sk-other { font: inherit; font-weight: 700; color: var(--navy); min-height: 50px; width: 100%; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); text-align: center; }
 .sk-other { width: 5.5em; min-height: 40px; }
-.sk-none { margin: 0; padding: 18px; text-align: center; }
+.sk-none { display: grid; justify-items: center; gap: 11px; padding: 26px 22px 24px; text-align: center; } .sk-none .note { margin: 0; max-width: 30ch; text-wrap: balance; }
+.sk-shelf > .sk-none { grid-column: 1 / -1; border-radius: 30px; background: var(--card); box-shadow: var(--shadow); }
 .sk-more { border-top: 1px solid var(--line-soft); padding-top: 10px; }
 .btn.sk-danger { color: var(--coral); }
 .sk-x { flex: none; width: 40px; height: 40px; margin: 0 -8px 0 -4px; border: 0; border-radius: 50%; background: none; color: var(--mute); font: inherit; font-size: 1.35rem; font-weight: 500; line-height: 1; cursor: pointer; }
@@ -188,7 +157,7 @@ main.sh { gap: 13px; padding-top: 18px; }
 .sh-wrong { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -8px 0 0; align-self: flex-start; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; } .sh-wrong .ic { width: 22px; height: 22px; }
 .sh-star { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -8px 0 0; align-self: flex-start; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; } .sh-star .ic { width: 25px; height: 25px; } .sh-star + .sh-wrong { margin-left: -14px; }
 .sh-star[aria-pressed="true"] .ic { width: 29px; height: 29px; color: #b97a00; fill: #ffc22e; stroke-width: 1.2; }
-.sh-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.sh-fact:only-child { grid-column: 1; max-width: 190px; } .sh-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
 .sh-fact { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 12px 12px 11px; border-radius: 18px; background: var(--chip); color: inherit; text-decoration: none; } .sh-fact b { font-size: 1.32rem; font-weight: 740; letter-spacing: -0.04em; line-height: 1.08; } .sh-fact small { color: var(--mute); font-size: 0.86rem; font-weight: 560; line-height: 1.2; }
 a.sh-fact { background: var(--blue-soft); } a.sh-fact small { color: var(--blue-deep); font-weight: 680; }
 .sh-more { margin: -3px 2px 0; color: var(--mute); font-size: 0.92rem; line-height: 1.35; }
@@ -203,7 +172,7 @@ a.sh-fact { background: var(--blue-soft); } a.sh-fact small { color: var(--blue-
 @media (min-width: 1000px) {
   .skt-page .rk-std { --rk: 318px; } .skt-hero:not([hidden]) { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 0 40px; align-items: end; margin-top: 4px; } .skt-n { font-size: 8rem; } .skt-hero .blade { width: min(100%, 620px); margin: 0 0 -46px auto; }
   main.skt { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(270px, 0.72fr); gap: 24px 22px; align-items: start; padding-top: 8px; } main.skt > .skt-setup, main.skt > #time-msg { grid-column: 1 / -1; } main.skt > #time-msg { order: -1; margin: 0; }
-  main.skt > .skt-part { grid-column: span 1; } main.skt > .skt-do { grid-column: 3; grid-row: 2; } main.skt > #more { grid-column: 3; grid-row: 3 / span 2; } main.skt > #sharps-box { grid-column: 1; grid-row: 2 / span 2; } main.skt > #boots { grid-column: 2; grid-row: 2 / span 2; } main.skt > #work-box { grid-column: 1; grid-row: 4; } main.skt > #notes-box { grid-column: 2; grid-row: 4; }
+  main.skt > .skt-part { grid-column: span 1; } main.skt > .skt-do { grid-column: 3; grid-row: 2; } main.skt > #more { grid-column: 3; grid-row: 3 / span 2; } main.skt > #sharps-box { grid-column: 1; grid-row: 2 / span 2; } main.skt > #boots { grid-column: 2; grid-row: 2 / span 2; } main.skt:has(> #boots[hidden]) > #sharps-box { grid-column: 1 / span 2; } main.skt > #work-box { grid-column: 1; grid-row: 4; } main.skt > #notes-box { grid-column: 2; grid-row: 4; }
   main.skt > #sk-rows, .skt-mini { display: none; } .skt-do .skt-wide { display: inline-flex; }
   main.sh { gap: 20px; } .sh-page .sh-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .sh-page .sh-card { display: flex; flex-direction: column; } .sh-page .sh-badge { align-self: flex-start; } .sh-page .sh-does { margin-top: auto; } #sh-suggest { width: auto; justify-self: start; padding-inline: 28px; } .sh-big b { font-size: 7rem; }
 }

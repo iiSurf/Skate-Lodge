@@ -19,6 +19,7 @@ import { fileProblem } from "./music/model.js";
 import { readMusic } from "./music/read.js";
 import { fileName } from "./music/clean.js";
 import * as J from "./journal/model.js";
+import { playIcon } from "./frame/icons.js";
 import { journalStore } from "./journal/store.js";
 import { noteCard, pageCard, ic } from "./journal/look.js";
 
@@ -82,12 +83,26 @@ function catchUp() {
     /* no storage: the list here is all there is */
   }
 }
-const cur = () => (catchUp(), state.list.find((p) => p.id === state.cur) || null);
+/* Undo puts a whole earlier program back, so its steps count only while nobody else has changed the program since: a song
+   added in the music room, or an element from another phone, went with them (2026-12-26). */
+const drawn = (p) => p && JSON.stringify({ ...p, updated: 0, synced: 0, acct: 0, runs: 0 });
+function cur() {
+  catchUp();
+  const p = state.list.find((x) => x.id === state.cur) || null;
+  if (state.undo.length && p?.updated !== state.mine) {
+    /* A device whose clock runs fast gets the account's own time back on its change: the same program, so Undo stays. */
+    if (p && drawn(p) === state.last) state.mine = p.updated;
+    else state.undo = [];
+  }
+  return p;
+}
 function change(next, { keepUndo = true } = {}) {
   const p = cur();
   if (!p || next === p) return;
   if (keepUndo) (state.undo.push(p), state.undo.length > 30 && state.undo.shift());
   next = P.cleanProgram({ ...next, updated: later(next.updated) });
+  state.mine = next.updated;
+  state.last = drawn(next);
   state.list = state.list.map((x) => (x.id === p.id ? next : x));
   save();
 }
@@ -212,6 +227,7 @@ function toRink(svg, ev) {
 function setHeader(p) {
   const n = state.list.length, soon = state.list.map((x) => ({ x, line: eventLine(x) })).filter((x) => x.line && x.x.eventDate).sort((a, b) => a.x.eventDate.localeCompare(b.x.eventDate))[0];
   $("pg-title").textContent = p ? p.name : "Programs";
+  $("pg-title").dataset.long = (p?.name || "").length > 24;
   $("pg-back").hidden = !p;
   $("pg-big").hidden = Boolean(p) || !n;
   $("pg-n").textContent = String(n);
@@ -705,7 +721,7 @@ function renderWatch(p) {
     <div class="pg-rinkwrap pg-board">${rinkSvg(p, { watch: true, label: `Your skater skating ${p.name}` })}</div>
     <p class="pg-pop" id="pg-pop" aria-live="polite"></p>
     <div class="pg-scrub">
-      <button type="button" class="btn pg-play" data-act="play" aria-label="${state.playing ? "Pause" : "Play"}">${state.playing ? "❚❚" : "▶"}</button>
+      <button type="button" class="btn pg-play" data-act="play" aria-label="${state.playing ? "Pause" : "Play"}">${ic(state.playing ? "pause" : "play")}</button>
       <input type="range" id="pg-scrub" min="0" max="${p.lengthSec}" step="1" value="${Math.round(state.sec)}" aria-label="Where in the program">
       <span id="pg-clock">${P.fmtTime(state.sec)} / ${P.fmtTime(p.lengthSec)}</span>
     </div>
@@ -786,7 +802,7 @@ function play() {
   };
   timer = requestAnimationFrame(tick);
   const b = main.querySelector("[data-act=play]");
-  if (b) (b.textContent = "❚❚", b.setAttribute("aria-label", "Pause"));
+  if (b) (b.replaceChildren(playIcon(true)), b.setAttribute("aria-label", "Pause"));
 }
 
 /* ---------- sheets ---------- */
@@ -920,11 +936,19 @@ const showErr = (id, words) => { const n = $(id); if (n) (n.textContent = words,
 
 /* ---------- taps ---------- */
 
+/* The taps that need no program open. */
+const NO_PROGRAM = new Set(["open", "home", "view", "new", "kind", "create", "close"]);
+
 function onClick(ev) {
   const b = ev.target.closest("[data-act]");
   if (!b) return;
   const act = b.dataset.act, id = b.dataset.id;
   const p = cur();
+  /* Deleted on another device while it, or a sheet about it, was open here (2026-12-26): back to the list. */
+  if (!p && !NO_PROGRAM.has(act)) {
+    for (const d of document.querySelectorAll("dialog[open]")) d.close();
+    return go(null);
+  }
   switch (act) {
     case "open": return go(id);
     case "home": return go(null);
@@ -950,7 +974,7 @@ function onClick(ev) {
     case "undo": {
       const prev = state.undo.pop();
       /* Undoing is a change too: it gets this moment's time, or the account's newer copy would win it back. */
-      if (prev && prev.id === p?.id) (state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: later(x.updated) } : x)), save());
+      if (prev && prev.id === p?.id) (state.mine = later(p.updated), state.list = state.list.map((x) => (x.id === p.id ? { ...prev, runs: p.runs, updated: state.mine } : x)), (state.last = drawn(state.list.find((x) => x.id === p.id))), save());
       state.placing = null, (state.note = "");
       return render();
     }
@@ -975,7 +999,9 @@ function onClick(ev) {
       const e = p.elements.find((x) => x.id === state.sel);
       if (!e) return;
       const codes = [...e.codes, id];
-      change(P.updateElement(p, e.id, { codes, name: P.codesName(codes) }));
+      /* What's typed in the sheet and not saved yet stays, and so does a name of the skater's own (2026-12-26). */
+      const typed = $("ed-name")?.value.trim() || e.name, at = P.parseTime($("ed-at")?.value.trim() || ""), dur = Number($("ed-dur")?.value);
+      change(P.updateElement(p, e.id, { codes, name: typed === P.codesName(e.codes) ? P.codesName(codes) : typed, ...(at !== null && at < p.lengthSec ? { at } : {}), ...(dur > 0 ? { dur } : {}) }));
       openEdit(e.id);
       return render();
     }
@@ -983,7 +1009,7 @@ function onClick(ev) {
       const at = $("ed-at").value.trim() ? P.parseTime($("ed-at").value) : null;
       if ($("ed-at").value.trim() && (at === null || at >= p.lengthSec)) return showErr("ed-err", `The time needs minutes and seconds, like 0:45, before the end at ${P.fmtTime(p.lengthSec)}.`);
       const dur = Number($("ed-dur").value);
-      change(P.updateElement(p, id, { name: $("ed-name").value, at, dur: Number.isFinite(dur) && dur > 0 ? dur : undefined }));
+      change(P.updateElement(p, id, { name: $("ed-name").value.trim() || p.elements.find((x) => x.id === id)?.name, at, dur: Number.isFinite(dur) && dur > 0 ? dur : undefined }));
       $("pg-edit").close();
       return render();
     }
@@ -1035,7 +1061,17 @@ main.addEventListener("change", (ev) => {
   if (t.dataset.time && p) {
     const v = t.value.trim();
     const at = v ? P.parseTime(v) : null;
-    if (v && (at === null || at >= p.lengthSec)) return (t.value = "", t.setAttribute("aria-invalid", "true"));
+    main.querySelector(".pg-no")?.remove();
+    /* The time kept comes back, and it says why: an emptied box looked as if the time was gone (2026-12-26). */
+    if (v && (at === null || at >= p.lengthSec)) {
+      const was = p.elements.find((e) => e.id === t.dataset.time)?.at ?? null, no = document.createElement("p");
+      t.value = was === null ? "" : P.fmtTime(was);
+      no.className = "note warn pg-no";
+      no.setAttribute("role", "alert");
+      no.textContent = `Type a time like 0:45, before the end at ${P.fmtTime(p.lengthSec)}.`;
+      t.closest(".pg-trow").after(no);
+      return;
+    }
     change(P.updateElement(p, t.dataset.time, { at }));
     return render();
   }

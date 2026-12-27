@@ -8212,3 +8212,702 @@ Also, taking a star off a far shop no longer loses a keyboard's or VoiceOver's p
 **Changed (the owner: "Yes, stop them"):** `app/vercel.json` has `git.deploymentEnabled`: `main` is built and other branches aren't. The copies of test branches weren't used: checks run on this Mac, in the simulator, and in GitHub's tests.
 
 **Not checked yet:** that Vercel skips a branch whose name has a slash in it. Its page doesn't say, so both `*` and `**` are listed.
+
+**Later that day, live:** merge `f172996`. Vercel made no copy of the branch `vercel-main-only`, though it had for the branch before it, and it did build `main`, so the full storage isn't blocking updates. A branch with a slash in its name still hasn't been tried.
+
+## 2026-12-26 (night): Practice in the new look, one arrow, the bell on every page
+
+The owner asked for a night of polish while they sleep, with a report by noon. All of it is on the branch `overnight-polish`, on this computer only: nothing pushed, nothing merged.
+
+**What could a stranger do with this?** Nothing new. No new addresses, no new database calls, nothing new kept.
+
+- **Practice, Log:** the whole tab was still the old design (outlined boxes, plain fields, long lines). Now: what, when and where as three lines, a card a skill with your skater's picture and six counts two across, stars, a quiet note line. Off the ice, aches and rest, punch cards and the practice log the same way. The spreadsheet and Delete buttons are still there, smaller.
+- **Practice, Your level:** the medal, three numbers, the ring, and the weekly goal as seven buttons in place of a menu. The line about last week is gone (Sessions has it).
+- **Practice on a computer:** This week ran into the card beside it, and the dates under the last eight weeks printed over each other.
+- **One arrow:** the back arrow was a typed letter on fourteen pages and a drawing on the others. All drawings now, and the small arrows at the ends of lines too.
+- **The bell** is on Sessions, Music, Programs, Journal and Warm up as well. On a computer it swapped places with Start or Choose My Ice from one visit to the next; it always comes after now.
+- **Club:** a name of 13 letters or more gets its own line at the top ("UW Figure Skating" took three).
+- **Second group.** Home on a computer: "4 friends online" broke over three lines. Ice on a computer: the rinks under the week were the old outlined boxes. Edit profile on a computer: the charms lay over each other. The rink map while it's closed: an ordinary page with a card, not a dark empty one. Club: the first ten members, then "See all 53". Skill names show whole, not cut after four lines (only the very longest still ends in dots). A long username ends in dots on Friends and Messages rather than breaking in the middle.
+- **Third group, the sheets.** One look for every field and picked choice (After skating, My skates, New program, Club, Team). The season card and the kiss and cry show the skater's own face in a square, not a letter in a circle, and the level bar no longer has a strip of the page's trees behind it (its class was the page top's). Times say "am" and "pm" the same way everywhere. "More detail (falls, notes) on Practice" is now "Add falls and notes".
+- **Fourth group, twelve logic errors.** Two helpers read the code and reproduced each one; each has a test that fails without its fix (`night-programs.test.js`, `night-counts.test.js`), except the last two.
+  - Programs: Undo put a whole older program back, so a song added in the music room or an element from another phone was lost. Now Undo's steps end when the program is changed anywhere else. "Make it a combination" keeps what was typed and the skater's own name for it; a blank name no longer drops the new time.
+  - Music: two taps on "Make it" made two programs; music read late pulled the skater out of another program; "New program" opened again after being closed.
+  - Skates: a session typed too long and then put right used up the sharpening alert until the next sharpening.
+  - Home counted the account's last week as this one on a phone east of Pacific time, early on Monday. Practice's top missed tonight's ice on such a phone.
+  - The week and season cards called a jump's first landing a first again in another program. A pass good until next December read as if it ended today. "1 stars".
+  - From reading only, not run: a club link opened over the Club page kept the old club's name; picking the same clip twice in Jump Lab did nothing.
+  - Verified: every test (1,660 run, 0 failed), pictures of the changed pages, and a check of word contrast on 24 pages and 10 sheets in Night ice, Neon and Pixel (it found one faint "Delete", fixed). Not verified: a real phone, and two real devices syncing.
+- **Fifth group, motion.** Every sheet now slides up and the page behind it dims (the inbox, messages, reports, friend code and levels were simply there). On a computer they step in. A chosen tab's page steps in on Practice, Trophies, Ice (computer) and the Wardrobe. All of it is off for Reduce Motion, checked in a real browser both ways. The Sessions page stays still, as decided.
+- **Sixth group.** The "needs an account" card on eleven pages was the same old plain box: now a small 3-D picture, a short line and one button, as Coach's empty page already had. Shorter words on six of them.
+- **Seventh group: fourteen more logic errors,** found by two helpers reading the account, coach, friends, passport, wardrobe, pond and club challenge code, each checked again before it was fixed.
+  - **Privacy:** on "Your coaches", something just turned off could be shared again by a list read a moment before it was saved. "Stop showing me" on Passport went away while friends could still see you, when the signal dropped at the wrong moment. On a shared phone the next person could read who the last one unblocked. An unlinked student's card, notes included, stayed open on a coach's screen left on overnight.
+  - **Blocking and asking:** closing the sheet before the answer to a block left the blocked person on the page; a double tap on Decline said it had failed.
+  - **Clips to a coach:** with two copies of a jump only one was shown, so deleting it left the coach the other; one already sent from another device is now said instead of sent again; the coach's list of jumps no longer disappears with no signal.
+  - **Practice:** "From your coach" goes away when there is nothing left in it.
+  - **Wardrobe and Pond:** after quick taps that didn't save, your picture shows what the account has; a full phone is no longer called a failed save; signed in, your skater goes by the account's name, never one typed on the phone.
+  - **Club challenge:** with two animals waiting, closing the second no longer opens it again. "Starts tomorrow", not "Starts Tomorrow". And `0088_toss_after_leaving.sql` (**written and tested here, waits for the owner to run it**): someone in two clubs that both won, who left the first before picking the animal up, never saw the toss in the other; the animal was in their Wardrobe all along. The pages work the same without it.
+  - The Reports page showed its "Forgotten password" box to anyone who opened its address. The database always refused everyone but the owner; now the box is hidden too.
+  - What could a stranger do with this? Nothing new: every change shows less or keeps a way to stop, and 0088 only ever answers a skater about their own animal, in a club they belong to.
+  - Checked: `tests/night-hunt.test.js` (10 tests), every page test, all 70 database files in order, 0088 run twice, and every page opened in the iPhone simulator's Safari with no error and nothing wider than the screen. Not checked: two real devices at once.
+- **Eighth group, the smallest phones and the computer.** Every page and inner view was measured for anything wider than the screen, at 320 and 390 wide, sideways, in the normal theme and in Pixel (whose letters are widest).
+  - At 320: Music's program page was wider than the screen; "Norther n Lights" broke mid word; Skill card's four steps didn't fit; Explore's +10s and the trophies' ×23s poked out of their cards; the two levels under your XP wrapped.
+  - On a computer: the calendar's labels are whole words on two lines ("Team practice", not "Team …"); Learn's two columns start at the same height.
+  - Journal's list shows each program's own picture, the same one Music has, in place of one icon for all.
+- **Ninth group.** Trophies' Double XP sheet was wider than a 320 screen, so its button and third coin were cut at the right. Every sheet was measured again after the fix. A drawing for the owner's yes, not built: Edit profile's charms and backgrounds as 3-D things (`design/charms.jpg`, ROADMAP Suggested). Checked: every page test (1,673 run, 0 failed).
+- **Tenth group: thirteen more logic errors,** from two helpers reading the syncing, journal, club, team and server code. Each was reproduced, checked again, and has a test that fails without its fix.
+  - **Records that could be lost:** if an account was paused in the middle of a sync, every program looked deleted and left the phone, with its journal, pages never sent included. Now the account is asked again before anything is taken off a phone. A session changed on one device in the same moment another deleted it could come back without its skills.
+  - **Records that came back:** a program or journal page deleted on one device returned on all of them when the two devices' clocks were a few minutes apart, or a sync had been cut short. Each now remembers the time of the copy the account had, so no clocks are compared.
+  - **Overwritten by an older page:** stars and Choose My Ice on the Ice page, and a skill's ticked drills, put back what the page had when it opened. "Learn the app" lost what was tried on the other device.
+  - **Club and team** (`0089_club_life_hunt.sql`, **written and tested here, waits for the owner to run it, after 0088**): from next August 30, approved fundraiser hours would have gone back to "waiting" every night. Volunteer hours for a day before July 1 were taken in, shown to nobody but the board, then deleted; now that day can't be picked. A reminder that rings again after its date moved is new in the inbox again. The president can take a board member who blocked them off the competition team. When someone who leaves gives back a fundraiser time, open chats show the free spot.
+  - Words: "2 times count now" (it said 2 people, for one person's two times); on Reports, taking a club's checked mark off says how to open it again.
+  - What could a stranger do with this? Nothing new. Every function in 0089 keeps who may call it. The sync asks one more question before it removes something, and sends nothing it didn't send before.
+  - Checked: `tests/night-sync.test.js` (two made-up devices and a made-up account, 11 tests), about 2,000 random two-device runs with wrong clocks and lost signal, every page test (1,688 run, 0 failed), all 71 database files in order, 0089 run twice. Not checked: two real devices, and the real account.
+
+### 2026-12-26 (overnight, round 11): a review of the syncing change, and seven more errors
+
+**Planned:** a second look at round 10's change to syncing (it touches everyone's records, so it gets its own review), and a hunt through the parts nobody had checked yet: the first day setup, the report card, My skates, Find, Warm up, the season.
+
+**Changed, syncing (the review found these; three of the four were made in round 10):**
+- A device with no storage left still sends the rest. Noting what the account already has can wait.
+- Two devices changing one session at the same second no longer swap each other's skills.
+- A program kept after "start fresh" because it was used since isn't taken for one deleted on another device.
+- Older: a program deleted on one device and changed on the other came back without its journal pages. Now they come back with it.
+
+**Changed, pages:**
+- First day setup: a double tap on Next answered the next question too, unseen, and saved skates nobody chose. One tap, one step.
+- First day setup on a weekend followed only the ice left that week, so freestyle could be missed. It reads next week too.
+- Report card: picks just saved can be cleared again, and a skill picked from the list ticks the chip already there.
+- My skates: "Sharpen every: Other" kept a number passed while typing (100 kept 10). Now Save says "Sharpen every 10 to 60 hours."
+- Season: the same jump from two programs in one session counted as two sessions of trying it.
+- Find asks again for what it couldn't load with no signal. A warm up open in two tabs is counted once.
+- On a computer: Skill cards uses the whole width; Sharpenings and the "Time in the lodge" shelf no longer leave a hole beside them.
+
+**What could a stranger do with this?** Nothing new. The setup asks for next week's public ice times, the same list the Ice page shows. No new setting, address or permission.
+
+**Verified:** each fix has a test that fails without it, except the two session times (checked by running the review's own case, and by a check of the code). About 1,200 random runs of two devices, with wrong clocks and lost signal: no differences, nothing lost. All page tests: 1,698 run, 1,688 pass, 0 fail, 1 still to do, 9 skipped. All 35 page views in the iPhone simulator's Safari, before this round's changes.
+
+**Not verified:** two real devices, and a real phone that is full.
+
+### 2026-12-26 (overnight, round 12): a brand new skater's first pages, and larger text
+
+**Changed:**
+- The last plain message cards are in the new look, each with its 3-D picture: Which ice do you skate, No sessions yet, Sign in to start a club, Your ask is in, Sign in to add a friend, This pond isn't open to you, Your account is paused, and accounts not being available yet.
+- Sign up: the age question no longer touches its first answer, and "not available to you yet" is a heading.
+- Calendar: "September" pushed the next month arrow off the smallest phone. Now it fits.
+- With larger text on a small phone, the Wardrobe's tabs and the bar's "Practice" are no longer cut.
+
+**What could a stranger do with this?** Nothing: looks and words only.
+
+**Verified:** every page as a new skater on a phone, sign up to the end of the setup, and 43 page views with letters a quarter larger at 390 and 340 wide. All page tests pass.
+
+### 2026-12-26 (overnight): two drawings, nothing built
+
+- `design/four-ideas.jpg`: four things the owner has already said yes to that had no drawing: Your patterns, an alert for new ice, quiet hours, and buddy visits. Made on the app's own pages with made-up numbers.
+- `design/pond-stickers.jpg`: the pond's 24 stickers in 3-D beside the emoji they are now, made in Blender (`design/stickers/stickers.py`, then `sheet.mjs`).
+- Both wait for the owner. The app itself didn't change.
+
+### 2026-12-26 (overnight): the last typed symbols drawn
+
+- Play and pause, the lock on a channel, the pencil and key in a member's menu, Block, Report, Delete and Hide were typed characters, and a phone can show some of those as emoji. They are the app's own line icons now (`playIcon()` in `js/frame/icons.js`, and `js/safety/menu.js` draws every picture in its list).
+- A locked channel in the "Post it in a channel" list says "(locked)" in words, since a list can't hold a drawing.
+- What could a stranger do with this? Nothing new: only pictures changed.
+- Verified: every test passes (three tests' stand-ins changed: they looked for the old character or had no way to make a drawing), and the pages looked at in pictures. Not verified: a real phone.
+
+### 2026-12-26 (overnight): the week's and the season's sheets
+
+- On a small phone both opened scrolled down to their buttons, past their own headline. They open at the top now, and so does the scoreboard after a session.
+- The week's sheet had grown a third row of buttons, which pushed Done off the screen. "Whole week" and "Report card" share a row. Its three stamps and its numbers fit the smallest phone, a long skill name stays inside its rosette, and the scoreboard says "Dec 21 to Dec 27" without a dash.
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes, four of them new (`tests/night-tops.test.js`); all four looks seen at 390 and 320 wide. Not verified: a real phone.
+
+### 2026-12-26 (overnight): the week's sheet, drawn again
+
+- `design/week-sheet-new.jpg`: the four looks with the skater's own 3-D figure beside how they are now. A drawing only, waiting for the owner.
+
+### 2026-12-26 (overnight): a page for links that go nowhere, and a second drawing
+
+- An old or mistyped address showed the host's own bare error. `404.html` says "This page isn't here", with the menu and a way Home. It is left out of the files a phone keeps, on purpose: the host answers it as "404 Not Found", and one file that can't be fetched would stop a phone's whole update (tested).
+- `design/celebrations-new.jpg`: the scoreboard after a session, a new level and the "first landed" card with your own 3-D skater, beside how they are now. A drawing only, waiting for the owner.
+- What could a stranger do with this? Nothing: the page is the same for everyone and never repeats the address typed.
+- Verified: every test passes, two new; seen on a phone and a computer size. Not verified: that Vercel shows the page (from memory: it uses a 404.html in the published folder), which can be seen only once this is live.
+
+### 2026-12-26 (overnight): words and taps, measured
+
+- Every word on 32 pages measured against its background in all fifteen themes. Seven spots fell short of the usual 4.5 to 1 and are fixed: a month's days that belong to the next month, four of the rink tiles in setup, a jump's number in a program, the red "Turned early" under a wrong picture, and the gold cards of the level road in the three dark themes.
+- The small blue links beside a heading ("All", "Edit", "Add") and the back arrow took taps only on the letters themselves, 19 to 34 wide. They reach 39 to 132 wide and 45 tall now, and look the same.
+- Nothing is cut off, off the screen, or without a name for a screen reader on the same pages at 320 wide.
+- The local test server tells the browser to ask for each file again, as the live site does. Without that, Safari mixed an old file with a new one after an edit. Only local: the live site already did it.
+- Sessions, Practice, Ice, the report card and the club calendar were opened with the page's date moved to New Year's Eve and New Year's Day: all right.
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes; measured again after the fixes. Safari in the simulator opened every page with no error of its own except two cancelled downloads on the pond as the test left the page.
+
+### 2026-12-26 (overnight): random taps on every page
+
+- A small program (kept outside the repository) taps and types at random on 30 pages of the app with made-up people, about 150 times a page, and reports any error, blank page, page wider than the screen, or "undefined" in the words. Four rounds, about 18,000 taps. It found:
+  - a fundraiser's time, tapped just as its page was left, broke with an error. Fixed in `js/team.js`;
+  - My boots could be a blank page for a pair with no boots kept. It says "None yet" with the button to add them;
+  - Leave club, tapped twice, said "You couldn't leave the club right now" after leaving. The second tap is not sent now;
+  - an event's name typed as one very long word ran off the side of a program's page. It wraps.
+- My skates' four empty parts show a small 3-D thing and one line, like the other empty cards.
+- The app's tests were run with the date set to December 27, New Year's Day, March 14 (the clocks change) and July 1, and with the phone in Tokyo and New York: all pass. The database's tests pass on the same dates, except two on July 1, where the test's own "yesterday" falls in the club's last year. The app is right there; the tests are not changed.
+- What could a stranger do with this? Nothing new.
+- Verified: `tests/night-taps.test.js` (4), every test passes, two rounds with nothing found after the fixes.
+
+### 2026-12-26 (overnight): tablets, a bad signal, damaged data
+
+- On a tablet, and on a phone on its side, the big number under a page's title sat to the right of the title on eleven pages. It starts where the title does now. Phones held upright and computers look as they did.
+- Every page opened with the account unreachable: each shows its one card with Try again, or what the phone itself has. Random taps with a third of all requests failing found one mistake: a program deleted on another device, while its sheet was open here, made the sheet's buttons fail. It goes back to the list.
+- 17 pages opened with seven kinds of damaged saved data (cut off, wrong kind, empty): all open, with nothing blank or "undefined".
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes (1,699), pictures at 820 by 1100 and 844 by 390 before and after.
+
+### 2026-12-26 (overnight): tick boxes and round choices in one look
+
+- Every box to tick and round choice on every page was still the browser's own drawing. They are drawn once now (`css/frame.css`): rounded, in the theme's color, with a small pop when ticked (none with Reduce Motion, and the browser's own in high contrast mode). The choices in Delete my data, Report and the age question are filled cards like the rink map's, not outlines.
+- Lengths of time read the same on Practice, Sessions and a coach's student page: "1h 10m", where one page said "1 h 10 min" and another "70 min".
+- "ISU 2026-27" had a dash between numbers and Privacy had "24 December 2026". They say "ISU 2026 to 2027" and "December 24, 2026".
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes; looked at in Aurora, Neon, Night ice and Candy.
+
+### 2026-12-26 (overnight): old styling nobody uses
+
+- Removed the styles of pieces that are gone from every page: the first My skates and its blade card, the first outfit editor, the old menu at the top, and a few rows of old lists (about 8 KB). Two color tests for the old Warm up button went with it.
+- What could a stranger do with this? Nothing.
+- Verified: a list of every rule removed, read; each class looked for in every page and script first; the computed styles of every element on seven pages at computer size are the same as before; every test passes.
+
+### 2026-12-26 (overnight): Jump Lab's frame rate box, and full screens without rounded corners
+
+- When a clip isn't 60 frames a second, the box that asks is a sheet like How to film: the clip's own rate as the heading, one line, what to change next time, and two buttons side by side. It was a wall of words. When the rate can't be measured it says so, where the heading used to claim the clip wasn't 60.
+- Scenes that fill the phone (the club challenge's ending, the tour, a new stamp, a hatching egg) had slightly rounded corners, seen against a bright sky. They are square now.
+- "This week: a moose" stays together on the smallest phone.
+- What could a stranger do with this? Nothing new.
+- Verified: every test passes; the challenge's three endings, the new stamp, the inbox, Find, Add to Home Screen and the cloud note looked at on the smallest phone. Every page keeps 60 frames a second, still and scrolling, on a browser slowed to a quarter of its speed. Not on a real phone.
+
+### 2026-12-26 (overnight): sideways iPads and narrow computer windows
+
+- A window 1000 to 1239 wide (an iPad held sideways, a small laptop) gets the computer layout, and several pages were too tight there. Fixed: Club's "61%" ran into the next number; Explore's "Messages" and the Music room's "Northern Lights" broke in the middle of a word; the passport lay over the bell; the club calendar's events were cut to two letters, so the month now takes the full width with Coming up under it; Trophies' level bar ran behind the skater; Profile's three numbers covered the skater's legs; Privacy's heading ran over the skater; the skaters on Warm up, Fundraisers and Team orders reached the bell.
+- A program's Watch and Journal views no longer end with a line about base values.
+- What could a stranger do with this? Nothing.
+- Verified: 37 pages looked at 1010 and 1024 wide; with Reduce Motion on, nothing moves on 23 pages (no animation and no drawing loop); every test passes. Not on a real iPad.
+
+### 2026-12-26 (overnight): the two waiting database files reviewed, three corrections before anyone runs them
+
+- A separate reviewer read `0088` and `0089` against the functions they replace: nothing lost (who may call, checks, locks, limits, grants), safe to run twice, safe while the old pages are live. Three things corrected here, before the owner has run either:
+  - `0089` would have refused late June's volunteer hours from July 1 on, though they still count for the spring until the tidy at the end of August. They are taken in now, as today. Only a school year already tidied away is refused. The page's first day matches.
+  - What still waits from the spring now shows on the skater's own hours page in July and August, under "Last school year". It was with the board and nowhere on their own page.
+  - `0088` also tosses an animal in the other club while the first club is paused, not only after leaving it.
+- Left as it is: on August 30 the tidy also takes last spring's fundraiser times that nobody ever approved, the same night it takes hours sent in by hand.
+- What could a stranger do with this? Nothing new: my_hours still answers only about the one asking, and the toss only about their own animal.
+- Verified: both new database tests with the new cases; all 71 files on today's date and August 30, 2027 (0 failed); on June 30 and July 1, 2027 three checks fail in older tests, from the tests' own made-up dates, as they did before; both files run twice; every page test. The owner runs `0088`, `0089`, then `ready.sql` (rows to 112).
+
+### 2026-12-26 (overnight): a separate review of the night's own changes, six mistakes corrected
+
+- A reviewer who hadn't written them read every page script changed tonight. Four mistakes were proved and two reasoned, all mine from tonight or made worse by it, all corrected:
+  - **A sharpening could be lost.** A session made shorter on one phone saved the whole skates record as the newest, over a sharpening just added on another device. The alert is now cleared without a new time.
+  - Undo in Programs stopped working after each sync on a device whose clock runs more than five minutes fast.
+  - The music room said "Your music is 1:30, so the program's length is now 1:30" on another program's page, if you moved there while the song was being read.
+  - Find stayed without skills and rinks if it was closed before a failed load was over.
+  - A song still being read when the New program sheet was closed could land in the next one opened.
+  - A coach watching a clip at midnight could be sent back to the list when that student had unlinked.
+- Very long names: an element's name of one long word ran out of its card, and a 60 letter program name filled the top of a small phone. Names wrap, and the title keeps three lines.
+- iCloud makes a second copy of a file changed twice at once ("programs 2.js"). It happened tonight. The list of files phones keep now refuses such a copy, so Vercel's build does too.
+- What could a stranger do with this? Nothing new. The reviewer found nothing that lets one skater see or change what is another's.
+- Verified: a test for each of the first five, run without its fix (fails) and with it (passes); every test passes. Not on two real devices.
+
+### 2026-12-26 (overnight): the longest names, from other people too
+
+- Every name another skater or a club may type (username, real name, title, club, event, place, order, item) was set to its longest and 20 pages looked at, at 320, 390 and 1300 wide. One mistake: on Friends, long usernames under the four skaters made the whole page wider than the phone, so it slid sideways. They end in dots now, and the button still says the whole name.
+- At 320 wide: "Fundraisers" clears the bell, "hours left to volunteer" and "order open" clear the skaters, and the challenge's percent clears the stuffed animal.
+- The part that takes the place and time out of a clip before it goes to a coach was read again and given 8,000 damaged clips: none crashed it, no place or time was left in, and the server's check agreed with the phone's every time. Nothing to change.
+- What could a stranger do with this? A friend with a 20 letter name could make your Friends page slide sideways. No longer.
+- Verified: pictures at each width, and every test passes.
+
+### 2026-12-26 (overnight): Messages, Friends and invites read by a fresh reviewer, eight mistakes corrected
+
+- All eight were proved in real Chrome with a made-up account before anything was changed:
+  - A message typed while the last one was still sending went out with the last one stuck to its front.
+  - Back from a friend's page: the half typed message was in the box, but Send did nothing.
+  - Each chat closed with the page's arrow left one dead press on the phone's own Back. The arrow and Cancel are now the same as Back when that's where you came from.
+  - "Try again" on a waiting invite, tapped twice, said the invite didn't work though you were in the club. The card also stayed above the club page after it had worked.
+  - Removed from a chat while a message's sheet was open: the sheet stayed and its buttons did nothing.
+  - "That didn't go through" stayed after the reaction had gone through.
+  - Keyboard and screen reader users lost their place when the list was read again every 30 seconds, after a reaction, and on Friends each minute.
+- What could a stranger do with this? Nothing new. The reviewer looked for late answers landing in the wrong chat, wrong unread counts and anything kept after signing out, and found none.
+- Verified: each proof run again after the fix; four new tests, which fail without the fixes; every test passes. Not on a real iPhone.
+
+### 2026-12-26 (overnight): a drawing of seventeen more stuffed animals
+
+- `design/stuffed-animals-next.jpg`, drawn by `design/toys/next.mjs` with the app's own kit. With the nine in the app that makes twenty six, half a year of weeks. Nothing is in the app: the owner looks first. The nine last until Sunday, February 28, 2027.
+- If yes: they move into `js/toy/plush.js` and to the end of the list, each is tried in the skater's arms, on the pond and in the toss, and their pictures are drawn.
+
+### 2026-12-26 (overnight): a drawing of the Reports page
+
+- `design/reports-new.jpg` (by `design/reports-new.mjs`): the owner's own page in the app's look, for a phone and a computer. How many things to look at, four tiles, a card for each skater, club and video with two buttons, and the clubs' settings behind a tap. Every tool the page has today stays. Not built: it waits for the owner's yes.
+
+### 2026-12-26 (overnight): Practice asked for everything twice
+
+- Measured what nine pages load. Practice asked for all fifteen skill lists twice and the rinks twice; Home and Find did the same for the skill lists once both were used. Each is read once now and shared, and asked for again only if it didn't load: 17 fewer requests on every visit to Practice.
+- Verified: the requests counted again in Chrome, a new test, and every test passes.
+
+### 2026-12-26 (overnight): eight mistakes on Ice, Home, Passport, Trophies, Pond, Explore and Wardrobe
+
+A separate reviewer read these pages and proved each one in Chrome.
+
+- **Next week failing to load was shown as "No ice".** On a Sunday evening a starred Monday session vanished from Ice and Home, with no error, for ten minutes. Now the week shown before stays; with none, Ice says "Next week couldn't be loaded" with Try again, Home says the schedules couldn't load, and both ask again within a minute.
+- **Passport and Trophies kept the last skater's page** after signing out and pressing Back, or after someone else signed in in another tab. They clear now, as Friends and the Rink map did.
+- **Passport's check in never recovered** when the rink list had failed to load with the page. Each tap asks for it again.
+- **Two taps on a slow signal opened two sheets** (the skate button, Pose, a hatching egg). One now.
+- Explore's count and Ice's stars were old after Back. Trophies lost the keyboard's place after picking a trail or a move. Wardrobe's arrow from Your look left one dead Back press.
+- What could a stranger do with this? Nothing new: less of the last skater is left behind.
+- Verified: the reviewer's proofs run again, all right; Ice with a missing week looked at on a phone and a computer; four new tests; every test passes. Not verified: a real phone.
+
+### 2026-12-26 (overnight): six mistakes on the club, coach and practice pages
+
+A second reviewer read these pages. Five were proved in Chrome, one by reading.
+
+- **A lost answer saved the same thing twice** (homework, fundraisers, calendar dates, orders, things on an order): the signal dropped after the save, the page said it didn't go through, and trying again made a second one. The database now answers with the first one. Added to `0089_club_life_hunt.sql`, which nobody has run yet, so it's still one file for the owner.
+- An order's item saved without its picture didn't show on the page, so it was added again. It shows, however the sheet is closed.
+- Approving someone's hours put back a half set quarter without a word. What's typed stays until it's saved.
+- **Late ice that crosses midnight** was treated as a clock left on, offering the planned minutes and dropping the times. Only past 4 hours is, now.
+- Practice kept losing the keyboard's place after "Used one punch" and after removing a sore spot.
+- A board member's own waiting hours were counted as theirs to approve. Only someone else can, so they aren't.
+- What could a stranger do with this? Nothing new: each function keeps who may call it, checked against the database as it was before (the same permissions, and nothing else in it changed). That check also found my first copy of the homework function bringing back four old sentences, now right.
+- Verified: the proofs run again; all 71 database files; 0089 run twice; every page test, three of them new. Not verified: on Supabase itself.
+
+### 2026-12-26 (overnight): leftovers cleared out
+
+- Twenty small helpers no page, server function, tool or test used any more are gone. Before removing them I checked that none was meant to be called: two looked like a missed step (clearing the kept pictures, refusing a jump with an impossible date), and both are done elsewhere. Every file in `public/` is used.
+- Random taps on 25 pages, on a good signal and a bad one, after the night's fixes: no error. Every control has a visible ring for a keyboard. Every test passes.
+
+### 2026-12-26 (overnight): four mistakes on the server's side
+
+A third reviewer read the server functions, the calendar readers and the lock screen alerts, with made-up answers only.
+
+- **A session the rink marks as off in its title showed as ordinary ice** ("Public Skate - CANCELLED", "No Public Skate", "Rink closed"). It's left out now, on every calendar. "No skate rental" and "cancelled 12/25" on a weekly session aren't taken for it. No rink has been seen writing one; the titles tried are made up.
+- **An iPhone's own clip sent to a coach** has an empty box before its picture, and the server asked storage for a piece of the file that can't exist. Depending on storage's answer the send worked slowly, never finished, or was refused. It isn't asked for now. What Supabase really answers wasn't tried.
+- A calendar file with a session every other week on Sunday and another day, whose weeks start on Sunday, landed in the wrong weeks.
+- Turning lock screen alerts back on could save an address the push service had said is gone: the switch said On and nothing came. A fresh address is asked for now.
+- What could a stranger do with this? Nothing new. The clip checks are the same ones, on the same bytes.
+- Verified: the reviewer's proofs run again, four new tests, every test passes. Not verified: a real rink's calendar, real storage, a real phone.
+
+### 2026-12-26 (overnight): the computer's week of ice starts at its first session
+
+On a computer the week always began at 6 am, so a skater whose ice is in the evening opened Ice on twelve empty hours, with every session below the screen. It now starts at the week's first session, and still shows at least eight hours. Looked at in a picture; the test covers early, evening and empty weeks. Not verified: a real computer signed in.
+
+### 2026-12-26 (overnight): Practice and Home agree on tonight's time
+
+- Home counts the ice you follow in My Ice as well as your stars; Practice counted only stars, so on the same evening one said 6:15 pm and the other 11:15 pm. Practice now says the time Home found, and also keeps saying it while that ice is on. Opened on its own, without Home first, it still knows only your stars.
+- On a computer the first visit's gold +10 XP sat on a heading in the Wardrobe. It pops over your skater now.
+- Verified: a new test, every test passes, and pictures at two widths.
+
+### 2026-12-26 (overnight): nine mistakes in clips, the challenge, clubs and celebrations
+
+A fourth reviewer read the challenge, coaches' clips, Jump Lab, joining a club and the celebrations, and proved each of these in a browser with made-up accounts.
+
+- **Jump Lab trapped the phone's Back.** After deleting a jump, every Back landed on the list again and never left the page. One Back leaves it now.
+- **A coach was told "Nobody sees it now" while a student still saw the video**, when a name was unticked while the last change was saving. The page says what was really saved.
+- **One lost answer made your club disappear**: a page called "Club" with "Start a club" and "Leave this club" on it. It now says it can't reach your account, with Try again.
+- **A reply to a coach could be sent twice** when the signal dropped after it arrived. Section 9 of `0089`.
+- Homework, cue cards and a coach's videos went missing from Practice, with no words, if they didn't load at first. They're asked for again when the signal is back.
+- A coach's own videos did the same on the Coach page. It says so now, with Try again.
+- The challenge's page went to the ordinary club page if it didn't load. It says so, with Try again, and has the pond behind its title while it loads (the white title was on a pale page).
+- Two taps on "Celebrate the week" or "Season" on a slow signal opened two sheets.
+- On the Club page the keyboard and screen readers lost their place after an invite, a title or a block, and the arrow left a Back press that did nothing.
+- What could a stranger do with this? Nothing new: `clip_reply` keeps every check and limit it had.
+- Verified: the reviewer's proofs run again, two new page tests and one more case in the clips' database test, every page test, all 71 database files, `0089` run twice, and pictures. Not verified: on Supabase itself, a real phone.
+
+### 2026-12-26 (overnight): pages with nothing to show
+
+Every page was looked at with nothing loading at all, as in a rink's basement.
+
+- **Skate shops was empty** when only the rinks didn't load: a dot for a number and no shops, though the app carries its own list. The shops show now, without distances, with Try again.
+- Ice's "couldn't load" was the last of the old look, a pink box with a small button. It's a card with its picture and one button now, as on every other page.
+- On a computer, Home's row of buttons was cut in half under "Find your ice" when schedules didn't load. The three words are on one line there, and the "Your pond" tag steps aside for the buttons.
+- Passport's stamps went by "kent" and "kraken" when the rinks' names hadn't come; they have capitals now.
+- Verified: pictures of 16 pages with every answer failing, on a phone, and Ice and Shops on a computer; every page test.
+
+### 2026-12-26 (night, 46): typed times, sections, warm ups, and a rink found in Find
+
+A seventh reviewer read jumps, music, programs, skates, warm up and sessions. Thirteen things, all proved, all corrected:
+
+- **A time typed on a phone.** The number pad has no colon, so 1:30 went in as 130, and was read as 130 seconds: 2:10. Three or four
+  digits are now minutes and seconds. A time past the end of the music puts the kept one back and says why.
+- **Sections in the Music room:** each one played is kept, up to ten. Changing From or To replaced the last.
+- A run-through counts for the day it was skated when midnight comes before the answer. The phone's Back during one asks "How was it?" as
+  Stop does. "Clean!" stays with its own program. With two elements at once, "Now" is the one that started last.
+- **Warm up:** a double tap on Done no longer skips a move, and a paused routine keeps for the day (it was lost after an hour).
+- **Skates:** time added before the blades were set up or sharpened says the blades stay the same. Arrow keys work in the "Other" box.
+- **Sessions:** the phone's Back works after deleting one.
+- **Jump Lab** says a half turn, as in a waltz jump, is too short for it to count yet. Counting one is not built.
+- **Find:** a rink opens on its own ice (or its card, when it has no calendar here), not on whatever Ice showed last (`/#rink=`).
+
+What could a stranger do with this? Nothing new: `/#rink=` takes only a rink already on the page.
+
+Checked: the reviewer's own proofs run again, five new tests, and pictures. Not checked: a real iPhone's number pad (from memory that it
+has no colon), and a real clip of a waltz jump.
+
+### 2026-12-26 (night, 47): a phone on its side, and the smallest phones
+
+Every page looked at on a phone held sideways (844 by 390) and on the smallest phone (320 by 568), with the full screen moments running.
+
+- **Music room, sideways:** Pause, Undo and Back 5 s were below the screen while marking. The time and music now sit on the left, what to
+  tap or skate on the right, and the controls are always in view. The countdown and a run-through too.
+- **Warm up, smallest phones:** Stop was cut off at the edge.
+- **Home while a session runs:** "Cancel it" was nearly invisible over the snow. It has the dark glass a computer already had.
+
+What could a stranger do with this? Nothing: styles only. Checked in pictures. Not checked on a real phone.
+
+- **Coach page** (read again, 48): one tap asked the account for a student's card twice, and a broken address in the link stopped the page.
+  Both corrected, with a test.
+- Programs sit two across on an iPad held upright and a phone on its side (49). One rink filled the screen.
+
+### 2026-12-26 (night, 50): typing in a chat on an iPhone
+
+With the keyboard up, the phone slides the page a little behind the clock, and the chat's name was cut off. Seen and left on 2026-12-22;
+found again in Safari on the iPhone 18 Pro simulator. The header now comes down by exactly as much as the phone says it slid the page
+(`--keys-top`), and the first line keeps that room while the keys are up (`--keys-pad`).
+
+What could a stranger do with this? Nothing. Checked in the simulator: opening the keys, pulling down to the first line, closing them. Not
+checked: a real iPhone, or the app opened from the Home Screen.
+
+### 2026-12-26 (night, 51): a mistake of tonight's own, found by the eighth reviewer
+
+**Sessions, Programs, Music, Journal and Warm up could open with no account at all.** The bell added to those five pages earlier tonight
+(step 1) was loaded above the account's library, asked for the account too soon, and "accounts are off here" was kept for as long as the
+page was open. What was saved or deleted there waited for another page. The bell now comes after the library, that answer is no longer
+kept, and a test checks the order on every page. It was only ever on this branch, never live.
+
+Also: Coach said "Coaching needs an account" to a signed in coach with no signal, because each new try took back "no signal" too early.
+
+Checked: the reviewer's proofs run again (three sessions of three show; a deleted one leaves the account at once; ten pages say "Can't
+reach your account" six times of six).
+
+### 2026-12-26 (night, 52): shared phones, two clubs, blocked storage, and what gets lost
+
+The rest of the eighth reviewer's list, and one found while checking it. All proved first, all run again after:
+
+- **On a shared phone the next person wore the last one's clothes, skin and hair.** An outfit is now kept with whose it is
+  (`skatelodge.outfitof.v1`, cleared with the rest). One made with no account still comes along, and the Wardrobe's button now says "Wear
+  it" until the account has it, so friends see it too.
+- **After "Sign out and clear this device"** signing back in asked about a log that wasn't there, and "Not now" kept the account's log off
+  the device. A theme alone no longer counts as something to move.
+- **In two clubs,** Home shows the one with something for you to do, with the dates of both. With Messages switched off for everyone, Home
+  no longer says "Join or start a club" to a member.
+- **When the rink schedules can't load,** Home still shows your club's dates.
+- **A browser that blocks all site data** opened most pages to nothing. They open now, and say they aren't saving.
+- A paused account goes straight to deleting it: "Start fresh" and the download are refused by the database.
+- The practice log's spreadsheet has every session, also ones with no skills.
+- Starting a club: a lost answer at sign up or at the last step no longer loses its name.
+- The theme's label for screen readers no longer says "on this device".
+
+What could a stranger do with this? The name of a club being started waits for its own account: by its id, or, before that is known, by a
+short number made from its email. The email itself is never kept. The next person on a shared phone sees less of the last one than before.
+
+Checked: eight of the reviewer's proofs, seven new tests. Not checked: real Supabase. Left: on a phone with no room at all, the log comes
+down only after Profile is opened again; nothing is lost.
+
+### 2026-12-26 (night, 53): a long program name on the smallest phones
+
+Under 360 px wide, a program's long name now has its own full line below the buttons. It used to break inside a word ("Midsumm / er").
+Looked at in pictures at 320 px, before and after.
+
+### 2026-12-26 (night, 54): the skater below the words on small phones
+
+In the Wardrobe on phones under 380 px wide the skater's hat covered the set's name and the bell, and on the tour's first screen it covered
+the end of "around" at 320 px. The skater stands lower now. Looked at in pictures at 320, 360 and 375 px.
+
+### 2026-12-26 (night, 55): two people on one computer, and answers lost on the map
+
+From a ninth reviewer (friends, map, profile and the server), each proved first and run again after:
+
+- **Someone else signing in in another tab:** Edit profile, the pond, the Rink map and the Wardrobe kept the last skater's page, and one tap
+  there changed the new skater's account. They start again now, like the other pages.
+- **The Rink map** said "just you, nobody sees you" when the signal went before the answer to sharing, though friends could see them. It
+  says it can't tell, and looks every 10 seconds until it can. "Just me" always ends older sharing now, also when it was started on
+  another device.
+- **A friend code** that worked while the answer got lost said "That code didn't work" on the next try. It looks at your friends first.
+- **Edit profile** said "Saved." when an earlier tap hadn't been. It says one didn't save and shows what the account has.
+- Back from a friend's pond opens the friend again, not the list. A pose saves onto what the account wears by now, so clothes changed on
+  another device stay. "Friends since" has the year once it isn't this year. Two quick taps on My code open one sheet.
+
+What could a stranger do with this? Nothing new is asked, kept or shown. The map only ever says more plainly that someone may be seen.
+
+Checked: the reviewer's proofs, three new tests, all 1,750 page tests. Read by the reviewer with nothing found: block and report, the
+inbox, alerts, the server's parts, and the SQL for friends, ponds, the map and check ins. Not checked: a real phone, real Supabase.
+
+### 2026-12-26 (night, 56): four mistakes of tonight's own, found before going live
+
+A tenth reviewer read only what tonight changed. None of this was ever live:
+
+- **Starting a club with a new account lost the club** (from entry 52): the whole signed in user was handed over as the options, and its own
+  empty phone number stood in for this phone's storage. Only the email is handed over now, and a test uses a user like the real one.
+- **The tick boxes drawn tonight** brought back choices hidden behind pictures: stray dots in "Make it your app", a broken frame round the
+  app icons, and 32 px of empty space above every theme. Back to 105 and 56 px tall, as before.
+- A rink chosen in Find stays open when something comes down from the account meanwhile.
+- The account's library, asked for too early, really isn't kept as an answer now.
+
+The reviewer also compared all 14 functions in 0088 and 0089 with their live versions and found only the changes meant, and read that new
+pages work with the old database and old pages with the new one.
+
+### 2026-12-26 (night, 57): a before and after of every page, both orders of going live, and New Year
+
+- Every page was set beside its version from before the night, on a phone and a computer: nothing changed that wasn't meant to.
+- The new pages were run on the database without 0088 and 0089, and the old pages on the database with them: 15 views each, no errors.
+- The app was opened on a pretend December 28 (the first challenge week), December 31, January 1 and January 4: weeks, days left and the
+  week sheet are right.
+- Small: Sessions' statistics button always stands before the bell; a time in Team orders keeps its am or pm beside it.
+- Safari on the simulator opened all 29 pages without an error. Not checked: a real phone.
+
+### 2026-12-26 (night, 58): five years of records, and an even scale
+
+With 1,500 sessions on the phone and a processor slowed four times, every page still draws with no pause over 0.2 seconds. Found on the way:
+the scale beside Hours a week read "8h, 5h, 3h", because thirds were rounded. It goes in even steps now (a test).
+
+Also: on iPads and computers the letters of that chart no longer grow with it, and on an upright iPad By rink and By skates stand side by
+side. Looked at in pictures at 390, 834 and 1366 px.
+
+### 2026-12-26 (night, 59): the rarer screens on an iPad
+
+Eighteen of the rarer screens were looked at on an upright iPad. A friend's skater's name stood in the middle, not under theirs, and the
+letters on a program's music timeline were blown up. Both right now.
+
+### 2026-12-26 (night, 60): member lists
+
+In member lists the dot before a title ("You · Vice President") is gone: the title has its own colored shape, and on narrow phones with long
+names the dot was left hanging at the end of a line. Looked at on Club and Messages at 360 and 390 px. Also tonight: about 10,000 random taps
+over 30 pages, on a phone's width and a computer's, with no errors.
+
+### 2026-12-26 (night, 61): the last review
+
+**What could a stranger do with this?** Nothing new: the same records go to the same account.
+
+The first half of tonight's changes was read once more by a separate reviewer (about 12,000 made-up histories of two devices, nearly every
+button tapped, midnights on Dec 31 and Jan 3). Nothing wrong was found in them that would hold up going live. Fixed from its report:
+
+- An older bug: two devices' lists put together (sore spots, skates, punch cards, warm-ups, starred ice, My Ice) could be replaced by the
+  first device's older list when the second device's clock was a few minutes slow. A joined list is now always later than both (a test,
+  which fails without the fix).
+- The "called off" check took "cancelled for Dec 25" and "No Skate Rental" at the start of a title for a session that's off (a test).
+- Two small things for screen readers: a doubled id in the Wardrobe, and a label on Ice's filter button that pointed at nothing.
+
+Checked too: the real Profile page in Safari on the simulator. My stand-in there had never answered for the profile, so until now Safari
+had only shown its "Choose your username" step.
+
+### 2026-12-26 (night, 62): the practice log between two devices, 40,000 times
+
+**What could a stranger do with this?** Nothing: only the time a session is sent again with changed.
+
+The practice log was only ever read by reviewers, so it was run: 40,000 made-up histories of two devices, with sessions logged, edited and
+deleted on both, clocks wrong by up to 20 minutes, and the signal lost before or after the account answered (about 75,000 syncs cut short).
+No session was ever lost, no deleted one came back, and both devices always ended the same as the account.
+
+One fault, in 6 of the 40,000: an edit whose answer was lost went again stamped with the time now, and beat a newer edit made on the other
+device meanwhile. It goes a moment after its own time now, and none of the 40,000 does it (a test, which fails without the fix).
+
+Left on purpose: when every skill is taken off a session on one device while the other never heard that its skills arrived, the skills stay.
+
+### 2026-12-26 (night, 63): lists changed on two devices are put together
+
+**What could a stranger do with this?** Nothing: the same lists, to the same account. One more time is kept on the phone for each list
+(when it was last the same as the account's), inside the record of times that "Sign out and clear this phone" already removes.
+
+Your skates (sharpenings, boot work, fit notes), sore spots and rest days, punch cards and warm-ups went by "the later one wins whole". A
+phone with no signal at the rink that added a sore spot replaced the account's list, and what another device had added since was gone. Run
+through 16,000 made-up histories of two devices, the old rule lost something in most of them. Now a list changed on both sides since the two
+were last the same is put together, the later one's version where both say something about the same thing. In 32,000 histories nothing was
+lost, and both devices always ended the same.
+
+This follows the owner's choice for run-throughs (2026-12-12: put together, not replaced). **The cost:** something taken off a list comes back
+if another device changed the same list in between; it can be taken off again. Starred ice, My Ice, settings and starred shops keep the
+later one, because taking a star off is a choice too. A phone coming from the version before this keeps the old rule for its first sync.
+
+Checked: 3 new tests (two fail without the rule), all 1,758 page tests. Not checked: two real devices.
+
+### 2026-12-26 (night, 64): the joined lists, reviewed
+
+A separate reviewer ran the change above and found four faults in it, all put right the same hour, each with a test that fails without its fix:
+
+- Something taken off while it was still going up (or after its answer was lost) came back, on one phone alone: the phone took its own copy in
+  the account for another device's change. It notes the time it sent now.
+- A change made during the first sync after an update could be marked as already sent.
+- New boots, and new blades, were undone by a later sharpening logged on another device. The newest boots and the later blades stay.
+- The first sync after an update didn't keep the old rule when a new plan came down with it.
+
+**What entry 63 said too strongly:** "nothing was lost" was true of sore spots, the list those histories ran. Known and left: a punch undone on
+one device comes back if the other changed its cards in between; a pair of skates given up comes back, without boots, if the other device
+changed skates in between; and with 28 notes on fit and two new ones on each device (the most is 30), the later device's two don't fit. While
+one device still runs the older version, that one goes on replacing whole lists.
+
+Checked again: 32,000 histories for sore spots (none lost, both devices always the same) and 3,000 over all four lists (they settle, and the
+account's time never runs ahead). Not checked: two real devices, more than two devices, two tabs at once.
+
+### 2026-12-26 (night, 65): a long rink name
+
+Random taps on the finished version typed a very long rink name with no spaces, and the top of that session pushed the whole page sideways. It
+wraps now, with a test. Checked with 80 letter names and 200 letter notes on 18 pages, phone and computer: none goes sideways. Safari on the
+iPhone simulator opened all 29 pages without a mistake (before this one line). Not checked: a real phone.
+
+### 2026-12-26 (night, 66): last checks before the report
+
+No code changed. About 65,000 random taps over 30 pages: phone, small phone, sideways, upright iPad, computer, a brand new skater, a coach,
+and a signal that drops a third of what is asked. The only mistake was the long rink name above. Every test on both sides also passes with the
+date set to Monday, December 28 (the first challenge week) and January 4, and the page tests with January 1.
+
+**The order for going live is safe:** the pages that are live now work the same with migrations 0088 and 0089 in as without them, and the new
+pages work before they are in. The live pages do have two mistakes that tonight's version corrects: tapping quickly between fundraiser times
+throws an error, and My skates can end up empty. Not checked: Supabase itself.
+
+### 2026-12-26 (night, 67): the joined lists, reviewed a second time
+
+The same reviewer went over entry 64's fixes and found the four faults gone, and four rarer ones. Three are fixed, each with a test that fails
+without it:
+
+- Something taken off came back when one answer was lost and the next try had no signal.
+- After a fresh start, on a phone with a slow clock, a change made while the first was going up was lost.
+- Two devices that changed a list in the very same millisecond could stay different.
+
+When the account holds what this phone sent last, nobody else has changed it, so a newer list on the phone now simply goes on top.
+
+**Known and left:** on a phone whose clock is more than 5 minutes fast, something taken off right after a lost answer comes back. With three
+devices, wrong clocks and a pair of skates removed, the older boots or blades can come back on it. New blades on one device keep, but a new
+sharpening limit set on another at the same time goes back to the old one. After 300 sharpenings the later device's newest can drop off.
+
+Checked: 16,000 histories for sore spots (none lost), 1,500 with one device making changes (all right), 4,000 with two tabs at once (all right;
+774 were wrong before), 4,500 over all four lists with two and three devices. Not checked: real devices, and this last change by a third review.
+
+### 2026-12-26 (midday): the owner's four answers
+
+**Decided** (all in `ROADMAP.md`): joined lists stay as they are; a waltz jump is half a turn once it's known; no animal for someone who left before
+it was won; whoever runs an order can edit it, members can't. The owner also gave the board's nine positions, voted in each year.
+
+**What could a stranger do with this?** Taking an order off is only for the president and people with the orders job in that club, checked by the
+database each time, only for someone no longer in the club, and written in the club's history. A title still gives no job by itself.
+
+**Changed**
+- `0090_take_off_order.sql` (**written and tested here, waits for the owner to run it, after 0089**): the list says who has left, and their order can
+  be taken off. A payment stays until it's marked as given back, or the order clears 14 days after it closes; the page says so and asks first. Members never had a "New order" button, so no request is needed.
+- **Positions:** the president's Title and jobs form offers the seven other titles. Picking one checks Executive board and locked channels, and for a
+  Co-Fundraiser team orders too. Another title can still be typed.
+- **Jump Lab:** with Waltz jump picked, the number is a half turn: on the result, the shelf, the jump's page, Home and the coach's side. What the clip
+  itself gave is saved as it was. No bars comparing waltz jumps, since every bar would be the same.
+- **Animals:** already right. A test holds it now, for leaving before the win and after.
+
+**Drawn, not built:** `design/our-board.jpg`: the board page, a person's card (year, and a fun fact or favorite team memory), filling in your own,
+and starting a new board each year. All names and facts in it are made up; none of the owner's real ones are in this repository.
+
+**Not checked:** a real clip of a waltz jump, Supabase itself, a real iPhone.
+
+**Reviewed separately:** nobody without the job can take an order off (another club's president or purchaser, a member, the person who left, a paused club,
+a cleared order). It can't tell anyone whether an account exists. Two small things were found and put right: "Take the title away" no longer keeps
+the boxes a position had just checked, and the page no longer says a payment stays until it's given back, since clearing removes it. Left as it is: a
+purchaser can tell that someone who blocked them has left the club, because the button needs it. Not tested: two people acting at the same moment.
+
+**Asked by the owner:** can the board see everyone's volunteer hours? It can approve anyone's, but only the competition team has a list of totals.
+A list for everyone else is under Suggested in `ROADMAP.md`.
+
+### 2026-12-26 (after noon): own photos in a club, and a better title menu (drawings)
+
+**Decided:** club members may show their own photo in their club, so people can recognize each other. The Title and jobs form is clunky and gets a new look.
+
+**What could a stranger do with this?** Nothing, if only the club can see it: the server gives a photo only to someone who is in the same club now.
+Someone inside could upload a picture of another person, or a harmful one, or save a photo of a member. So: a report button that hides the
+photo until the owner has looked, the president can take one down, a block hides it both ways, and the page says who will see it before it's added.
+A saved copy can't be stopped, and the page shouldn't suggest it can.
+
+**Drawn, not built:** `design/title-menu.jpg` and `design/club-photos.jpg` (both by `design/title-menu.mjs`). The people in the photos are drawn, and every
+name is made up. **Before photos go on:** the owner reads the law steps in `MESSAGES.md`, as for photos in channels.
+
+**Decided the same afternoon:** only accounts of 18 and over can add a photo of themselves. The board needed another drawing: both Co-Fundraisers on one level,
+a better looking hierarchy, and a better way to choose a year. **Drawn:** `design/our-board-2.jpg`. The president stands on a gold step with a vice president
+on each side; the Treasurer and both Co-Fundraisers share the next step, and the three chairs the last. The year is one big word over a line with six
+stops, Freshman to PhD. Not built.
+
+**Also asked:** a board member's title on their Home, like an award. **Drawn:** `design/home-title.jpg` (`design/home-title.mjs`), a gold step under their skater.
+What could a stranger do with this? Nothing: it's on that person's own Home only, and comes from the club's record, not from the phone. Not built.
+
+**The title's tag, drawn again:** the owner found the gold step not good enough yet; it looked like a button. `design/title-awards.jpg` has three in its place:
+a trophy base, a prize ribbon, and a medal with the year. A fourth, gold letters carved in the ice, looked like a sticker and was left out. Not built.
+
+**The title, moved:** the trophy, ribbon and medal took too much of the skater's ice, and the owner likes the gold tag more. `design/title-spots.jpg` shows it
+in the two places the owner named: under the words on the left, and as a bar between the picture and the cards. Not built.
+
+### 2026-12-26 (12:30 pm): building the board page, the title menu, the title on Home, and club photos
+
+**Decided:** the title on Home is a gold bar between the picture and the cards. The owner asked for everything drawn today to be built with overnight's care,
+then a pause before the big check, so they can change the effort first.
+
+**What could a stranger do with this?** Every part needs a membership, checked by the database each time. Someone inside could write something unkind on
+their board card (the blocked words, reporting, and the president can clear it), give themself a title (only the president can), or put up a harmful photo
+or one of somebody else (18 and over only, reported ones are hidden at once, the president can take one down, and the whole thing stays switched off until
+the owner has read the law steps). A new board is one save: it either all happens or none of it does, so a club is never left without a president.
+
+**Built (12:30 to 12:45 pm), all on the branch `overnight-polish`. Nothing is pushed, live, or run on Supabase:**
+- **The board's page:** everyone on steps of ice, the president on the gold one, both Co-Fundraisers on one level. Tapping someone opens their card, with what to ask them about.
+- **Your own card:** your year on a slider, and one fun fact or team memory.
+- **A new board** each year, in one save.
+- **Title and jobs,** redrawn: a picture for each position, then its jobs as switches. On a computer both show at once.
+- **The gold title bar on Home,** between the picture and the cards, on both tops and on a computer.
+- **Your picture in the club,** for 18 and over: add, move, zoom, or go back to your skater. It shows on the club's pages, in its channels and its member list. Reported ones wait on the Reports page. It's switched off.
+- "Download everything" has the card and the photo, and the Privacy page explains both.
+
+**Found while looking and fixed:** someone who never touched the year slider was saved as a freshman. Some skaters' arms reached into the person beside them. "Pick
+your year" ran past its card, and the box to find a name had no style. On a computer the title menu was squeezed into one column.
+
+**Checked:** 1,788 page tests (0 failed; one still waits for a drawing) and 74 database files. 17 of the page tests are new. `0091` runs twice safely, and `ready.sql` finds nothing
+missing. Every new screen was looked at on a phone (320 and 390 wide), a tablet and a computer, and a script went through adding a photo and starting a
+whole new board in a real browser. About 4,500 random taps as the president, a board member and a fuller board: no errors.
+
+**Not checked:** a real iPhone, two real accounts, and no separate review yet of who may do what or of the photos. That is part of the big check, which waits
+for the owner. The app was only ever run against a copy of the database on this computer.
+
+### 2026-12-26 (1 to 3:40 pm): the big check of the board, the title menu, the gold bar and club photos
+
+**Asked:** the owner said "Start the sweep": everything new since the overnight report, with the separate review of who may do what and of the
+photos, and a lighter second look at the overnight changes.
+
+**How:** four rounds. In each, several reviewers who hadn't built it read and ran the code, and a different one tried to prove every finding wrong.
+
+| Round | Found | Real | Worst |
+| --- | --- | --- | --- |
+| 1 | 52 | 51 (about 40 different ones) | 2 high |
+| 2 | 31 | 31 | 4 medium |
+| 3 | 16 | 16 | 3 medium |
+| 4 | 5 | 5 | all small |
+
+**All the real ones are corrected,** each with a test where one can be written. The ones that mattered most:
+- A blocked member could be given a new title, the team's orders, or the whole club through "New board". A block now stops anything new, and never stops taking something away.
+- Someone replaced on the board could keep its title, the orders and the locked channels if their board switch had been off.
+- Someone inside a club could swap their photo for another at the moment it was reported, so the owner would have judged a different picture from the one the club sees. The picture under one number can't change now.
+- The title menu could mix one title with another's jobs if a second tile was tapped while saving, and turning a tablet could make Save take a title away.
+- Reporting a photo wasn't offered to members in every place the photo shows.
+- In spring, handing over the club could put next year's board back to this year.
+- In the overnight changes: a jump opened from Home wouldn't open again from the list after the back arrow, and hours half set for a quarter came back on a later visit. The second look at the overnight changes found nothing more.
+
+**Checked:** 1,806 page tests (0 failed; one still waits for a drawing) and 74 database files. The new tests that were tried against the older code failed there, as they should. `0091` runs twice safely
+and `ready.sql` finds nothing missing. A script made random saves in the title menu. On one device, 2,249 with tablets turned and refusals, and 3,317 with lost answers: every one gave
+exactly what the page showed. About 13,000 random taps over more than 30 screens: no errors. In the iPhone simulator 27 screens opened with nothing broken or too wide, and a title was given by touch.
+
+**Known and left:** when two devices change the same person's title in the same seconds, or two unanswered saves overlap, the result can be a mix of the two. The page then says the title that was saved, though not every job.
+
+**Not checked:** a real iPhone, two real accounts, and two people pressing at the same instant against a real database (the copy here has one connection, so
+the order of locks was read, not raced). `0088` to `0091` are not run on Supabase, and nothing is pushed or live. Own photos stay switched off.
+
+## 2026-12-26 (4 to 5 pm): only 18 and over can add a picture in a club
+
+`overnight-polish` was pushed and GitHub's tests passed. The owner ran `0088` to `0091` and `ready.sql` on both Supabase projects ("Both are in"). It isn't merged or live yet.
+
+**The owner decided:** only accounts of 18 and over can upload a photo in a club. They also said they have read the steps in `MESSAGES.md` for a reported photo of a child being abused.
+
+**Why it needed building:** one switch turns on both a member's own photo, which was already 18 and over, and photos in channels, which anyone in the club could have sent.
+
+**What could a stranger do with this?** Pick "18 or older" at sign-up when it isn't true, as before: ages aren't proven. Calling the database without our page gives the same refusal. The refusal is only ever about the person asking.
+
+**What changed** (`0092`, on the branch `photos-18-and-over`): the database refuses a channel photo, a team order's picture and a club's logo from anyone under 18, and the Photo button isn't there for them. The last two are the agent's own reading of "upload a photo". They never waited for the photos switch, so one added earlier by someone under 18 stays. Everyone in the club still sees pictures, and someone under 18 can still forward a photo inside the same club. `0092` changes the four functions where they are, so nothing added to them since is lost.
+
+**Checked:** the new database tests fail on `0091` and pass on `0092`; it runs twice with the same result and changes only those four functions. All 74 database files and 1,807 page tests ran with 0 failures (one still waits for a drawing). A separate reviewer read it and found no way round the rule. They found that an under 18 president whose logo was refused couldn't save the short name: corrected.
+
+**Not checked:** a real phone, and a real account under 18. `0092` isn't run on Supabase, and photos are still switched off. How to register with NCMEC comes from a page saved in 2017 (`MESSAGES.md`).
+
+**Later the same day:** The owner decided on 2026-12-26 to switch photos on without registering first, as Skate Lodge is a personal project and not a company. It goes on last, after `0092` and the pages.
+
+**A name corrected (the owner, 2026-12-26):** the branch and the database file for this rule first had a badly worded name. Both are now called "18 and over". What the file does is the same, so nothing needs running again on Supabase.

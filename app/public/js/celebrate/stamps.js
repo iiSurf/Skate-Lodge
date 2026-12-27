@@ -30,7 +30,7 @@ export const SAME_HOP = {
   "basic-5.side-toe-hop": "side-toe-hop", "adaptive-10.side-toe-hop": "side-toe-hop",
 };
 export const jumpForSkill = (skillId) => Object.keys(JUMP_SKILL).find((j) => JUMP_SKILL[j] === skillId) || SAME_JUMP[skillId] || null;
-const oneOf = (id) => jumpForSkill(id) || SAME_HOP[id] || id;
+export const oneOf = (id) => jumpForSkill(id) || SAME_HOP[id] || id;
 const isSame = (a, b) => oneOf(a) === oneOf(b);
 
 /* A date or "YYYY-MM-DD[THH:MM]" as the local day "YYYY-MM-DD". */

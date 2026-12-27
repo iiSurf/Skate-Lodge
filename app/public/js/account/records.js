@@ -20,7 +20,7 @@
    Everything brought down is cleaned as the page would clean it: what comes from the account is text from outside. */
 
 import * as P from "../program/plan.js";
-import { readStamps, stamp, claimStamps, stampsUser } from "./stamps.js";
+import { readStamps, readSame, readSent, noteSent, agree, stamp, claimStamps, stampsUser } from "./stamps.js";
 import { keptPicks, isSharedKey } from "../shared.js";
 import { todayIn } from "../schedule.js";
 import { SKATES_KEY, cleanSkates } from "../skates/model.js";
@@ -76,17 +76,23 @@ export function programFromRow(r, user, peaks = [], here = null) {
   return P.cleanProgram({
     id: r.id, name: r.name, kind: r.kind, lengthSec: r.length_sec, event: r.event || "", eventDate: r.event_date || "",
     path: r.path, elements: r.elements, moments: r.moments, music: r.music ?? here?.music, runs: mergeRuns(r.runs, here?.runs), peaks,
-    updated: new Date(ms(r.updated_at)).toISOString(), acct: user,
+    updated: new Date(ms(r.updated_at)).toISOString(), acct: user, synced: new Date(ms(r.updated_at)).toISOString(),
   });
 }
+
+/* Whether a program or a journal page that's gone from the account was in it as it is here, so it was deleted on another
+   phone. By the time the account had for it when this phone last saw it there, never by comparing two phones' clocks: with
+   one of them some minutes off, or a sync cut short, what was deleted came back on every phone (2026-12-26). One kept
+   from before that time was noted goes by when the last sync began, as it used to. */
+export const wasThere = (x, user, since) => x.acct === user && (x.synced ? ms(x.synced) === ms(x.updated) : since > 0 && ms(x.updated) <= since);
 
 /* What to do with each program. local: the phone's programs; remote: Map of id to the account's time (ms); since: when
    the last sync with this account began (ms, 0 when everything goes); gone: ids deleted here, waiting; refresh: bring
    down every program not changed here, once (the separate review, 2026-12-12: a phone still on the page from before the
    music room dropped its settings when it brought a program down, and with the same time as the account's, it would
-   never bring them back). */
+   never bring them back). same: those that are as the account has them, not noted so yet. */
 export function programPlan({ local, remote, user, since = 0, firstTime = false, gone = new Set(), refresh = false }) {
-  const push = [], pull = [], drop = [];
+  const push = [], pull = [], drop = [], same = [];
   const here = new Set();
   for (const p of local) {
     here.add(p.id);
@@ -94,16 +100,17 @@ export function programPlan({ local, remote, user, since = 0, firstTime = false,
     const lm = ms(p.updated), r = remote.get(p.id);
     if (r === undefined) {
       /* Saved to this account before and not changed here since: deleted on another phone. */
-      if (!firstTime && since > 0 && p.acct === user && lm <= since) drop.push(p.id);
+      if (!firstTime && wasThere(p, user, since)) drop.push(p.id);
       else push.push(p.id);
     } else if (lm > r) push.push(p.id);
     /* Also the same program in the account that this phone never marked as there (a sync sent it and stopped before
        writing that down): brought down once, so a deletion on another phone is recognised later (the journal's separate
        review, 2026-12-12). */
     else if (r > lm || (refresh && r === lm) || p.acct !== user) pull.push(p.id);
+    else if (ms(p.synced) !== lm) same.push(p.id);
   }
   for (const id of remote.keys()) if (!here.has(id) && !gone.has(id)) pull.push(id);
-  return { push, pull, drop };
+  return { push, pull, drop, same };
 }
 
 /* The phone's programs once the sync is done, merged into the list as it is now (fresh), not as it was when the sync
@@ -113,7 +120,7 @@ export function programPlan({ local, remote, user, since = 0, firstTime = false,
    ids deleted here since; runs: Map of id to run-throughs this phone lacks (runsPlan). Run-throughs are always put
    together, never replaced, so one counted here during the sync stays. down: how many changed on this phone, one deleted
    elsewhere or with run-throughs from elsewhere too, so the page is drawn again (the sweep, 2026-12-25). */
-export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = new Map(), drop = [], deletedNow = new Set(), user, runs = new Map() }) {
+export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = new Map(), drop = [], same = [], deletedNow = new Set(), user, runs = new Map() }) {
   const unchanged = (p) => seen.has(p.id) && ms(p.updated) === seen.get(p.id);
   const byId = new Map(pulled.map((p) => [p.id, p]));
   const out = [];
@@ -128,7 +135,8 @@ export function mergePrograms({ fresh, seen, pulled = [], pushed = [], stored = 
     if (r && (unchanged(p) || ms(r.updated) > ms(p.updated))) {
       o = { ...r, peaks: p.peaks };
       down++;
-    } else if (pushed.includes(p.id) && unchanged(p)) o = { ...p, acct: user, updated: stored.get(p.id) || p.updated };
+    } else if (pushed.includes(p.id) && unchanged(p)) o = { ...p, acct: user, updated: stored.get(p.id) || p.updated, synced: stored.get(p.id) || p.updated };
+    else if (same.includes(p.id) && unchanged(p)) o = { ...p, synced: p.updated };
     else o = p;
     const all = mergeRuns(mergeRuns(o.runs, p.runs), runs.get(p.id));
     if (down === was && !sameRuns(all, p.runs)) down++;
@@ -173,6 +181,8 @@ export function docAction(local, remote, has) {
   return "none";
 }
 
+/* Lists a skater adds to at the rink: changed on two devices, they're put together. */
+const JOINED = new Set(["skates", "aches", "punch", "warmup"]);
 export const cleanPickKeys = (list, today) => keptPicks((Array.isArray(list) ? list : []).filter((k) => typeof k === "string" && PICK.test(k)), today);
 export const cleanChoiceKeys = (list) => [...new Set((Array.isArray(list) ? list : []).filter((k) => typeof k === "string" && CHOICE.test(k)))].slice(0, 200);
 export const cleanDrills = (list) => [...new Set((Array.isArray(list) ? list : []).filter((n) => Number.isInteger(n) && n >= 0 && n <= 39))].slice(0, 40).sort((a, b) => a - b);
@@ -188,9 +198,14 @@ export const cleanSettings = (o) => ({
    pair, pair of boots, sharpening, boot work and note on fit from both, the phone's own where both have one, so nothing is lost. */
 export function mergeSkates(mine, theirs) {
   const byId = (a, b) => [...new Map([...b, ...a].map((x) => [x.id, x])).values()];
+  /* New blades move a pair's start, and nothing moves it back: the copy with the later start knows about them. */
+  const pairs = byId(mine.pairs, theirs.pairs).map((p) => [p, ...theirs.pairs, ...mine.pairs].reduce((a, b) => (b.id === p.id && b.since.at > a.since.at ? b : a)));
+  /* One pair of boots on each: the newest. The others came off when the other copy says, or when the newest went on. */
+  const boots = byId(mine.boots, theirs.boots), off = new Map([...theirs.boots, ...mine.boots].filter((b) => b.until).map((b) => [b.id, b.until])), on = new Map();
+  for (const b of boots) if (!b.until && !(on.get(b.pairId)?.since.at >= b.since.at)) on.set(b.pairId, b);
   return cleanSkates({
-    schema: 1, current: mine.current || theirs.current,
-    pairs: byId(mine.pairs, theirs.pairs), boots: byId(mine.boots, theirs.boots), sharpenings: byId(mine.sharpenings, theirs.sharpenings),
+    schema: 1, current: mine.current || theirs.current, pairs,
+    boots: boots.map((b) => (b.until || on.get(b.pairId) === b ? b : { ...b, until: off.get(b.id) || on.get(b.pairId).since })), sharpenings: byId(mine.sharpenings, theirs.sharpenings),
     work: byId(mine.work, theirs.work), notes: byId(mine.notes, theirs.notes),
   });
 }
@@ -353,9 +368,10 @@ function drillSkills(storage) {
 }
 
 /* How much of this phone's own the "move it into your account?" question counts: programs, and the small records that
-   hold something. */
+   hold something. Settings aren't anyone's records: a theme alone, which "clear this device" keeps, asked about a log that wasn't
+   there, and "Not now" then kept the account's log off the device (2026-12-26). */
 export function recordCounts(storage = globalThis.localStorage, today = todayIn(ZONE)) {
-  const small = docs(storage, today).filter((d) => d.count !== false && d.has(d.read())).length + drillSkills(storage).filter((s) => cleanDrills(readJSON(storage, DRILLS_PREFIX + s, [])).length).length;
+  const small = docs(storage, today).filter((d) => d.name !== "settings" && d.count !== false && d.has(d.read())).length + drillSkills(storage).filter((s) => cleanDrills(readJSON(storage, DRILLS_PREFIX + s, [])).length).length;
   return { programs: readPrograms(storage).length, choices: small };
 }
 
@@ -374,7 +390,11 @@ export function forgetOlder(at, user, { changed = false, used = new Set(), stora
   for (const p of list) {
     const runs = p.runs.filter(([d]) => d > day || (d === day && changed));
     const isNew = ms(p.updated) >= t;
-    if (isNew || runs.length || used.has(p.id)) kept.push({ ...p, runs, updated: isNew ? p.updated : new Date().toISOString() });
+    if (isNew || runs.length || used.has(p.id)) {
+      /* Kept because it was used since: the account has it no more, and that isn't a deletion elsewhere (2026-12-26). */
+      const usedSince = runs.length || used.has(p.id);
+      kept.push({ ...p, runs, updated: isNew ? p.updated : new Date().toISOString(), ...(usedSince ? { synced: "" } : {}) });
+    }
     if (!isNew || runs.length < p.runs.length) n++;
   }
   if (JSON.stringify(kept) !== JSON.stringify(list)) writePrograms(kept, storage);
@@ -434,9 +454,10 @@ const storedTime = (answer, sent) => {
 
 /* sb: the Supabase client; user: the account's id; since: when the last sync with this account began (an ISO time, ""
    when everything goes); gone: program ids deleted here and waiting; deletedNow(): the ids deleted here by now;
-   stillHere(): throws if this phone signed out meanwhile. Resolves to { up, down, skipped, before, sentPrograms,
+   stillHere(): throws if this phone signed out meanwhile; reallyOpen(): whether the account answers at all (sync.js).
+   Resolves to { up, down, skipped, before, sentPrograms,
    refused }: refused names each record skipped, with the time of the copy the account wouldn't take. */
-export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, fresh = null, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
+export async function syncRecords(sb, { user, since = "", firstTime = false, gone = new Set(), deletedNow = () => new Set(), stillHere = () => {}, reallyOpen = async () => true, comingBack = async () => {}, fresh = null, onStep, storage = globalThis.localStorage, today = todayIn(ZONE) }) {
   const out = { up: 0, down: 0, skipped: 0, before: 0, sentPrograms: [], refused: [] };
   const lift = fresh?.lift || ((iso) => iso);
   /* Times this phone kept for another account mean nothing for this one (stamps.js). A record that never asks "move it
@@ -475,7 +496,17 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
     /* no storage */
   }
   const plan = programPlan({ local, remote, user, since: ms(since), firstTime, gone, refresh });
+  /* A list from an account paused a moment ago is empty, not an error, and every program here looked deleted elsewhere: they
+     went, with their journals, pages never sent included (2026-12-26). So they're looked for once more, and the account
+     asked whether it's open, before any is removed. */
+  if (plan.drop.length) {
+    const back = new Set((await together(chunks(plan.drop, 100).map((part) => async () => check(await sb.from("programs").select("id").in("id", part))))).flat().map((r) => r.id));
+    plan.drop = (await reallyOpen()) ? plan.drop.filter((id) => !back.has(id)) : [];
+  }
   const runs = runsPlan({ local, remoteRuns, plan, gone });
+  /* Deleted on another device and changed here since, so it goes back: its journal pages went from the account with it. */
+  const back = plan.push.filter((id) => !remote.has(id) && local.find((p) => p.id === id).acct === user);
+  if (back.length) await comingBack(new Set(back));
   const pushed = [];
   const stored = new Map();
   await together(plan.push.map((id) => async () => {
@@ -515,10 +546,15 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       if (p) pulled.push(p);
     }
   }
-  if (pushed.length || pulled.length || plan.drop.length || runs.keep.size) {
-    const merged = mergePrograms({ fresh: readPrograms(storage), seen, pulled, pushed, stored, drop: plan.drop, deletedNow: deletedNow(), user, runs: runs.keep });
+  if (pushed.length || pulled.length || plan.drop.length || plan.same.length || runs.keep.size) {
+    const merged = mergePrograms({ fresh: readPrograms(storage), seen, pulled, pushed, stored, drop: plan.drop, same: plan.same, deletedNow: deletedNow(), user, runs: runs.keep });
     stillHere();
-    writePrograms(merged.list, storage);
+    try {
+      writePrograms(merged.list, storage);
+    } catch (err) {
+      /* No room left on this device: only noting what the account has can wait, and the rest still goes (2026-12-26). */
+      if (pushed.length || pulled.length || plan.drop.length || runs.keep.size) throw err;
+    }
     out.down += merged.down;
   }
   if (refresh) {
@@ -531,7 +567,7 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
 
   /* The small records. */
   onStep?.("Saving your choices to your account…");
-  const stamps = readStamps(storage, user);
+  const stamps = readStamps(storage, user), same = readSame(storage, user), sent = readSent(storage, user);
   const small = [];
   records.forEach((d, i) => {
     if (d.optional && tableMissing(answers[i].error)) return;
@@ -573,8 +609,42 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       /* Nothing here the account lacks: the account's copy is this phone's now. */
       if (JSON.stringify(send) === JSON.stringify(d.fromRow(row))) act = "pull";
     }
+    /* What's been tried in Learn the app only ever adds up: whichever copy is the later, one that lacks some of the other's
+       takes them, and a later time, so it reaches every device. The second device's list used to replace the first's. */
+    /* Two lists put together are later than both: with this device's own slow clock on them, the other device's older list
+       looked newer, went up whole, and took what this one had brought (2026-12-26). */
+    /* Changed here and on another device since the two were last the same: the later one used to replace the other, and
+       what that one had was gone (a phone with no signal at the rink; 2026-12-26). Both are kept, the later one's where they
+       say different things about the same one. */
+    const theirTime = row ? ms(row.updated_at) : 0, agreed = ms(same?.[name]);
+    /* The account holds what this phone sent last: nobody else changed it since, so a newer list here goes on top, whatever
+       its clock says. (Two devices with the very same time and different lists are two changes.) */
+    const own = JOINED.has(name) && row && local && theirTime === ms(sent[name]) && !(local === theirTime && JSON.stringify(d.fromRow(row)) !== JSON.stringify(value));
+    const onTop = own && local !== theirTime && local !== agreed;
+    if (onTop) act = "push";
+    const both = JOINED.has(name) && row && local && same && theirTime !== agreed && !own && local !== agreed;
+    if (both) {
+      const theirs = d.fromRow(row);
+      send = local > theirTime ? d.merge(value, theirs) : d.merge(theirs, value);
+      const [all, account, here] = [send, theirs, value].map((v) => JSON.stringify(v));
+      act = all !== account ? "merge" : here === account && local === theirTime ? "none" : "pull"; // none: it went up, and only the answer was lost
+    }
+    if (act === "none" && row && local === theirTime && agreed !== local && sameStamp(name, local)) stamp(name, new Date(local).toISOString(), storage);
+    let from = both ? Math.max(local, theirTime) + 1 : onTop ? Math.max(local, theirTime + 1) : local || (act === "merge" ? Math.max(Date.now(), ms(row.updated_at) + 1) : 0);
+    if (name === "settings" && row && act !== "merge") {
+      const theirs = d.fromRow(row), base = act === "push" ? value : theirs, learned = cleanLearned([...theirs.learned, ...value.learned]);
+      if (learned.length > base.learned.length) {
+        if (act !== "push") from = Math.max(local, ms(row.updated_at)) + 1;
+        send = { ...base, learned };
+        act = "merge";
+      }
+    }
     if (act === "push" || act === "merge") {
-      const at = lift(local ? new Date(local).toISOString() : new Date().toISOString());
+      const at = lift(from ? new Date(from).toISOString() : new Date().toISOString());
+      const mine = act === "push" && JOINED.has(name) && sameStamp(name, local);
+      /* What went up last did arrive, so that's what the two last agreed on, should this one not arrive. */
+      if (mine && own && theirTime !== agreed) agree(name, new Date(theirTime).toISOString(), storage);
+      if (mine) noteSent(name, safeTime(at), storage);
       const answer = await sb.from(d.table).upsert({ user_id: user, ...d.toRow(send), updated_at: safeTime(at) }, { onConflict: d.conflict || "user_id" }).select("updated_at");
       if (rowRefused(answer) || answer.error?.code === "54000") {
         out.skipped++;
@@ -583,8 +653,9 @@ export async function syncRecords(sb, { user, since = "", firstTime = false, gon
       }
       check(answer);
       out.up++;
-      /* Changed here while this sync ran: the change here stays, and goes next time. */
-      if (!sameStamp(name, local)) return;
+      /* Changed here while this sync ran: the change here stays, and goes next time. (The account may have kept another time
+         than the one sent, on a phone whose clock is far ahead.) */
+      if (!sameStamp(name, local)) return void (mine && readStamps(storage, user)[name] && noteSent(name, storedTime(answer, safeTime(at)), storage));
       stillHere();
       if (act === "merge") {
         d.write(send);

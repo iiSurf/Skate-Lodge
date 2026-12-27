@@ -170,7 +170,7 @@ test("New ice session counts from the tap, and End session offers the minutes co
   assert.equal(C.nudge(598, C.STEP_MIN), 600, "never above the log's 600");
 });
 
-test("a clock left on past 4 hours, or overnight, offers tonight's booked minutes instead and says so", () => {
+test("a clock left on past 4 hours offers tonight's booked minutes instead and says so", () => {
   const clock = C.startClock("p1", T("2026-12-09T12:00:00Z"));
   const long = C.ending(clock, 75, T("2026-12-09T16:30:00Z"));
   assert.equal(long.forgot, true);
@@ -180,6 +180,8 @@ test("a clock left on past 4 hours, or overnight, offers tonight's booked minute
   assert.equal(nextDay.forgot, true);
   assert.equal(nextDay.overnight, true);
   assert.equal(nextDay.day, "2026-12-09", "the session is on the day it started");
+  const from = new Date(2026, 11, 9, 23, 10).getTime(), late = C.ending(C.startClock("p1", from), 60, from + 90 * 60000);
+  assert.deepEqual([late.forgot, late.overnight, late.min, late.day, Boolean(late.times)], [false, true, 90, "2026-12-09", true], "late ice past midnight is a whole session, with its times");
 });
 
 test("a kept clock is cleaned: none from the future or more than 2 days ago, and only the start and the pair", () => {

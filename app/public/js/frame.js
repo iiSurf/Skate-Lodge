@@ -127,7 +127,12 @@ function goButton() {
     b.setAttribute("aria-label", on ? "On the ice: end your session" : "Skate: start a session, warm up, past sessions");
   };
   look();
-  b.addEventListener("click", () => import("./frame/go.js").then((m) => m.openGo(b)).catch(() => (location.href = "/home")));
+  let coming = false; // two taps on a slow signal opened two sheets (2026-12-26)
+  b.addEventListener("click", () => {
+    if (coming || document.querySelector(".go-dlg[open]")) return;
+    coming = true;
+    import("./frame/go.js").then((m) => m.openGo(b)).catch(() => (location.href = "/home")).finally(() => (coming = false));
+  });
   for (const ev of ["skatelodge:clock", "storage", "pageshow"]) window.addEventListener(ev, look);
   return b;
 }

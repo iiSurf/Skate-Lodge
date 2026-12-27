@@ -4,7 +4,7 @@
    own records, and when the sheet opens by itself. The totals and the best moment are the season sheet's own
    (season/model.js), worked out over seven days, so one place picks the best moment for both. */
 
-import { addDays, weekOf, seasonTotals, bestMoment, longestRun } from "./model.js";
+import { addDays, weekOf, seasonTotals, bestMoment } from "./model.js";
 import { totalTries } from "../practice/log.js";
 
 export { bestMoment };

@@ -146,7 +146,7 @@ test("pages that draw themselves again keep the focus", () => {
   assert.match(SRC["js/programs.js"], /keepFocus\(main, \$\("pg-title"\)\);/);
   assert.match(SRC["js/music.js"], /keepFocus\(main, \$\("mr-title"\)\);/);
   assert.match(SRC["js/journal.js"], /keepFocus\(main, \$\("jn-title"\)\);/);
-  assert.match(SRC["js/sessions.js"], /addEventListener\("hashchange", \(\) => \{[\s\S]{0,320}title\.focus\(/);
+  assert.match(SRC["js/sessions.js"], /addEventListener\("hashchange", \(e\) => \{[\s\S]{0,460}title\.focus\(/);
   assert.match(SRC["js/warmup.js"], /\$\("run-pause"\)\.focus\(/);
   assert.match(SRC["js/warmup.js"], /put\("run-switch", /, "the switch line is written only when it changes");
   assert.match(SRC["js/wardrobe.js"], /=== held\[1\]\)\?\.focus\(\{ preventScroll: true \}\)/);

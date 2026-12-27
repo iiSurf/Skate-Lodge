@@ -58,6 +58,8 @@ main.home > [hidden] { display: none; }
 .hm-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .hm-acts .btn { display: inline-flex; align-items: center; gap: 9px; }
 .hm-acts .ic { width: 22px; height: 22px; }
+/* "Cancel it" reads over the snow, as on a computer (2026-12-26). */
+html:root .hm-top .hm-acts .btn--plain { background: rgb(var(--sh, 18 22 43) / 0.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
 .hm-now .sk-saved { max-width: 15.5rem; margin: 0; background: rgba(255, 255, 255, 0.17); color: #fff; }
 body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-acts { display: grid; justify-items: start; max-width: 11rem; }
 
@@ -99,6 +101,8 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 .hm-club + .hm-on:not([hidden]) { margin-top: -12px; }
 
 /* Your level and your blades, side by side right under the top (design/home-pond.jpg). */
+.hm-seat { display: flex; align-items: center; gap: 9px; min-height: 48px; margin-bottom: -10px; padding: 0 17px 4px 14px; border-radius: 19px; color: #442d00; background: linear-gradient(#fff6d8 0 3px, #ffe39a 3px, #f3b93f); box-shadow: inset 0 -4px 0 #cf9424, 0 7px 18px rgba(8, 10, 50, 0.22); text-decoration: none; white-space: nowrap; } .hm-seat[hidden] { display: none; } .hm-seat b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.16rem; font-weight: 770; letter-spacing: -0.035em; } .hm-seat > span:not(.jelly) { margin-left: auto; color: #5f3f00; font-size: 0.89rem; font-weight: 660; }
+.hm-seat-pic.jelly { width: 32px; height: 32px; border-radius: 0; background: none; } .hm-seat-pic.jelly[data-pic]::after { inset: 0; } .hm-seat.is-long { gap: 7px; padding: 0 14px 4px 10px; } .hm-seat.is-long b { font-size: 1.04rem; } .hm-seat.is-long > span:not(.jelly) { font-size: 0.8rem; } @media (max-width: 374.98px) { .hm-seat.is-long > span:not(.jelly) { display: none; } } @media (max-width: 359.98px) { .hm-seat > span:not(.jelly) { display: none; } }
 .hm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: -10px; } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) { grid-template-columns: 1fr; }
 .hm-half { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .hm-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 7px; width: 100%; min-height: 104px; padding: 12px 15px 13px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
@@ -147,6 +151,7 @@ body[data-hero="ice"] .hm-ice { margin-top: 18px; } body[data-hero="ice"] .hm-ac
 
 /* Room held for each part from the first drawing, so nothing jumps as it's filled in. js/home/room.js says which parts are
    coming (data-room), and home.js takes each name off once its part is drawn or turns out not to be shown. */
+:root[data-room~="seat"] .hm-seat[hidden] { display: flex !important; }
 :root[data-room~="join"] .hm-join[hidden] { display: grid !important; }
 :root[data-room~="phone"] .hm-phone[hidden] { display: flex !important; }
 :root[data-room~="left"] .hm-start[hidden], :root[data-room~="plan"] .hm-skills[hidden] { display: block !important; min-height: 218px; }

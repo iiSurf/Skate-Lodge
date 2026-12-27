@@ -80,7 +80,7 @@ async function open(id, { mem = {}, reduce = false, raf = [] } = {}) {
   Object.assign(byId.rink, { width: 640, height: 760 });
   for (const i of ["none", "page", "unchecked", "p-ice", "p-video", "p-drills"]) byId[i].hidden = true;
   Object.assign(globalThis, {
-    document: { getElementById: (i) => byId[i] || null, createElement: (t) => new El(t), title: "" },
+    document: { getElementById: (i) => byId[i] || null, createElement: (t) => new El(t), createElementNS: (ns, t) => new El(t), title: "" },
     location: { pathname: "/skill", hash: `#id=${id}`, reload() {} },
     matchMedia: () => ({ matches: reduce }),
     devicePixelRatio: 2,

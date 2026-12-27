@@ -316,7 +316,7 @@ for (const [how, wake] of [["comes back into view", (p) => p.seen()], ["stays on
     wake(p);
     assert.notEqual(iso(), was);
     assert.equal(p.$("log-date").value, iso());
-    await buttons(p.$("rest-days"), "Today")[0].click();
+    await buttons(p.$("rest-days"))[0].click();
     assert.deepEqual(p.json(ACHES_KEY).rest, [iso()]);
     await stars(p)[3].click();
     p.$("log-save").click();
@@ -394,7 +394,7 @@ test("B5: a sore spot noted elsewhere stays when Practice changes a rest day or 
   const mine = ache({ spot: "knee" });
   const p = await open("practice", { store: new Map([[KEY, logOf([])], [ACHES_KEY, JSON.stringify(addAche(cleanAches(null), mine))]]) });
   p.store.set(ACHES_KEY, JSON.stringify(cleanAches({ aches: [ache(), mine], rest: [] })));
-  await buttons(p.$("rest-days"), "Tomorrow")[0].click();
+  await buttons(p.$("rest-days"))[1].click();
   assert.equal(p.json(ACHES_KEY).aches.length, 2);
   p.store.set(ACHES_KEY, JSON.stringify(cleanAches({ aches: [ache({ spot: "hip" }), ache(), mine], rest: [] })));
   await buttons(p.$("aches-list"), "Remove").at(0).click();

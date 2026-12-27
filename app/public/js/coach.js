@@ -18,6 +18,7 @@ import { readFirstDay, DEFAULT_LEVEL } from "./firstday/model.js";
 import { explainNeed } from "./account/need.js";
 import { todayIn } from "./schedule.js";
 import { addDays, weekKey, onNewDay } from "./util.js";
+import { hm } from "./sessions/model.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -100,7 +101,15 @@ const landed = (n, of) => {
 /* ---------- one student: #their_name ---------- */
 
 function route() {
-  const s = find(decodeURIComponent(location.hash.slice(1)));
+  let name = "";
+  try {
+    name = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    /* a broken address: every student */
+  }
+  const s = find(name);
+  /* One tap is heard twice (popstate, then hashchange), and asked the account for the same card twice (2026-12-26). */
+  if (s && student === s.username && document.body.dataset.view === "one") return;
   if (s) return openStudent(s.username);
   show("home");
 }
@@ -145,7 +154,7 @@ async function openStudent(name, { again = false } = {}) {
     mark.setAttribute("aria-hidden", "true");
     mark.append(el("small", null, at.toLocaleDateString(undefined, { month: "short" })), String(at.getDate()));
     words.append(el("span", "sr", day(d.date)));
-    if (d.minutes != null) words.append(el("b", null, `${d.minutes} min${d.sessions > 1 ? ` · ${d.sessions} sessions` : ""}`));
+    if (d.minutes != null) words.append(el("b", null, `${hm(d.minutes)}${d.sessions > 1 ? ` · ${d.sessions} sessions` : ""}`));
     for (const k of d.skills || []) {
       const l = el("span", "ch-skill"), stars = k.stars ? el("span", "ch-stars", "★".repeat(k.stars)) : null;
       l.append(el("span", null, skillName(k.skill)));
@@ -336,4 +345,10 @@ onNewDay(async () => {
   drawHome();
   if (document.body.dataset.view !== "watch") drawInbox({ again: true });
   if (student && find(student)) openStudent(student, { again: true });
+  else if (student && document.body.dataset.view !== "watch") { // they unlinked: their card closes, as after a block (bug hunt, 2026-12-26)
+    $("card-head").replaceChildren();
+    $("card-lines").replaceChildren();
+    history.replaceState(null, "", "/coach");
+    show("home");
+  }
 });

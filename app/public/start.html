@@ -61,6 +61,8 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -73,7 +75,7 @@
     <div class="rk-you st-b" aria-hidden="true"><img id="st-b" alt="" decoding="async"></div>
     <div class="rk-you st-c" aria-hidden="true"><img id="st-c" alt="" decoding="async"></div>
     <div class="top-in">
-      <a class="rk-back" href="/club"><span aria-hidden="true">‹</span><span class="sr">Club</span></a>
+      <a class="rk-back" href="/club"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Club</span></a>
       <div class="top-words"><p class="top-eyebrow" id="st-over" hidden></p></div>
       <div class="top-acts"></div>
     </div>
@@ -83,10 +85,11 @@
   <!-- design/new-look-more-club.jpg, the owner's yes 2026-12-24; the steps, design/start-a-club.jpg, screens 2 and 6. -->
   <main id="main">
     <p class="note" id="loading">Loading…</p>
-    <section class="card stack" id="need" hidden>
+    <section class="lk-card is-empty" id="need" hidden>
+      <span class="jelly" data-c="club" data-pic="club" aria-hidden="true"></span>
       <h2>Clubs need an account</h2>
       <p>Accounts aren't switched on here yet.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
 
     <form class="stack" id="form-start" hidden>
@@ -98,10 +101,11 @@
       </section>
     </form>
 
-    <section class="card stack" id="asked" hidden>
+    <section class="lk-card is-empty" id="asked" hidden>
+      <span class="jelly" data-c="club" data-pic="club" aria-hidden="true"></span>
       <h2 id="asked-h" tabindex="-1"></h2>
-      <p>Skate Lodge checks it first. Once that's done, it shows on your Club page and you're its president.</p>
-      <div class="cluster"><a class="btn" href="/club">OK</a></div>
+      <p>Skate Lodge checks it first. Then it shows on your Club page and you're its president.</p>
+      <a class="btn" href="/club">OK</a>
     </section>
 
     <div class="cl-steps" id="steps" role="img" aria-label="Step 1 of 3" hidden><i class="is-on"></i><i></i><i></i></div>
@@ -131,14 +135,16 @@
       <p class="note sf-center">Have an account? <a href="/account">Sign in</a>, then start your club from the Club page.</p>
     </form>
 
-    <section class="card stack" id="young" hidden>
+    <section class="lk-card is-empty" id="young" hidden>
+      <span class="jelly" data-c="ice" data-pic="ice" aria-hidden="true"></span>
       <h2 id="young-h" tabindex="-1">Skate Lodge accounts aren't available to you yet</h2>
-      <p class="note">You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this device. They need no account and keep everything on the device.</p>
+      <p>You can still use the <a href="/">rink schedules</a>, <a href="/jumplab">Jump Lab</a> and the <a href="/practice">practice log</a> on this device. They need no account and keep everything on the device.</p>
     </section>
-    <section class="card stack" id="closed" hidden>
+    <section class="lk-card is-empty" id="closed" hidden>
+      <span class="jelly" data-c="club" data-pic="club" aria-hidden="true"></span>
       <h2>Sign in to start a club</h2>
-      <p>New accounts can't start clubs yet. If you have an account, sign in and start yours from the Club page.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <p>New accounts can't start clubs yet. Have one? Sign in, then start yours on the Club page.</p>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
   </main>
   <footer>

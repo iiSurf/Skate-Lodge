@@ -50,10 +50,9 @@ body:has(> .tabbar) { padding-left: var(--side); --xp10-side: calc(var(--side) /
 
 /* ---------- The page: a band across the top, then as much width as reads well ---------- */
 .top { padding: 24px 32px 22px; margin-bottom: 8px; border-radius: 0; }
-.top-in, .top-extra, main, footer { max-width: 1320px; }
+.top-in, main, footer { max-width: 1320px; }
 .top-in { align-items: center; }
 .top h1 { font-size: 2.4rem; }
-.top-extra { margin-top: 12px; }
 .top-acts .you-btn { display: none; }
 main { padding: 16px 30px 30px; gap: var(--gap); }
 footer { padding: 0 30px 20px; }
@@ -89,13 +88,13 @@ html:root .hm-top { position: absolute; z-index: 3; top: 0; left: var(--side); r
 :root[data-top="rink"] #hm-you { left: 73%; bottom: 20px; height: calc((var(--hero) - 44px) / 1.94 * var(--tall, 1.94)); } :root[data-top="rink"] #hm-you[data-stand="cheer"][data-toy] { --tall: 2.08; }
 .hm-top > .hm-flip { left: auto; right: 30px; bottom: 18px; }
 :root:not([data-top="rink"]) .hm-tag { z-index: 2; left: 37%; bottom: 20px; width: auto; height: auto; overflow: visible; clip-path: none; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, 0.94); color: #12162b; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.015em; box-shadow: 0 8px 20px rgba(11, 16, 64, 0.22); }
-.hm-pond:hover .hm-tag { background: #fff; }
+.hm-pond:hover .hm-tag { background: #fff; } .hm-top:has(.hm-big--words) .hm-tag.hm-tag { display: none; } /* "Find your ice" and its buttons need the room */
 .hm-top > :is(.top-in, .hm-now) { max-width: 1320px; }
 .hm-top h1 { font-size: 1.3rem; }
 .hm-now { padding-top: 6px; }
 .hm-big { font-size: clamp(6.6rem, 9.4vw, 9rem); line-height: 0.88; }
 .hm-big[data-long="5"] { font-size: clamp(6.2rem, 8.8vw, 8.6rem); }
-.hm-big--words.hm-big { font-size: clamp(4rem, 5.4vw, 5.4rem); }
+.hm-big--words.hm-big { font-size: clamp(4rem, 5.4vw, 5.4rem); } .hm-big--words > span { display: inline; }
 .hm-tap { border-radius: 26px; }
 .hm-sub { max-width: none; margin-top: 14px; font-size: 1.12rem; } .hm-sub b { display: inline; font-size: 1.12rem; } .hm-sub b::after { content: " · "; font-weight: 500; }
 .hm-pill { margin-top: 14px; }
@@ -109,7 +108,7 @@ main.home { max-width: 1320px; padding-top: calc(var(--hero) + 20px); display: g
 /* The order in the drawing: your level, your blades and your rings in one row, tonight's skills and what's coming, then your
    club and who's on. */
 main.home > .hm-join { order: -2; grid-column: 1 / -1; grid-template-columns: 1fr auto; align-items: center; padding: 18px 24px; text-align: left; } .hm-join-acts { display: flex; } .hm-join .btn { width: auto; }
-main.home > .hm-two { display: contents; } #hm-level { order: 1; } #hm-blade { order: 2; } main.home > .hm-rings { order: 3; } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) > #hm-blade { grid-column: span 2; }
+main.home > .hm-seat { order: 0; grid-column: 1 / -1; margin: 0; min-height: 52px; padding: 0 22px 4px 18px; } main.home > .hm-two { display: contents; } #hm-level { order: 1; } #hm-blade { order: 2; } main.home > .hm-rings { order: 3; } :root:not([data-room~="level"]) .hm-two:has(> #hm-level[hidden]) > #hm-blade { grid-column: span 2; }
 main.home > .hm-msgs { order: 4; grid-column: 1 / -1; margin: 0; padding-inline: 22px; } main.home > :is(.hm-skills, .hm-start) { order: 4; grid-column: span 2; }
 main.home > .hm-skills:not([hidden]) ~ .hm-start { order: 6; grid-column: span 2; }
 main.home > .hm-coming { order: 5; } main.home > .hm-club { order: 7; grid-column: span 2; }
@@ -125,7 +124,7 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 .hm-tiles li { flex: 1 1 118px; max-width: 170px; }
 .hm-rings { padding: 18px 16px 18px 20px; } .hm-rings-in { gap: 16px; min-height: 150px; } .hm-rings-in > .rg { width: clamp(100px, 8.2vw, 126px); height: clamp(100px, 8.2vw, 126px); }
 .hm-rw { font-size: clamp(0.86rem, 1vw, 1rem); }
-.hm-on { padding: 18px 22px; } .hm-on-in { min-height: 48px; padding: 0; } .hm-on-row .pd-head { --hs: 50px; }
+.hm-on { padding: 18px 22px; } .hm-on-in { min-height: 48px; padding: 0; } .hm-on-row .pd-head { --hs: 46px; } #hm-on-words { white-space: nowrap; } #hm-on-words span { display: none; }
 .hm-card { min-height: 0; padding: 16px 24px; gap: 9px; } #hm-level { gap: 20px; padding: 16px 24px; }
 .hm-card .blade { width: 100%; max-width: 236px !important; } .hm-card-words :is(b, small) { font-size: 1.02rem; }
 .hm-lv { width: 112px; height: 112px; } .hm-lv b { font-size: 2.9rem; } .hm-lv b[data-long="2"] { font-size: 2.5rem; } .hm-lw b { font-size: 1.9rem; } .hm-lw small { font-size: 1.05rem; }
@@ -148,11 +147,6 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 .hw-days span { width: 25px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--chip); font-size: 0.85rem; font-weight: 800; }
 .hw-days .is-on { background: var(--solid); color: var(--on-solid); }
 .hw-days .is-today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--blue); }
-.hw-list { list-style: none; margin: 0; padding: 0; }
-.hw-list li + li { border-top: 1px solid var(--line-soft); }
-.hw-list a { display: flex; align-items: center; gap: 10px; min-height: 42px; color: inherit; text-decoration: none; }
-.hw-list b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hw-list a:hover b { text-decoration: underline; }
 
 /* ---------- The welcome page, signed out (8-welcome-signed-out.jpg) ---------- */
 body.is-welcome { padding: 0; }
@@ -223,15 +217,14 @@ body[data-ice-view="mine"] .weeknav, :root:not([data-room~="all"]) body:not([dat
 dialog.sg-dlg.iw-card { margin: auto; max-width: none; width: min(520px, calc(100% - 40px)); padding: 18px; border: 0; border-radius: 24px; background: var(--card); color: var(--navy); box-shadow: 0 24px 70px rgba(10, 20, 50, 0.35); }
 .iw-card::backdrop { background: var(--scrim); }
 .iw-card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; } .iw-card-top h2 { margin: 0; font-size: 1.2rem; }
-.mi-rinks { flex-wrap: wrap; overflow: visible; }
+.mi-rinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; overflow: visible; } .mi-rink { width: auto; }
 .days:empty { display: none; }
 .iw-s.is-thin span { display: none; }
 .iw-tools .chip { padding: 7px 13px; font-size: 0.93rem; }
 :root[data-theme="aurora"] .tabbar { background: #1d2342; }
 .hm-next { align-content: start; }
 .hm-next .hm-eyebrow { letter-spacing: 0; text-transform: none; font-size: 0.95rem; font-weight: 700; }
-.hm-plan .hm-eyebrow, #hm-blade .sk-eb, .hm-note figcaption { font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--navy); }
-#hm-blade .sk-eb { color: #13284a; }
+.hm-plan .hm-eyebrow, .hm-note figcaption { font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--navy); }
 
 /* ---------- Messages: the list, the chat, the replies (design/new-look-rest-desk.jpg) ---------- */
 /* The page is laid out this way from the start, before messages.js says so, so it doesn't move as it opens. */
@@ -299,7 +292,8 @@ body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; marg
 .bars .is-now i { background: var(--solid); } .bars b { font-size: 0.92rem; } .bars small { color: var(--mute); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 
 /* Practice (5-practice.jpg). */
-#progress .lv-ring { display: none; }
+#progress :is(.lv-ring, #lv-week-title) { display: none; }
+.pr-more .hw-week-row { flex-wrap: wrap; justify-content: center; } .pr-more .hw-week-words { width: 100%; } .pr-more .hw-days { justify-content: space-between; } .pr-more .hw-days span { flex: 1; max-width: 34px; width: auto; }
 body:has(#plan-list) .top-acts:not(:has(.top-go)) { --go: 108px; }
 /* The list on the left, the skill beside it (design/new-look-mix-computer.jpg); logging, what goes with it beside it. */
 .pr-main { display: grid; grid-template-columns: 412px minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -308,7 +302,7 @@ body[data-view="log"] .pr-main { grid-template-columns: minmax(0, 1.25fr) minmax
 .pr-left .pl-ln[aria-current], .pr-left .pl-add:has([aria-current]) { background: var(--blue-soft); }
 .pr-pane .sk-tile { height: clamp(320px, 47vh, 445px); } .pr-pane .sk-pair { gap: 12px; } .pr-pane .sk-pair:has(.sk-mine[hidden]) { grid-auto-columns: 100%; }
 .pr-pane .sk-page:not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; align-items: start; }
-.pr-pane .sk-page > * { grid-column: 1; } .pr-pane .sk-page > :is(.sk-steps, .sk-un) { grid-column: 1 / -1; } .pr-pane .sk-page > #p-video { grid-column: 2; grid-row: 2 / span 4; margin: 0; }
+.pr-pane .sk-page > * { grid-column: 1; } .pr-pane .sk-page > :is(.sk-steps, .sk-un) { grid-column: 1 / -1; } .pr-pane .sk-page > #p-video { grid-column: 2; grid-row: 2 / span 3; margin: 0; }
 .pr-more { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .pr-more > #progress { grid-column: 1 / -1; }
 body[data-view="log"] .pr-more { grid-template-columns: 1fr; }
 .pr-more[data-in="skills"] > * { grid-column: 1 / -1; }
@@ -316,7 +310,6 @@ body[data-view="log"] .pr-more { grid-template-columns: 1fr; }
 /* Club (7-club.jpg). */
 #roster > h2 { grid-row: 1; } #roster { position: relative; }
 .cl-find { width: 230px; min-height: 40px; padding: 7px 14px; border: 1.5px solid var(--line); border-radius: 13px; background: var(--chip); color: inherit; font: inherit; position: absolute; top: 12px; right: 16px; margin: 0; }
-#roster-list .sf-person[hidden] { display: none; }
 #roster-list .sf-who { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 #go-asks { display: none; }
 .cw-ask { display: flex; align-items: center; gap: 10px; } .cw-ask b { flex: 1; min-width: 0; overflow-wrap: anywhere; } .cw-ask b small { display: block; color: var(--mute); font-size: 0.85rem; font-weight: 400; }
@@ -349,7 +342,6 @@ body { overflow-x: clip; }
   #plan-list .planrow-head { flex-wrap: wrap; }
   .hw-days { gap: 3px; } .hw-days span { width: 21px; } .hw-week-row { gap: 10px; }
 }
-.hw-note:empty { display: none; }
 
 /* ---------- A skill's own page: the pair in the band, then two columns (2026-12-23) ---------- */
 .top .sk-show { max-width: 1320px; display: grid; justify-items: center; }
@@ -361,4 +353,4 @@ body { overflow-x: clip; }
 .sk-main #p-drills, .sk-main #p-ice { grid-row: 6; } .sk-main #mistakes { grid-row: 7; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; } .sk-main .sk-un { grid-row: 8; }
 .sk-main .sk-rink { max-height: 560px; object-fit: contain; }
 .sk-part .cv-list { margin: 0; padding: 0; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; } .sk-part .cv-play { height: 118px; }
-.sk-main #levels { max-width: 900px; margin-inline: auto; width: 100%; }
+.sk-main > #none { width: 100%; }

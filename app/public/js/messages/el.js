@@ -45,7 +45,10 @@ export function sheetOf(opener, label) {
   const d = el("dialog", "bell-sheet ms-sheet"), box = el("div", "bell-in");
   d.setAttribute("aria-label", label);
   d.append(box);
-  d.addEventListener("click", (e) => e.target === d && d.close());
+  /* hold(true): something is on its way that can't be called back, so a tap outside or Escape doesn't close it. */
+  let held = false;
+  d.addEventListener("click", (e) => e.target === d && !held && d.close());
+  d.addEventListener("cancel", (e) => held && e.preventDefault());
   d.addEventListener("close", () => {
     d.remove();
     opener?.focus?.({ preventScroll: true });
@@ -56,5 +59,5 @@ export function sheetOf(opener, label) {
     box.replaceChildren(el("div", "bell-grab"), ...children.filter(Boolean));
     (box.querySelector("[data-first]") || box.querySelector("button, input, select"))?.focus();
   };
-  return { fill, close: () => d.close(), open: () => d.isConnected && d.open };
+  return { fill, close: () => d.close(), open: () => d.isConnected && d.open, hold: (on) => (held = on) };
 }

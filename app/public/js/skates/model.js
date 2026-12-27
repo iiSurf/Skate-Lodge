@@ -301,6 +301,19 @@ export function removePair(skates, pairId, now = Date.now()) {
   return make({ ...skates, pairs: skates.pairs.filter((p) => p.id !== pairId), boots: skates.boots.map((b) => (b.pairId === pairId && !b.until ? { ...b, until: c } : b)), current: skates.current === pairId ? "" : skates.current });
 }
 
+/* A session made shorter or deleted: a pair that isn't full after all gets its alert back for when it is, and a "Remind me
+   later" counted from the longer time is counted from the real one (2026-12-26). The same skates when nothing changes. */
+export function settleAlerts(skates, sessions) {
+  let moved = false;
+  const pairs = skates.pairs.map((p) => {
+    const min = bladeMinutes(skates, p, sessions);
+    if (p.alerted && min < p.limitMin) return (moved = true), { ...p, alerted: "", remindAt: 0 };
+    if (p.remindAt > min + REMIND_AFTER_MIN) return (moved = true), { ...p, remindAt: min + REMIND_AFTER_MIN };
+    return p;
+  });
+  return moved ? make({ ...skates, pairs }) : skates;
+}
+
 /* The full-blade alert was seen (closed, or a button tapped): it won't show again for this sharpening. Remind me later:
    again after 3 more hours on the ice. */
 export function alertSeen(skates, pairId, { later = false, min = 0 } = {}) {

@@ -34,7 +34,6 @@ const focusHeading = (id) => {
 };
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const num = (input, max) => Math.max(0, Math.min(max, Math.round(Number(input.value)) || 0));
-const limitWords = (pair) => `${Math.round(pair.limitMin / 60)} h`;
 const pairName = (skates, p) => {
   const boots = S.bootsOn(skates, p.id)?.name;
   return [p.blades || `${S.KIND_NAMES[p.kind]} blades`, boots].filter(Boolean).join(" · ");
@@ -73,6 +72,7 @@ let kind = "classic", color = "white", limit = 25;
 
 function setupForm() {
   const first = !skates.pairs.length;
+  if (!(limit > 0)) limit = 25;
   $("su-cancel").hidden = first;
   const pickKind = (k) => {
     kind = k;
@@ -87,7 +87,9 @@ function setupForm() {
   limitChips($("su-limits"), limit, (h) => (limit = h), "limit-l");
 }
 
-/* Sharpen every: 20, 25, 30 or 35 hours, or another number from 10 to 60. */
+/* Sharpen every: 20, 25, 30 or 35 hours, or another number from 10 to 60. A number outside that is NaN, and Save says so:
+   typing 100 used to keep the 10 passed on the way (2026-12-26). */
+const LIMIT_SAYS = "Sharpen every 10 to 60 hours.";
 function limitChips(box, value, onPick, labelledBy) {
   const known = S.LIMIT_HOURS.includes(value);
   const other = el("input", "sk-other");
@@ -99,14 +101,16 @@ function limitChips(box, value, onPick, labelledBy) {
   other.placeholder = "h";
   other.setAttribute("aria-label", "Hours, from 10 to 60");
   other.hidden = known;
-  other.addEventListener("input", () => {
+  const typed = () => {
     const h = Math.round(Number(other.value));
-    if (h >= 10 && h <= 60) onPick(h);
-  });
+    onPick(h >= 10 && h <= 60 ? h : NaN);
+  };
+  other.addEventListener("input", typed);
   const c = choices("Sharpen every", [...S.LIMIT_HOURS.map((h) => [h, `${h} h`]), ["other", "Other"]], known ? value : "other", (v) => {
     other.hidden = v !== "other";
-    if (v === "other") other.focus();
-    else onPick(v);
+    if (v !== "other") return onPick(v);
+    typed();
+    other.focus();
   });
   c.g.append(other);
   c.g.id = box.id;
@@ -123,6 +127,7 @@ $("setup").addEventListener("submit", (e) => {
   e.preventDefault();
   latest();
   if (skates.pairs.length >= S.MAX.pairs) return ($("su-msg").textContent = `You can keep ${S.MAX.pairs} pairs at most.`);
+  if (!(limit > 0)) return ($("su-msg").textContent = LIMIT_SAYS);
   const id = uid();
   const next = S.addPair(skates, {
     id, bootId: uid(), kind,
@@ -258,9 +263,12 @@ function openChange(p) {
   holder.id = "ch-limits";
   ll.append(lh, holder);
   in_.append(kinds, nl, ll);
-  limitChips(holder, lim, (h) => (lim = h), "ch-limit-l");
+  const msg = el("p", "sk-msg");
+  msg.setAttribute("role", "alert");
+  limitChips(holder, lim, (h) => ((lim = h), (msg.textContent = "")), "ch-limit-l");
   const acts = el("div", "sk-row2");
   acts.append(btn("Back", "btn btn--plain", () => d.close()), btn("Save", "btn", () => {
+    if (!(lim > 0)) return (msg.textContent = LIMIT_SAYS);
     latest();
     const now = skates.pairs.find((x) => x.id === p.id);
     save(S.editPair(skates, p.id, { kind: k, blades: name.value.trim().slice(0, S.MAX.name), limitMin: Math.max(10, Math.min(60, lim)) * 60 }, now ? S.bladeMinutes(skates, now, sessions) : null));
@@ -277,7 +285,7 @@ function openChange(p) {
       confirmSheet("Remove this pair?", "Its boots stay on your shelf and its sharpenings stay in the list. Sessions you skated in them keep their minutes.", "Remove it", () => save(S.removePair(latest(), p.id)));
     }),
   );
-  in_.append(acts, more);
+  in_.append(msg, acts, more);
   d.showModal();
 }
 
@@ -351,7 +359,10 @@ function openIceTime() {
     if (r.error) return (msg.textContent = r.error);
     d.close();
     draw();
-    $("time-msg").textContent = `Added ${S.hm(r.session.minutes)} on ${dayWords(r.session.date)}. It's in Sessions too.`;
+    /* A day before these blades' count started is kept, and isn't blade time. */
+    const now = readSkates(), pair = now.pairs.find((p) => p.id === id), cut = pair && S.bladeCut(now, pair);
+    $("time-msg").textContent = `Added ${S.hm(r.session.minutes)} on ${dayWords(r.session.date)}. ${!cut || S.after(r.session, cut) ? "It's in Sessions too."
+      : `That was before ${cut.sharpened ? "the last sharpening" : "you set these up"}, so the blades stay the same.`}`;
   }));
   in_.append(f, dl, msg, acts);
   d.showModal();
@@ -377,12 +388,20 @@ const gone = (label, run) => {
   x.setAttribute("aria-label", label);
   return x;
 };
+/* A part with nothing in it yet: its own small object and one short line. */
+function noneYet(what, words) {
+  const box = el("div", "sk-none"), pic = el("span", "jelly");
+  pic.dataset.c = pic.dataset.pic = what;
+  pic.setAttribute("aria-hidden", "true");
+  box.append(pic, el("p", "note", words));
+  return box;
+}
 function drawSharpenings() {
   const list = $("sharps");
   const all = [...skates.sharpenings].reverse();
   $("sharps-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet."));
+  if (!all.length) list.append(noneYet("skates", "None yet. Your next one shows here."));
   for (const s of all) {
     const row = el("div", "lk-ln"), words = el("span", "lk-words");
     const pair = skates.pairs.find((p) => p.id === s.pairId);
@@ -393,7 +412,7 @@ function drawSharpenings() {
   }
   const avg = S.averageAtSharpening(skates);
   $("sharps-avg").textContent = avg ? `Every ${S.hm(avg)}` : "";
-  $("row-sharps").textContent = all.length ? `${all.length}, last on ${longDay(all[0].day)}` : "None yet";
+  $("row-sharps").textContent = all.length ? `${all.length}, last on ${dayWords(all[0].day)}` : "None yet";
 }
 
 /* ---------- the shelf of boots (page C) ---------- */
@@ -413,10 +432,11 @@ function bootPicture(color) {
 
 function drawShelf() {
   const { rows, total } = S.bootShelf(skates, sessions);
-  $("boots").hidden = !rows.length;
-  $("boots-total").textContent = `${S.hm(total)} in skates`;
+  $("boots").hidden = !rows.length && !skates.pairs.length;
+  $("boots-total").textContent = rows.length ? `${S.hm(total)} in skates` : "";
   $("row-boots").textContent = rows.length ? `${rows.length === 1 ? "1 pair" : `${rows.length} pairs`}, ${S.hm(total)}` : "None yet";
   $("new-boots").hidden = !skates.pairs.length;
+  if (!rows.length) return $("shelf").replaceChildren(noneYet("skates", "None yet. Add the boots you skate in."));
   $("shelf").replaceChildren(...rows.map((r) => {
     const b = btn("", `sk-pair${r.on ? " sk-pair--now" : ""}`, () => openBoot(r.boot));
     const words = el("span", "sk-pair-words");
@@ -522,7 +542,7 @@ function drawWork() {
   const all = S.workNewest(skates);
   $("work-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. Add when your boots are heat molded or punched out."));
+  if (!all.length) list.append(noneYet("skates", "None yet. Add when your boots are heat molded or punched out."));
   for (const w of all) {
     const row = el("div", "lk-ln"), words = el("span", "lk-words");
     words.append(el("span", "sr", `${dayWords(w.day)}: `), el("b", null, S.WORK_NAMES[w.kind]), el("small", null, [S.SIDE_NAMES[w.side], w.who, onWhich(w), yearOf(w.day)].filter(Boolean).join(" · ")));
@@ -586,7 +606,7 @@ function drawNotes() {
   const all = S.notesNewest(skates);
   $("notes-box").hidden = !skates.pairs.length;
   list.replaceChildren();
-  if (!all.length) list.append(el("p", "note sk-none", "None yet. Add where they rub, pinch or lift."));
+  if (!all.length) list.append(noneYet("journal", "None yet. Add where they rub, pinch or lift."));
   for (const n of all) {
     const row = el("div", "lk-ln"), open = btn("", "sk-li-btn", () => openNote(n)), which = onWhich(n);
     /* Always the words as typed, as text. */

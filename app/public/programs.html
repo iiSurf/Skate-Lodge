@@ -31,11 +31,13 @@
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/practice/skills.js">
   <link rel="modulepreload" href="/js/practice/log.js">
-  <link rel="modulepreload" href="/js/account/auto.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/music/store.js">
   <link rel="modulepreload" href="/js/music/model.js">
@@ -44,10 +46,10 @@
   <link rel="modulepreload" href="/js/journal/model.js">
   <link rel="modulepreload" href="/js/journal/store.js">
   <link rel="modulepreload" href="/js/journal/look.js">
-  <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
+  <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/schedule.js">
@@ -61,15 +63,18 @@
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/programs.js"></script>
 </head>
 <body class="pg-page">
   <header class="top rk-top rk-band">
     <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <a class="rk-back is-in" id="pg-back" href="/programs" hidden><span aria-hidden="true">‹</span><span class="sr">Programs</span></a>
+      <a class="rk-back is-in" id="pg-back" href="/programs" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Programs</span></a>
       <div class="top-words"><h1 id="pg-title" tabindex="-1">Programs</h1></div>
       <div class="top-acts"></div>
     </div>
@@ -90,7 +95,7 @@
     <p class="note">Loading your programs…</p>
   </main>
   <footer>
-    <p><a href="/privacy">Privacy</a> · Your music stays on this device. Base values: the ISU's Scale of Values for 2026 to 2027 (ISU Communication 2786). Your coach and your event's own rules come first.</p>
+    <p><a href="/privacy">Privacy</a> · Your music stays on this device.<span class="pg-base"> Base values: the ISU's Scale of Values for 2026 to 2027 (ISU Communication 2786). Your coach and your event's own rules come first.</span></p>
   </footer>
   <nav class="tabbar" aria-label="Pages"></nav>
 </body>

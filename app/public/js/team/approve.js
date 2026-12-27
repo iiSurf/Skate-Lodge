@@ -1,7 +1,7 @@
 /* The board's list of times: each with its minutes, which a tap corrects, and one button that approves them all
    (design/club-life.jpg, screen 9). Nobody can approve their own; the database refuses it too. */
-import { headOf } from "../pond/heads.js";
-import { el, button, hidden, sheetOf } from "../messages/el.js";
+import { icon } from "../frame/icons.js";
+import { el, button, sheetOf } from "../messages/el.js";
 import { hm, typedMinutes } from "./model.js";
 import { card, note, said, field, input, lengthBoxes } from "./parts.js";
 
@@ -16,7 +16,7 @@ export function approveList(t, people, none) {
       n += r.n;
     }
     go.disabled = true;
-    await t.redraw(`Done. ${n === 1 ? "1 person's hours count" : `${n} people's hours count`} now.`);
+    await t.redraw(`Done. ${n === 1 ? "1 time counts" : `${n} times count`} now.`);
   });
   const todo = () => rows.filter((r) => !r.me && (r.was === null || r.was !== r.min));
   const draw = (focus = null) => {
@@ -25,11 +25,11 @@ export function approveList(t, people, none) {
       w.append(el("small", null, r.sub));
       if (r.was !== null && r.by) w.append(el("small", null, `${r.was ? "Approved" : "Decided"} by ${t.who(r.by)}${r.why ? `: ${r.why}` : ""}`));
       const text = r.min ? hm(r.min) : none;
-      d.append(headOf(r), w);
+      d.append(t.head(r), w);
       if (r.me) d.append(el("span", "tm-pill", r.was === null ? "Yours" : text));
       else {
         const b = button(text, `tm-pill tm-open ${r.min ? (changed ? "is-warn" : "is-good") : ""}`, () => fix(r, b), `${r.title}: ${text}. Correct it`);
-        if (changed && r.min) b.append(hidden(" ✎"));
+        if (changed && r.min) b.append(" ", icon("pen"));
         if (r === focus) queueMicrotask(() => b.focus({ preventScroll: true }));
         d.append(b);
       }

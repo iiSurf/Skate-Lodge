@@ -9,10 +9,11 @@ import { playMoment } from "./passport/moment.js";
 import { rememberPlace } from "./place.js";
 import { myProgress } from "./account/auto.js";
 import { html, todayISO, onNewDay } from "./util.js";
-import { showHere, rememberCheckIn } from "./passport/here.js";
+import { showHere } from "./passport/here.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { tileName } from "./map/layout.js";
 import { icon } from "./frame/icons.js";
+import { onlyFor } from "./friends/same.js";
 
 const $ = (id) => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,10 +25,15 @@ let pages = [], at = 0, turning = null;
 const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 const ordinal = (n) => `${n}${[, "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th"}`;
-const rinkName = (id) => rinks.find((r) => r.id === id)?.name || id;
+/* The rinks couldn't be loaded: "Sno King Renton" from its id, not "sno-king-renton" (2026-12-26). */
+const rinkName = (id) => rinks.find((r) => r.id === id)?.name || String(id).split("-").map((w) => w[0]?.toUpperCase() + w.slice(1)).join(" ");
 
 document.querySelectorAll("[data-ic]").forEach((n) => n.replaceChildren(icon(n.dataset.ic)));
 start();
+/* The stamps are one skater's: signed out, or someone else in another tab, and they go (2026-12-26). Back again after
+   another page, they're read again. */
+onlyFor("Passport", () => {});
+addEventListener("pageshow", (e) => e.persisted && location.reload());
 
 async function start() {
   sb = await getClient();
@@ -393,6 +399,8 @@ $("ci-go").addEventListener("click", async () => {
       ? "Location is off for this site. To check in, allow it for Safari in Settings, Privacy & Security, Location Services, then try again."
       : "Your location couldn't be found just now. Try again in a moment, near the rink's door.");
   }
+  /* The list didn't load with the page: asked for again now, or trying again never helped (2026-12-26). */
+  if (!rinks.length && (rinks = await rinkPlaces()).length) render();
   const here = rinkHere(rinks, reading);
   reading = null;
   if (!here.ok) {

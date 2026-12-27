@@ -9,6 +9,7 @@ import { myOutfit, tidyName, localName, saveLocalName, NAME_RULE } from "./skill
 import { yourPictures, yourFace } from "./skill/pictures.js";
 import { explainNeed } from "./account/need.js";
 import { icon } from "./frame/icons.js";
+import { onlyFor } from "./friends/same.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -163,7 +164,9 @@ function choose(key, value) {
 
 /* One save at a time, in the order tapped: two quick taps could arrive the other way round and leave the older choice
    saved (sweep 3, 2026-12-23). Each sends what's chosen by the time its turn comes. */
+/* unsaved: what a lost save was for, until a later one gets it through. "Saved." was said over it (2026-12-26). */
 let saves = Promise.resolve(), tapped = 0;
+const unsaved = new Set();
 function save(key) {
   const turn = ++tapped;
   $("edit-msg").textContent = "";
@@ -178,12 +181,15 @@ async function saveOne(key, turn) {
     const r = await gameCall(name, args).catch(() => null);
     if (!r?.ok) {
       why = r?.why || "That didn't save. Try again in a minute.";
+      for (const k of keys) unsaved.add(k);
       break;
     }
-    for (const k of keys) kept[k] = want[k] || null;
+    for (const k of keys) (kept[k] = want[k] || null), unsaved.delete(k);
   }
   if (turn !== tapped) return;
-  if (!why) return ($("edit-msg").textContent = "Saved.");
+  if (!why && !unsaved.size) return ($("edit-msg").textContent = "Saved.");
+  if (!why) why = "One of those didn't save. Try it again.";
+  unsaved.clear();
   /* Back to what the account has. */
   const now = await gameCall("my_look").catch(() => null);
   if (turn !== tapped) return;
@@ -195,6 +201,8 @@ async function saveOne(key, turn) {
 
 if (friendName) location.replace(`/friends#u=${friendName}`);
 else start();
+/* Someone else signed in in another tab: one tap here changed the new skater's account (2026-12-26). */
+onlyFor("Edit profile", () => {});
 
 /* Safari can bring this page back from its cache, or change only the part after #, without running it again. */
 addEventListener("hashchange", () => location.reload());

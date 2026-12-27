@@ -15,15 +15,15 @@ export const kindWord = (k) => (KINDS.find(([id]) => id === k) || KINDS[6])[2];
 export const TERMS = [["autumn", "Autumn"], ["winter", "Winter"], ["spring", "Spring"]];
 export const termWord = (t) => (TERMS.find(([id]) => id === t) || ["", ""])[1];
 
-/* ---------- where the page is: #c=club&v=view&id=thing ---------- */
+/* ---------- where the page is: #c=club&v=view&id=thing&u=username ---------- */
 
-export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought", "finish"];
+export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought", "finish", "board", "person", "board-card", "new-board", "seat", "title", "photo"];
 export function readPlace(hash) {
   const q = new URLSearchParams(String(hash || "").replace(/^#/, "")), num = (k) => (/^[1-9][0-9]{0,14}$/.test(q.get(k) || "") ? Number(q.get(k)) : null);
-  const m = q.get("m");
-  return { club: num("c"), view: VIEWS.includes(q.get("v")) ? q.get("v") : "calendar", id: num("id"), month: /^20\d\d-(0[1-9]|1[0-2])$/.test(m || "") ? m : null };
+  const m = q.get("m"), u = q.get("u");
+  return { club: num("c"), view: VIEWS.includes(q.get("v")) ? q.get("v") : "calendar", id: num("id"), month: /^20\d\d-(0[1-9]|1[0-2])$/.test(m || "") ? m : null, who: /^[a-z0-9_]{3,20}$/.test(u || "") ? u : null };
 }
-export const placeOf = ({ club, view, id, month }) => `#${club ? `c=${club}&` : ""}v=${view}${id ? `&id=${id}` : ""}${month ? `&m=${month}` : ""}`;
+export const placeOf = ({ club, view, id, month, who }) => `#${club ? `c=${club}&` : ""}v=${view}${id ? `&id=${id}` : ""}${month ? `&m=${month}` : ""}${who ? `&u=${who}` : ""}`;
 
 /* ---------- days and times ---------- */
 
@@ -84,16 +84,26 @@ export const closesWords = (moment) => {
   const p = placeInTime(moment);
   return `${dayLong(p.day)}, ${clock(p.time)}`;
 };
+/* "am" never on a line of its own. */
+const together = (time) => clock(time).replace(" ", "\u00a0");
 /* The same, short enough for one line of the header on a phone. */
 export const closesBrief = (moment) => {
   const p = placeInTime(moment);
-  return `${dayBrief(p.day)}, ${clock(p.time)}`;
+  return `${dayBrief(p.day)}, ${together(p.time)}`;
 };
 export const closesShort = (moment, now = Date.now()) => {
   const p = placeInTime(moment);
-  return `${daysTo(placeInTime(now).day, p.day) < 7 ? weekday(p.day) : dayLong(p.day)}, ${clock(p.time)}`;
+  return `${daysTo(placeInTime(now).day, p.day) < 7 ? weekday(p.day) : dayLong(p.day)}, ${together(p.time)}`;
 };
 
+/* July 1, the day a date's school year starts. */
+export const yearStart = (day) => `${day.slice(5, 7) < "07" ? day.slice(0, 4) - 1 : day.slice(0, 4)}-07-01`;
+/* The first day volunteer hours can be sent in for: 200 days ago, or the start of the oldest school year still kept. A year's
+   hours are kept two months past its end, so late June's can be sent in during July and August (add_hours, 0089). */
+export const firstHoursDay = (today) => {
+  const july = yearStart(plusDays(today, -60)), back = plusDays(today, -200);
+  return july > back ? july : back;
+};
 /* When each kind of reminder rings (lead_at in the database): 7 in the morning, or on the day itself an hour before
    something that starts before 8. */
 export const LEADS = [["week", "A week before", 7], ["day", "The day before", 1], ["morning", "That morning", 0]];
@@ -164,7 +174,7 @@ export function sheetOfOrders(list, people = [], names = new Map()) {
 /* ---------- words for what the database said no to ---------- */
 
 const NO = {
-  words: "Choose different words there.", kind: "Choose what kind of event it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
+  words: "Choose different words there.", word: "Choose different words there.", long: "Use 120 letters or fewer.", year: "That year's board can't be started now. Open this page again.", kind: "Choose what kind of event it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
   past: "That time has passed. Pick a later one.", many: "That's a lot of reminders. Take some off first.", people: "Check how many people, and how long each time is.",
   times: "Those times don't divide evenly. Change when it ends, or how long each time is.", taken: "Someone has already signed up, so the day and times can't change.",
   started: "That time has already started.", name: "Use a name, up to 30 letters.", full: "Someone just took the last spot. Pick another time.",
@@ -172,7 +182,7 @@ const NO = {
   gone: "Something changed while you were looking. Here it is again.", overlap: "Those days are already in another quarter.", closed: "This order has closed.",
   changed: "The order changed while you were choosing. Look it over again.", empty: "Add at least one item first.", price: "Type a price, like 42 or 42.50.",
   sizes: "Type up to 12 sizes, with commas between them: S, M, L.", ordered: "Someone has already chosen this, so it stays as it is.", pay: "Choose different words for how to pay.",
-  photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
+  photo: "That picture couldn't be used. Try another one.", space: "There's no room for more pictures right now.", age: "Only members of 18 or over can add a picture.", unchecked: "Pictures wait until Skate Lodge has checked your club.",
   waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You're already signed up for another fundraiser then.",
   early: "Mark who came once it's over.", late: "It's been more than 14 days, so the list has closed.", small: "Club trophies start once your club has four members.",
   themself: "Someone else on the board has to mark you as there.", ticked: "Someone is already marked as there, so its day and kind can't change.",

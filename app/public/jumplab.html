@@ -101,8 +101,8 @@
     </div>
     <span class="rk-you" aria-hidden="true"><canvas id="jl-you"></canvas></span>
     <div class="top-in">
-      <a class="rk-back" id="jl-home" href="/practice"><span aria-hidden="true">‹</span><span class="sr">Practice</span></a>
-      <button type="button" class="rk-back" id="jl-back" aria-label="Back" hidden><span aria-hidden="true">‹</span></button>
+      <a class="rk-back" id="jl-home" href="/practice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Practice</span></a>
+      <button type="button" class="rk-back" id="jl-back" aria-label="Back" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="top-words"><h1 id="jl-title" tabindex="-1">Jump Lab</h1></div>
       <div class="top-acts"></div>
     </div>
@@ -240,7 +240,7 @@
         </section>
         <div id="cc-kept" class="stack" hidden></div>
         <div class="lk-card">
-          <button type="button" class="lk-ln" id="how-open"><span class="jelly jelly--s" data-c="jumplab" data-pic="jumplab" aria-hidden="true"></span><span class="lk-words"><b>How to film</b><small>60 frames a second, from the side</small></span><span class="lk-end" aria-hidden="true">›</span></button>
+          <button type="button" class="lk-ln" id="how-open"><span class="jelly jelly--s" data-c="jumplab" data-pic="jumplab" aria-hidden="true"></span><span class="lk-words"><b>How to film</b><small>60 frames a second, from the side</small></span><svg class="ic ic-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
         </div>
         <button type="button" class="jl-clear" id="history-clear" hidden>Delete everything Jump Lab keeps on this device</button>
       </div>
@@ -259,15 +259,17 @@
       </div>
     </dialog>
 
-    <dialog id="rate-dialog" aria-labelledby="rate-title">
-      <form method="dialog" class="stack">
-        <h2 id="rate-title">This clip isn't 60 frames a second</h2>
-        <p id="rate-text"></p>
-        <p>Jump Lab needs 60 frames a second to count turns well: a jump is over in about half a second, and at 30 frames a second a turn can hide between two frames. On an iPhone, choose 60 fps in Settings, Camera, Record Video, and turn HDR off.</p>
-        <p>You can still use this clip, but its numbers will be marked rough.</p>
-        <div class="cluster">
-          <button value="use" class="btn">Use it anyway</button>
-          <button value="other" class="btn btn--plain">Choose another</button>
+    <dialog class="bell-sheet" id="rate-dialog" aria-labelledby="rate-title">
+      <form method="dialog" class="bell-in">
+        <h2 id="rate-title">Frame rate</h2>
+        <p class="jl-rate" id="rate-text"></p>
+        <ul class="jl-how jl-how--two">
+          <li><b>Next time</b><span>Settings, Camera, Record Video: 60 fps, HDR off.</span></li>
+          <li><b>Use this one anyway</b><span>A turn can hide between two frames, so its numbers are marked rough.</span></li>
+        </ul>
+        <div class="jl-two">
+          <button value="other" class="btn btn--plain">Another clip</button>
+          <button value="use" class="btn">Use it</button>
         </div>
       </form>
     </dialog>

@@ -34,11 +34,11 @@ test("names stay inside the club's own pages, and are never kept on the device o
   const walk = (dir) => {
     for (const e of readdirSync(new URL(`../public/js/${dir}`, import.meta.url), { withFileTypes: true })) {
       if (e.isDirectory()) walk(`${dir}${e.name}/`);
-      else if (e.name.endsWith(".js") && /club\/names\.js"/.test(read(`public/js/${dir}${e.name}`))) users.push(`${dir}${e.name}`);
+      else if (e.name.endsWith(".js") && /(club\/|"\.\/)names\.js"/.test(read(`public/js/${dir}${e.name}`))) users.push(`${dir}${e.name}`);
     }
   };
   walk("");
-  assert.deepEqual(users.sort(), ["club.js", "messages.js", "messages/channel.js", "messages/person.js", "team.js"], "a new page that shows names: is it only for that club's members?");
+  assert.deepEqual(users.sort(), ["club.js", "club/faces.js", "messages.js", "messages/channel.js", "messages/person.js", "team.js", "team/photo.js"], "a new page that shows names: is it only for that club's members?");
   assert.doesNotMatch(read("public/js/club/names.js"), /localStorage|sessionStorage|indexedDB/);
   for (const f of ["public/sw.js", "server/webpush.js", "api/push.js", "server/messages.js"]) assert.doesNotMatch(read(f), /club_names|my_name/, f);
 });
@@ -53,4 +53,11 @@ test("the setup comes back after joining, for someone whose code led past it, an
   const page = read("public/club.html");
   assert.match(page, /id="joined-setup" href="\/first-day" hidden/);
   assert.match(page, /id="ready-setup" href="\/first-day" hidden/);
+});
+
+test("the club page shows its first ten members, then everyone on a tap; finding a name looks through all of them", () => {
+  const s = readFileSync(new URL("../public/js/club.js", import.meta.url), "utf8");
+  assert.match(s, /const SOME = 10;/);
+  assert.match(s, /some = !typed && !allShown && rows\.length > SOME \+ 3;/);
+  assert.match(readFileSync(new URL("../public/css/app.css", import.meta.url), "utf8"), /\.sf-person\[hidden\] \{ display: none !important; \}/, "hidden rows are really gone");
 });

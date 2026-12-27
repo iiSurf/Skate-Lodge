@@ -57,6 +57,8 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -66,7 +68,7 @@
   <header class="top rk-top rk-band">
     <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <a class="rk-back" href="/profile"><span aria-hidden="true">‹</span><span class="sr">Profile</span></a>
+      <a class="rk-back" href="/profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Profile</span></a>
       <div class="top-words"><h1>Reports</h1></div>
       <div class="top-acts"></div>
     </div>
@@ -94,13 +96,18 @@
       <h2>Clubs</h2>
       <div class="stack" id="clubs-list"></div>
     </section>
-    <section class="card stack" id="pw" data-col="right">
+    <section class="card stack" id="pw" data-col="right" hidden>
       <h2>Forgotten password</h2>
       <p class="note">A club's president can do this for their own members. Use this for presidents, and for skaters with no club.</p>
       <form class="fr-inrow" id="pw-form"><input type="text" id="pw-name" aria-label="Username" placeholder="Username" autocapitalize="none" autocomplete="off" spellcheck="false" maxlength="20" required><button type="submit" class="btn btn--small">Next</button></form>
       <div class="stack" id="pw-out"></div>
     </section>
     <div class="stack" id="accounts"></div>
+    <section class="card stack" id="faces" hidden>
+      <h2>Reported club photos</h2>
+      <p class="note">Someone in the club said something is wrong with one. Nobody sees it until you decide.</p>
+      <div id="faces-list"></div>
+    </section>
     <section class="card stack" id="shows" hidden>
       <h2>Reported coach videos</h2>
       <p class="note">A student said something is wrong with one. It's off their card already, and the coach isn't told.</p>

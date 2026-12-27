@@ -10,7 +10,8 @@
    Signed out, all of it stays on this device; signed in, each goes to the account the way its own page sends it. The
    age question is asked at sign-up only (the owner, 2026-12-13), so it isn't here. Built with DOM calls, never HTML. */
 
-import { kindName } from "./ice.js";
+import { kindName, isDay } from "./ice.js";
+import { addDays } from "./util.js";
 import { joinBlocks } from "./schedule.js";
 import { readChoices, saveChoices, choiceKey, rinksByCalendar, kindsAt } from "./myice.js";
 import * as S from "./skates/model.js";
@@ -62,9 +63,16 @@ function say(body, text) {
 async function loadWeek() {
   /* No day is asked for, as on Skate shops: the server knows the rinks' own week, and this device's Monday can be a day
      behind it (the sweep, 2026-12-25). */
-  const res = await fetch("/api/week", { headers: { accept: "application/json" } });
-  if (!res.ok) throw new Error(String(res.status));
-  const w = await res.json();
+  const ask = async (q = "") => {
+    const res = await fetch(`/api/week${q}`, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  };
+  const w = await ask();
+  /* Days gone by aren't in the list, so on a Sunday this week has only what is left of it, and a rink's freestyle was never
+     followed. Next week's is read too, for the kinds of ice (2026-12-26). Without it, this week's will do. */
+  const next = isDay(w.start) ? await ask(`?start=${addDays(w.start, 7)}`).catch(() => null) : null;
+  w.sessions = [w.sessions, next?.sessions].flatMap((l) => (Array.isArray(l) ? l : []));
   return { rinks: Array.isArray(w.rinks) ? w.rinks : [], sources: Array.isArray(w.sources) ? w.sources : [], sessions: joinBlocks(Array.isArray(w.sessions) ? w.sessions : []) };
 }
 
@@ -284,13 +292,18 @@ function youAreIn() {
 function go(next) {
   if (!next) return first ? youAreIn() : void (location.href = "/home");
   step = next;
+  turned = Date.now();
   history.replaceState(null, "", `#${step}`);
   draw(true);
 }
 const after = () => STEPS[STEPS.indexOf(step) + 1] || null;
+/* The buttons stay in the same place, so a double tap would answer the next question too, unseen (2026-12-26). */
+let turned = 0;
+const tooSoon = () => Math.abs(Date.now() - turned) < 450;
 
-$("fd-skip").addEventListener("click", () => go(after()));
+$("fd-skip").addEventListener("click", () => tooSoon() || go(after()));
 $("fd-next").addEventListener("click", () => {
+  if (tooSoon()) return;
   if (step === "skates" && !keepSkates($("fd-body"))) return;
   go(after());
 });

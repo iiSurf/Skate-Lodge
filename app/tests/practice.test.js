@@ -2,7 +2,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { cleanLog, emptyLog, targetMet, targetText, sessionFromPlan, keepFilled, draftDate, nextDraftDate, skillStats, landedPercent, safeCell, toCSV, totalTries, OUTCOMES } from "../public/js/practice/log.js";
 import { buildSkills } from "../public/js/practice/skills.js";
 import { programsOf, levelShort } from "../public/js/practice/picker.js";
@@ -278,4 +278,20 @@ test("a program's elements: what you practice, then the free skate levels', and 
   assert.deepEqual(first.slice(0, 4), ["pairs-3.salchows", "pre-free-skate.waltz-jump", "free-skate-1.half-flip", "free-skate-1.toe-loop"]);
   assert.ok(!first.includes("badge-12.waltz-jump") && first.indexOf("sam-2.two-foot-hop") > 12);
   assert.deepEqual(elementsFirst(jumps, null).length, first.length);
+});
+
+/* The night of 2026-12-26: Practice's Log tab and level card in the new look. */
+const page = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
+test("no arrow on a page is a letter: every one is the same drawing", () => {
+  for (const f of readdirSync(new URL("../public/", import.meta.url)).filter((x) => x.endsWith(".html"))) {
+    const s = page(f).replace(/<button[^>]*id="replay-(?:back|fwd)"[^>]*>.<\/button>/g, "");
+    assert.doesNotMatch(s, /[‹›]/, f);
+  }
+});
+test("the last eight weeks name a month once, where it starts, so the names can't run into each other", async () => {
+  const src = page("js/practice/weekcard.js");
+  assert.match(src, /label: i === 7 \? "Now" : i && month\(all\[i - 1\]\.from\) === month\(w\.from\) \? "" : month\(w\.from\)/);
+});
+test("the bell comes after the page's own button, whichever is there first", () => {
+  assert.match(page("js/game/bell.js"), /querySelector\("\.top-go, \.iw-choose, \.ss-stats-btn"\);\s*if \(own\) own\.after\(btn\);\s*else band\.prepend\(btn\);/);
 });

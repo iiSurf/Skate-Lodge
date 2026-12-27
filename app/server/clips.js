@@ -154,6 +154,8 @@ export async function checkStored(clips, path, rules = {}) {
   const total = first.total;
   if (!(total > 16) || total > (rules.bytes || MAX_BYTES)) return { ok: false, why: "size" };
   const found = await readTop(async (a, b) => {
+    /* An iPhone's clip has an empty box before the picture: nothing to read, and no such range to ask for (2026-12-26). */
+    if (b <= a) return new Uint8Array(0);
     const got = await read(a, b);
     if (!got || got.bytes.length !== b - a) throw new Error("short read");
     return got.bytes;

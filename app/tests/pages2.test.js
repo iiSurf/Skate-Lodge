@@ -2,7 +2,7 @@
    one bug, and fails without its fix. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const js = (f) => read(`js/${f}`);
@@ -11,10 +11,10 @@ test("block or report from ⋯ tells the page, which redraws", () => {
   const menu = js("safety/menu.js");
   assert.match(menu, /export function openPersonMenu\(username, opener, extras = \[\], \{ onDone = null, open = null, skaterName = null, note: about = null, also = null \} = \{\}\)/);
   assert.match(menu, /if \(changed && onDone\) onDone\(changed\);/);
-  assert.match(menu, /changed = "block";\s*done\(`\$\{name\} is blocked\./);
-  assert.match(menu, /changed = box\.checked \? "block" : "report";/);
+  assert.match(menu, /went\("block"\);\s*done\(`\$\{name\} is blocked\./);
+  assert.match(menu, /went\(box\.checked \? "block" : "report"\);/);
   /* A video reported after its coach was blocked: the page still takes everything of that coach's away. */
-  assert.match(menu, /if \(said && changed !== "block"\) changed = "extra";/);
+  assert.match(menu, /if \(said && changed !== "block"\) went\("extra"\);/);
   assert.match(js("friends.js"), /openPersonMenu\(p\.username, b, extras, \{ onDone: refresh \}/);
   assert.match(js("club.js"), /openPersonMenu\(m\.username, dots, extras, \{ onDone: \(\) => open\(current\), note: /);
   assert.match(js("coach.js"), /openPersonMenu\(s\.username, dots, \[\], \{ onDone: \(what\) => \{\s*if \(what !== "block"\) return;\s*students = students\.filter\(\(x\) => x !== s\);\s*lostStudent\(s\.username\);[\s\S]{0,120}show\("home"\);/);
@@ -73,6 +73,10 @@ test("Profile: Remove friend only for a friend, back to where you came from, an 
   assert.doesNotMatch(read("friends.html"), /shows your username, colour and title, nothing/);
 });
 
+test("every page with the top bar has the bell, but the first day's setup and the camera check", () => {
+  for (const f of readdirSync(new URL("../public/", import.meta.url)).filter((x) => x.endsWith(".html") && !["first-day.html", "probe.html"].includes(x)))
+    assert.match(read(f), /<script type="module" src="\/js\/game\/bell\.js"><\/script>/, f);
+});
 test("the bell: one sheet per tap, and leaving through Your trophies marks what was shown", () => {
   const b = js("game/bell.js");
   assert.match(b, /if \(opening \|\| document\.querySelector\("\.bell-sheet\[open\]"\)\) return;\s*opening = true;/);
@@ -107,7 +111,7 @@ test("You: the coaches card follows sign-in and sign-out; its switches save in t
   assert.match(js("account.js"), /showLastSync\(user\.id\);\s*drawCoaches\(\);/);
   const c = js("account/coaches.js");
   assert.match(c, /export async function draw\(\)/);
-  assert.match(c, /const now = \{ \.\.\.state \};\s*queue = queue\.then\(async \(\) => \{/);
+  assert.match(c, /const now = \{ \.\.\.state \};\s*taps\+\+;\s*onTheWay\+\+;\s*queue = queue\.then\(async \(\) => \{/);
   assert.match(c, /p_sessions: now\.sessions/);
 });
 

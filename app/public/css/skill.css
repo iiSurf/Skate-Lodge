@@ -3,8 +3,8 @@
 .sk-all { display: grid; gap: 14px; } .sk-all h2 { margin: 0; }
 .sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 11px; }
 .sk-one { display: grid; align-content: start; gap: 8px; color: var(--navy); text-decoration: none; } .sk-one .sk-pic { height: 136px; }
-.sk-one b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
-@media (min-width: 1000px) { .sk-all .lp { max-width: 520px; } .sk-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 16px; } .sk-one .sk-pic { height: 176px; } }
+.sk-one b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
+@media (min-width: 1000px) { .sk-main .sk-all .lp { max-width: 620px; } .sk-main .sk-all .lp-nums { max-width: none; } .sk-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 18px; } .sk-one .sk-pic { height: 190px; } }
 /* The new look (design/new-look-mix-pages.jpg, the owner's yes 2026-12-23): you beside your skater in the band, one slider
    for both, then the step, your numbers, your coach, the videos, the drills and the ice from above. Practice shows the same
    beside its list on a computer. */
@@ -66,7 +66,7 @@
 .sk-why figure { margin: 0; border-radius: 12px; padding: 6px; text-align: center; font-size: 0.8rem; font-weight: 800; }
 .sk-why canvas { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff; }
 .sk-ok { background: #e3f2ea; color: #1f7a4f; }
-.sk-bad { background: var(--coral-soft); color: var(--coral); }
+.sk-bad { background: var(--coral-soft); color: color-mix(in srgb, var(--coral) 80%, var(--navy)); }
 .sk-rink { width: 100%; height: auto; display: block; border-radius: 28px; background: #eef5fb; }
 .sk-legend { margin: 10px 6px 0; display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.8rem; color: var(--navy-2); }
 .sk-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
@@ -79,3 +79,4 @@
 .sk-drill span { flex: 1; font-weight: 700; }
 .sk-drill small { display: block; font-weight: 400; color: var(--mute); }
 .sk-drill .sk-where { flex: none;  font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--blue-soft); color: var(--blue-deep); }
+@media (max-width: 350px) { .sk-steps { gap: 2px; } .sk-steps button { padding-inline: 7px; font-size: 0.88rem; } }

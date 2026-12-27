@@ -16,11 +16,10 @@ import { starRow } from "../practice/stars.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche } from "../practice/aches.js";
 import { punchChoice } from "../practice/punchcard.js";
 import { stamp } from "../account/stamps.js";
-import { thing } from "../frame/icons.js";
+import { thing, goIcon } from "../frame/icons.js";
+import { clockTime } from "../sessions/model.js";
 
-const clockTime = (iso) => new Date(Date.parse(iso)).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-
-/* "4:10 to 5:15 PM", or "11:50 AM to 1:05 PM" across noon. */
+/* "4:10 to 5:15 pm", or "11:50 am to 1:05 pm" across noon. */
 export function fromTo(startedAt, endedAt) {
   const a = clockTime(startedAt), b = clockTime(endedAt);
   return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} to ${b}` : `${a} to ${b}`;
@@ -180,11 +179,8 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
     e.preventDefault();
     if (save()) location.href = a.href;
   });
-  const more = link("More detail (falls, notes) on Practice ", "af-more", "/practice#log");
-  const arrow = document.createElement("span");
-  arrow.textContent = "›";
-  arrow.setAttribute("aria-hidden", "true");
-  more.append(arrow);
+  const more = link("Add falls and notes ", "af-more", "/practice#log");
+  more.append(goIcon());
   goAfterSave(more);
   in_.append(more);
 
@@ -200,7 +196,7 @@ export function openAfter(clock, { rink = null, done = () => {} } = {}) {
   });
   /* Nothing sore is where it starts: nothing is noted unless a spot is picked. */
   spots.lastChild.setAttribute("aria-pressed", "true");
-  in_.append(el("span", "label", "Anything sore? (optional)"), spots, sides);
+  in_.append(el("span", "label", "Anything sore?"), spots, sides);
 
   /* Used one punch, when there's a card at the rink chosen. Kept until Save. */
   const punchBox = el("div", "stack af-punchbox");

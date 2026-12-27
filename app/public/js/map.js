@@ -15,6 +15,7 @@ import { joinBlocks, todayIn } from "./schedule.js";
 import { storedSession } from "./frame/cloud.js";
 import { nowAt, BANDS, sinceWords } from "./crowd.js";
 import { icon } from "./frame/icons.js";
+import { onlyFor } from "./friends/same.js";
 import { headOf } from "./pond/heads.js";
 import { myOutfit, dressedAs } from "./skill/outfit.js";
 import { STATUSES, statusWords, centreRink, nearFirst, sessionNow, minutesToStay, mapMode, offersEveryone, peopleByRink, endsWords, rinkColor, mapName } from "./map/layout.js";
@@ -65,7 +66,9 @@ const MISSED = "No signal just now, so this may be a little behind. It tries aga
 const LIMIT = "The map has refreshed too many times in the last few minutes. It will catch up shortly.";
 /* Each look is numbered, and only the newest may draw: a slow answer from before you tapped Stop, or blocked somebody,
    must never put them back. over: nothing here to look at again (signed out, or the map is switched off). */
-let goodAt = 0, turn = 0, over = false;
+/* unsure: sharing was asked for and no answer came, so it may be on. "Nobody sees you" isn't said until a look gets through, and
+   looks come every few seconds (2026-12-26). */
+let goodAt = 0, turn = 0, over = false, unsure = false;
 async function load() {
   const look = ++turn;
   looks++;
@@ -82,17 +85,21 @@ async function load() {
     if (map && m && Date.now() - goodAt < 5 * EVERY) return mapMode(map) === "none" ? undefined : say(m.why === "limit" ? LIMIT : MISSED);
     showNone();
     over = !m;
+    document.body.dataset.view = "off";
     return explainNeed({ failed: Boolean(m) });
   }
   if (m.on !== true) {
     showNone();
     over = true;
+    document.body.dataset.view = "off";
     $("off").hidden = false;
     return;
   }
   if ([MISSED, LIMIT].includes($("rm-msg").textContent)) say("");
   $("need").hidden = true;
   map = m;
+  if (unsure) say(m.me ? "You're on the map. Tap Stop to take yourself off." : "You're not on the map. Nobody sees you.", true);
+  unsure = false;
   goodAt = Date.now();
   times = sinces(seen);
   sharing = sh && !sh.error ? sh : null;
@@ -184,7 +191,8 @@ function draw() {
   else c.replaceChildren(el("span", null, "No friends on the ice yet"));
 
   /* The foot: say you're here, or where you are and until when. */
-  $("rm-check").hidden = $("rm-nobody").hidden = mode !== "none";
+  $("rm-check").hidden = mode !== "none";
+  $("rm-nobody").hidden = mode !== "none" || unsure;
   $("rm-here").hidden = mode === "none";
   if (mode !== "none") {
     const name = rinks.find((r) => r.id === here)?.name || "your rink", friends = Number(map.friends_sharing) || 0;
@@ -201,7 +209,7 @@ function draw() {
   });
   if (open) drawRink(open);
 
-  $("rm-foot").textContent = mode === "none"
+  $("rm-foot").textContent = unsure ? "We couldn't tell if sharing started, so friends may see you here. This page keeps looking." : mode === "none"
     ? "While you're not sharing, the map shows rinks only. Nobody sees you."
     : mode === "friends"
       ? "Friends you share rinks with see you here, and you see them. It ends by itself."
@@ -356,19 +364,22 @@ function checkInSheet(rink, fix, opener) {
     rememberPlace(rink);
     let said, good = true;
     /* Any older "I am here" ends first: one can't be stretched, only ended and started again (the daily limits count). */
-    const ended = map?.me ? await gameCall("end_presence") : { ok: true };
+    const ended = await gameCall("end_presence"); // always: it may have been started on another device
     if (ended?.ok) notSharing();
     if (who === "me") {
       good = Boolean(ended?.ok);
-      said = good ? `Checked in at ${rink.name}, just you. Nobody sees you on the map.` : `Checked in at ${rink.name}, but you're still on the map from before. Tap Stop to take yourself off.`;
+      said = good ? `Checked in at ${rink.name}, just you. Nobody sees you on the map.` : `Checked in at ${rink.name}, but we couldn't tell if you're still on the map from before.${map?.me ? " Tap Stop to take yourself off." : ""}`;
+      unsure = !good;
     } else {
       const p = await gameCall("start_presence", { p_rink: rink.id, p_audience: who, p_status: stSel.value, p_minutes: mins, p_lat: fix?.lat, p_lng: fix?.lng, p_accuracy: fix?.accuracy });
       good = Boolean(p?.ok);
-      said = good ? `Checked in at ${rink.name}. ${who === "everyone" ? "Skaters 18 and over who share with everyone" : "Friends you share with"} can see you until ${endsWords(p.until)}.`
-        : `You're checked in at ${rink.name}, just you. ${SHARE_WHY[p?.why] || "Sharing didn't start. Try again in a minute."}`;
+      unsure = !p || Boolean(p.error);
+      said = unsure ? `You're checked in at ${rink.name}. The signal went before we heard if sharing started, so friends may see you. This page keeps looking.` : good ? `Checked in at ${rink.name}. ${who === "everyone" ? "Skaters 18 and over who share with everyone" : "Friends you share with"} can see you until ${endsWords(p.until)}.`
+        : `You're checked in at ${rink.name}${p?.why === "already" ? "" : ", just you"}. ${SHARE_WHY[p?.why] || "Sharing didn't start. Try again in a minute."}`;
     }
     fix = null;
     dialog.close();
+    if (unsure && map) draw();
     say(said, good);
     await load();
     if (map?.me && document.activeElement === document.body) $("rm-mine").focus({ preventScroll: true });
@@ -387,7 +398,7 @@ const SHARE_WHY = {
   day: "You've shared 3 times today, the most for one day. Try again tomorrow.",
   everyone_off: "Sharing with everyone is switched off for now. You can share with friends.",
   everyone_day: "You've shared with everyone for 4 hours today, the most for one day. You can still share with friends.",
-  already: "You're already sharing. Tap Stop first.",
+  already: "You're still on the map from before. Tap Stop, then check in again.",
   checkin: "The check in didn't count for sharing. Try again in a minute.",
   off: "The rink map is switched off right now.",
 };
@@ -504,6 +515,7 @@ function statusRow() {
   s.value = map.me.status;
   s.addEventListener("change", async () => {
     const r = await gameCall("set_map_status", { p_status: s.value });
+    if (!map?.me) return; // it ended meanwhile
     if (r?.ok) map.me.status = s.value, (rows = "");
     else s.value = map.me.status;
     say(r?.ok ? `Status: ${statusWords(s.value)}.` : "That didn't go through. Try again in a minute.", r?.ok);
@@ -529,7 +541,7 @@ const safety = (p, opener) => openPersonMenu(p.username, opener, [], { onDone: (
 const due = (every = EVERY) => document.visibilityState === "visible" && !over && Date.now() - lastLoad >= every;
 const back = () => {
   if (timeUp()) notSharing();
-  if (due()) load();
+  if (due(unsure ? 10000 : EVERY)) load();
 };
 document.addEventListener("visibilitychange", back);
 addEventListener("online", () => due(5000) && load());
@@ -539,5 +551,7 @@ setInterval(() => {
 }, 15000);
 /* Back to a page the phone kept whole: asked again, so someone who signed out leaves nothing behind. */
 addEventListener("pageshow", (e) => e.persisted && location.reload());
+/* Someone else signed in in another tab: one tap here changed the new skater's account (2026-12-26). */
+onlyFor("Rink map", () => {});
 
 load();

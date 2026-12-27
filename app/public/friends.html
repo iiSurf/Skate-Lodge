@@ -45,6 +45,7 @@
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/friends/same.js">
+  <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -87,7 +88,6 @@
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/jump/best.js">
-  <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/ice.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
@@ -117,16 +117,18 @@
   <main id="main">
     <p class="note" id="loading">Loading…</p>
 
-    <section class="card stack" id="need" hidden>
+    <section class="lk-card is-empty" id="need" hidden>
+      <span class="jelly" data-c="friends" data-pic="friends" aria-hidden="true"></span>
       <h2>Friends need an account</h2>
-      <p>Friends are kept with your account, so they're the same on every device.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <p>Then they're the same on every device.</p>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
 
-    <section class="card stack" id="signin" hidden>
+    <section class="lk-card is-empty" id="signin" hidden>
+      <span class="jelly" data-c="friends" data-pic="friends" aria-hidden="true"></span>
       <h2>Sign in to add a friend</h2>
-      <p class="note">This friend code works for a few more minutes. Sign in, and you'll come back here to finish.</p>
-      <div class="cluster"><a class="btn" href="/account">Sign in</a></div>
+      <p>This friend code works for a few more minutes. Sign in, and you'll come back here to finish.</p>
+      <a class="btn" href="/account">Sign in</a>
     </section>
 
     <section class="card stack fr-result" id="result" hidden>

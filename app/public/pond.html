@@ -43,6 +43,7 @@
   <link rel="modulepreload" href="/js/buddy/list.js">
   <link rel="modulepreload" href="/js/toy/list.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/friends/same.js">
   <link rel="modulepreload" href="/js/schedule.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
@@ -75,6 +76,8 @@
   <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/report/picks.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -91,7 +94,7 @@
       </span>
     </div>
     <div class="top-in">
-      <a class="rk-back" id="pd-back" href="/home"><span aria-hidden="true">‹</span><span class="sr">Home</span></a>
+      <a class="rk-back" id="pd-back" href="/home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Home</span></a>
       <div class="top-words"><h1 id="pd-h">Your pond</h1><p class="pd-sub" id="pd-sub" hidden></p></div>
       <div class="top-acts"></div>
     </div>
@@ -108,15 +111,17 @@
       <p class="pd-say" id="leave-msg" role="status"></p>
     </section>
 
-    <section class="card stack" id="need" hidden>
+    <section class="lk-card is-empty" id="need" hidden>
+      <span class="jelly" data-c="pond" data-pic="pond" aria-hidden="true"></span>
       <h2>Visiting needs an account</h2>
-      <p>Ponds are for friends, and friends are kept with your account.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <p>Ponds are for friends.</p>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
-    <section class="card stack" id="nope" hidden>
+    <section class="lk-card is-empty" id="nope" hidden>
+      <span class="jelly" data-c="pond" data-pic="pond" aria-hidden="true"></span>
       <h2>This pond isn't open to you</h2>
       <p>You can visit the ponds of your friends.</p>
-      <div class="cluster"><a class="btn" href="/friends">Your friends</a></div>
+      <a class="btn" href="/friends">Your friends</a>
     </section>
     <div class="pd-go pd-go--more" id="go-more" hidden></div>
 

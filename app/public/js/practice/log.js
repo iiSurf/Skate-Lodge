@@ -159,7 +159,7 @@ export function targetMet(entry) {
   return entry.stars ? entry.stars >= t.stars : null;
 }
 
-export const targetText = (t) => (!t ? "" : "of" in t ? `land ${t.landed} of ${t.of}` : `${t.stars} stars or more (${STAR_NAMES[t.stars]})`);
+export const targetText = (t) => (!t ? "" : "of" in t ? `land ${t.landed} of ${t.of}` : `${t.stars} ${t.stars === 1 ? "star" : "stars"} or more (${STAR_NAMES[t.stars]})`);
 
 /* A new session from tonight's plan: one empty line per planned skill, carrying its target. */
 export function sessionFromPlan(plan, isJump, { id, date, now = new Date() }) {
@@ -220,11 +220,13 @@ export function safeCell(v) {
   return /[",;\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/* The whole log as a spreadsheet (CSV), one row per skill per session. `skill(id)` gives { name, level, list, cat }. */
+/* The whole log as a spreadsheet (CSV), one row per skill per session, and one for a session with no skills: those were left out,
+   with their minutes and note (2026-12-26). `skill(id)` gives { name, level, list, cat }. */
 export function toCSV(log, skill) {
   const head = ["date", "rink", "minutes_on_ice", "list", "level", "skill", "type", ...OUTCOMES.map((k) => k.replace(/-/g, "_")), "tries", "stars", "target", "target_met", "note", "session_note"];
   const rows = [head.join(",")];
   for (const s of log.sessions) {
+    if (!s.entries.length) rows.push([s.date, s.rink ? s.rink.name : "", s.minutes, ...Array(head.length - 4).fill(""), s.note].map(safeCell).join(","));
     for (const e of s.entries) {
       const k = skill(e.skillId) || {};
       const met = targetMet(e);

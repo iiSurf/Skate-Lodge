@@ -5,6 +5,7 @@
    then it learns our site's name, never which page. Only the skill page may hold the player (vercel.json). */
 
 import { el, link } from "./skates/ui.js";
+import { playIcon } from "./frame/icons.js";
 
 const ID = /^[A-Za-z0-9_-]{11}$/;
 let list = null;
@@ -65,7 +66,8 @@ export function videoButtons(videos, onPick) {
     const b = el("button", "cv");
     b.type = "button";
     b.setAttribute("aria-pressed", "false");
-    const play = el("span", "cv-play", "▶");
+    const play = el("span", "cv-play");
+    play.append(playIcon());
     play.setAttribute("aria-hidden", "true");
     const words = el("span");
     words.append(el("b", null, v.coach), el("span", "note", `${v.title}${v.short ? " (short)" : ""}`));

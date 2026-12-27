@@ -49,8 +49,17 @@ export async function startShows(with_) {
 /* A student blocked on this page is one no more. */
 export const lostStudent = (name) => ((students = students.filter((s) => s !== name)), list());
 
+let listed = false;
 async function list() {
   const r = await gameCall("shows_by_me");
+  if (r?.error) { // no signal: what's here stays, and with nothing here yet it says so (2026-12-26)
+    if (listed) return;
+    const again = button("Try again", "btn btn--plain btn--small", () => ((again.disabled = true), list()));
+    addEventListener("online", list, { once: true });
+    return $("cs-msg").replaceChildren("The skills you've shown couldn't be loaded. ", again);
+  }
+  if (!listed && $("cs-msg").firstElementChild) $("cs-msg").replaceChildren();
+  listed = true;
   const shows = r?.on ? r.shows || [] : [];
   $("cs-new").hidden = !r?.on || !students.length || !skills.size;
   $("cs-made").hidden = !shows.length;
@@ -285,6 +294,7 @@ async function openSheet(file) {
 async function openShow(show) {
   const s = sheet(nameOf(show.skill)), msg = el("p", "note");
   let duo = null, now = [...show.students], was = [...show.students];
+  const same = () => now.length === was.length && now.every((n) => was.includes(n));
   s.onClose(() => duo?.close());
   msg.setAttribute("role", "status");
   s.fill(el("p", "note", "Opening…"));
@@ -296,10 +306,12 @@ async function openShow(show) {
   duo = makeDuo(show, { moves: r.moves, outfit: worn, whose: "Your video", yours: "Your skater" });
   const save = button("Save who sees it", "btn", async () => {
     save.disabled = true;
-    const x = await gameCall("show_who", { p_id: show.id, p_students: now });
-    if (x?.ok) was = [...now];
-    else save.disabled = false;
-    msg.textContent = x?.ok ? (now.length ? `Saved. ${and(now)} ${now.length === 1 ? "sees" : "see"} it.` : "Saved. Nobody sees it now.") : sayShow(x?.why);
+    /* What was sent, not what's ticked by the time the answer comes: it could say "Nobody sees it" while someone did
+       (2026-12-26). */
+    const sent = [...now], x = await gameCall("show_who", { p_id: show.id, p_students: sent });
+    if (x?.ok) was = sent;
+    save.disabled = same();
+    msg.textContent = x?.ok ? (sent.length ? `Saved. ${and(sent)} ${sent.length === 1 ? "sees" : "see"} it.` : "Saved. Nobody sees it now.") : sayShow(x?.why);
     if (x?.ok) list();
   });
   save.disabled = true;
@@ -312,7 +324,7 @@ async function openShow(show) {
     $("cs-msg").textContent = "Deleted, and gone from every student's card.";
     list();
   });
-  const who = whoList(now, (names) => ((now = names), (save.disabled = names.length === was.length && names.every((n) => was.includes(n)))));
+  const who = whoList(now, (names) => ((now = names), (save.disabled = same())));
   const acts = el("div", "cc-acts");
   acts.append(del, save);
   s.fill(duo.el, ...(show.cues?.length ? [el("p", "cc-lab", "Watch for"), cueChips(show.cues)] : []), el("p", "cc-lab", "Who sees it"), who, msg, acts, button("Close", "btn btn--plain", s.close));

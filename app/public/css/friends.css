@@ -20,6 +20,7 @@
 .fr-ice[data-n="2"] .fr-on[data-at="0"] { --x: 32%; --h: 186px; } .fr-ice[data-n="2"] .fr-on[data-at="3"] { --x: 74%; --b: 30px; --h: 196px; }
 .fr-tag { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 0; padding: 4px 11px; border-radius: 99px; background: rgba(255, 255, 255, 0.92); color: #12162b; font-size: 0.86rem; font-weight: 680; white-space: nowrap; }
 .fr-tag.is-on::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #17a673; }
+.fr-on .fr-tag { max-width: min(29vw, 150px); } .fr-ice[data-n="1"] .fr-tag { max-width: 58vw; } .fr-on .fr-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .fr-on:focus-visible { outline: 3px solid #fff; outline-offset: 3px; border-radius: 20px; }
 .fr-page .rk-you { right: max(28px, calc(50% - 240px)); height: 236px; bottom: 16px; }
 
@@ -52,7 +53,7 @@
 .fr-pic { display: grid; place-items: end center; height: 132px; padding-bottom: 8px; overflow: hidden; border-radius: 26px; background: color-mix(in srgb, var(--h) 17%, var(--card)); }
 .fr-pic img { height: 114px; max-width: 94%; object-fit: contain; object-position: bottom; opacity: 0; } .fr-pic img.is-in { opacity: 1; }
 .fr-tile:active .fr-pic { transform: scale(0.97); }
-.fr-tile b { margin: 8px 4px 0; font-size: 0.98rem; font-weight: 670; letter-spacing: -0.015em; line-height: 1.2; overflow-wrap: anywhere; } .fr-tile small { margin: 2px 4px 0; color: var(--mute); font-size: 0.86rem; line-height: 1.25; }
+.fr-tile b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 8px 4px 0; font-size: 0.98rem; font-weight: 670; letter-spacing: -0.015em; line-height: 1.25; } .fr-tile small { margin: 2px 4px 0; color: var(--mute); font-size: 0.86rem; line-height: 1.25; }
 .fr-tile small.is-on { color: #157a45; font-weight: 700; } :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .fr-tile small.is-on { color: #6ee7a8; }
 .fr-tile:focus-visible { outline-offset: 4px; border-radius: 26px; }
 .fr-sent { margin-top: 8px; } .fr-why { margin: 0; padding: 0 18px 15px; color: var(--mute); font-size: 0.92rem; line-height: 1.4; }
@@ -98,3 +99,5 @@
   .fr-page .fr-sub { max-width: none; font-size: 1.2rem; } .fr-page[data-mate] .rk-you { right: auto; left: 56%; height: 300px; }
   .fr-mate { grid-template-columns: 1fr 1fr; align-items: start; gap: var(--gap); } .fr-mate > #mate-msg { grid-column: 1 / -1; } .fr-mate > #mate-more { grid-row: span 2; } .fr-mate > #mate-jumps { grid-column: 1 / -1; order: 1; } .fr-jumps ul { grid-template-columns: repeat(7, minmax(0, 150px)); }
 }
+/* On an iPad upright the skater's name stands under the friend's, not in the middle (2026-12-26). */
+@media (min-width: 600px) and (max-width: 999.98px) { .fr-page .fr-sub { max-width: none; } }

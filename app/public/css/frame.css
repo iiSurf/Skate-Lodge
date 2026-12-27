@@ -240,7 +240,6 @@ body { background: var(--page-bg); background-color: rgb(var(--sh)); }
 .top .seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
 .top :is(.btn, .chip):not(.btn--plain) { background: #fff; color: #12162b; border-color: #fff; }
 .top .btn--plain { background: rgba(255, 255, 255, 0.17); color: #fff; } :root[data-theme="candy"] .top .btn--plain { background: rgba(255, 255, 255, 0.1); }
-.top-extra { max-width: 1120px; margin: 16px auto 0; }
 .top-acts { display: flex; gap: 8px; align-items: center; flex: none; }
 .top-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--chip); color: var(--navy); display: grid; place-items: center; cursor: pointer; text-decoration: none; flex: none; }
 .top .top-btn { background: rgba(255, 255, 255, 0.17); color: #fff; }
@@ -271,6 +270,8 @@ body { background: var(--page-bg); background-color: rgb(var(--sh)); }
 .top-acts .bell-dot { box-shadow: 0 0 0 2px var(--night-b); }
 
 /* ---------- Line icons ---------- */
+/* The small arrow at the end of a line that opens something. */
+.ic.ic-go { flex: none; width: 19px; height: 19px; color: var(--mute); }
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
 
 /* ---------- The bottom bar: clear glass, three pages and All, and the skate button in the middle ----------
@@ -290,7 +291,7 @@ body { background: var(--page-bg); background-color: rgb(var(--sh)); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabbar { background: var(--card); } }
 @media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* Each place is measured from the bar's left, whole or closed, so the page you're on can slide there. */
-.tab { --one: calc((var(--w) - var(--go)) / 4); position: absolute; top: 5px; left: calc(var(--n) * var(--one)); width: var(--one); height: 56px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: 650 0.72rem/1.15 var(--font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: left 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+.tab { --one: calc((var(--w) - var(--go)) / 4); position: absolute; top: 5px; left: calc(var(--n) * var(--one)); width: var(--one); height: 56px; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: 650 min(0.72rem, 3.5vw)/1.15 var(--font); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: left 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
 .tab.is-right { left: calc(var(--n) * var(--one) + var(--go)); }
 .tab .ic { width: 25px; height: 25px; stroke-width: 1.9; }
 .tab-pill { width: 100%; height: 28px; display: grid; place-items: center; }
@@ -408,9 +409,12 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
    squares", design/icons-new.jpg). data-c is its pastel, --sq, and --ik the line icon on it (4.5 to 1). A page or a thing
    shows its own small object instead: data-pic names it, all of them in one picture (design/icons3d). */
 .jelly { --sq: #dfe8ff; --ik: #1d4fd6; flex: none; position: relative; width: 54px; height: 54px; border-radius: 18px; display: grid; place-items: center; color: var(--ik); background: var(--sq); transition: transform 0.18s var(--spring); }
+.ic-play, .pg-play .ic { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -0.32em; fill: currentColor; stroke-width: 3.6; } .ic-play:has(+ *), .btn > .ic-play { width: 1.05em; height: 1.05em; vertical-align: -0.12em; }
+.lk-words b > .ic, .tm-pill > .ic { display: inline-block; width: 0.92em; height: 0.92em; margin-right: 4px; vertical-align: -0.08em; stroke-width: 2.5; } .tm-pill > .ic { margin: 0 0 0 2px; } .sf-ic .ic { width: 18px; height: 18px; stroke-width: 2.3; } .cl-tick .ic { width: 17px; height: 17px; }
 .jelly .ic { width: 26px; height: 26px; stroke-width: 2.3; }
 .jelly[data-pic]::after { content: ""; position: absolute; inset: 9.5%; background: url("/img/things.webp") var(--at) / 500% 600% no-repeat; }
 :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .jelly { color: var(--sq); background: color-mix(in srgb, var(--sq) 24%, var(--card)); }
+:root .jelly:is(.bd-thing, .bd-obj, .bd-cap, .bd-big, .hm-seat-pic)[data-pic] { background: none; } /* these stand on their own, with no square, in every theme */
 .jelly:is([data-c="ice"], [data-c="sessions"], [data-c="programs"], [data-c="club"], [data-c="shops"], [data-c="learn"]) { --sq: #dfe8ff; --ik: #1d4fd6; }
 .jelly:is([data-c="map"], [data-c="warmup"], [data-c="journal"], [data-c="trophies"], [data-c="account"]) { --sq: #e0f3ec; --ik: #0f6b5e; }
 .jelly:is([data-c="passport"], [data-c="jumplab"], [data-c="home"], [data-c="pond"], [data-c="privacy"]) { --sq: #efe6ff; --ik: #6a3fc4; }
@@ -427,8 +431,15 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 /* The page you're on. */
 .all-tile[aria-current="page"] .all-ic { outline: 2.5px solid var(--blue); outline-offset: 2px; }
 
-
 @keyframes all-rise { 0% { transform: translateY(100%); } 100% { transform: none; } }
+/* Every other sheet the same way: up from the bottom on a phone, a small step up in the middle of a computer, while the
+   page behind it dims. Most of them were simply there, all at once (2026-12-26). */
+dialog:is(.bell-sheet, .sg-dlg, .tr-sheet)[open] { animation: all-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+dialog:is(.bell-sheet, .sg-dlg, .tr-sheet, .all-sheet)[open]::backdrop { animation: scrim-in 0.24s ease-out backwards; }
+@keyframes scrim-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes step-in { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: none; } }
+@media (min-width: 1000px) { dialog:is(.bell-sheet, .sg-dlg, .tr-sheet)[open] { animation-name: step-in; animation-duration: 0.22s; } }
+@media (prefers-reduced-motion: reduce) { dialog:is(.bell-sheet, .sg-dlg, .tr-sheet)[open], dialog:is(.bell-sheet, .sg-dlg, .tr-sheet, .all-sheet)[open]::backdrop { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   dialog.all-sheet[open] .all-in { animation: none !important; }
   .tabbar, .tab-pill, .tab-pill .ic, .tab-name, .all-ic { transition: none; }
@@ -463,6 +474,21 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 .lk-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 6px 11px; }
 .lk-h h2, h2.lk-h { font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
 .lk-h :is(a, button) { flex: none; display: inline-flex; align-items: center; min-height: 32px; margin: -5px 0; padding: 0; border: 0; background: none; color: var(--blue-deep); font: 650 0.97rem/1.2 var(--font); text-decoration: none; cursor: pointer; }
+/* Boxes to tick and round choices, drawn once for every page: they were the browser's own (2026-12-26). */
+/* Their place weighs nothing, so a box hidden behind its own picture (a theme, an app icon, a channel's kind) stays out of the way. */
+:where(input[type="checkbox"], input[type="radio"]) { width: 24px; height: 24px; position: relative; }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *) { appearance: none; -webkit-appearance: none; flex: none; box-sizing: border-box; border: 2px solid color-mix(in srgb, var(--mute) 62%, var(--card)); border-radius: 8px; background: var(--card); cursor: pointer; transition: background 0.16s, border-color 0.16s; }
+input[type="radio"]:not(.sr) { border-radius: 50%; }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *):checked { border-color: var(--solid); background: var(--solid); }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { content: ""; position: absolute; inset: 0; margin: auto; opacity: 0; scale: 0.5; transition: opacity 0.16s, scale 0.2s cubic-bezier(0.3, 1.5, 0.5, 1); }
+input[type="checkbox"]:not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { top: -14%; width: 28%; height: 56%; border: solid var(--on-solid, #fff); border-width: 0 2.6px 2.6px 0; rotate: 42deg; }
+input[type="radio"]:not(.sr)::after { width: 44%; height: 44%; border-radius: 50%; background: var(--on-solid, #fff); }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *):checked::after { opacity: 1; scale: 1; }
+:is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *):disabled { opacity: 0.5; cursor: default; }
+@media (prefers-reduced-motion: reduce) { :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *), :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { transition: none; } }
+@media (forced-colors: active) { :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *) { appearance: auto; -webkit-appearance: auto; } :is(input[type="checkbox"], input[type="radio"]):not(.lk-switch, .sr, [role="switch"], .acc-switch *)::after { content: none; } }
+/* A short word is easy to miss with a cold thumb: the tap reaches past it, 46 tall, and halfway to the next one. */
+.lk-h :is(a, button) { position: relative; } .lk-h :is(a, button)::after { content: ""; position: absolute; inset: -7px -10px; }
 .lk-card { background: var(--card); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }
 /* One line in a card: a picture or a date, two lines of words, and what's at the end. */
 .lk-ln { display: flex; align-items: center; gap: 13px; min-height: 62px; padding: 11px 16px; position: relative; color: inherit; text-decoration: none; text-align: left; width: 100%; border: 0; background: none; font: inherit; }
@@ -574,3 +600,15 @@ dialog.lp-sheet { max-width: 620px; } .lp-sheet .bell-in { max-height: 85dvh; ov
 .lp-tile b { margin: 0 3px; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.02em; line-height: 1.14; } .lp-tile[aria-pressed="true"] .sk-pic { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--solid); }
 :is(.bell-in, .sg) .lp-prog, :is(.bell-in, .sg) .lp-nums .chip:not([aria-checked="true"]) { background: var(--chip); box-shadow: none; }
 @media (min-width: 640px) { .lp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lp-tile .sk-pic { height: 128px; } }
+
+/* A page with nothing to show yet, or that needs an account: a small picture, one line and one button, in the middle. */
+.is-empty { display: grid; justify-items: center; gap: 11px; padding: 30px 22px 24px; text-align: center; } .is-empty[hidden] { display: none; }
+.is-empty > :is(h2, p) { margin: 0; } .is-empty > h2 { font-size: 1.4rem; font-weight: 720; letter-spacing: -0.03em; line-height: 1.15; } .is-empty > p { max-width: 34ch; color: var(--mute); text-wrap: balance; }
+.is-empty > .btn { width: 100%; max-width: 320px; margin-top: 5px; justify-content: center; }
+
+/* A program's own picture, on Music and Journal: a color and your skater, by its place in your list. */
+[data-cov="north"] { background: linear-gradient(160deg, #0d1240, #3340b5 58%, #1fb99b); } [data-cov="light"] { background: linear-gradient(160deg, #5aa5da, #3f7ce0 55%, #323ca8); } [data-cov="snow"] { background: linear-gradient(160deg, #e58a63, #cf4a70 55%, #7a3fd4); }
+[data-cov="sea"] { background: linear-gradient(160deg, #0b3b46, #127a8a 55%, #52c7a5); } [data-cov="rose"] { background: linear-gradient(160deg, #4a1248, #a33b72 56%, #ef9a7a); } [data-cov="gold"] { background: linear-gradient(160deg, #3a1d5e, #8a4fc0 50%, #e9ad4a); }
+.mr-thumb { flex: none; position: relative; width: 66px; height: 66px; border-radius: 19px; overflow: hidden; } .mr-thumb img { position: absolute; left: 50%; bottom: 3px; translate: -50% 0; height: 88%; width: auto; opacity: 0; } .mr-thumb img.is-in { opacity: 1; }
+/* A scene that fills the phone has no corners to round (2026-12-26). */
+@media (max-width: 599px) { dialog:is(.tour, .moment, .eg, .ah, .wk, .ms-big) { border-radius: 0; } }

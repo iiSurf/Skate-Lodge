@@ -14,10 +14,10 @@
 
 import * as M from "./sessions/model.js";
 import * as S from "./skates/model.js";
-import { readSkates, readLog, PRACTICE_KEY, DRAFT_KEY } from "./skates/store.js";
+import { readSkates, settleSkates, readLog, PRACTICE_KEY, DRAFT_KEY } from "./skates/store.js";
 import { later } from "./account/stamps.js";
 import { el, btn, link, sheet } from "./skates/ui.js";
-import { cleanLog, OUTCOMES, STAR_NAMES, targetMet, targetText, totalTries, firstSavedAt, MAX_SESSIONS } from "./practice/log.js";
+import { cleanLog, STAR_NAMES, targetMet, targetText, totalTries, firstSavedAt, MAX_SESSIONS } from "./practice/log.js";
 import { ACHES_KEY, cleanAches, acheWords } from "./practice/aches.js";
 import { loadSkills } from "./practice/skills.js";
 import { readPrograms, PROGRAMS_KEY } from "./account/records.js";
@@ -30,12 +30,12 @@ import { readMonth, openSeason } from "./season/open.js";
 import * as W from "./season/week.js";
 import { openWeek } from "./season/weekopen.js";
 import { drawReport } from "./report/view.js";
-import { isWide, WIDE } from "./frame/side.js";
+import { isWide } from "./frame/side.js";
 import { columns } from "./frame/columns.js";
 import { WEEK_PICKS_KEY } from "./report/picks.js";
 import { icon } from "./frame/icons.js";
 import { GOAL } from "./home/rings.js";
-import { onNewDay } from "./util.js";
+import { onNewDay, once } from "./util.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -112,7 +112,7 @@ function writeLog(next) {
 /* ---------- the header ---------- */
 
 /* The chart button, first in the top bar, before the frame's cloud and You. */
-const statsBtn = link("", "top-btn", "#stats");
+const statsBtn = link("", "top-btn ss-stats-btn", "#stats");
 statsBtn.setAttribute("aria-label", "Your ice time: stats");
 statsBtn.append(mark("chart"));
 statsBtn.firstChild.setAttribute("class", "ic");
@@ -177,9 +177,11 @@ function drawList() {
   main.classList.remove("is-cols");
   header("list", "Sessions", ...listHero());
   if (!log.sessions.length) {
-    const card = el("div", "lk-card ss-none"), acts = el("div", "ss-two");
+    const card = el("div", "lk-card is-empty ss-none"), acts = el("div", "ss-two"), pic = el("span", "jelly");
+    pic.dataset.c = pic.dataset.pic = "sessions";
+    pic.setAttribute("aria-hidden", "true");
     acts.append(link("Log one", "btn btn--plain", "/practice#log"), link("Home", "btn", "/home"));
-    card.append(el("h2", null, "No sessions yet"), el("p", null, "Start one on Home when you step on the ice."), acts);
+    card.append(pic, el("h2", null, "No sessions yet"), el("p", null, "Start one on Home when you step on the ice."), acts);
     main.replaceChildren(card);
     return;
   }
@@ -233,7 +235,7 @@ function drawWeekReport(day) {
     header("report", W.weekLabel(week, today()), big(M.bigTime(card.minutes)), nums);
   } });
   /* The week's celebration (season/weekopen.js), any time again. */
-  const again = btn("", "btn btn--card", () => openWeek(week, today()).catch(() => {}));
+  const again = btn("", "btn btn--card", once(() => openWeek(week, today()).catch(() => {})));
   again.append(icon("star"), "Celebrate the week");
   again.dataset.col = "right";
   main.replaceChildren(...parts, again);
@@ -241,10 +243,11 @@ function drawWeekReport(day) {
 }
 
 /* The season sheet (season/open.js): this season so far, or first which one, when there are past seasons with a session. */
+const seasonSheet = once((se) => openSeason(se, today()).catch(() => {}));
 function openSeasons() {
   const month = readMonth(), now = Z.seasonOf(today(), month);
   const past = Z.seasonsWithSessions(log.sessions, month, today()).filter((se) => se.start !== now.start).slice(0, 10);
-  const open = (se) => openSeason(se, today()).catch(() => {});
+  const open = seasonSheet;
   if (!past.length) return open(now);
   const { d, in_ } = sheet("Your seasons");
   const list = el("div", "lk-card");
@@ -313,7 +316,7 @@ function drawOne(s) {
     const b = el("b", null, blade.removed ? `${M.hm(blade.min)}` : blade.counts ? `+${M.hm(blade.min)}` : M.hm(blade.min));
     if (blade.removed) b.append(el("small", "ss-quiet", "on a pair you removed"));
     else if (blade.counts) b.append(el("small", null, `now ${M.hm(blade.now)} of ${Math.round(blade.limit / 60)} h`));
-    else b.append(el("small", "ss-quiet", "before the last sharpening"));
+    else b.append(el("small", "ss-quiet", blade.sharpened ? "before the last sharpening" : "before you set these up"));
     fact("Blade time", b);
   }
   if (s.note) fact("Session note", el("b", "ss-plain", s.note));
@@ -445,8 +448,12 @@ async function removeSession(s) {
   /* The account's count of this week goes down with it, before the account answers again. */
   if (state.week?.sessions && s.date >= state.week.start) state.week = { ...state.week, sessions: state.week.sessions - 1 };
   syncSoon();
-  location.hash = "";
+  settleSkates();
+  /* Back to where it was opened from, or in its place: a step more each time made the phone's Back do nothing (2026-12-26). */
+  if (state.opened) return history.back();
+  history.replaceState(null, "", location.pathname);
   draw();
+  scrollTo(0, 0);
 }
 
 /* Edit: the minutes, the day (not for a timed session, whose times say when it was), the skates, the rink and the note.
@@ -495,6 +502,7 @@ function openEdit(s) {
     const next = cleanLog({ ...now, sessions: [...now.sessions.filter((x) => x.id !== s.id), changed] });
     if (next.sessions.length > MAX_SESSIONS || !writeLog(next)) return (msg.textContent = "This browser isn't saving the change. Are you in a private window?");
     syncSoon();
+    settleSkates();
     d.close();
     draw();
     const said = $("ss-msg");
@@ -525,12 +533,13 @@ function drawDays() {
   const card = el("section", "card ss-cal");
   const head = el("div", "ss-cal-h");
   const step = (n, word, mark, off) => {
-    const b = btn(mark, "ss-cal-go", () => {
+    const b = btn("", "ss-cal-go", () => {
       state.month = M.addMonths(month, n);
       drawDays();
       /* The focus stays on the arrow just used, or moves to the other when this one has nowhere left to go. */
       (main.querySelector(`[data-step="${n}"]:not([disabled])`) || main.querySelector(".ss-cal-go:not([disabled])"))?.focus();
     });
+    b.append(icon(mark));
     b.dataset.step = n;
     b.disabled = off;
     b.setAttribute("aria-label", word);
@@ -538,7 +547,7 @@ function drawDays() {
   };
   const h2 = el("h2", null, M.monthName(month));
   h2.setAttribute("aria-live", "polite");
-  head.append(step(-1, "The month before", "‹", month <= first), h2, step(1, "The month after", "›", month >= last));
+  head.append(step(-1, "The month before", "back", month <= first), h2, step(1, "The month after", "go", month >= last));
   const table = el("table", "ss-cal-t"), tr = el("tr");
   table.setAttribute("aria-label", `Days skated in ${M.monthName(month)}`);
   for (const d of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
@@ -598,7 +607,7 @@ function drawStats() {
   const y = (min) => 130 - (110 * min) / (top * 60);
   const grid = svg("g", { class: "ss-grid" });
   const labels = svg("g", { class: "ss-axis" });
-  for (const h of [top, (top * 2) / 3, top / 3].map((v) => Math.round(v))) {
+  for (const h of M.chartLines(top)) {
     grid.append(svg("line", { x1: 22, y1: y(h * 60), x2: 330, y2: y(h * 60) }));
     const t = svg("text", { x: 0, y: y(h * 60) + 4 });
     t.textContent = `${h}h`;
@@ -727,7 +736,9 @@ function redraw() {
    Edit stays. */
 onNewDay(() => (document.querySelector("dialog[open]") ? false : redraw()));
 
-addEventListener("hashchange", () => {
+addEventListener("hashchange", (e) => {
+  const one = (u) => /#s=/.test(u || "");
+  state.opened = one(e.newURL) && !one(e.oldURL);
   state.more = false;
   draw();
   scrollTo(0, 0);

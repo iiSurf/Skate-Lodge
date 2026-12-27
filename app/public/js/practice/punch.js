@@ -81,7 +81,8 @@ export function punchable(data, rinkId, today) {
 }
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-export const longDay = (d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
+/* With the year when it isn't this one: a pass good until next December read as if it ended today (2026-12-26). */
+export const longDay = (d, today = d) => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", ...(d.slice(0, 4) !== today.slice(0, 4) ? { year: "numeric" } : {}) });
 export function money(cents) {
   return cents == null ? "" : `$${(cents / 100).toFixed(2)}`;
 }
@@ -98,11 +99,11 @@ export function parsePrice(text) {
 export function statusWords(card, today) {
   const s = status(card, today);
   if (s.usedUp) return "Used up.";
-  if (s.expired) return `Ran out on ${longDay(card.until)}.`;
+  if (s.expired) return `Ran out on ${longDay(card.until, today)}.`;
   const parts = [];
   if (s.left !== null) parts.push(`${plural(s.left, "punch", "punches")} left of ${card.punches}.`);
   if (s.days === 0) parts.push("Last day today.");
-  else if (s.days !== null) parts.push(s.soon ? `Runs out in ${plural(s.days, "day")}.` : `Good until ${longDay(card.until)}.`);
+  else if (s.days !== null) parts.push(s.soon ? `Runs out in ${plural(s.days, "day")}.` : `Good until ${longDay(card.until, today)}.`);
   return parts.join(" ");
 }
 

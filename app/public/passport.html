@@ -42,6 +42,7 @@
   <link rel="modulepreload" href="/js/passport/here.js">
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/map/layout.js">
+  <link rel="modulepreload" href="/js/friends/same.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/crowd.js">
@@ -63,6 +64,8 @@
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -145,10 +148,11 @@
   <main id="main" class="pp-main">
     <p class="note" id="loading">Loading…</p>
 
-    <section class="card stack" id="need" hidden>
+    <section class="lk-card is-empty" id="need" hidden>
+      <span class="jelly" data-c="passport" data-pic="passport" aria-hidden="true"></span>
       <h2>Your passport needs an account</h2>
       <p id="need-why"></p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
 
     <p class="note pp-say" id="ci-msg" aria-live="polite"></p>

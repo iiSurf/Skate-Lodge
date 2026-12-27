@@ -92,6 +92,8 @@ export function cleanPage(p) {
     next: cleanNext(p.next),
     updated: safeTime(p.updated),
     acct: typeof p.acct === "string" && p.acct ? p.acct : null,
+    /* The time of the copy that account has, as far as this phone knows. The same as `updated`: not changed here since. */
+    ...(typeof p.synced === "string" && p.synced ? { synced: safeTime(p.synced) } : {}),
     /* The practice session it was written for, when one is clearly the one (0039; sessionFor below). */
     ...(typeof p.session === "string" && SESSION_ID.test(p.session) ? { session: p.session } : {}),
   };
@@ -107,7 +109,6 @@ export function sessionFor(sessions, day, now = Date.now()) {
   const last = that.sort((a, b) => (firstSavedAt(a) < firstSavedAt(b) ? 1 : -1))[0], at = last && Date.parse(firstSavedAt(last)); // an old one changed since isn't the one just skated
   return last && now - at <= 6 * 3600000 && at <= now + 60000 ? last.id : null;
 }
-export const cleanPages = (list) => (Array.isArray(list) ? list.map(cleanPage).filter(Boolean) : []);
 
 /* Nothing answered and nothing written: such a page isn't kept. */
 export const isEmpty = (p) => !p || (!p.feel && !Object.keys(p.marks || {}).length && !String(p.words || "").trim() && !String(p.next || "").trim());

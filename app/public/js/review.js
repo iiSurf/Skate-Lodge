@@ -4,6 +4,7 @@
 
 import { pwCodeForm } from "./account/pwcode.js";
 import { gameCall } from "./account/auto.js";
+import { goIcon } from "./frame/icons.js";
 import { showNeed, needWhy } from "./account/need.js";
 import { ask } from "./messages/api.js";
 import { pictureUrl } from "./messages/pictures.js";
@@ -31,6 +32,7 @@ async function load() {
   counts = held && !held.error ? held : {};
   $("loading").hidden = true;
   if (!v || v.error || !Array.isArray(v.accounts)) return showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"
+  $("pw").hidden = false; // the owner's only: anyone who opened this address saw the form, though the database refuses them (2026-12-26)
   const open = v.accounts.filter((a) => !a.paused).length;
   $("summary").hidden = false;
   $("summary").replaceChildren(el("b", null, String(open)), `${open === 1 ? "account" : "accounts"} with open reports`);
@@ -229,6 +231,49 @@ async function loadShows() {
   }));
 }
 
+/* A member's own photo that someone in their club reported (0091). It's hidden from everyone until this is decided, and stays
+   closed here until it's asked for, which is written down. */
+async function loadFaces() {
+  const list = await gameCall("owner_club_photos").catch(() => null);
+  if (!Array.isArray(list)) return;
+  $("faces").hidden = !list.length;
+  $("faces-list").replaceChildren(...list.map((f) => {
+    const box = el("div", "stack rv-show"), who = el("p", null), note = el("p", "note", "Opening it is written down."), open = el("button", "btn btn--plain btn--small", "Open the photo"), acts = el("div", "cluster");
+    who.append(el("b", null, f.username), el("br"), el("span", "note", `${f.club} · reported ${day(f.at)}`));
+    note.setAttribute("role", "status");
+    open.type = "button";
+    open.addEventListener("click", async () => {
+      open.disabled = true;
+      const r = await ask("reported-face", { id: f.id }).catch(() => null);
+      open.disabled = false;
+      if (!r?.ok || !r.jpeg) return (note.textContent = "It couldn't be opened. It may be deleted already.");
+      const i = new Image(), url = pictureUrl(r.jpeg);
+      i.alt = "The reported photo";
+      i.className = "rv-photo";
+      i.src = url;
+      i.addEventListener("load", () => URL.revokeObjectURL(url));
+      open.replaceWith(i);
+      note.textContent = "Opened, and written down.";
+    });
+    const act = (label, sure, down) => {
+      const b = el("button", "btn btn--plain btn--small", label);
+      b.type = "button";
+      b.addEventListener("click", async () => {
+        if (!confirm(sure)) return;
+        b.disabled = true;
+        const r = await gameCall("owner_club_photo_done", { p_id: f.id, p_down: down }).catch(() => null);
+        if (r?.ok) return loadFaces();
+        b.disabled = false;
+        note.textContent = "That didn't go through. Try again in a minute.";
+      });
+      return b;
+    };
+    acts.append(act("Nothing wrong with it", `Show this photo to ${f.club} again?`, false), act("Take it down", `Take this photo down? ${f.username} can put up another.`, true));
+    box.append(who, open, acts, lawSteps("photo", () => gameCall("owner_keep_club_photo", { p_id: f.id }), note), note);
+    return box;
+  }));
+}
+
 /* New clubs wait here for a yes (SECURITY.md: a new club and its first president are approved by the owner). */
 async function loadClubs() {
   const list = await gameCall("club_requests");
@@ -326,7 +371,7 @@ function clubButton(c, call, on, text, cls, msg) {
   b.type = "button";
   b.setAttribute("aria-label", `${text}: ${c.name}`);
   b.addEventListener("click", async () => {
-    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? If anyone under 18 is in it, it's paused too, until you check it again.`)) return;
+    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? If anyone under 18 is in it, it's paused too. To open it again, check it, then tap Undo pause.`)) return;
     b.disabled = true;
     const r = await gameCall(call, { p_club: c.id, p_on: on }).catch(() => null);
     b.disabled = false;
@@ -348,8 +393,8 @@ function drawNew(list) {
     box.open = i === 0;
     msg.setAttribute("role", "status");
     who.append(el("span", null, [`by ${c.by || "someone who left"}`, `${c.members} ${c.members === 1 ? "member" : "members"}`, ...(c.waiting ? [`${c.waiting} waiting`] : []), ...(c.page ? [] : ["no web page yet"]), ...(c.paused ? ["paused"] : [])].join(" · ")));
-    sum.append(who, el("span", "rv-more", "›"));
-    sum.lastChild.setAttribute("aria-hidden", "true");
+    sum.append(who, goIcon());
+    sum.lastChild.classList.add("rv-more");
     box.append(sum);
     /* The address the president typed, shown whole. Opened only on a tap, by this phone, never by our server. */
     if (/^https:\/\/[^\s]+$/.test(c.page || "")) {
@@ -373,6 +418,7 @@ $("pw-form").addEventListener("submit", (e) => {
 });
 
 load();
+loadFaces();
 loadClubs();
 loadPresidents();
 loadShows();

@@ -16,7 +16,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 .ss-bars span { flex: none; width: 15px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; color: rgba(255, 255, 255, 0.9); font-size: 0.74rem; font-weight: 700; line-height: 1; }
 .ss-bars i { flex: none; width: 13px; height: 5px; border-radius: 5px; background: rgba(255, 255, 255, 0.24); } .ss-bars .is-on i { height: calc(var(--h) * 0.85); background: linear-gradient(180deg, #ffe08c, #f2a81d); }
 .ss-bars[data-n="12"] { gap: 3px; } .ss-bars[data-n="12"] span { width: 10px; font-size: 0.66rem; } .ss-bars[data-n="12"] i { width: 9px; }
-.ss-at { margin: 6px 0 0; font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; }
+.ss-at { margin: 6px 0 0; font-size: 1.22rem; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .ss-lock { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin: 5px 0 0; color: rgba(255, 255, 255, 0.86); font-size: 0.94rem; } .ss-lock svg { width: 14px; height: 14px; flex: none; } .ss-lock b { font-weight: 700; color: #fff; }
 .ss-nums2 { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; color: rgba(255, 255, 255, 0.88); font-weight: 600; } .ss-nums2 b { color: #ffd766; font-size: 1.3rem; font-weight: 730; letter-spacing: -0.03em; }
 .ss-says { margin: 0 6px; }
@@ -29,7 +29,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 .ss-row .lk-end { font-size: 1.18rem; font-weight: 720; letter-spacing: -0.035em; } .ss-row small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
 .ss-row .lk-date small { display: block; }
 .ss-older { justify-self: center; min-height: 44px; border: 0; background: none; font: inherit; font-weight: 700; color: var(--blue-deep); cursor: pointer; padding: 4px 12px; }
-.ss-none { display: grid; gap: 8px; padding: 24px 20px 20px; text-align: center; } .ss-none p { margin: 0 0 8px; color: var(--mute); }
+.ss-none .ss-two { width: 100%; max-width: 400px; margin-top: 5px; }
 .sg .lk-card { background: var(--floor); box-shadow: none; } .sg .lk-ln { cursor: pointer; } .sg .lk-end .ic { display: block; width: 18px; height: 18px; }
 
 /* One session. */
@@ -72,7 +72,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 .ss-cal { display: grid; gap: 8px; padding: 10px; }
 .ss-cal-h { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
 .ss-cal-h h2 { font-size: 1.1rem; }
-.ss-cal-go { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--chip); color: var(--navy); font: inherit; font-size: 1.4rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.ss-cal-go { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--chip); color: var(--navy); display: grid; place-items: center; padding: 0; cursor: pointer; }
 .ss-cal-go:disabled { opacity: 0.35; cursor: default; }
 .ss-cal-t { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; }
 .ss-cal-t th { font-size: 0.78rem; font-weight: 800; color: var(--mute); padding: 4px 0; }
@@ -107,7 +107,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 
 /* The weekly report card (design/last-notes.html, approved 2026-12-22). */
 .rc-nav { display: flex; justify-content: space-between; gap: 10px; margin: -6px 6px; }
-.rc-go { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; color: var(--blue-deep); text-decoration: none; }
+.rc-go .ic { width: 20px; height: 20px; } .rc-go { min-height: 44px; display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--blue-deep); text-decoration: none; }
 .rc-ses { margin: 0 -15px; width: auto; min-height: 58px; padding-block: 8px; }
 .rc-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; }
 .rc-row > b { overflow-wrap: anywhere; min-width: 0; }
@@ -129,3 +129,12 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
   .ss:has(> .ss-doors) { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; column-gap: 26px; } .ss-doors { grid-column: 2; grid-template-columns: 1fr; margin-top: 34px; } .ss-weeks { grid-column: 1; grid-row: 1; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px 22px; }
   .ss-none { width: min(560px, 100%); margin-inline: auto; }
 }
+/* The narrowest phones: four buttons beside "Sessions", its name in one piece. */
+@media (max-width: 379.98px) { .top-in:has(.top-acts > :nth-child(4)) h1 { font-size: 1.32rem; } .top-in:has(.top-acts > :nth-child(4)) .top-acts { gap: 4px; } }
+@media (max-width: 350px) { .ss-doors .btn { white-space: nowrap; font-size: 0.95rem; padding-inline: 10px; } }
+/* The hours chart grows with its card; its letters don't (2026-12-26). An iPad upright: rinks and skates side by side under it. */
+@media (min-width: 600px) and (max-width: 999.98px) {
+  .ss-chart .ss-axis { font-size: 6.2px; } .ss-chart .ss-val { font-size: 7.2px; }
+  .ss:has(> .ss-chart) { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 16px; } .ss:has(> .ss-chart) > * { margin: 0; } .ss:has(> .ss-chart) > :is(.ss-chart, :last-child) { grid-column: 1 / -1; }
+}
+@media (min-width: 1000px) { .ss-chart .ss-axis { font-size: 8px; } .ss-chart .ss-val { font-size: 9px; } }

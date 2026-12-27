@@ -11,6 +11,7 @@ import { fmtTime, kindName, toMin } from "../ice.js";
 import { placeOf, clock as clubClock, kindWord, dayBrief, placeInTime, daysTo, weekday, many } from "../team/model.js";
 import { parseISODate } from "../util.js";
 import { newestIn } from "../messages/newest.js";
+import { picOf, titleOf, yearsOf, seatOf } from "../team/seats.js";
 import { levelFrom } from "../game/xp.js";
 import { rings } from "../frame/ring.js";
 import { placed } from "./firstday.js";
@@ -58,7 +59,7 @@ export function comingUp({ ice = [], rinks = new Map(), club = null, today, most
   const mine = ice.map((s) => ({ day: s.date, at: toMin(s.start), title: kindName(s.kind), small: rinks.get(s.rinkId)?.name || "", end: fmtTime(s.start).toLowerCase(), kind: "ice", href: "/" }));
   const ours = (club?.coming || []).filter((c) => (c.last_day || c.day) >= today).map((c) => ({
     day: c.day < today ? today : c.day, at: c.at ? toMin(c.at.slice(0, 5)) : -1, title: c.title, small: c.place || (c.what === "order" ? "Order closes" : kindWord(c.kind)), end: c.at ? clubClock(c.at) : "", kind: c.what === "order" ? "order" : c.kind || "other",
-    href: `/team${placeOf({ club: club.id, view: c.what === "order" ? "order" : c.what === "fundraiser" ? "fundraiser" : "date", id: c.ref })}`,
+    href: `/team${placeOf({ club: c.club || club.id, view: c.what === "order" ? "order" : c.what === "fundraiser" ? "fundraiser" : "date", id: c.ref })}`,
   }));
   /* A skater who follows a kind of ice has some every day: the club's next dates still get two places. */
   return [...mine.slice(0, Math.max(1, most - Math.min(2, ours.length))), ...ours].sort((a, b) => (a.day === b.day ? a.at - b.at : a.day < b.day ? -1 : 1)).slice(0, most);
@@ -157,6 +158,8 @@ function kept() {
     return null;
   }
 }
+/* How many of someone's clubs Home asks: the title of someone in five was never found when it was in the fifth (2026-12-26). */
+const MOST = 8;
 const life = (id, ms) => askOnce(`life${id}`, () => gameCall("club_life", { p_club: id }), ms).catch(() => null);
 
 /* The weekly challenge's small card. Whether there was one is kept, so its place is held next time (home/room.js). */
@@ -167,6 +170,35 @@ const waits = (r) => Boolean(r?.ok && r.open?.length);
 async function challenge(mine, ms) {
   const clubs = mine.slice(0, 4).map(({ id }) => ({ id })), all = await Promise.all(clubs.map(async ({ id }) => ({ id, clubs, r: await askChallenge(id, ms) })));
   return all.find((x) => waits(x.r)) || all.find((x) => x.r?.ok && !x.r.small) || all.find((x) => x.r?.ok) || all[0];
+}
+/* In more than one club: the one with something for you to do (an order you haven't sent, hours to approve), else the first; the
+   dates of them all; and the hours of the first that asks for any (2026-12-26: only the first club by name was looked at). */
+export function clubToShow(clubs, lives) {
+  const all = clubs.slice(0, MOST).map((c, i) => ({ c, l: lives[i] })), here = all.filter((x) => x.l?.ok);
+  const pick = here.find((x) => (x.l.order && !x.l.order.sent) || x.l.to_approve > 0) || all[0], timed = pick.l?.hours ? pick : here.find((x) => x.l.hours);
+  if (here.length < 2) return pick;
+  return { c: pick.c, l: { ...(pick.l || {}), ok: true, coming: here.flatMap((x) => (x.l.coming || []).map((d) => ({ ...d, club: x.c.id }))), ...(timed && { hours: timed.l.hours, hoursOf: timed.c.id }) } };
+}
+/* The gold bar over your level: your title, and the year you were voted in for. Whether there was one is kept, so its place is
+   held next time (home/room.js). */
+const SEAT = "skatelodge.homeseat.v1";
+function drawSeat(seat, sure = true) {
+  const a = $("hm-seat");
+  a.hidden = !seat;
+  a.replaceChildren();
+  if (seat) {
+    const title = titleOf(seat), years = yearsOf(seat.year);
+    a.href = `/team${placeOf({ club: seat.club, view: "board" })}`;
+    a.classList.toggle("is-long", title.length > 17);
+    a.append(thing(picOf(seat), { cls: "hm-seat-pic" }), el("b", null, title), ...(years ? [el("span", null, years)] : []));
+  }
+  try {
+    if (seat) localStorage.setItem(SEAT, "1");
+    else if (sure) localStorage.removeItem(SEAT);
+  } catch {
+    /* no place held next time */
+  }
+  placed("seat");
 }
 /* What this tab keeps for the next visit. */
 const keep = (k) => {
@@ -212,7 +244,7 @@ async function drawChallenge({ r, id, clubs }, { me, told, now = true }) {
 /* Signed out, or someone else signed in: nothing of the last account stays on the page (review, 2026-12-24). */
 function clear() {
   club = null;
-  for (const id of ["hm-chal", "hm-msgs", "hm-club", "hm-level"]) $(id).replaceChildren(), ($(id).hidden = true);
+  for (const id of ["hm-chal", "hm-msgs", "hm-club", "hm-level", "hm-seat"]) $(id).replaceChildren(), ($(id).hidden = true);
   if (day) drawComing();
 }
 /* told({ club, hours, week, goal }): what the rings and "Start here" need, said once it's known; { held }: their skater holds
@@ -223,17 +255,18 @@ export async function start(told, { fresh = false } = {}) {
   const me = user();
   if (drawnFor && drawnFor !== me) clear();
   drawnFor = me || null;
-  if (!me) return placed("club", "msgs", "chal"), void placed("level");
+  if (!me) return placed("club", "msgs", "chal", "seat"), void placed("level");
   const show = (c, l) => {
     club = c && { id: c.id, coming: l?.ok ? l.coming : [] };
     if (day) drawComing();
     c ? drawClub(c, l) : noClub();
     placed("club");
-    told({ club: c || null, hours: l?.ok && l.hours ? { club: c.id, ...l.hours } : null });
+    told({ club: c || null, hours: l?.ok && l.hours ? { club: l.hoursOf || c.id, ...l.hours } : null });
   };
   const old = kept();
   if (old) {
     show(old.c, old.l);
+    if (old.seat || old.sure) drawSeat(old.seat || null); // not known yet: the place held for it stays
     if (old.m) drawMessages(old.m), placed("msgs");
     if (old.x?.r) drawChallenge(old.x, { me, told, now: false });
   }
@@ -243,16 +276,31 @@ export async function start(told, { fresh = false } = {}) {
     told({ week: p.week, goal: p.goal });
   }).catch(() => {}).finally(() => placed("level"));
   const chats = await askOnce("chats", () => gameCall("my_chats"), fresh ? { ms: 0 } : {}).catch(() => null);
-  if (!chats || chats.error || user() !== me) return void placed("club", "msgs", "chal");
-  const c = chats.clubs?.[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
+  if (!chats || chats.error || user() !== me) return void placed("club", "msgs", "chal", "seat");
+  /* With Messages switched off for everyone, that answer has no clubs in it, and Home said "Join or start a club" (2026-12-26). */
+  const clubs = chats.clubs || (await gameCall("my_clubs").catch(() => null))?.clubs || null;
+  if (!clubs || user() !== me) return void placed("club", "msgs", "chal", "seat");
+  const first = clubs[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
   drawMessages(m);
   placed("msgs");
   if (m.chat) newestIn(m.chat.id).then((last) => last && user() === me && drawMessages(m, last)).catch(() => {});
-  if (!c) return noChallenge(), placed("chal"), show(null);
-  const [l, x] = await Promise.all([life(c.id, fresh ? { ms: 0 } : {}), challenge(chats.clubs, fresh ? { ms: 0 } : {})]);
+  if (!first) {
+    /* In no club any more: what this tab kept goes too, or the old title came back at every visit (the sweep, 2026-12-26). */
+    try {
+      sessionStorage.removeItem(KEPT);
+    } catch {
+      /* nothing kept */
+    }
+    return noChallenge(), drawSeat(null), placed("chal"), show(null);
+  }
+  const [lives, x] = await Promise.all([Promise.all(clubs.slice(0, MOST).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {})]);
   if (user() !== me) return;
+  const { c, l } = clubToShow(clubs, lives), sure = lives.every((x) => x && !x.error), found = seatOf(clubs, lives), was = kept()?.seat || null;
+  /* A club that didn't answer may be the one with the title: what was kept stays until every one has said. */
+  const seat = found || (sure ? null : was && clubs.some((k) => k.id === was.club) ? was : null);
   show(c, l);
+  drawSeat(seat, sure);
   if (!x.r?.error) drawChallenge(x, { me, told });
   else placed("chal");
-  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, ...(x.r?.ok && { x }) });
+  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, sure, ...(x.r?.ok && { x }) });
 }

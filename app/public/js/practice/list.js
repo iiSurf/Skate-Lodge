@@ -3,15 +3,21 @@
 
 import { skillPic, nameOf } from "../home/tiles.js";
 import { tonightWords } from "./tonight.js";
-import { icon } from "../frame/icons.js";
+import { icon, playIcon } from "../frame/icons.js";
 import { cardHref } from "../skill/link.js";
 import { STAR_NAMES } from "./log.js";
+import { hm } from "../sessions/model.js";
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
   if (text != null) n.textContent = text;
   return n;
+};
+const playDot = () => {
+  const d = el("span", "pl-play");
+  d.append(playIcon());
+  return d;
 };
 const hide = (n) => (n.setAttribute("aria-hidden", "true"), n);
 
@@ -26,7 +32,7 @@ export function howFar(x) {
 export function sayFar(x) {
   const h = howFar(x), done = h.end === "Done" ? ", done" : "";
   if (h.dots) return `${h.dots[0]} of ${h.dots[1]} landed${done}`;
-  if (h.stars != null) return h.stars ? `${h.stars} of 5 stars, ${STAR_NAMES[h.stars].toLowerCase()}${done}` : `aim for ${x.target.stars} stars`;
+  if (h.stars != null) return h.stars ? `${h.stars} of 5 stars, ${STAR_NAMES[h.stars].toLowerCase()}${done}` : `aim for ${x.target.stars} ${x.target.stars === 1 ? "star" : "stars"}`;
   return tonightWords(x);
 }
 function marks(x) {
@@ -59,7 +65,7 @@ export function planLine(x, i, { s, item = null, coach = null }) {
   a.dataset.skill = x.skillId;
   a.dataset.focus = `line|${x.skillId}`;
   a.setAttribute("aria-label", [name, sayFar(x), coach && `with a video from ${coach}`, item?.cues?.length && `${item.coach || "Your coach"} says: ${item.cues.join(", ")}`].filter(Boolean).join(". "));
-  if (coach) p.pic.append(hide(el("span", "pl-play", "▶")));
+  if (coach) p.pic.append(hide(playDot()));
   words.append(el("b", null, name));
   if (!item?.cues?.length || howFar(x).dots || howFar(x).stars != null) words.append(marks(x));
   if (item?.cues?.length) words.append(el("small", "pl-cues", `${item.coach ? `${item.coach}: ` : ""}${item.cues.join(", ")}`));
@@ -101,10 +107,10 @@ export function skillLine(s, i, { said = "", planned = false, onAdd, focus }) {
 export function lastLine(sessions, today) {
   const s = [...(sessions || [])].filter((x) => x.date < today).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (!s) return null;
-  const d = new Date(s.date + "T12:00:00"), date = el("span", "lk-date"), bar = el("span", "lk-bar"), words = el("span", "lk-words"), h = Math.floor(s.minutes / 60), m = s.minutes % 60;
+  const d = new Date(s.date + "T12:00:00"), date = el("span", "lk-date"), bar = el("span", "lk-bar"), words = el("span", "lk-words");
   date.append(el("small", null, d.toLocaleDateString(undefined, { weekday: "short" })), String(d.getDate()));
   bar.dataset.k = "last";
-  words.append(el("b", null, "Last session"), el("small", null, [s.rink?.name, [h && `${h} h`, m && `${m} min`].filter(Boolean).join(" ")].filter(Boolean).join(", ")));
+  words.append(el("b", null, "Last session"), el("small", null, [s.rink?.name, s.minutes > 0 && hm(s.minutes)].filter(Boolean).join(", ")));
   const n = s.entries.length, parts = [date, bar, words];
   if (n) parts.push(el("span", "lk-end", `${n} ${n === 1 ? "skill" : "skills"}`));
   return parts;

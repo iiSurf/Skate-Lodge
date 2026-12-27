@@ -137,8 +137,8 @@ test("ice-6: a shop's answer is sent once however fast it's tapped", () => {
 
 test("ice-8: the first day asks for this week with no date of its own, so a phone in another zone gets it", () => {
   const f = read("js/firstday.js");
-  assert.match(f, /["'`]\/api\/week["'`]/);
-  assert.doesNotMatch(f, /api\/week\?start/);
+  assert.match(f, /const w = await ask\(\);/, "no date the first time");
+  assert.match(f, /ask\(`\?start=\$\{addDays\(w\.start, 7\)\}`\)/, "and next week counts from the server's own Monday"); // 2026-12-26
 });
 
 test("words that say today, here and on ponds and trophies, are said again on a new day", () => {

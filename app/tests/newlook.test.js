@@ -57,7 +57,7 @@ test("club hours read as skaters say them: 7½, never 7.5 h 0 m", () => {
 test("the rings: the account's week counts when it knows of more; without club hours the middle ring is days in a row", () => {
   const sessions = [{ date: "2026-12-22" }, { date: DAY }], base = { sessions, today: DAY };
   assert.deepEqual(ringLines(base).map((r) => [r.n, r.of]), [["2", "3"], ["2", null], ["0", null]]);
-  const full = ringLines({ ...base, week: { sessions: 3, off_ice: 1 }, goal: 5, hours: { club: 1, needed: 600, served: 450 }, skills: [{ done: true }, { done: false }] });
+  const full = ringLines({ ...base, week: { start: "2026-12-21", sessions: 3, off_ice: 1 }, goal: 5, hours: { club: 1, needed: 600, served: 450 }, skills: [{ done: true }, { done: false }] });
   assert.deepEqual(full.map((r) => [r.n, r.of]), [["4", "5"], ["7½", "10"], ["1", "2"]]);
   assert.match(full[1].href, /^\/team#/);
   assert.equal(ringLines({ ...base, hours: { club: 1, needed: 0, served: 0 } })[1].words, "Days in a row", "a club that asks for no hours");

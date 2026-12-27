@@ -92,12 +92,19 @@ Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). Wh
 | Sending a bad link | The real address is shown and asked about before leaving. Only https. Nothing is fetched |
 | Hiding something in a photo | Only a picture, with a size limit. The server saves its own fresh copy, which drops where it was taken and stops a disguised file |
 | Getting at a photo by its address | Photos are private and locked like words, and only opened for someone who can read that chat |
+| Someone under 18 adding a photo | Refused by the database (`0092`), and the Photo button isn't there for them. Ages are what each person picked, not proven. They still see the photos in their channels |
 | Posting a harmful photo | Report works on photos, and keeps the photo for the owner to see. The law's part is below |
 | Guessing a club's link, or passing it on | Ten random letters, and a limit on tries. By default the president says yes to each person, and everyone joins as a skater. It shows the club's name and logo, never who is in it |
 | Coming back after being removed or told no | The link gives the same answer as a new ask, and the president isn't asked again. Someone removed needs a one-person invite. Someone told no can ask again after 30 days |
 | Finding out who wrote a post from the club | Members are only ever given the club's name, in the chat, after reporting it, and in their own download |
 | Using up everyone's photo space | A limit for one person (about 40 MB), one club (125 MB) and the whole site (250 MB) |
 | Claiming to be on the board | Only the president gives a title, and "President" can't be given at all |
+
+## A member's own photo (built 2026-12-26, switched off)
+
+Drawn in `design/club-photos.jpg`. The pieces: `app/supabase/migrations/0091_board_and_photos.sql`, `set-face`, `faces` and `reported-face` in `app/server/messages.js`, `js/club/faces.js` and `js/team/photo.js`. It uses the same switch as photos in channels.
+
+It shows in the club's pages, its channels and its member list. A direct message shows the skater, also between two clubmates. Each photo is 320 by 320, at most 60 KB, cleaned like a channel photo, and locked to its club: moved to another club, it doesn't open. The database picks which ones each person may see, and nothing of them is kept on a phone. All photos of this kind together may use about 40 MB. A reported one is hidden at once and waits on Reports, with the same steps as below. One the owner found fine can't be hidden again by reporting it again.
 
 ## If someone reports a photo of a child being abused
 
@@ -110,4 +117,8 @@ Read on 2026-12-22 from US law (18 U.S.C. 2258A, at law.cornell.edu) and missing
 
 On Reports, a reported photo stays closed until the owner taps it. Under it are the steps, and a button that keeps a locked copy for a year.
 
-**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and how one registers with NCMEC. Photos stay switched off until the owner has read this and decides.
+The owner said on 2026-12-26 that they have read this.
+
+**Registering with NCMEC** (looked up 2026-12-26 through web searches; NCMEC's own page was not opened): a copy of its CyberTipline page saved in 2017 says a US company that offers this kind of service to the public may register by emailing its name, company name, phone number and email address to espteam@ncmec.org, and someone writes back to finish it. That address may be out of date. Anyone can report through the public form without registering, but testimony to the US Senate says people who report as the public don't have the legal protection registered services have when they send the actual picture.
+
+**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and whether that address still works. The owner decided on 2026-12-26 to switch photos on without registering first, as Skate Lodge is a personal project and not a company. The page says such a service "may" register, and the public form needs no registration. The duty to report doesn't mention being a company, so we still act as if it applies. The switch goes on once `0092` is in the database and the pages are live.

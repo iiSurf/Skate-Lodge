@@ -59,7 +59,7 @@ export function bigCard(t, r, href, wide) {
 /* Home's: ready is when something won is waiting to be picked up. */
 export function fillMini(a, t, ready) {
   const w = el("span"), on = t.bar != null;
-  w.append(el("small", null, ready ? "We did it!" : "Club challenge"), el("b", null, ready ? "Pick yours up" : t.at === "soon" ? `Starts ${t.big}` : `${t.big}${t.unit}`));
+  w.append(el("small", null, ready ? "We did it!" : "Club challenge"), el("b", null, ready ? "Pick yours up" : t.at === "soon" ? `Starts ${t.big.replace("Tomorrow", "tomorrow")}` : `${t.big}${t.unit}`));
   if (on && !ready) w.append(bar(t));
   w.dataset.long = String(ready || t.at === "soon");
   a.dataset.at = ready ? "ready" : t.at;

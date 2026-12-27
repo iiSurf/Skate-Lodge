@@ -24,7 +24,7 @@ import { safeFetch } from "./fetcher.js";
 import { localParts } from "./google.js";
 import { KIND_IDS, isTime, toMin } from "../public/js/ice.js";
 import { addDays } from "../public/js/util.js";
-import { finishRows, todayIn, DAYS_AHEAD } from "../public/js/schedule.js";
+import { finishRows, isOff, todayIn, DAYS_AHEAD } from "../public/js/schedule.js";
 
 export const KRAKEN_HOST = "www.krakencommunityiceplex.com";
 export const KRAKEN_RINK = "kraken";
@@ -100,7 +100,7 @@ const NEVER = /\b(cancel+ed|closed|private|rental|hockey|goalie|birthday|members
 /* { kind, title } for a page's title on one of the two calendars, or null when it is not a session we show. */
 export function krakenName(text, calendar) {
   const t = String(text || "").replace(/\s+/g, " ").trim().slice(0, 150);
-  if (!t || NEVER.test(t) || !Object.hasOwn(KRAKEN_NAMES, calendar)) return null;
+  if (!t || NEVER.test(t) || isOff(t) || !Object.hasOwn(KRAKEN_NAMES, calendar)) return null;
   const hit = KRAKEN_NAMES[calendar].find((n) => n.re.test(t));
   return hit ? { kind: hit.kind, title: hit.title } : null;
 }

@@ -107,3 +107,4 @@
 @media (prefers-reduced-motion: reduce) {
   body.rm-page *, body.rm-page *::before, body.rm-page *::after { transition: none !important; animation: none !important; }
 }
+.rm-page[data-view="off"] main > .is-empty { margin-top: 14px; } @media (min-width: 1000px) { .rm-page.rm-page[data-view="off"] main { padding: 34px; } }

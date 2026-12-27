@@ -9,6 +9,7 @@ import { PRACTICE_KEY, readLog } from "../skates/store.js";
 import { stamp } from "../account/stamps.js";
 import { cardButton } from "../skill/link.js";
 import { nameOf } from "../home/tiles.js";
+import { icon } from "../frame/icons.js";
 import { levelPicker } from "../practice/picker.js";
 import { readFirstDay, DEFAULT_LEVEL } from "../firstday/model.js";
 import { reportCard, keepOptions } from "./model.js";
@@ -73,7 +74,8 @@ export function drawReport(week, ctx) {
       continue;
     }
     const label = W.weekLabel(w, ctx.today);
-    const a = link(before ? `‹ ${label}` : `${label} ›`, "rc-go", `#report=${w.start}`);
+    const a = link(label, "rc-go", `#report=${w.start}`);
+    before ? a.prepend(icon("back")) : a.append(icon("go"));
     a.setAttribute("aria-label", `${before ? "Earlier" : "Later"}: ${label}`);
     nav.append(a);
   }
@@ -162,18 +164,21 @@ function nextCard(card, ctx) {
   const going = card.next.week <= ctx.today;
   c.append(el("h2", null, going ? "This week I want to…" : "Next week I want to…"));
   const picked = new Set(card.next.picked);
-  const keep = keepOptions(card);
-  let fresh = [...picked].filter((s) => !keep.includes(s));
+  const keep = keepOptions(card), shows = new Map(); // each chip's own way to draw itself again
+  let had = card.next.picked.length; // what is saved now, so it can be cleared again (2026-12-26)
+  const fresh = [...picked].filter((s) => !keep.includes(s));
   const msg = el("p", "note");
   msg.setAttribute("aria-live", "polite");
   const save = btn("Put these in my plan", "btn", () => {
     const n = savePicks(card.next.week, [...picked]);
     msg.textContent = n === null ? "This device couldn't save that." : !picked.size ? "Cleared. Your plan stays as it was."
       : n < picked.size ? "Saved. Your plan is full, so some aren't in it: take one off in Practice first." : "Saved. They're in your plan in Practice.";
+    if (n !== null) had = picked.size;
+    paint();
     ctx.syncSoon();
   });
   const paint = () => {
-    save.disabled = !picked.size && !card.next.picked.length;
+    save.disabled = !picked.size && !had;
   };
   const chip = (id) => {
     const b = btn("", "chip", () => {
@@ -189,6 +194,7 @@ function nextCard(card, ctx) {
       b.textContent = `${picked.has(id) ? "✓ " : ""}${ctx.skillName(id)}`;
     };
     show();
+    shows.set(id, show);
     return b;
   };
   const group = (title, ids, extra) => {
@@ -203,11 +209,10 @@ function nextCard(card, ctx) {
     if (picked.size >= MAX_PICKS && !picked.has(id)) return void (msg.textContent = `${MAX_PICKS} is plenty for one week. Take one off first.`);
     if (!picked.has(id)) {
       picked.add(id);
-      if (!keep.includes(id)) {
-        if (!fresh.includes(id)) fresh = [...fresh, id];
-        add.before(chip(id));
-      }
+      if (shows.has(id)) shows.get(id)();
+      else add.before(chip(id));
     }
+    msg.textContent = "";
     paint();
   }));
   add.disabled = !ctx.skills;

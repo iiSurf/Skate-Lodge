@@ -48,6 +48,7 @@
   <link rel="modulepreload" href="/js/team/doors.js">
   <link rel="modulepreload" href="/js/team/model.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/club/faces.js">
   <link rel="modulepreload" href="/js/club/rooms.js">
   <link rel="modulepreload" href="/js/challenge/club.js">
   <link rel="modulepreload" href="/js/club/names.js">
@@ -86,6 +87,8 @@
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
   <script type="module" src="/js/game/bell.js"></script>
@@ -94,7 +97,7 @@
 <body>
   <header class="top cl-top" id="club-top">
     <div class="top-in">
-      <a class="top-btn cl-back" id="club-back" href="/club" aria-label="Back to the club" hidden><span aria-hidden="true">‹</span></a>
+      <a class="top-btn cl-back" id="club-back" href="/club" aria-label="Back to the club" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
       <span class="cl-mark" id="club-logo" hidden></span>
       <div class="top-words">
         <p class="top-eyebrow" id="club-over" hidden></p>
@@ -108,10 +111,11 @@
 
   <main id="main">
     <p class="note" id="loading">Loading…</p>
-    <section class="card stack" id="need" hidden>
+    <section class="lk-card is-empty" id="need" hidden>
+      <span class="jelly" data-c="club" data-pic="club" aria-hidden="true"></span>
       <h2 id="need-h">Clubs need an account</h2>
-      <p id="need-p">You join a club with your account, using a code from its president or a coach, so it's the same on every device.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <p id="need-p">You join with a code from its president or a coach.</p>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
 
     <section class="card stack fr-result" id="meet" hidden>
@@ -177,9 +181,10 @@
       <section class="card stack" id="roster" hidden>
         <h2 id="roster-h" tabindex="-1">Members <span class="note" id="roster-n"></span></h2>
         <div class="cl-people" id="roster-list"></div>
+        <button type="button" class="btn btn--plain" id="roster-all" hidden>See all</button>
         <p class="note">Everyone joins as a skater. Only the president gives a title.</p>
         <p class="note" id="roster-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="rename" hidden>Change my name</button><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
+        <div class="cluster"><button type="button" class="btn btn--plain btn--small" id="rename" hidden>Change my name</button><a class="btn btn--plain btn--small" id="my-pic" href="/team" hidden>My picture</a><span id="coach-link" hidden><a class="btn btn--small" href="/coach">Coaching</a></span></div>
       </section>
 
       <form class="card stack" id="join" data-col="right">
@@ -221,10 +226,10 @@
       <section class="card stack fr-code" id="ready-link"></section>
       <section class="card">
         <h2 class="cl-small">Whenever you like</h2>
-        <a class="cl-go" href="#sign"><span aria-hidden="true">🏷️</span><b>Add your logo</b><span aria-hidden="true">›</span></a>
-        <a class="cl-go" href="/club"><span aria-hidden="true">⭐</span><b>Give people titles<small>Once they've joined</small></b><span aria-hidden="true">›</span></a>
-        <a class="cl-go" id="ready-setup" href="/first-day" hidden><span aria-hidden="true">⛸️</span><b>Set up your own skating<small>Your rinks, your skates and tonight's skills</small></b><span aria-hidden="true">›</span></a>
-        <a class="cl-go" id="ready-hello" href="/messages"><span aria-hidden="true">#</span><b>Say hello in # general</b><span aria-hidden="true">›</span></a>
+        <a class="cl-go" href="#sign"><span class="jelly jelly--s" data-c="club" data-pic="club" aria-hidden="true"></span><b>Add your logo</b><svg class="ic ic-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+        <a class="cl-go" href="/club"><span class="jelly jelly--s" data-c="trophies" data-pic="trophies" aria-hidden="true"></span><b>Give people titles<small>Once they've joined</small></b><svg class="ic ic-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+        <a class="cl-go" id="ready-setup" href="/first-day" hidden><span class="jelly jelly--s" data-c="skates" data-pic="skates" aria-hidden="true"></span><b>Set up your own skating<small>Your rinks, your skates and tonight's skills</small></b><svg class="ic ic-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+        <a class="cl-go" id="ready-hello" href="/messages"><span class="jelly jelly--s" data-c="messages" data-pic="messages" aria-hidden="true"></span><b>Say hello in # general</b><svg class="ic ic-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
       </section>
     </div>
 

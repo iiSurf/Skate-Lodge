@@ -23,7 +23,7 @@ test("BUG: the account page says 'Synced' and never mentions rows the account re
 
 test("BUG: the privacy page's 'Last changed' date is older than what the page describes", () => {
   const html = read("privacy.html");
-  const m = html.match(/Last changed (\d+) (\w+) (\d{4})/);
+  const m = html.match(/Last changed (\w+) (\d+), (\d{4})/);
   const date = new Date(`${m[1]} ${m[2]} ${m[3]} UTC`);
   assert.ok(/journal/.test(html) && /punch cards/.test(html) && /month your season starts/.test(html));
   /* the journal's migration (0033) was approved 2026-12-12, the season month (0041) 2026-12-13 */

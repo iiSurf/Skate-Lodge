@@ -27,7 +27,7 @@
 .fd-rink b { position: relative; display: block; padding-right: 6px; font-size: 1.22rem; font-weight: 720; letter-spacing: -0.04em; line-height: 1.08; } .fd-rink small { position: relative; display: block; margin: 3px 34px 0 0; font-size: 0.9rem; font-weight: 600; line-height: 1.25; }
 .fd-rink .fd-tick { position: absolute; right: 13px; bottom: 13px; background: rgba(255, 255, 255, 0.24); } .fd-rink[aria-pressed="true"] .fd-tick { background: #fff; color: var(--b); }
 .fd-rink:active { transform: scale(0.975); }
-.fd-rink { --a: #2f6bff; --b: #1a3fbe; } .fd-rink[data-t="1"] { --a: #12858c; --b: #0c545f; } .fd-rink[data-t="2"] { --a: #0f8767; --b: #0a5f4a; } .fd-rink[data-t="3"] { --a: #7a4fd6; --b: #4d2a9c; } .fd-rink[data-t="4"] { --a: #c4531f; --b: #8f3610; } .fd-rink[data-t="5"] { --a: #cf356c; --b: #8d1f49; } .fd-rink[data-t="6"] { --a: #35689f; --b: #1f4470; } .fd-rink[data-t="7"] { --a: #a86a08; --b: #744605; }
+.fd-rink { --a: #2a60ee; --b: #1a3fbe; } .fd-rink[data-t="1"] { --a: #107f86; --b: #0c545f; } .fd-rink[data-t="2"] { --a: #0e8464; --b: #0a5f4a; } .fd-rink[data-t="3"] { --a: #7a4fd6; --b: #4d2a9c; } .fd-rink[data-t="4"] { --a: #c0511e; --b: #8f3610; } .fd-rink[data-t="5"] { --a: #cf356c; --b: #8d1f49; } .fd-rink[data-t="6"] { --a: #35689f; --b: #1f4470; } .fd-rink[data-t="7"] { --a: #a06406; --b: #744605; }
 
 /* Your blades. */
 .fd-kinds { display: flex; } .fd-kinds button { min-height: 48px; font-size: 1.04rem; }
@@ -38,7 +38,7 @@
 /* What you're learning: the program and level (css/frame.css, .lp), then your own skater doing each skill. */
 .fd-skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 11px; }
 .fd-sk { display: grid; align-content: start; gap: 8px; padding: 0; border: 0; background: none; color: var(--navy); font: inherit; text-align: left; cursor: pointer; } .fd-sk .sk-pic { height: 136px; } .fd-sk:active .sk-pic { transform: scale(0.97); }
-.fd-sk b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
+.fd-sk b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 7; margin: 0 3px; font-size: 0.95rem; font-weight: 670; letter-spacing: -0.02em; line-height: 1.16; }
 .fd-sk .fd-tick { position: absolute; right: 8px; bottom: 8px; width: 31px; height: 31px; background: rgba(18, 22, 43, 0.14); color: #12162b; } .fd-sk .fd-tick .ic { width: 17px; height: 17px; } .fd-sk[aria-pressed="true"] .fd-tick { background: var(--solid); color: var(--on-solid); }
 
 /* ---------- the foot: the one button and, signed out, one quiet line ---------- */

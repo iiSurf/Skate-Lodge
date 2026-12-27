@@ -2,13 +2,11 @@
    with them, and all 24 blade buddies: yours in color, the ones to come as shadows with how they're earned, and an egg for one
    that's waiting to hatch. A tap on one of yours and they skate with you; another and they rest. The sheet for trails and
    moves is here too. Whose is whose comes from the server (my_extras). DOM calls only. */
-import { gameCall } from "../account/auto.js";
 import { IDS, NAMES, levelOf, howTo, picOf, EGG_PIC } from "./list.js";
 import { TRAILS, trailArt, artOf, drawMine, picture } from "../game/gifts.js";
 import { REWARDS } from "../game/rewards.js";
 import { el, button } from "../messages/el.js";
 import { standOf } from "../skill/lookbook.js";
-import { localName } from "../skill/outfit.js";
 
 /* Yours first as they came, then the ones to come by level; one from something you do stands after the levels so far. */
 export function inLine(mine, level) {
@@ -23,7 +21,7 @@ export function drawBuddies(box, x, { outfit, egg, pick, locked }) {
   img.alt = "";
   you.append(img);
   you.dataset.stand = standOf(outfit);
-  words.append(el("small", null, x.buddy ? `Skating with ${localName() || "you"}` : waiting ? "A new buddy is waiting" : x.buddies.length ? "Skating alone" : "Your first buddy"), el("h2", null, x.buddy ? NAMES[x.buddy] : waiting ? "Tap the egg" : x.buddies.length ? "Pick a buddy" : `Comes at level ${levelOf("penguin")}`));
+  words.append(el("small", null, x.buddy ? "Skating with you" : waiting ? "A new buddy is waiting" : x.buddies.length ? "Skating alone" : "Your first buddy"), el("h2", null, x.buddy ? NAMES[x.buddy] : waiting ? "Tap the egg" : x.buddies.length ? "Pick a buddy" : `Comes at level ${levelOf("penguin")}`));
   pond.append(words, you);
   if (x.buddy) pond.append(picture(picOf(x.buddy), "bd-pet"));
   else if (waiting) pond.append(picture(EGG_PIC, "bd-pet"));
@@ -59,7 +57,7 @@ export function drawBuddies(box, x, { outfit, egg, pick, locked }) {
 }
 
 /* Trails and moves: all of them in one sheet, yours to pick from and the rest with their level. */
-export function openPicks(kind, x, { outfit, pick, opener }) {
+export function openPicks(kind, x, { outfit, pick, opener, again }) {
   const all = REWARDS.filter((r) => r.kind === kind), title = kind === "trail" ? "Ice trails" : "Moves", d = el("dialog", "tr-sheet"), in_ = el("div", "tr-sheet-in"), h = el("h2", null, title), said = el("p", "note"), list = el("ul", "tr-picks"), mine = [];
   d.setAttribute("aria-label", title);
   said.setAttribute("role", "status");
@@ -94,7 +92,8 @@ export function openPicks(kind, x, { outfit, pick, opener }) {
   d.addEventListener("click", (e) => e.target === d && d.close());
   d.addEventListener("close", () => {
     d.remove();
-    opener?.isConnected && opener.focus({ preventScroll: true });
+    /* Picking one draws the tile again, so the focus goes to the new one. */
+    (opener?.isConnected ? opener : again && document.querySelector(`#got [data-kind="${again}"]`))?.focus({ preventScroll: true });
   });
   document.body.append(d);
   d.showModal();

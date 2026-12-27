@@ -1,12 +1,12 @@
 /* The program planner (design/program-planner.html, approved by the owner 2026-12-06). Its look: design/new-look-more-gear.jpg,
    the owner's yes 2026-12-24. */
 
-:root { --pg-jump: #cf4f1a; --pg-spin: #7a4fd6; --pg-steps: #f0a92e; --pg-move: #14826f; }
+:root { --pg-jump: #c94b17; --pg-spin: #7a4fd6; --pg-steps: #f0a92e; --pg-move: #14826f; }
 .pg-page h1 { outline: none; }
 #main.pg { gap: 14px; padding-top: 18px; }
 .pg-says { margin: -4px 6px 0; } .pg-says:empty { display: none; } .pg-none { margin: 0; padding: 22px 20px; text-align: center; color: var(--mute); }
 .pg-big { display: flex; align-items: flex-end; gap: 12px; margin-top: 8px; } .pg-big[hidden] { display: none; } .pg-big b { font-size: clamp(4.4rem, 20vw, 5.2rem); } .pg-big span { padding-bottom: 0.62em; }
-.pg-what { margin: 2px 0 12px; color: rgba(255, 255, 255, 0.86); font-weight: 600; }
+.pg-what { overflow-wrap: anywhere; margin: 2px 0 12px; color: rgba(255, 255, 255, 0.86); font-weight: 600; }
 .pg-seg { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 480px; background: rgba(255, 255, 255, 0.13); }
 .pg-seg button { padding-left: 4px; padding-right: 4px; color: #fff; } .pg-seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
 .pg-new, .jn-go { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 56px; border-radius: 28px; } :is(.pg-new, .jn-go) .ic { width: 21px; height: 21px; }
@@ -63,7 +63,7 @@
 .pg-el:last-child { border-bottom: 0; }
 .pg-num { width: 30px; height: 30px; border-radius: 50%; color: #fff; font-weight: 750; font-size: 0.94rem; display: grid; place-items: center; }
 .pg-num.t-steps { color: #2a1400; } .pg-dot .t-steps + text { fill: #2a1400; }
-.pg-el b { display: block; font-weight: 670; letter-spacing: -0.015em; }
+.pg-el > span { min-width: 0; } .pg-el b { display: block; overflow-wrap: anywhere; font-weight: 670; letter-spacing: -0.015em; }
 .pg-el small { color: var(--mute); font-size: 0.82rem; }
 .pg-bv { font-weight: 800; font-size: 0.9rem; color: var(--navy-2); font-variant-numeric: tabular-nums; }
 .pg-rd { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: #c9ced8; }
@@ -87,7 +87,7 @@
 .pg-warnbox { background: #fdecea; color: #8c2a24; border-radius: 22px; padding: 14px 16px; font-weight: 650; display: grid; gap: 6px; }
 .pg-warnbox .btn { justify-self: start; }
 .pg-time { width: 74px; min-height: 40px; border: 1.5px solid var(--line); border-radius: 10px; padding: 4px 8px; font: inherit; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; color: var(--navy); background: var(--card); }
-.pg-trow { display: grid; grid-template-columns: 32px 1fr auto; gap: 11px; align-items: center; padding: 8px 0; font-weight: 640; } .pg-trow + .pg-trow { border-top: 1px solid var(--line-soft); }
+.pg-trow { display: grid; grid-template-columns: 32px 1fr auto; gap: 11px; align-items: center; padding: 8px 0; font-weight: 640; } .pg-trow > * { min-width: 0; overflow-wrap: anywhere; } .pg-trow + .pg-trow { border-top: 1px solid var(--line-soft); }
 .pg-file { cursor: pointer; } .pg-file:focus-within { outline: 3px solid var(--blue); outline-offset: -4px; border-radius: 24px; }
 .pg-moms { display: grid; gap: 10px; padding: 14px 16px; } .pg-moms .note { margin: 0; } .pg-x { width: 44px; height: 40px; margin-right: -10px; border: 0; background: none; color: var(--mute); font: 500 1.35rem/1 var(--font); cursor: pointer; }
 .pg-mrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
@@ -137,7 +137,7 @@
 .pg-own input { min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 6px 10px; font: inherit; color: var(--navy); background: var(--card); min-width: 0; }
 .pg-src { font-size: 0.8rem; color: var(--mute); margin: 0; }
 .pg-del { color: #8c2a24; } :root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .pg-del { color: #ffa79e; }
-.field input:not([type]), #main.pg .field input[type="date"], dialog .field input:not([type]), dialog .field input[type="date"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); width: 100%; min-width: 0; }
+.field input:not([type]), #main.pg .field input[type="date"], dialog .field input:not([type]), dialog .field input[type="date"] { font: inherit; color: inherit; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--floor); width: 100%; min-width: 0; }
 .pg-stroke { fill: none; stroke: var(--navy); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 3 2; }
 .pg-handle { fill: #fff; stroke: var(--solid); stroke-width: 1; }
 .pg-endring { fill: none; stroke: var(--solid); stroke-width: 1; stroke-dasharray: 2 1.5; opacity: 0.8; }
@@ -149,3 +149,14 @@
   .pg-v-timeline { grid-template-columns: minmax(0, 1fr) minmax(300px, 370px); gap: 16px 24px; align-items: start; } .pg-v-timeline > * { grid-column: 1; } .pg-v-timeline > section[aria-labelledby="h-times"] { grid-column: 2; grid-row: 1 / span 8; }
   .pg-v-watch, .pg-v-journal { max-width: 900px; margin-inline: 0; } .pg-v-watch .pg-rink { max-height: 56vh; }
 }
+/* Watch and Journal show no base values, so the line about them stays with the other views. */
+:is(.pg-v-journal, .pg-v-watch) ~ footer .pg-base { display: none; }
+.pg-total small { text-wrap: balance; }
+/* A very long program name: three smaller lines at the top; all of it is under Name, length and event. */
+@media (max-width: 599px) { body .top .top-in h1[data-long="true"] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 1.06rem; line-height: 1.15; letter-spacing: -0.03em; } }
+/* The smallest phones: under the buttons, across the whole width, so no word breaks in the middle (2026-12-26). */
+@media (max-width: 359.98px) { .pg-page .top-in:has(h1[data-long="true"]) { flex-wrap: wrap; row-gap: 4px; } .pg-page .top-in:has(h1[data-long="true"]) .top-acts { margin-left: auto; } .pg-page .top-in:has(h1[data-long="true"]) .top-words { order: 1; flex: 1 0 100%; } }
+/* An iPad upright, or a phone on its side: two across (2026-12-26). */
+@media (min-width: 700px) and (max-width: 999.98px) { .pgms { grid-template-columns: 1fr 1fr; } }
+/* The timeline grows with an iPad; its small letters don't. */
+@media (min-width: 600px) and (max-width: 999.98px) { .pg-tl .pg-ruler { font-size: 6.4px; } .pg-tl .pg-lane, .pg-tl .pg-mom text { font-size: 5.8px; } }

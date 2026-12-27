@@ -248,6 +248,8 @@ const SHOTS = {
   near: { w: 240, h: 240, eye: [0, 1.735, 1.62], look: 1.665, turn: 0.22 },
   close: { w: 240, h: 240, eye: [0, 1.7, 1.15], look: 1.665, turn: 0.12 },
 };
+/* From the waist up, as they stand on their pond: the executive board on its steps of ice (design/our-board-2.jpg). */
+for (const [id, p] of [["wave", STAND.wave.pose], ["hips", STAND.hips.pose], ["still", "stand"]]) SHOTS[`up-${id}`] = { w: 330, h: 330, eye: [0, 1.42, 2.72], look: 1.37, turn: 0.12, pose: poseOf(p) };
 let booth = null;
 export async function drawFaces(list, how, done) {
   if (!list.length) return;

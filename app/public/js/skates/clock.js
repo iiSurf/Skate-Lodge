@@ -6,7 +6,7 @@
    changes nothing. The session saved keeps its day and minutes, and also when it started and ended (the owner,
    2026-12-12: "Yes, save them"; 0039). Those times say when you were at a rink, so they are yours alone: in your
    practice log and your account, shown on your own Sessions page, and never to a coach, friend or club (the coach's
-   view reads days and totals only). A clock left on (past 4 hours, or overnight) keeps no times: they wouldn't be
+   view reads days and totals only). A clock left on (past 4 hours) keeps no times: they wouldn't be
    true. */
 
 export const CLOCK_KEY = "skatelodge.clock.v1";
@@ -35,13 +35,13 @@ export const startClock = (pairId, now = Date.now()) => ({ startedAt: new Date(n
 /* Whole minutes since the start. */
 export const elapsedMin = (clock, now = Date.now()) => Math.max(0, Math.round((now - Date.parse(clock.startedAt)) / 60000));
 
-/* What End session offers: the minutes counted, or, when the clock was probably left on (past 4 hours, or started on an
-   earlier day), tonight's booked minutes instead, said plainly. The day is the one the session started on. */
+/* What End session offers: the minutes counted, or, when the clock was probably left on (past 4 hours; late ice that
+   crosses midnight is a session like any other, 2026-12-26), tonight's booked minutes instead, said plainly. The day is the one the session started on. */
 export function ending(clock, bookedMin, now = Date.now()) {
   const counted = elapsedMin(clock, now);
   const day = localDay(Date.parse(clock.startedAt));
   const overnight = day !== localDay(now);
-  const forgot = counted > FORGOT_AFTER_MIN || overnight;
+  const forgot = counted > FORGOT_AFTER_MIN;
   const booked = Math.max(5, Math.min(MAX_MIN, Math.round(bookedMin) || 60));
   /* The start and the end, when they are true: not for a clock left on, and not under a minute. */
   const times = !forgot && counted >= 1 ? { startedAt: clock.startedAt, endedAt: new Date(now).toISOString() } : null;

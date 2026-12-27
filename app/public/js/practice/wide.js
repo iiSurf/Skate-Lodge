@@ -38,5 +38,5 @@ export function showWide(sessions, today, p) {
   if (p !== undefined) progress = p && !p.error && p.signedIn !== false ? p : null;
   if (!matchMedia(WIDE).matches || !build()) return;
   week.replaceChildren(el("h2", null, "This week"), weekBody(sessions, today, progress));
-  eight.replaceChildren(el("h2", null, "Your last eight weeks"), eightBody(sessions, today), el("p", "note", "Sessions a week"));
+  eight.replaceChildren(el("h2", null, "Last eight weeks"), eightBody(sessions, today), el("p", "note", "Sessions a week"));
 }

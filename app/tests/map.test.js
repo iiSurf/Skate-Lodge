@@ -177,7 +177,7 @@ test("the map is looked at no more than once a minute while it's open, coming ba
   assert.match(JS, /const EVERY = 60000;/);
   assert.match(JS, /const due = \(every = EVERY\) => document\.visibilityState === "visible" && !over && Date\.now\(\) - lastLoad >= every;/);
   assert.match(JS, /addEventListener\("visibilitychange", back\);/);
-  assert.match(JS, /const back = \(\) => \{[^}]*if \(due\(\)\) load\(\);\s+\};/);
+  assert.match(JS, /const back = \(\) => \{[^}]*if \(due\(unsure \? 10000 : EVERY\)\) load\(\);\s+\};/);
   assert.match(JS, /async function load\(\) \{\s+const look = \+\+turn;\s+looks\+\+;[^\n]*\s+lastLoad = Date\.now\(\);/);
   assert.equal(JS.match(/gameCall\("rink_map"\)/g).length, 1, "one place looks at the map");
 });
@@ -188,7 +188,7 @@ test("the check-in sheet starts on approved friends, has Just me one tap away, a
   assert.match(sheet, /r\.checked = value === "friends";/);
   assert.match(sheet, /if \(offersEveryone\(map\)\) options\.push\(\["everyone", "Everyone sharing"/, "hidden, not greyed, while switched off");
   assert.doesNotMatch(sheet, /disabled[^;]*everyone|everyone[^;]*disabled/);
-  assert.match(sheet, /const ended = map\?\.me \? await gameCall\("end_presence"\) : \{ ok: true \};\s+if \(ended\?\.ok\) notSharing\(\);\s+if \(who === "me"\)/, "an older \"I am here\" ends first, never stretched");
+  assert.match(sheet, /const ended = await gameCall\("end_presence"\);[^\n]*\s+if \(ended\?\.ok\) notSharing\(\);\s+if \(who === "me"\)/, "an older \"I am here\" ends first, never stretched");
   assert.match(sheet, /gameCall\("start_presence", \{ p_rink: rink\.id, p_audience: who, p_status: stSel\.value, p_minutes: mins, p_lat/);
 });
 

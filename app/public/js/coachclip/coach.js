@@ -8,7 +8,7 @@ import { clipCall, say, ringSweep } from "./api.js";
 import { makeStage, controls, PENS } from "./view.js";
 import { PICKS } from "./cues.js";
 import { turnsText } from "../jump/turns.js";
-import { cardFor, rangeWords } from "../jump/tiles.js";
+import { KNOWN_TURNS, cardFor, rangeWords } from "../jump/tiles.js";
 import { skillPic } from "../home/tiles.js";
 import { picturesIn } from "../skill/pictures.js";
 import { wornBy } from "./dressed.js";
@@ -62,7 +62,7 @@ export async function list({ again = false } = {}) {
   picturesIn("coach", pics.map((p, i) => ({ img: p.img, id: p.id, outfit: worn[i] }))).catch(() => {});
 }
 /* The range Jump Lab measured, as the open clip says it; a jump's name alone when it measured none. */
-const turnsIn = (c) => (c.turns_low == null ? "" : rangeWords(+c.turns_low, +c.turns_high));
+const turnsIn = (c) => (KNOWN_TURNS[c.jump] ? rangeWords(KNOWN_TURNS[c.jump], KNOWN_TURNS[c.jump]) : c.turns_low == null ? "" : rangeWords(+c.turns_low, +c.turns_high));
 
 async function watch(id) {
   const mine = ++turn;
@@ -82,7 +82,7 @@ async function watch(id) {
   title.tabIndex = -1;
   words.append(el("p", "cc-lab", c.student), title, el("p", "note", `Sent ${whenSent(c.sent_at)} · deletes ${shortDay(c.deletes_at)}`));
   const hide = {
-    label: "Delete this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "✕",
+    label: "Delete this clip", sub: `It's deleted for you and for ${c.student}.`, icon: "bin",
     run: async () => {
       const d = await clipCall("delete", { id: c.id }, AS);
       if (d?.ok) close();
@@ -136,7 +136,7 @@ function close() {
   stage?.close();
   stage = null;
   $("cc-watch").hidden = true;
-  list();
+  list({ again: true });
 }
 
 function facts(c) {
@@ -150,7 +150,8 @@ function facts(c) {
   };
   add("Jump", `${JUMPS[c.jump] || "Jump"}${c.jump === "waltz" ? "" : `, ${LEVELS[c.level]}`}`);
   add("They said", OUTCOMES[c.outcome] || "Not said");
-  add("Turns", c.turns_low != null ? `between ${turnsText(+c.turns_low)} and ${turnsText(+c.turns_high)}` : "no jump found", c.turns_low != null ? (c.clear && !c.rough ? "Likely, still being tested." : "Rough.") : null);
+  if (KNOWN_TURNS[c.jump]) add("Turns", turnsText(KNOWN_TURNS[c.jump]), `A ${JUMPS[c.jump].toLowerCase()} is always half a turn.`);
+  else add("Turns", c.turns_low != null ? `between ${turnsText(+c.turns_low)} and ${turnsText(+c.turns_high)}` : "no jump found", c.turns_low != null ? (c.clear && !c.rough ? "Likely, still being tested." : "Rough.") : null);
   add("Frame rate", c.fps ? `${Math.round(c.fps)} frames a second` : "not measured");
   if (c.body_pct != null) add("Body tracked", `in ${c.body_pct}% of frames`);
   add("Time in the air, height", "not measured yet");

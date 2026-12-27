@@ -1137,5 +1137,64 @@ test("0079: Home forgets the newest message when the account changes, and follow
   const home = readFileSync(new URL("js/home.js", PUBLIC), "utf8"), club = readFileSync(new URL("js/home/club.js", PUBLIC), "utf8");
   assert.match(home, /onlyFor\("Home"/);
   assert.match(club, /if \(drawnFor && drawnFor !== me\) clear\(\);/);
-  assert.match(club, /for \(const id of \["hm-chal", "hm-msgs", "hm-club", "hm-level"\]\)/);
+  assert.match(club, /for \(const id of \["hm-chal", "hm-msgs", "hm-club", "hm-level", "hm-seat"\]\)/);
+});
+
+/* ---------- the separate review of the messages code, 2026-12-26: each failed before its fix ---------- */
+
+test("night: words typed while a message is on its way go out alone, in the chat and beside it", async () => {
+  const S = chatAccount(), p = await openChat(S, { wide: true }), pane = await openThread(p, S);
+  for (const [box, form] of [[p.$("ms-words"), p.$("ms-write")], [pane.words(), pane.form()]]) {
+    const free = held("send"), had = S.sent().length;
+    p.type(box, "Running late");
+    form.requestSubmit();
+    await until(() => names().filter((n) => n === "send").length > had, "the send");
+    p.type(box, "Running lateSave me a spot");
+    free();
+    await until(() => box.value === "Save me a spot", "only the new words");
+    await until(() => !(form === p.$("ms-write") ? p.$("ms-send") : pane.send()).disabled, "Send again");
+    form.requestSubmit();
+    await until(() => S.sent().length === had + 2, "the second one");
+    assert.deepEqual(S.sent().slice(had), ["Running late", "Save me a spot"]);
+  }
+});
+test("night: the arrow goes back when the chat was opened from the list, and swaps the place when it wasn't", async () => {
+  const S = chatAccount(), p = await openPage("messages.html", "js/messages.js", { account: S.account });
+  await until(() => p.$("list").textContent.includes("general"), "the list");
+  let backs = 0, state = history.state;
+  Object.defineProperty(globalThis, "history", { configurable: true, value: { get state() { return state; }, replaceState: (s, _, to) => ((state = s), to && p.go(to, true)), back: () => { backs++; state = { from: null }; p.go("/messages#"); } } });
+  /* As a browser says it: a new place has no state yet, and the event names the old address. */
+  const visit = async (hash, from) => { state = null; p.go(hash, true); const e = new Ev("hashchange"); e.oldURL = `http://127.0.0.1/messages${from}`; dispatchEvent(e); await until(() => p.$("ms-log").children.length > 1 && !p.$("chat").hidden, "the chat"); };
+  await visit("#c=11", "");
+  assert.deepEqual(state, { from: "" });
+  p.$("ms-back").click();
+  p.$("ms-back").click(); // twice, by accident
+  await until(() => !location.hash && !p.$("list").hidden, "the list");
+  assert.equal(backs, 1);
+  await visit("#c=11", "#m=1");
+  p.$("ms-back").click();
+  await until(() => !location.hash && !p.$("list").hidden, "the list");
+  assert.equal(backs, 1, "opened from the members: Back would have gone there, so it's swapped");
+});
+test("night: an invite tapped twice is used once, and its card goes when it has worked", async () => {
+  const p = await openClub();
+  A.fail.use_club_invite = 1;
+  p.$("join-code").value = "ABCDEFGH23";
+  p.$("join").requestSubmit();
+  await until(() => !p.$("meet").hidden, "the waiting invite");
+  const free = held("use_club_invite"), asked = () => names().filter((n) => n === "use_club_invite").length, before = asked();
+  p.$("meet-yes").click();
+  p.$("meet-yes").click();
+  await until(() => asked() > before, "the ask");
+  free();
+  await until(() => !p.$("joined").hidden, "the answer");
+  await tick(30);
+  assert.equal(asked(), before + 1);
+  assert.ok(p.$("meet").hidden);
+});
+test("night: a reaction keeps the keyboard's place, and one that works takes the last failure's words away", () => {
+  const m = readFileSync(new URL("js/messages.js", PUBLIC), "utf8"), react = m.slice(m.indexOf("async function react("), m.indexOf("/* ---------- hold a message"));
+  assert.doesNotMatch(react, /disabled/);
+  assert.match(react, /\$\("ms-msg"\)\.textContent = "";\n  await refresh\(\);/);
+  assert.match(m, /for \(const d of document\.querySelectorAll\("dialog\[open\]"\)\) d\.close\(\); \/\/ its buttons are about a chat that's gone/);
 });

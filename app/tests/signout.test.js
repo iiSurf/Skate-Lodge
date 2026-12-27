@@ -50,9 +50,9 @@ test("everything removed: signed out, the log and the jumps gone, and only then 
 
 for (const [what, opts, left, words] of [
   ["Jump Lab's store fails", { jumpsFail: true }, ["jumps"], /Jump Lab results may still be on this device.*"Delete everything Jump Lab keeps on this device"/],
-  ["the phone refuses to remove the log", { storageThrows: true }, ["log"], /practice log may still be on this device.*"Delete everything in the practice log"/],
+  ["the phone refuses to remove the log", { storageThrows: true }, ["log"], /practice log may still be on this device.*All skills, and tap "Delete it all"/],
   ["the log is still there after removing it", { storageIgnores: true }, ["log"], /practice log may still be on this device/],
-  ["both fail", { storageThrows: true, jumpsFail: true }, ["log", "jumps"], /practice log and Jump Lab results may still be on this device.*practice log".*Jump Lab keeps on this device"/],
+  ["both fail", { storageThrows: true, jumpsFail: true }, ["log", "jumps"], /practice log and Jump Lab results may still be on this device.*"Delete it all".*Jump Lab keeps on this device"/],
 ]) {
   test(`${what}: it says what may be left and how to remove it, never "cleared"`, async () => {
     const r = await signOutAndClear(phone(opts).deps);
@@ -93,7 +93,7 @@ test("the You page uses it, and has no fixed \"cleared\" message of its own", ()
 test("the buttons the words name are the ones on the Practice and Jump Lab pages", () => {
   const practice = readFileSync(new URL("../public/practice.html", import.meta.url), "utf8");
   const jumplab = readFileSync(new URL("../public/jumplab.html", import.meta.url), "utf8");
-  assert.match(practice, />Delete everything in the practice log</);
+  assert.match(practice, /data-view="skills"[^>]*>All skills<[\s\S]*id="wipe"[^>]*>Delete it all</);
   assert.match(jumplab, />Delete everything Jump Lab keeps on this device</);
 });
 

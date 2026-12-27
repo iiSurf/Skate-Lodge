@@ -44,15 +44,18 @@ export const cardFor = (jump) => JUMP_SKILL[jump] || JUMP_SKILL.waltz;
 /* A dot beside a jump: 1 landed, 2 almost, 3 popped or fell. */
 export const dotOf = (outcome) => (outcome === "landed" ? 1 : outcome === "popped" || outcome === "fell" ? 3 : 2);
 
-/* The one number for a jump: what Jump Lab counted, to the nearest half turn, or null when it found no jump. */
-export function turnsOf(m) {
+/* A jump that is always the same number of turns: once it's named, that is its number, whatever was counted (the owner, 2026-12-26). */
+export const KNOWN_TURNS = Object.freeze({ __proto__: null, waltz: 0.5 });
+/* The one number for a jump: what it is known to be, or what Jump Lab counted, to the nearest half turn, or null when it found no jump. */
+export function turnsOf(m, jump = null) {
+  if (KNOWN_TURNS[jump]) return KNOWN_TURNS[jump];
   if (m?.turnsLow == null) return null;
   const n = m.turns ?? (m.turnsLow + m.turnsHigh) / 2;
   return Math.max(0.5, Math.round(n * 2) / 2);
 }
 export const turnWord = (n) => (n > 1 ? "turns" : "turn");
-export const turnWords = (m) => {
-  const n = turnsOf(m);
+export const turnWords = (m, jump = null) => {
+  const n = turnsOf(m, jump);
   return n == null ? null : `${turnsText(n)} ${turnWord(n)}`;
 };
 /* "1 to 1½ turns", for a clip sent to a coach: only the range comes with it, and its middle isn't what was counted. */

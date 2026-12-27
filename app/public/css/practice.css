@@ -17,7 +17,7 @@
 /* A skill to add. */
 .pl-add { display: flex; align-items: center; position: relative; } .pl-add + .pl-add::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: var(--line-soft); }
 .pl-add .lk-ln { flex: 1; min-width: 0; min-height: 74px; padding: 8px 0 8px 9px; } .pl-add .sk-pic { flex: none; width: 56px; height: 56px; border-radius: 17px; }
-.pl-add .lk-words b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-add .lk-words b { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .pl-plus { flex: none; width: 60px; height: 64px; display: grid; place-items: center; border: 0; background: none; color: var(--blue-deep); cursor: pointer; } .pl-plus .ic { width: 25px; height: 25px; stroke-width: 2.4; } .pl-plus[aria-pressed="true"] .ic { box-sizing: content-box; width: 19px; height: 19px; padding: 7px; border-radius: 50%; background: var(--solid); color: var(--on-solid); stroke-width: 3; } .pl-plus:active .ic { transform: scale(0.9); } .pl-plus:focus-visible { outline-offset: -5px; border-radius: 18px; }
 #add-level { margin-bottom: 14px; }
 /* Edit. */
@@ -26,10 +26,50 @@
 #plan-list .planrow-head .stack0 { flex: 1 1 100%; }
 /* The log: a card a skill. */
 .logrow { border: 0; border-radius: 22px; padding: 14px; background: var(--floor); } .logrow h3 { font-size: 1.1rem; }
-.pr-main .card { border-radius: 28px; border: 0; } .pr-main .skillrow { border: 0; border-radius: 22px; padding: 13px 16px; box-shadow: var(--shadow); }
+.pr-main .card { border-radius: 28px; border: 0; }
 .lk-bar[data-k="last"] { --c: #1689a8; }
 /* The skill beside the list, by day: ink for the ticks. Only a computer shows it. */
 .pr-pane-top { display: flex; align-items: baseline; gap: 14px; } .pr-pane-top h2 { font-size: 1.75rem; letter-spacing: -0.045em; } .pr-pane-top a { color: inherit; text-decoration: none; } .pr-pane-top .note { margin: 0; }
 .pr-pane .sk-show { margin: 0; max-width: none; width: 100%; } .pr-pane .sk-ticks input { --ink: var(--navy); } .pr-pane .sk-ticks .sk-play { background: var(--navy); color: var(--card); }
 .pr-pane a.sk-film { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; color: #fff; text-decoration: none; } .pr-pane a.sk-film[hidden] { display: none; }
 @media (max-width: 999.98px) { .pr-pane { display: none !important; } }
+/* Log, in the new look: rows of what and when, then a card a skill with its picture and six counts. */
+.pr-log { display: grid; gap: 14px; } .pr-log > .lk-h { margin-bottom: -3px; } .pr-log > .note:empty { display: none; }
+.pr-row { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 4px 18px; position: relative; font-weight: 650; }
+.pr-row + .pr-row::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: var(--line-soft); }
+.pr-row:has(> input[hidden]) { display: none; } .pr-row > span:not(.sr) { flex: none; }
+.pr-row :is(input, select) { flex: 1; min-width: 0; min-height: 46px; border: 0; padding: 0 2px; background: none; color: var(--blue-deep); font: 650 1.05rem/1.2 var(--font); text-align: right; text-align-last: right; }
+.pr-row input[type="number"] { appearance: textfield; } .pr-row input::-webkit-inner-spin-button { display: none; }
+.pr-row input[type="text"] { text-align: left; text-align-last: left; color: var(--navy); } .pr-row input[type="date"] { display: flex; justify-content: flex-end; } .pr-row input::-webkit-date-and-time-value { text-align: right; }
+.pr-row :is(input, select):focus-visible, .pr-note input:focus-visible { outline-offset: -2px; border-radius: 14px; }
+.pr-note input { width: 100%; min-height: 54px; border: 0; padding: 0 18px; background: none; color: var(--navy); font: inherit; }
+.pr-logs { display: grid; gap: 14px; }
+.logrow { gap: 13px; background: var(--card); } .logrow h3 { margin: 0; font-size: 1.13rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+.log-top { display: flex; align-items: center; gap: 13px; } .log-top .sk-pic { flex: none; width: 58px; height: 58px; border-radius: 18px; }
+.pr-main .tries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.pr-main .tryline { grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 2px; padding: 9px 6px 6px; border-radius: 19px; background: var(--floor); text-align: center; } .pr-main .tryline > span { grid-column: 1 / -1; color: var(--mute); font-size: 0.92rem; font-weight: 620; }
+.pr-main .tryline .count { font-size: 1.5rem; font-weight: 730; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.log-step { position: relative; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--chip); color: var(--navy); font: 700 1.3rem/1 var(--font); cursor: pointer; touch-action: manipulation; transition: transform 0.15s var(--spring); } .log-step::after { content: ""; position: absolute; inset: -3px; } .log-step.is-add { background: var(--solid); color: var(--on-solid); } .log-step:active { transform: scale(0.88); }
+.logrow .stars { justify-content: space-between; max-width: 300px; } .logrow .lognote { border: 0; border-radius: 15px; background: var(--floor); padding: 8px 14px; }
+.pr-wide { width: 100%; }
+.pr-ask { border: 0; margin: 0; min-width: 0; padding: 18px; display: grid; gap: 12px; } .pr-ask[hidden] { display: none; } .pr-ask legend { float: left; width: 100%; padding: 0; font-weight: 700; } .pr-ask .note { margin: 0; }
+/* What sits under the log. */
+.pr-box { display: grid; gap: 14px; padding: 18px; } .pr-box > .note { margin: 0; } .pr-box > :is(.note, div):empty { display: none; }
+.pr-inset { border-radius: 19px; background: var(--floor); } .pr-inset .pr-row { padding-inline: 15px; } .pr-inset .pr-row[hidden] { display: none; } .pr-inset .pr-row[hidden] + .pr-row::before { display: none; }
+.pr-sub { margin: 2px 0 -4px; font-size: 1.02rem; font-weight: 680; }
+.pr-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .pr-day { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 58px; padding: 0; border: 0; border-radius: 16px; background: var(--floor); color: var(--navy); font: 720 1.15rem/1.1 var(--font); letter-spacing: -0.02em; cursor: pointer; } .pr-day small { font-size: 0.76rem; font-weight: 600; letter-spacing: 0; color: var(--mute); } .pr-day[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); } .pr-day[aria-pressed="true"] small { color: inherit; }
+.pr-acts2 { display: flex; flex-wrap: wrap; gap: 9px; } .pr-acts2[hidden] { display: none; } .pr-acts2 .lk-pill { min-height: 40px; padding-inline: 18px; } .lk-pill.is-red { color: var(--coral); } :root[data-theme="nightice"] .lk-pill.is-red { color: #ff9c8c; }
+#aches-list .lk-ln { padding-inline: 0; } #aches-list .lk-ln::before { left: 0; right: 0; }
+.of-list { margin-top: 14px; } .of-list:empty { display: none; }
+.pc-row { display: grid; gap: 7px; padding: 14px; border-radius: 19px; background: var(--floor); } .pc-row + .pc-row { margin-top: 9px; } .pc-row .note { margin: 0; } .pc-top { display: flex; align-items: center; gap: 12px; } .pc-left { font-size: 2rem; font-weight: 750; letter-spacing: -0.05em; line-height: 1; }
+.pr-main .adder > summary { display: flex; justify-content: center; } .pr-main .adder[open] > summary { margin-bottom: 14px; }
+/* Your level: the medal, the week in three numbers, the ring, and how many sessions a week. */
+.lv-card { padding: 18px; display: grid; gap: 18px; } .lv-card .lv-bar { height: 10px; margin: 8px 0 6px; } .lv-card .lk-words > b { font-size: 1.2rem; font-weight: 720; } .lv-card .lk-words small { font-size: 0.95rem; }
+.lv-card .lv-facts { padding: 15px 4px; border-radius: 20px; background: var(--floor); } .lv-card .lv-facts > div + div { border-color: var(--line); }
+.lv-goal { display: grid; gap: 9px; } .lv-goal > span { font-weight: 660; } .lv-goal .note { margin: 0; } .lv-goal .note:empty { display: none; }
+.lv-goals { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; } .lv-n { min-height: 46px; padding: 0; border: 0; border-radius: 15px; background: var(--floor); color: var(--navy); font: 720 1.1rem/1 var(--font); cursor: pointer; } .lv-n[aria-pressed="true"] { background: var(--solid); color: var(--on-solid); }
+@media (max-width: 350px) { .logrow { padding: 12px; } .pr-main .tryline { padding-inline: 3px; } .log-step { width: 36px; height: 36px; } .pr-main .tryline { grid-template-columns: 36px minmax(0, 1fr) 36px; } .logrow .stars .star { width: 40px; } }
+@media (prefers-reduced-motion: reduce) { .log-step { transition: none; } }
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) .pr-row ::-webkit-calendar-picker-indicator { filter: invert(1); }
+.lv-card .lv-facts > div { align-content: start; } .pr-seg button { white-space: nowrap; }
+@media (max-width: 350px) { .pr-seg button { padding-inline: 4px; font-size: 0.95rem; } #pr-when { font-size: 0.9rem; white-space: nowrap; } }

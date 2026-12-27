@@ -637,6 +637,8 @@ function askAfter(p, stoppedAt) {
   const t = M.tally(p.runs, todayISO());
   /* The program it was for: going back meanwhile mustn't count it on another one, or on none. */
   d.dataset.p = p.id;
+  /* And the day it was skated, when midnight comes before the answer. */
+  d.dataset.day = todayISO();
   d.innerHTML = String(html`<div class="sg">
     <h2 id="h-after" tabindex="-1">How was it?</h2>
     <button type="button" class="mr-ans is-clean" data-run="clean"><b>Clean</b><small>No falls, no stops</small></button>
@@ -657,7 +659,7 @@ function countRun(result) {
   catchUp();
   const p = state.list.find((x) => x.id === d?.dataset.p);
   if (p) {
-    const next = P.cleanProgram({ ...p, runs: C.addRun(p.runs, todayISO(), result) });
+    const next = P.cleanProgram({ ...p, runs: C.addRun(p.runs, d.dataset.day || todayISO(), result) });
     state.list = state.list.map((x) => (x.id === p.id ? next : x));
     if (save()) {
       const t = M.tally(next.runs, todayISO());
@@ -670,19 +672,23 @@ function countRun(result) {
 /* ---------- choosing music ---------- */
 
 async function chooseFile(target, file) {
+  const from = state.cur, f = state.fresh;
   state.msg = "";
   if (target === "new" && FULL()) return (state.msg = FULL_MSG()), render();
   keepTyped();
   const problem = M.fileProblem(file);
   if (problem) return (state.msg = problem), render();
   state.msg = "Reading your music…";
+  if (target === "new" && f) f.reading = file;
   render();
   const { problem: unread, sec, peaks } = await readMusic(file);
   keepTyped();
-  if (unread) return (state.msg = unread), render();
+  /* Closed while its music was being read (another may be open by now), or another file chosen since. */
+  if (target === "new" && (!f || state.fresh !== f || f.reading !== file)) return;
+  if (unread) return (state.msg = target === "new" || state.cur === from ? unread : ""), render();
   if (target === "new") {
     if (sec < P.LIMITS.lengthMin || sec > P.LIMITS.lengthMax) return (state.msg = "Program music is between 20 seconds and 10 minutes long, and this file isn't."), render();
-    state.fresh = { kind: "free", ...state.fresh, file, sec: Math.round(sec), peaks: peaks || [] };
+    Object.assign(f, { file, sec: Math.round(sec), peaks: peaks || [] });
     state.fresh.name ||= C.fileName(String(file.name).replace(/\.[A-Za-z0-9]{2,4}$/, "")).slice(0, 60);
     state.msg = "";
     return render();
@@ -710,12 +716,23 @@ async function chooseFile(target, file) {
   state.msg = note || (next.lengthSec !== p.lengthSec ? `Your music is ${P.fmtTime(len)}, so the program's length is now ${P.fmtTime(len)}.` : "");
   const said = state.msg;
   if (state.cur === p.id) await openFile(p.id);
-  else await go(p.id);
+  else if (state.cur === from) await go(p.id);
+  else return void ((state.msg = ""), !state.mode && render()); // they opened another program meanwhile: the music is in, and they stay there, with nothing said about this one
   state.msg = said;
   render();
 }
 
+let making = false; // a second tap while the song was being put away made a second program
 async function makeFresh() {
+  if (making) return;
+  making = true;
+  try {
+    await makeIt();
+  } finally {
+    making = false;
+  }
+}
+async function makeIt() {
   const f = state.fresh;
   if (!f) return;
   catchUp();
@@ -870,7 +887,7 @@ stage.addEventListener("click", (ev) => {
 function onChange(ev) {
   const t = ev.target;
   if (t.dataset.file) return chooseFile(t.dataset.file, t.files?.[0]);
-  if ((t.id === "sec-a" || t.id === "sec-b") && state.draft) return (state.draft = { ...state.draft, [t.id === "sec-a" ? "a" : "b"]: t.value }), render();
+  if ((t.id === "sec-a" || t.id === "sec-b") && state.draft) return (state.draft = { ...state.draft, id: uid(), [t.id === "sec-a" ? "a" : "b"]: t.value }), render();
 }
 main.addEventListener("change", onChange);
 head.addEventListener("change", onChange);
@@ -892,10 +909,14 @@ audio.addEventListener("ended", () => {
   if (plan.kind === "mark") return render();
   finish(p, true);
 });
+/* The phone's Back. A run-through under way ends as Stop ends it, and what was said about one program stays with it
+   (2026-12-26). */
 addEventListener("popstate", () => {
+  const p = cur(), at = audio.currentTime, ran = p && plan?.kind === "run" && M.counts(Math.max(0, at - (plan.from || 0)));
   halt();
   readHash();
-  openFile(state.cur).then(render);
+  if (state.cur !== (p?.id || null)) state.msg = "", state.draft = null;
+  openFile(state.cur).then(() => (ran ? askAfter(p, at) : render()));
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden || !state.mode) return;

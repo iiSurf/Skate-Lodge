@@ -30,6 +30,9 @@
   <link rel="modulepreload" href="/js/frame/face.js">
   <link rel="modulepreload" href="/js/frame/columns.js">
   <link rel="modulepreload" href="/js/frame/cloud.js">
+  <link rel="modulepreload" href="/js/account/auto.js">
+  <link rel="modulepreload" href="/js/game/inboxcache.js">
+  <link rel="modulepreload" href="/js/game/goes.js">
   <link rel="modulepreload" href="/js/sessions/model.js">
   <link rel="modulepreload" href="/js/skates/model.js">
   <link rel="modulepreload" href="/js/skates/store.js">
@@ -51,6 +54,9 @@
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/home/rings.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/account/client.js">
+  <link rel="modulepreload" href="/js/account/sync.js">
+  <link rel="modulepreload" href="/js/account/waiting.js">
   <link rel="modulepreload" href="/js/skates/clock.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
@@ -62,12 +68,14 @@
   <link rel="modulepreload" href="/js/tour/plan.js">
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/celebrate/stamps.js">
   <link rel="modulepreload" href="/js/skill/link.js">
   <link rel="modulepreload" href="/js/home/tiles.js">
   <link rel="modulepreload" href="/js/practice/picker.js">
   <link rel="modulepreload" href="/js/report/model.js">
   <link rel="modulepreload" href="/js/frame/ring.js">
   <link rel="modulepreload" href="/js/team/model.js">
+  <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="modulepreload" href="/js/practice/tonight.js">
   <link rel="modulepreload" href="/js/skill/pictures.js">
   <link rel="modulepreload" href="/js/skill/covers.js">
@@ -85,6 +93,7 @@
   <link rel="modulepreload" href="/js/toy/list.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
+  <script type="module" src="/js/game/bell.js"></script>
   <script type="module" src="/js/sessions.js"></script>
 </head>
 <body class="ss-body">
@@ -106,7 +115,7 @@
       <svg class="hm-edge" viewBox="0 0 390 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C90 8 210-2 300 24s70 8 90 4"/></svg>
     </div>
     <div class="top-in">
-      <a class="rk-back is-in" id="ss-back" href="/sessions" hidden><span aria-hidden="true">‹</span><span class="sr">Sessions</span></a>
+      <a class="rk-back is-in" id="ss-back" href="/sessions" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Sessions</span></a>
       <div class="top-words"><h1 id="ss-title" tabindex="-1">Sessions</h1></div>
       <div class="top-acts"></div>
     </div>

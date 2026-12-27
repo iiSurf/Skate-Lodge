@@ -91,7 +91,7 @@ test("a program only here goes up; only in the account comes down; the later cha
   const local = [prog("new", "2026-12-06T10:00:00Z"), prog("mine-newer", "2026-12-06T12:00:00Z"), prog("theirs-newer", "2026-12-06T09:00:00Z"), prog("same", "2026-12-06T08:00:00Z", { acct: "u1" })];
   const remote = new Map([["mine-newer", t("2026-12-06T11:00:00Z")], ["theirs-newer", t("2026-12-06T10:00:00Z")], ["same", t("2026-12-06T08:00:00Z")], ["other-phone", t("2026-12-05T08:00:00Z")]]);
   const plan = R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T07:00:00Z") });
-  assert.deepEqual(plan, { push: ["new", "mine-newer"], pull: ["theirs-newer", "other-phone"], drop: [] });
+  assert.deepEqual(plan, { push: ["new", "mine-newer"], pull: ["theirs-newer", "other-phone"], drop: [], same: ["same"] });
 });
 
 test("a program sent but never marked as in the account is brought down once, so a deletion elsewhere is recognised later", () => {
@@ -99,14 +99,14 @@ test("a program sent but never marked as in the account is brought down once, so
   /* A sync sent it and stopped before writing down that the account has it (the journal's separate review, 2026-12-12). */
   const local = [prog("unmarked", "2026-12-06T08:00:00Z"), prog("marked", "2026-12-06T08:00:00Z", { acct: "u1" })];
   const remote = new Map([["unmarked", t("2026-12-06T08:00:00Z")], ["marked", t("2026-12-06T08:00:00Z")]]);
-  assert.deepEqual(R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T09:00:00Z") }), { push: [], pull: ["unmarked"], drop: [] });
+  assert.deepEqual(R.programPlan({ local, remote, user: "u1", since: t("2026-12-06T09:00:00Z") }), { push: [], pull: ["unmarked"], drop: [], same: ["marked"] });
 });
 
 test("a program deleted on another phone is removed here, unless it was changed here since", () => {
   const t = (iso) => Date.parse(iso);
   const since = t("2026-12-06T10:00:00Z");
   const local = [prog("gone-there", "2026-12-06T09:00:00Z", { acct: "u1" }), prog("changed-here", "2026-12-06T11:00:00Z", { acct: "u1" }), prog("never-sent", "2026-12-06T09:00:00Z")];
-  assert.deepEqual(R.programPlan({ local, remote: new Map(), user: "u1", since }), { push: ["changed-here", "never-sent"], pull: [], drop: ["gone-there"] });
+  assert.deepEqual(R.programPlan({ local, remote: new Map(), user: "u1", since }), { push: ["changed-here", "never-sent"], pull: [], drop: ["gone-there"], same: [] });
   /* Saved to another account before: this one never had it, so it goes up rather than being removed. */
   assert.deepEqual(R.programPlan({ local: [prog("x", "2026-12-06T09:00:00Z", { acct: "u2" })], remote: new Map(), user: "u1", since }).drop, []);
   /* Moving a phone's programs in (the skater said yes), or after the clock moved back: nothing is removed. */
@@ -116,7 +116,7 @@ test("a program deleted on another phone is removed here, unless it was changed 
 
 test("a program deleted here and waiting is neither sent nor brought back", () => {
   const plan = R.programPlan({ local: [prog("a", "2026-12-06T09:00:00Z")], remote: new Map([["b", 1]]), user: "u1", gone: new Set(["a", "b"]) });
-  assert.deepEqual(plan, { push: [], pull: [], drop: [] });
+  assert.deepEqual(plan, { push: [], pull: [], drop: [], same: [] });
 });
 
 test("merging keeps a change made while the sync ran, and the music's shape on this phone", () => {
@@ -701,4 +701,71 @@ test("starred shops go to the account and to another device, and a database with
   assert.deepEqual(JSON.parse(a.getItem(STARS_KEY)), [], "and a star taken off goes everywhere");
   const src = readFileSync(new URL("../public/js/account/records.js", import.meta.url), "utf8");
   assert.match(src, /one\("shopstars", "shop_stars",[\s\S]{0,400}optional: true/);
+});
+
+test("two devices' lists put together stay together when the joining device's clock is behind the account's last change", async () => {
+  const A = await import("../public/js/practice/aches.js");
+  const ache = (s, spot) => s.setItem(A.ACHES_KEY, JSON.stringify(A.addAche(A.cleanAches(JSON.parse(s.getItem(A.ACHES_KEY) || "null")), { date: TODAY, spot, side: "left", session: null })));
+  const spots = (s) => JSON.parse(s.getItem(A.ACHES_KEY)).aches.map((x) => x.spot).sort().join();
+  const sb = account(), a = new Store(), b = new Store();
+  ache(a, "ankle");
+  stamp("aches", new Date(Date.now() + 5 * 60000).toISOString(), a); // five minutes ahead of b's clock
+  await sync(sb, a, { firstTime: true });
+  ache(b, "knee");
+  await sync(sb, b, { firstTime: true });
+  assert.equal(spots(b), "ankle,knee");
+  await sync(sb, a);
+  await sync(sb, b);
+  assert.deepEqual([spots(a), spots(b), sb.tables.aches[0].aches.length], ["ankle,knee", "ankle,knee", 2], "the first device's older list took the joined one's place");
+});
+
+/* Sore spots on two devices. at: minutes from the start, so every change has its own time. */
+async function spotsOn() {
+  const A = await import("../public/js/practice/aches.js"), sb = account(), a = new Store(), b = new Store(), began = Date.now();
+  const has = (s) => (JSON.parse(s.getItem(A.ACHES_KEY) || "null")?.aches || []).map((x) => x.spot).sort().join();
+  const set = (s, spots, at) => {
+    s.setItem(A.ACHES_KEY, JSON.stringify(A.cleanAches({ aches: spots.map((spot, i) => ({ date: `2026-12-0${i + 1}`, spot, side: "left", session: null })), rest: [] })));
+    const o = JSON.parse(s.getItem(STAMPS_KEY) || '{"user":null,"at":{}}');
+    s.setItem(STAMPS_KEY, JSON.stringify({ ...o, at: { ...o.at, aches: new Date(began + at * 60000).toISOString() } })); // as stamp() leaves it
+  };
+  set(a, ["ankle"], 0);
+  await sync(sb, a, { firstTime: true });
+  await sync(sb, b, { firstTime: true });
+  return { sb, a, b, has, set };
+}
+
+test("sore spots added on two devices since they last agreed are all kept, whichever syncs first", async () => {
+  for (const first of ["a", "b"]) {
+    const { sb, a, b, has, set } = await spotsOn();
+    set(a, ["ankle", "knee"], 10), set(b, ["ankle", "hip"], 20); // both at the rink with no signal
+    for (const s of first === "a" ? [a, b, a] : [b, a, b]) await sync(sb, s);
+    assert.deepEqual([has(a), has(b), sb.tables.aches[0].aches.length], ["ankle,hip,knee", "ankle,hip,knee", 3], `${first} first`);
+  }
+});
+
+test("a sore spot taken off stays off when nothing else changed, on both devices and after an answer that never came", async () => {
+  const { sb, a, b, has, set } = await spotsOn();
+  set(a, [], 10);
+  await sync(sb, a), await sync(sb, b), await sync(sb, a);
+  assert.deepEqual([has(a), has(b)], ["", ""]);
+  /* It reached the account, but this phone never heard: the next sync notes that the two are the same. */
+  set(a, ["shin", "back"], 20);
+  sb.tables.aches[0] = { ...sb.tables.aches[0], aches: JSON.parse(a.getItem("skatelodge.aches.v1")).aches, updated_at: readStamps(a, "u1").aches };
+  await sync(sb, a);
+  set(a, ["shin"], 30);
+  await sync(sb, a), await sync(sb, b);
+  assert.deepEqual([has(a), has(b)], ["shin", "shin"]);
+});
+
+test("a phone updated from the version before this keeps the later list at its first sync, and joins from then on", async () => {
+  const { sb, a, b, has, set } = await spotsOn();
+  const old = JSON.parse(b.getItem(STAMPS_KEY));
+  delete old.same;
+  b.setItem(STAMPS_KEY, JSON.stringify(old));
+  set(a, [], 10);
+  await sync(sb, a), await sync(sb, b);
+  assert.equal(has(b), "", "what was taken off elsewhere doesn't come back with the update");
+  set(a, ["foot"], 20), set(b, ["hip"], 30);
+  await sync(sb, a), await sync(sb, b), await sync(sb, a);
+  assert.deepEqual([has(a), has(b)], ["foot,hip", "foot,hip"]);
 });

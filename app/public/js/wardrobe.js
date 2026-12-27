@@ -5,10 +5,12 @@
    (0016, 0072); this page only shows it. #picture is Your picture (design/first-faces.jpg): a pose and a color behind,
    saved with the tap. Toys: the stuffed animals your club won (design/club-challenge.jpg, 0083), for your skater to hold. With no account it stays on this device, and sets can be tried but not worn. */
 import { gameCall } from "./account/auto.js";
+import { turnIn } from "./frame/turn.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { icon } from "./frame/icons.js";
+import { onlyFor } from "./friends/same.js";
 import { todayIn } from "./schedule.js";
-import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, saveLocal, saveWorn, saveToy, holding, myOutfit } from "./skill/outfit.js";
+import { PIECES, SET, HAIR, SKIN, setFor, nameOf, clean, localOutfit, saveLocal, saveWorn, saveToy, holding, myOutfit } from "./skill/outfit.js";
 import { HAIRS, BEARDS, EYES, SHADOWS, LIPS, CHEEKS, MAKEUPS, MAKEUP_KEYS, FACES, BEHINDS, behindOf, withLook, makeupOf } from "./skill/lookbook.js";
 import { SETS, setOf } from "./skill/setlist.js";
 import { toyOf, nameOfToy, theToy, picOfToy, prizeOn, oneEach } from "./toy/list.js";
@@ -74,8 +76,10 @@ const aimed = () => (!inLook() ? VIEWS.whole : wide.matches ? { cam: [0, 1.63, 1
 
 /* The name over them, and the button: of the stuffed animal while you're choosing one, else of the clothes. */
 let onToys = false;
+/* Dressed here before signing in: the account doesn't have it yet, so friends see the lodge's colors until it's worn (2026-12-26). */
+const unsent = () => signedIn && !onToys && !mine.serverOutfit && Boolean(localOutfit());
 function sayOn() {
-  const s = setOf(now.set), changed = !same(saved, now), no = locked(now.set) && now.set !== saved.set, can = !away && (!s || mine.canWear || now.set === saved.set);
+  const s = setOf(now.set), touched = !same(saved, now), changed = touched || unsent(), no = locked(now.set) && now.set !== saved.set, can = !away && (!s || mine.canWear || now.set === saved.set);
   const toy = toyOf(now.toy), clothed = !same(saved, { ...now, toy: saved.toy });
   $("wd-on").hidden = inLook() || inPic();
   $("wd-name").textContent = onToys ? (toy ? nameOfToy(toy) : "") : s ? s.name : "Your colors";
@@ -85,7 +89,7 @@ function sayOn() {
   b.disabled = busy || no || !can || !changed;
   b.dataset.state = no ? "no" : changed ? "new" : "on";
   b.hidden = onToys && !toys.length && !changed;
-  $("wd-undo").hidden = !changed;
+  $("wd-undo").hidden = !touched;
   $("wd-hat-in").checked = lookOf()?.hat !== "off";
 }
 
@@ -184,9 +188,8 @@ const swatch = (col, name, on, tap) => {
 };
 const row = (name, kids, cls = "wd-dots") => {
   const r = el("div", "wd-row"), h = el("b", null, name), d = el("div", cls);
-  h.id = `wd-r-${name.toLowerCase().replace(/\W/g, "")}`;
   d.setAttribute("role", "group");
-  d.setAttribute("aria-labelledby", h.id);
+  d.setAttribute("aria-label", name);
   d.append(...kids);
   r.append(h, d);
   return r;
@@ -290,8 +293,10 @@ function drawLook() {
     const b = el("button", null, name);
     b.type = "button";
     b.addEventListener("click", () => {
+      const was = lookTab === id;
       lookTab = id;
       showLook();
+      if (!was) turnIn($(`l-${id}`));
     });
     return ruled(b, () => lookTab === id);
   }));
@@ -363,31 +368,35 @@ function drawPicture() {
   drawBig();
 }
 /* One tap and it's yours: the picture changes at once and is saved behind it, one save after another. */
-let saving = Promise.resolve();
+let saving = Promise.resolve(), unsaved = 0;
 function wearPicture(changes) {
   if (away) return;
   const put = (d) => {
     const { look: l, ...rest } = d.outfit, next = withLook(l, changes);
     return { ...d, outfit: next ? { ...rest, look: next } : rest };
-  }, before = now;
+  };
   now = put(now);
+  unsaved++;
   $("wd-msg").textContent = "";
   $("picture").style.setProperty("--b", behindOf(now.outfit));
   drawBig();
   press();
   saving = saving.then(async () => {
     const want = put(saved), r = signedIn ? await gameCall("set_outfit", { p_outfit: want.outfit }).catch(() => null) : { ok: true };
-    if (!r?.ok || !saveLocal(want.outfit)) {
-      if (!r?.ok) now = before;
-      $("wd-msg").textContent = r?.why || "That didn't save. Try again in a minute.";
-      $("picture").style.setProperty("--b", behindOf(now.outfit));
-      drawBig();
-      return press();
-    }
-    saved = want;
-    mine.serverOutfit = want.outfit;
-    $("wd-said").textContent = "Saved.";
-    drawFace(worn(saved)).catch(() => {});
+    unsaved--;
+    if (r?.ok && (saveLocal(want.outfit) || signedIn)) {
+      saved = want;
+      mine.serverOutfit = want.outfit;
+      $("wd-said").textContent = "Saved.";
+      drawFace(worn(saved)).catch(() => {});
+    } else $("wd-msg").textContent = r?.why || "That didn't save. Try again in a minute.";
+    /* The last of them: the picture is what was kept, whichever of the taps didn't save (bug hunt, 2026-12-26). */
+    const { look: kept } = saved.outfit, { look: shown, ...rest } = now.outfit;
+    if (unsaved || JSON.stringify(kept) === JSON.stringify(shown)) return;
+    now = { ...now, outfit: kept ? { ...rest, look: kept } : rest };
+    $("picture").style.setProperty("--b", behindOf(now.outfit));
+    drawBig();
+    press();
   });
 }
 
@@ -400,7 +409,11 @@ function tab(which) {
   for (const b of $("tabs").children) b.setAttribute("aria-pressed", String(b.dataset.tab === which));
   for (const s of $("clothes").querySelectorAll(".wd-sec")) s.classList.toggle("is-on", s.id === `t-${which}`);
 }
-for (const b of $("tabs").children) b.addEventListener("click", () => tab(b.dataset.tab));
+for (const b of $("tabs").children) b.addEventListener("click", () => {
+  const was = b.getAttribute("aria-pressed") === "true";
+  tab(b.dataset.tab);
+  if (!was) turnIn($(`t-${b.dataset.tab}`));
+});
 
 function show() {
   const on = mine.canLook !== false && location.hash === "#look", face = mine.canLook !== false && location.hash === "#picture";
@@ -421,18 +434,28 @@ function show() {
   view?.show(STANCE[on ? "look" : "clothes"]);
   view?.aim(aimed());
 }
+/* Your look opened from this page is one page further on, so the arrow goes back over it; the phone's Back needed two
+   presses (2026-12-26). */
+let further = false;
 $("wd-to").addEventListener("click", () => {
+  further = true;
   location.hash = "look";
   scrollTo(0, 0);
   $("wd-h").focus({ preventScroll: true });
 });
 $("wd-back").addEventListener("click", () => {
   if (inPic()) return void saving.then(() => (history.length > 1 && document.referrer.startsWith(location.origin) ? history.back() : (location.href = "/profile")));
+  if (further) return history.back();
   history.replaceState(null, "", location.pathname);
   show();
   $("wd-h").focus({ preventScroll: true });
 });
-addEventListener("hashchange", () => mine && show());
+addEventListener("hashchange", () => {
+  const back = further && location.hash !== "#look";
+  if (back) further = false;
+  if (mine) show();
+  if (back) $("wd-h").focus({ preventScroll: true });
+});
 wide.addEventListener("change", () => mine && show());
 $("wd-hat-in").addEventListener("change", (e) => look({ hat: e.target.checked ? null : "off" }));
 $("wd-undo").addEventListener("click", () => {
@@ -505,5 +528,7 @@ async function start() {
   $("wd-msg").textContent = away ? "Your account can't be reached right now. Try again when you have signal." : blocked ? "Your account can't keep this yet, so it stays on this device." : "";
 }
 start();
+/* Someone else signed in in another tab: one tap here changed the new skater's account (2026-12-26). */
+onlyFor("Wardrobe", () => {});
 /* Back to a page the phone kept whole: asked again, as on the profile. */
 addEventListener("pageshow", (e) => e.persisted && location.reload());

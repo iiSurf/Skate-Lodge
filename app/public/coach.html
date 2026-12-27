@@ -47,6 +47,7 @@
   <link rel="modulepreload" href="/js/account/need.js">
   <link rel="modulepreload" href="/js/schedule.js">
   <link rel="modulepreload" href="/js/util.js">
+  <link rel="modulepreload" href="/js/sessions/model.js">
   <link rel="modulepreload" href="/js/coachclip/api.js">
   <link rel="modulepreload" href="/js/coachclip/view.js">
   <link rel="modulepreload" href="/js/jump/turns.js">
@@ -64,6 +65,7 @@
   <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/ice.js">
+  <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/jump/draw.js">
   <link rel="modulepreload" href="/js/celebrate/stamps.js">
   <link rel="modulepreload" href="/js/frame/ring.js">
@@ -71,18 +73,17 @@
   <link rel="modulepreload" href="/js/skill/cards.js">
   <link rel="modulepreload" href="/js/skill/moves.js">
   <link rel="modulepreload" href="/js/skill/heads.js">
-  <link rel="modulepreload" href="/js/practice/log.js">
   <link rel="modulepreload" href="/js/account/records.js">
   <link rel="modulepreload" href="/js/skill/setlist.js">
   <link rel="modulepreload" href="/js/toy/list.js">
   <link rel="modulepreload" href="/js/skates/model.js">
+  <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
   <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="modulepreload" href="/js/skill/cards-programs.js">
   <link rel="modulepreload" href="/js/skill/cards-together.js">
   <link rel="modulepreload" href="/js/skill/cards-same.js">
-  <link rel="modulepreload" href="/js/place.js">
   <link rel="modulepreload" href="/js/program/plan.js">
   <link rel="modulepreload" href="/js/shared.js">
   <link rel="modulepreload" href="/js/music/clean.js">
@@ -103,7 +104,7 @@
   <header class="top rk-top rk-band">
     <div class="hm-rink" aria-hidden="true"><i class="hm-beam"></i><i class="hm-beam"></i><i class="hm-beam"></i></div>
     <div class="top-in">
-      <a class="rk-back is-in" id="ch-back" href="/coach" hidden><span aria-hidden="true">‹</span><span class="sr">Coach</span></a>
+      <a class="rk-back is-in" id="ch-back" href="/coach" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span class="sr">Coach</span></a>
       <div class="top-words"><h1 id="ch-title" tabindex="-1">Coach</h1></div>
       <div class="top-acts"></div>
     </div>
@@ -115,15 +116,16 @@
 
   <main id="main" class="ch" data-cols>
     <p class="note" id="loading" data-col="full">Loading…</p>
-    <section class="card stack" id="need" hidden data-col="full">
+    <section class="lk-card is-empty" id="need" hidden data-col="full">
+      <span class="jelly" data-c="coach" data-pic="coach" aria-hidden="true"></span>
       <h2>Coaching needs an account</h2>
-      <p>A coach and a student are linked through their accounts, and each student chooses what their coach sees.</p>
-      <div class="cluster"><a class="btn" href="/account">Go to your account</a></div>
+      <p>Each student chooses what their coach sees.</p>
+      <a class="btn" href="/account">Go to your account</a>
     </section>
     <section class="lk-card ch-none" id="none" hidden data-col="full">
       <span class="jelly" data-c="coach" data-pic="coach" aria-hidden="true"></span>
       <h2>No students yet</h2>
-      <p class="note">Skaters who join with your invite, from your club's page, become your students. A president's invite only adds them to the club.</p>
+      <p class="note">Skaters who join with your own invite become your students. A president's invite only adds them to the club.</p>
       <a class="btn" href="/club">Your club</a>
       <a class="btn btn--plain" href="/practice">See what your coach sent</a>
     </section>

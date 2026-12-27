@@ -83,6 +83,8 @@ test("the week calendar puts sessions at the same time side by side, and never l
   assert.equal(out.filter((x) => x.s).length + more, 5);
   const pick = { ...s("10:00", "11:00"), mine: true };
   assert.ok(lanes([...five, pick], (x) => Boolean(x.mine)).some((x) => x.s === pick), "one you picked is always drawn");
+  assert.deepEqual(hoursFor([]), { from: 6, to: 22 });
+  assert.deepEqual(hoursFor([s("18:15", "19:15"), s("23:15", "23:59")]), { from: 16, to: 24 }, "evening ice isn't below twelve empty hours");
   assert.deepEqual(hoursFor([s("05:15", "06:15")]), { from: 5, to: 22 });
 });
 

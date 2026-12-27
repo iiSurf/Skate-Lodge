@@ -2,7 +2,8 @@
    from the messages server for someone in the channel, are only ever on the page, and never stay in the browser. */
 import { gameCall } from "../account/auto.js";
 import { newestIn } from "../messages/newest.js";
-import { el, hidden } from "../messages/el.js";
+import { icon } from "../frame/icons.js";
+import { el } from "../messages/el.js";
 import { part, list, row, words } from "../team/parts.js";
 
 const MOST = 4;
@@ -23,7 +24,7 @@ export async function drawRooms(club, still) {
   const lines = shown.map((c) => {
     const n = c.new ? el("span", "lk-n", c.new > 99 ? "99+" : String(c.new)) : null, w = words(`${c.locked ? "" : "# "}${c.name}`, c.new ? "New messages" : "Say hello");
     n?.append(el("span", "sr", " new"));
-    if (c.locked) w.firstChild.prepend(hidden("🔒 "));
+    if (c.locked) w.firstChild.prepend(icon("lock"));
     return row(null, w, n, { href: `/messages#c=${c.id}` });
   });
   box.replaceChildren(part("Channels", more, list(...lines)));

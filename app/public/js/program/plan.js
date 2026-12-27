@@ -40,7 +40,7 @@ export const typeOf = (id) => TYPES.find((t) => t.id === id) || TYPES[3];
 /* ISU Communication 2786, Singles and Pairs Scale of Values 2026-27 (posted by U.S. Figure Skating 2026-06-03, read
    2026-12-06): the BASE column only, for the elements a skater at our levels is likely to plan. Everything else on the
    table is left out rather than copied by hand. Names are ours, in plain words. */
-export const SOV_SOURCE = { label: "ISU Communication 2786, Scale of Values, 2026 to 2027", season: "2026-27", read: "2026-12-06" };
+export const SOV_SOURCE = { label: "ISU Communication 2786, Scale of Values, 2026 to 2027", season: "2026 to 2027", read: "2026-12-06" };
 export const SOV = {
   "1T": { name: "Toe loop", type: "jump", base: 0.4 },
   "1S": { name: "Salchow", type: "jump", base: 0.4 },
@@ -153,6 +153,8 @@ export function cleanProgram(p) {
     /* The account this program was last saved to, so a program deleted on another phone isn't sent back
        (account/records.js). Empty until it is. */
     acct: typeof p.acct === "string" && /^[A-Za-z0-9-]{1,80}$/.test(p.acct) ? p.acct : "",
+    /* The time of the copy that account has, as far as this phone knows. The same as `updated`: not changed here since. */
+    ...(typeof p.synced === "string" && p.synced ? { synced: p.synced.slice(0, 30) } : {}),
   };
 }
 
@@ -200,9 +202,11 @@ export function fmtTime(sec) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/* "1:40", "1.40", "100" (seconds) or "1 40" become seconds; anything else gives null. */
+/* "1:40", "1.40", "1 40" and "140" are all 1:40, since a phone's number pad has no colon (2026-12-26); "75" and "175" are
+   seconds. Anything else gives null. */
 export function parseTime(t) {
-  const m = String(t ?? "").trim().match(/^(?:(\d{1,2})[:.\s])?(\d{1,3})$/);
+  const typed = String(t ?? "").trim().replace(/^(\d{1,2})([0-5]\d)$/, "$1:$2");
+  const m = typed.match(/^(?:(\d{1,2})[:.\s])?(\d{1,3})$/);
   if (!m) return null;
   const sec = m[1] !== undefined ? Number(m[1]) * 60 + Number(m[2]) : Number(m[2]);
   if (m[1] !== undefined && Number(m[2]) > 59) return null;
@@ -361,7 +365,8 @@ export function watchAt(p, sec) {
     }
   }
   const at = pointAt(p.path, share);
-  const now = p.elements.find((e) => { const t = timeOf(p, e).at; return t !== null && sec >= t && sec < t + e.dur; }) || null;
+  /* Two at once: the one that started last. */
+  const now = p.elements.filter((e) => { const t = timeOf(p, e).at; return t !== null && sec >= t && sec < t + e.dur; }).sort((a, b) => timeOf(p, a).at - timeOf(p, b).at).pop() || null;
   return { ...at, share, now };
 }
 

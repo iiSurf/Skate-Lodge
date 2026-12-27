@@ -19,6 +19,7 @@ import { loadVideos, videosFor, videoButtons, videoFrame, videoLink } from "./vi
 import { loadSkills } from "./practice/skills.js";
 import { levelPicker } from "./practice/picker.js";
 import { nameOf, skillPic } from "./home/tiles.js";
+import { playIcon } from "./frame/icons.js";
 import { readFirstDay, DEFAULT_LEVEL } from "./firstday/model.js";
 import { cardHref } from "./skill/link.js";
 import { skillFacts, halves } from "./skill/facts.js";
@@ -130,11 +131,11 @@ async function coachMenu(show, dots) {
   };
   let ended = false;
   const end = (words) => ((ended = true), words);
-  const report = { label: "Report this video", sub: "Skate Lodge looks at it, and it's off your card.", icon: "!", run: async () => ((await gameCall("report_show", { p_id: show.id }))?.ok ? end("Thanks for telling us. Skate Lodge will look at it, and it's off your card. Your coach isn't told.") : null) };
+  const report = { label: "Report this video", sub: "Skate Lodge looks at it, and it's off your card.", icon: "flag", run: async () => ((await gameCall("report_show", { p_id: show.id }))?.ok ? end("Thanks for telling us. Skate Lodge will look at it, and it's off your card. Your coach isn't told.") : null) };
   /* Off the card first, or the coach blocked first: it can still be reported right there. */
   const also = { label: "Report the video too", run: report.run };
   openPersonMenu(show.coach, dots, [
-    { label: "Hide this video", sub: "It's taken off your card.", icon: "✕", run: async () => ((await gameCall("show_hide", { p_id: show.id }))?.ok ? end("It's off your card.") : null), after: also },
+    { label: "Hide this video", sub: "It's taken off your card.", icon: "eye", run: async () => ((await gameCall("show_hide", { p_id: show.id }))?.ok ? end("It's off your card.") : null), after: also },
     report,
   ], { also, onDone: (what) => {
     if (what === "block") coachShows = coachShows.filter((s) => s.coach !== show.coach);
@@ -465,7 +466,7 @@ function controls() {
   showSpeed();
   speed.addEventListener("click", () => { sp = (sp + 1) % SPEEDS.length; showSpeed(); });
   scrub.addEventListener("input", () => (halt(), go(scrub.value / 1000, true)));
-  const stop = () => { playing = false; play.textContent = "▶"; play.setAttribute("aria-label", "Play"); };
+  const stop = () => { playing = false; play.replaceChildren(playIcon()); play.setAttribute("aria-label", "Play"); };
   halt = () => playing && stop();
   play.addEventListener("click", () => {
     if (reduce) {
@@ -475,7 +476,7 @@ function controls() {
     }
     if (playing) return stop();
     playing = true;
-    play.textContent = "❚❚";
+    play.replaceChildren(playIcon(true));
     play.setAttribute("aria-label", "Pause");
     if (now >= 0.999 || fresh) now = 0;
     fresh = false;
@@ -621,25 +622,33 @@ function dot() {
 
 function drills() {
   const KEY = `skatelodge.drills.v1.${id}`;
-  let done = [];
-  try {
-    done = JSON.parse(localStorage.getItem(KEY) || "[]");
-  } catch {}
-  /* Only the drill numbers this card has: anything else kept under the key ({}, null, 5) stopped the card from opening
-     (sweep, 2026-12-13). */
-  done = Array.isArray(done) ? done.filter((x) => Number.isInteger(x) && x >= 0 && x < card.drills.length) : [];
+  let done = [], kept = true;
+  const read = () => {
+    let v = [];
+    try {
+      v = JSON.parse(localStorage.getItem(KEY) || "[]");
+    } catch {}
+    /* Only the drill numbers this card has: anything else kept under the key ({}, null, 5) stopped the card from opening
+       (sweep, 2026-12-13). */
+    done = Array.isArray(v) ? v.filter((x) => Number.isInteger(x) && x >= 0 && x < card.drills.length) : [];
+  };
+  read();
   $("drills").replaceChildren(...card.drills.map(([title, sub, where], i) => {
     const row = el("label", "sk-drill");
     const box = el("input");
     box.type = "checkbox";
     box.checked = done.includes(i);
     box.addEventListener("change", () => {
+      if (kept) read(); // one ticked in another tab since stays ticked
       done = box.checked ? [...new Set([...done, i])] : done.filter((x) => x !== i);
       try {
         localStorage.setItem(KEY, JSON.stringify(done));
+        kept = true;
         stamp(`drills:${id}`);
         syncSoon();
-      } catch {}
+      } catch {
+        kept = false;
+      }
     });
     const words = el("span", null, title);
     words.append(el("small", null, sub));

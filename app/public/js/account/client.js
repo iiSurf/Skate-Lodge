@@ -12,12 +12,12 @@ export const clientTrouble = () => trouble;
 
 export function getClient() {
   if (!made) {
+    /* Asked before the library ran: not an answer to keep for as long as the page is open (2026-12-26). */
+    if (!window.supabase?.createClient) {
+      trouble = "off";
+      return Promise.resolve(null);
+    }
     made = (async () => {
-      trouble = null;
-      if (!window.supabase?.createClient) {
-        trouble = "off";
-        return null;
-      }
       let config;
       try {
         config = await (await fetch("/api/config")).json();
@@ -34,6 +34,8 @@ export function getClient() {
       /* PKCE: a link from our emails carries a one-time code that works only in the browser that asked for it, so nobody
          can sign a skater's phone into their own account by sending a link (the review of 2026-11-29). Links are read
          only on the account page; every other page ignores the address. */
+      /* Said only now: a new try mustn't take back "no signal" while a page is still about to read it (2026-12-26). */
+      trouble = null;
       return window.supabase.createClient(config.supabaseUrl, config.publishableKey, {
         auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: location.pathname === "/account" },
       });
@@ -42,10 +44,3 @@ export function getClient() {
   return made;
 }
 
-/* The signed-in user, or null. */
-export async function currentUser() {
-  const sb = await getClient();
-  if (!sb) return null;
-  const { data } = await sb.auth.getSession();
-  return data.session?.user || null;
-}

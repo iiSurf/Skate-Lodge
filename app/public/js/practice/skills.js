@@ -1,7 +1,17 @@
 /* The skill and level lists: data files on our own site (public/data/skills/), one per program, in two groups
    (Fundamentals and Specialty). Flattened here into one lookup by skill and an ordered list of levels. */
 
-export async function loadSkills(base = "/data/skills/") {
+/* Read once and shared: Practice, Home and Find each asked for all fifteen files again (2026-12-26). Nobody changes what
+   they get. One that didn't load is asked for again next time. */
+let asked = null;
+export function loadSkills() {
+  asked ||= read().catch((e) => {
+    asked = null;
+    throw e;
+  });
+  return asked;
+}
+async function read(base = "/data/skills/") {
   const index = await (await fetch(base + "index.json")).json();
   const lists = await Promise.all(index.lists.map(async (l) => (await fetch(base + l.file)).json()));
   return buildSkills(lists);

@@ -82,7 +82,6 @@ export function cleanPoints(p) {
    2000, practice/log.js) and before 2100, and every saved or filmed time from 2000 to 2100. */
 const inRange = (iso) => typeof iso === "string" && iso >= "2000-01-01T00:00:00.000Z" && iso <= "2100-01-01T00:00:00.000Z";
 export const sessionFits = (s) => typeof s.date === "string" && s.date >= FIRST_DAY && s.date < "2100-01-01" && inRange(s.savedAt);
-export const jumpFits = (row) => inRange(row.saved_at);
 function filmedAt(when) {
   if (!when) return null;
   const d = new Date(when);
@@ -209,7 +208,7 @@ async function clearOlder(at, user, jumpsStore, journalStore) {
     n += log.sessions.length - kept.length + (oldPlan ? 1 : 0);
     localStorage.setItem(PRACTICE, JSON.stringify({ ...log, plan: oldPlan ? cleanLog(null).plan : log.plan, sessions: kept }));
   }
-  for (const k of [PRACTICE + ".damaged", "skatelodge.lastRink.v1", "skatelodge.outfit.v1", "skatelodge.wearing.v1", "skatelodge.skatername.v1", "skatelodge.face.v3", "skatelodge.face.v2", "skatelodge.face.v1"]) localStorage.removeItem(k);
+  for (const k of [PRACTICE + ".damaged", "skatelodge.lastRink.v1", "skatelodge.outfit.v1", "skatelodge.outfitof.v1", "skatelodge.wearing.v1", "skatelodge.skatername.v1", "skatelodge.face.v3", "skatelodge.face.v2", "skatelodge.face.v1"]) localStorage.removeItem(k);
   const pages = journalStore || (globalThis.indexedDB ? (await import("../journal/store.js")).journalStore : null);
   const written = pages ? await pages.all() : [];
   n += forgetOlder(at, user, { changed, used: new Set(written.filter((p) => !older(p.updated)).map((p) => p.program)) });
@@ -504,6 +503,9 @@ async function sendSessions(sb, { user, madeAt, news = [], changed = [], bare, l
     const answer = await saveRow([row(s)]);
     if (rowRefused(answer)) return void failed.add(s.id);
     check(answer);
+    /* Deleted on another device between the two: its skills went with it, and this made it again without them. Fewer, but
+       some, are another device's own change on its way, which stands. */
+    if (rows.length && check(await sb.from("practice_entries").select("position").eq("session_id", s.id)).length === 0) return sendLines([s]);
     done(s);
   }), 4);
   return skated;
@@ -712,9 +714,10 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   for (const id of pushes) {
     let s = byId.get(id);
     /* Changed here, and the account's copy has the same time: two devices behind its clock changed it, or this one's last
-       answer was lost. This one goes a moment later, or each would take its own for the account's. */
+       answer was lost. This one goes a moment later, or each would take its own for the account's. A moment
+       later than itself, not now: stamped with now, it beat a newer change the other device hadn't sent yet (2026-12-26). */
     if (known?.sessions.has(id) && remote.get(id) === ms(s.savedAt)) {
-      s = { ...s, firstSaved: firstSavedAt(s), savedAt: later(s.savedAt) };
+      s = { ...s, firstSaved: firstSavedAt(s), savedAt: later(s.savedAt, 0) };
       byId.set(id, s);
       incoming.push(s);
     }
@@ -887,7 +890,9 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
   });
 
   /* Programs, starred sessions, Choose my ice, drills and settings (records.js). */
-  const rec = await syncRecords(sb, { user: user.id, since, firstTime, gone: gone.programs, deletedNow: () => deletedNow("programs"), stillHere, fresh: fresh0, onStep });
+  const pages = journalStore || (globalThis.indexedDB ? (await import("../journal/store.js")).journalStore : null);
+  const comingBack = async (ids) => void (pages && (await (await import("../journal/sync.js")).pagesGoBack(pages, ids, user.id)));
+  const rec = await syncRecords(sb, { user: user.id, since, firstTime, gone: gone.programs, deletedNow: () => deletedNow("programs"), stillHere, reallyOpen, comingBack, fresh: fresh0, onStep });
   out.up += rec.up;
   out.down += rec.down;
   skipped += rec.skipped;
@@ -898,10 +903,9 @@ async function syncOnce(sb, { onStep, firstTime = false, jumpsStore = null, jour
 
   /* Each program's journal (journal/sync.js), after the programs, since a page belongs to one. In the browser's own
      database (IndexedDB); where a page has none at all (tests), there are no pages to send. */
-  const pages = journalStore || (globalThis.indexedDB ? (await import("../journal/store.js")).journalStore : null);
   if (pages) {
     const { syncJournal } = await import("../journal/sync.js");
-    const jr = await syncJournal(sb, { user: user.id, store: pages, programs: new Set(readPrograms().map((p) => p.id)), since, firstTime, gone: gone.pages, deletedNow: () => deletedNow("pages"), stillHere, fresh: fresh0, onStep });
+    const jr = await syncJournal(sb, { user: user.id, store: pages, programs: new Set(readPrograms().map((p) => p.id)), since, firstTime, gone: gone.pages, deletedNow: () => deletedNow("pages"), stillHere, reallyOpen, fresh: fresh0, onStep });
     out.up += jr.up;
     out.down += jr.down;
     skipped += jr.skipped;

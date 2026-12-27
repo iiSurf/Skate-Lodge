@@ -70,6 +70,7 @@ const seen = known();
 if (seen) been = new Set(seen);
 draw();
 matchMedia(WIDE).addEventListener?.("change", draw);
+addEventListener("pageshow", (e) => e.persisted && location.reload()); // a page just opened counts here
 if (user()) import("./account/auto.js").then((m) => m.gameCall("my_pages_opened")).then((r) => {
   if (!r?.ok || !r.pages) return;
   been = new Set(Object.keys(r.pages).filter((p) => BY.has(p)));

@@ -14,7 +14,7 @@ export async function showJump(outfit) {
   const [j] = await listJumpHeads().catch(() => []);
   $("hm-jump").hidden = !j;
   if (!j) return;
-  const n = turnsOf(j.measured), day = dayWord(j.when || j.savedAt), card = cardFor(j.jump);
+  const n = turnsOf(j.measured, j.jump), day = dayWord(j.when || j.savedAt), card = cardFor(j.jump);
   $("hm-jump-go").href = `/jumplab#jump=${encodeURIComponent(j.id)}`;
   $("hm-jump-name").textContent = shortName(j);
   $("hm-jump-day").textContent = [day, OUTCOMES[j.outcome]].filter(Boolean).join(" · ");

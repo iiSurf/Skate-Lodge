@@ -159,7 +159,7 @@ test("Home: what was picked up isn't offered again from what the tab kept, a pag
   const s = js("home/club.js");
   assert.ok(s.indexOf("keep({ ...old, x: null })") < s.indexOf("await challenge(clubs, { ms: 0 })"));
   assert.match(s, /all\.find\(\(x\) => waits\(x\.r\)\) \|\| all\.find\(\(x\) => x\.r\?\.ok && !x\.r\.small\)/);
-  assert.match(s, /if \(!c\) return noChallenge\(\)/);
+  assert.match(s, /if \(!first\) \{[\s\S]{0,300}sessionStorage\.removeItem\(KEPT\)[\s\S]{0,120}return noChallenge\(\)/);
   assert.match(js("home.js"), /Date\.now\(\) - clubAt > 600000 \|\| clubDay !== todayIn\(ZONE\)/);
   assert.match(js("challenge/club.js"), /Date\.now\(\) - askedAt > 600000/);
 });

@@ -109,8 +109,6 @@ const CHECKS = [
   { name: "gold words on a card", fg: "--gold-text", bg: "--card" },
   { name: "the waiting cloud", fg: "--wait-ink", bg: "--wait-bg" },
   // Home: Warm up beside New ice session.
-  { name: "Home: Warm up words", sheets: ["skates.css"], fg: [".sk-warm", "color"], bg: [".sk-warm", "background"] },
-  { name: "Home: Warm up edge", sheets: ["skates.css"], fg: [".sk-warm", "border"], bg: "--card", min: 3 },
   // The After skating sheet's link to Practice, on the sheet.
   { name: "After skating: More detail link", sheets: ["skates.css"], fg: [".af-more", "color"], bg: [".sg", "background"] },
   // The Journal's marks, once picked, and the words of a page; the Coach page's New tag.

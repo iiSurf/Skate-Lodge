@@ -3,6 +3,7 @@
    then the season's best moment in gold and, signed in, the XP and levels the season added (0041's my_season). A tap
    shows everything at once; with Reduce Motion, everything is simply there. Nothing is put on the page as markup. */
 
+import { keptFace } from "../frame/face.js";
 import { levelFrom } from "./xp.js";
 import { inkFor } from "./rewards.js";
 import { hours, longestRun, momentWords } from "../season/model.js";
@@ -49,7 +50,7 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp, first 
     dialog.setAttribute("aria-labelledby", "kc-title");
     const board = el("div", "kc-board");
     const head = el("div", "kc-head");
-    const title = el("div", "kc-title", `SEASON ${season.name}`);
+    const title = el("div", "kc-title", `SEASON ${season.name.toUpperCase()}`);
     title.id = "kc-title";
     const heart = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     heart.setAttribute("viewBox", "0 0 40 28");
@@ -65,12 +66,21 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp, first 
     const whoRow = el("div", "kc-who");
     const av = el("span", "kc-av", "★");
     av.setAttribute("aria-hidden", "true");
+    const face = keptFace(); // the skater's own face, as at the top of every page; the letter only until Home has drawn one
+    if (face) {
+      const i = el("img");
+      i.src = face;
+      i.alt = "";
+      av.replaceChildren(i);
+      av.classList.add("kc-av--face");
+    }
     const whoText = el("div");
     const whoName = el("b", null, t.over ? "Your season" : "Your season so far");
     whoText.append(whoName, el("span", "sub", season.span));
     Promise.resolve(who).then((w) => {
       if (w?.username) {
         whoName.textContent = t.over ? w.username : `${w.username} · so far`;
+        if (face) return;
         av.textContent = w.username[0].toUpperCase();
         if (/^#[0-9a-f]{6}$/.test(w.colour || "")) {
           av.style.setProperty("--c", w.colour);
@@ -107,7 +117,7 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp, first 
     xpBox.hidden = true;
 
     const lvl = el("div", "kc-lvl");
-    const top = el("div", "top");
+    const top = el("div", "kc-lvl-top");
     const lvlName = el("span");
     const lvlNum = el("span");
     top.append(lvlName, lvlNum);
@@ -215,6 +225,7 @@ export async function showSeasonSheet({ season, totals: t, best, who, xp, first 
       resolve();
     });
     dialog.showModal();
-    done.focus();
+    done.focus({ preventScroll: true });
+    dialog.scrollTop = 0; // on a small phone its last button would pull it down: it starts at the top
   });
 }

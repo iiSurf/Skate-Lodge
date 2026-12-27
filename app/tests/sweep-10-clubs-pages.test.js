@@ -22,7 +22,7 @@ test("BUG: coach.js names the student after the await from the global, so a tap 
 
 test("BUG: 'Your coaches' switch stays in the new position when the save fails, so it shows less sharing than the database holds", () => {
   const src = read("js/account/coaches.js");
-  assert.match(src, /if \(!r\?\.ok\)[^\n]*(input\.checked|draw\()/, "a failed save must put the switch back (or redraw from the database)");
+  assert.match(src, /if \(!r\?\.ok\) redraw = true;/, "a failed save must put the switch back (or redraw from the database)");
 });
 
 test("BUG: coach.html still says 'Add to their plan' though homework shows under From your coach (PR-16 copy)", () => {

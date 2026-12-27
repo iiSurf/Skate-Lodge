@@ -1,0 +1,14 @@
+// node design/charms/sheet.mjs <folder with the pictures of charms.py and backs.py> <folder to write to> : the eight charms at 160 px
+// and the six backgrounds at 1080x396 with their skies, as webp.
+import { readFileSync, writeFileSync } from "node:fs"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
+const R = fileURLToPath(new URL("../../", import.meta.url)), { chromium } = createRequire(R + "demo/package.json")("playwright"), [from, to] = process.argv.slice(2);
+const SKY = { rink: ["#0b1038", "#2b2f8a", "#6a52c4"], pond: ["#8fc4f7", "#cfe6fd", "#f4f9ff"], peaks: ["#7a6fd6", "#f0a1b4", "#ffdcb4"], skates: ["#c98f58", "#c98f58", "#c98f58"], flakes: ["#1a2466", "#3f58c4", "#8fb4f6"], lodge: ["#0c1440", "#28378f", "#5a62c0"] };
+const CHARMS = "skate flake star bunny heart cocoa mitten moon".split(" "), b = await chromium.launch({ channel: "chrome" }), p = await b.newPage(), data = (f) => "data:image/png;base64," + readFileSync(`${from}/${f}.png`).toString("base64");
+const save = (f, u) => writeFileSync(`${to}/${f}.webp`, Buffer.from(u.split(",")[1], "base64"));
+for (const c of CHARMS) save(c, await p.evaluate(async (src) => { const im = new Image(); im.src = src; await im.decode(); const u = Object.assign(document.createElement("canvas"), { width: 160, height: 160 }), g = u.getContext("2d"); g.imageSmoothingQuality = "high"; const t = Object.assign(document.createElement("canvas"), { width: im.width, height: im.height }), q = t.getContext("2d"); q.drawImage(im, 0, 0); const d = q.getImageData(0, 0, im.width, im.height).data; let x0 = 1e4, y0 = 1e4, x1 = 0, y1 = 0; for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) if (d[(y * im.width + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const w = x1 - x0 + 1, h = y1 - y0 + 1, k = 152 / Math.max(w, h); g.drawImage(t, x0, y0, w, h, (160 - w * k) / 2, (160 - h * k) / 2, w * k, h * k); return u.toDataURL("image/webp", .88); }, data(c)));
+for (const [n, sky] of Object.entries(SKY)) save("back-" + n, await p.evaluate(async ([src, sky, stars]) => {
+  const im = new Image(); im.src = src; await im.decode(); const W = 1080, H = 396, u = Object.assign(document.createElement("canvas"), { width: W, height: H }), g = u.getContext("2d"), q = g.createLinearGradient(0, 0, 0, H * .8);
+  sky.forEach((c, i) => q.addColorStop(i / 2, c)); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  if (stars) for (let i = 0; i < 70; i++) { const r = (k) => { const s = Math.sin(i * k) * 43758.5453; return s - Math.floor(s); }; g.fillStyle = `rgba(255,255,255,${.35 + .6 * r(7.7)})`; g.beginPath(); g.arc(r(12.9) * W, r(78.2) * H * .55, .8 + 1.5 * r(3.1), 0, 7); g.fill(); }
+  g.drawImage(im, 0, 0, W, H); return u.toDataURL("image/webp", .86); }, [data("back-" + n), sky, n === "rink" || n === "lodge"]));
+await Promise.race([b.close(), new Promise((d) => setTimeout(d, 1500))]); process.exit(0);

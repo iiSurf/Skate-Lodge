@@ -12,7 +12,14 @@ export const DAYS_AHEAD = 35;
    ice maintenance. A mixed calendar shows only sessions whose kind is known and whose title does not say any of these. */
 const NOT_PUBLIC = /\b(practice|rental|rented|private|maintenance|resurfac\w*|hockey|game|games|tournament|league|team|closed|staff|camp|clinic|birthday|party|reserved|booked)\b|\b\d+u\b/i;
 
+/* A title that says the session is off ("Public Skate - CANCELLED", "No Public Skate", "Rink closed"), on any calendar: it
+   showed as ordinary ice, and on a mixed calendar without even the rink's own words (2026-12-26). Off on one named day only
+   ("cancelled 12/25") isn't off every week. */
+const OFF = /\b(cancell?ed|called off)\b(?!\s*((on|for)\s+)?(\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))|\bcancell?ation\W*$|^\W*(cancell?ation\b|closed\b|no\s+(public|open|family|free|stick|skat(?!\w*\s+rental)|ice|session|learn))|\b(rink|arena|ice|facility|building)\s+(is\s+)?closed\b(?!\s*((on|for)\s+)?(\d|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))|\bclosed\W*$/i;
+export const isOff = (title) => OFF.test(String(title || ""));
+
 export function isPublicSession(kind, title, sourceKind) {
+  if (isOff(title)) return false;
   if (sourceKind !== "mixed") return true;
   if (kind === "other") return false;
   return !NOT_PUBLIC.test(String(title || ""));

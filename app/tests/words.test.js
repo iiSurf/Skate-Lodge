@@ -14,8 +14,8 @@ const walk = (d) => readdirSync(join(APP, d)).flatMap((f) => {
   return statSync(join(APP, p)).isDirectory() ? (/^(lib|vendor|models)$/.test(f) ? [] : walk(p)) : [p];
 });
 
-/* Names of real things: a level of Learn to Skate USA, a rink company, and a phone number. */
-const NAMES = /Pre-Free Skate|Sno-King|SNO-KING|1-800-843-5678/g;
+/* Names of real things: a level of Learn to Skate USA, a rink company, a phone number, and a position on a club's board (the owner, 2026-12-26). */
+const NAMES = /Pre-Free Skate|Co-Fundraiser|Sno-King|SNO-KING|1-800-843-5678/g;
 /* Words that are usually written with one. Any other pair of words is caught by the pattern in a page's own text. */
 const PAIRS = /\b(off-ice|(?:two|one|three|five|six|half|back|cross|first|last|new|old|full|long|short|high|low|well|non|re|co|self|age|skater|coach|club|rink|jump|music|video|warm|cool|check|sign|log|run|lock|made|step|turn|drop|lower|upper|under|over|body|heat|privacy|sensory|day|week|month|year|time|must|built|read|real|open|pop|set|cut|top|two)-[a-z]+(?:-[a-z]+)*|\d+-(?:digit|second|minute|hour|day|week|month|year)s?)\b/i;
 const BRITISH = /\b(colours?|favourites?|centres?|centred|cancell(?:ed|ing)|practis\w+|grey|jewellery|organis\w+|recognis\w+|programmes?|metres?)\b/i;
