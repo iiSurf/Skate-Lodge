@@ -9131,3 +9131,15 @@ The owner said yes to pushing `challenge-january` and to making it live. GitHub'
 **Checked:** 1,839 page tests, 0 failed. In a real browser at computer size, each browser's steps show alone, the picture saves, and a phone still shows only its own words.
 
 **Not checked:** the menus themselves in a real Dock copy, in Safari, Chrome or Edge. The browsers were Chrome giving each one's name.
+
+## 2026-12-27: the Dock icon steps are live, and Vercel's robot check came on for a few minutes
+
+The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's tests passed on the branch and on `main`.
+
+**Checked:** the three changed files on the live site match.
+
+**What went wrong:** Vercel took longer than usual to build this one. While waiting, the agent asked for all 648 files three times in a few minutes, and Vercel then answered requests with its robot check, from another network too. The page still opened in a browser, but automatic requests were refused, which would include the timers behind message alerts, reminders and ice times. It cleared by itself within about ten minutes. That the agent's own checks caused it is likely, not proven.
+
+**From now on:** the full comparison runs once for each update, after Vercel says it's finished.
+
+**Not checked:** whether any alert was late in those minutes.
