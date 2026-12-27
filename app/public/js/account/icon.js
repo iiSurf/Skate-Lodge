@@ -60,6 +60,14 @@ function drawChosen(id, doc = document) {
 export const onComputer = (nav = navigator, mm = matchMedia) =>
   mm("(hover: hover) and (pointer: fine)").matches && !/iPhone|iPad|iPod|Android/.test(nav.userAgent || "") && !(/Mac/.test(nav.userAgent || "") && nav.maxTouchPoints > 1);
 
+/* Which steps to show for changing the icon of one that's already in the Dock or taskbar: each browser has its own way. */
+export function browserOf(ua = navigator.userAgent || "") {
+  if (/Edg\//.test(ua)) return "edge";
+  if (/OPR\/|Firefox\//.test(ua)) return "other";
+  if (/Chrome\//.test(ua)) return "chrome";
+  return /Macintosh/.test(ua) && /Safari\//.test(ua) ? "safari" : "other";
+}
+
 /* Opened from the Home Screen: that copy keeps its own storage, apart from Safari, and the icon it was added with
    (seen on the simulated iPhone, 2026-12-11), so a choice made in it would change nothing. It says how to change it. */
 export const fromHomeScreen = (nav = navigator, mm = matchMedia) =>
@@ -108,7 +116,7 @@ function backToChoice() {
   const go = () => {
     const r = document.querySelector('input[name="icon"]:checked');
     if (!r?.getClientRects().length) return Date.now() < until && setTimeout(go, 100);
-    say(`Ready: add Skate Lodge now and it gets ${iconWords(iconOf())}.`);
+    say(`Ready: add Skate Lodge now and it gets ${iconWords(iconOf())}. One that's already there keeps its old icon: follow the steps below.`);
     if (moved || document.activeElement !== document.body) return;
     r.focus({ preventScroll: true });
     r.closest("label").scrollIntoView({ block: "center" });
@@ -126,7 +134,10 @@ if (typeof document !== "undefined") {
     }
   }
   /* Opened from the Dock: it's added already, so only the steps for changing it are true. */
-  if (added && computer && $("icon-before")) $("icon-before").textContent = "The icon Skate Lodge has in your Dock or taskbar. Pick one, then follow the steps under the icons.";
+  if (added && computer && $("icon-before")) $("icon-before").textContent = "Picking one here doesn't change your Dock or taskbar by itself. Follow the steps under the icons.";
+  const mine = browserOf();
+  for (const el of document.querySelectorAll("[data-browser]")) el.hidden = el.dataset.browser !== mine;
+  if (added) for (const el of document.querySelectorAll("[data-not-added]")) el.remove();
   const now = iconOf();
   for (const r of document.querySelectorAll('input[name="icon"]')) {
     r.checked = r.value === now;

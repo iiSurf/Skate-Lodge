@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "a8d03a08dc40";
+const VERSION = "4eb9f9974584";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -446,7 +446,7 @@ const FILES = [
 ];
 const LIB_DIRS = ["/img/buddies/","/img/ponds/","/img/toys/","/img/trophies/","/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "adcc2aed348f155d",
+  "/account": "7e7eef752570e4e5",
   "/apple-touch-icon.png": "2063fd85c830e7f9",
   "/club": "ab20a13eaf3b7d49",
   "/coach": "bc4cef07b3e2c412",
@@ -704,7 +704,7 @@ const SUMS = {
   "/js/account/client.js": "d4f240673991cfa1",
   "/js/account/coaches.js": "934730248ebe55af",
   "/js/account/home.js": "7a3d6a818f2d853c",
-  "/js/account/icon.js": "12bc4ab2a1485028",
+  "/js/account/icon.js": "f53da11088b22bc4",
   "/js/account/look.js": "9ed8321ceaea5d90",
   "/js/account/movein.js": "2b9575772d6031a3",
   "/js/account/need.js": "5a60078fd0623428",

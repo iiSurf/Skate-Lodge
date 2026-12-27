@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
-import { ICONS, DEFAULT_ICON, ICON_KEY, pickIcon, pointLinks, iconOf, iconPic, iconWords, fromHomeScreen, onComputer, wouldLose } from "../public/js/account/icon.js";
+import { ICONS, DEFAULT_ICON, ICON_KEY, pickIcon, pointLinks, iconOf, iconPic, iconWords, fromHomeScreen, onComputer, wouldLose, browserOf } from "../public/js/account/icon.js";
 import { DEFAULT_ICON as TOOL_DEFAULT, SIZES, manifestFor, SITE_ICONS, iconIds } from "../tools/icons.mjs";
 import { swList } from "../tools/sw-files.mjs";
 
@@ -226,4 +226,18 @@ test("the page never opens again by itself over something typed, or a step of si
   for (const step of ["setup", "code", "newpw", "mail", "reset"]) assert.equal(wouldLose(page(step, [])), true, step);
   const html = read("account.html");
   for (const step of ["setup", "code", "newpw", "mail", "reset"]) assert.match(html, new RegExp(`<section[^>]* id="${step}"`), step);
+});
+
+test("one already in the Dock: the steps for the browser it's open in, and the Mac's own menu bar said plainly (the owner, 2026-12-27)", () => {
+  const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/", win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/";
+  assert.equal(browserOf(`${mac}605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15`), "safari");
+  assert.equal(browserOf(`${mac}537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36`), "chrome");
+  assert.equal(browserOf(`${win}537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edg/150.0.0.0`), "edge");
+  assert.equal(browserOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:150.0) Gecko/20100101 Firefox/150.0"), "other");
+  assert.equal(browserOf(""), "other");
+  const you = read("account.html"), at = you.indexOf('id="icon-steps"'), steps = you.slice(at, you.indexOf('id="icon-change"'));
+  assert.deepEqual([...steps.matchAll(/data-browser="(\w+)" hidden/g)].map((m) => m[1]), ["safari", "chrome", "edge", "other"], "none shows until it's known which");
+  assert.match(steps, /very top of your Mac's screen, not this page/);
+  assert.match(steps, /<strong>General<\/strong>/);
+  assert.match(steps, /Leave "Also delete data" unchecked/, "or they'd be signed out and lose their Jump Lab clips");
 });

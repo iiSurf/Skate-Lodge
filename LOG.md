@@ -9115,3 +9115,19 @@ The owner said yes to pushing `challenge-january` and to making it live. GitHub'
 **Checked:** all 648 files on the live site match, and the live list of animals starts on January 11, 2027. The live database still refuses someone who isn't signed in. The pages opened (Home, schedules, Club, the challenge, the pond and the Wardrobe) work. Home once logged that the browser skipped the page-change animation while sending a new visitor on to setup. It didn't come back in three more tries.
 
 **Not checked:** a real iPhone. The agent can't see Supabase: the owner ran `0098` and `ready.sql` and said every row is true in the main project. No test data has been cleared: the owner has the list to look at first.
+
+## 2026-12-27: the only made-up club is found, and the steps for changing the icon in the Dock
+
+**Test data:** the owner ran `before_launch.sql` in the main project. It listed one made-up club, Test, with a channel, one message and one date, and the owner's own account. The owner said yes to deleting Test, and copied the step that does it. The answer Supabase gave isn't known yet.
+
+**Asked:** on a computer the icon couldn't be changed, the one in the Dock was an old design, and "on the site, there is not a settings and general menu. So that needs to be reworded."
+
+**Why:** a Mac or a browser keeps the icon Skate Lodge was added with, and the five new icons came on December 24. Picking one on our page only counts the next time it's added. The page said so only in a long note, and its "menu bar" meant the Mac's own, at the top of the screen, which it didn't say.
+
+**What could a stranger do with this?** Nothing. Only words changed, and which of them show.
+
+**What changed:** under the app icons, a computer shows "Already in your Dock or taskbar?" with short numbered steps, only for the browser it's open in: Safari, Chrome or Edge. The menus are the ones Apple's, Google's and Microsoft's own help pages name, read today. After a pick, the page says that one that's already there keeps its old icon.
+
+**Checked:** 1,839 page tests, 0 failed. In a real browser at computer size, each browser's steps show alone, the picture saves, and a phone still shows only its own words.
+
+**Not checked:** the menus themselves in a real Dock copy, in Safari, Chrome or Edge. The browsers were Chrome giving each one's name.
