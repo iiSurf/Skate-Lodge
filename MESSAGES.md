@@ -1,6 +1,6 @@
 # Messages: the plan
 
-**Status: live since 2026-12-22, channels like Slack included, not yet tried with two real accounts. Photos are switched off.** What happened is in `LOG.md`. Club channels and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
+**Status: live since 2026-12-22, channels like Slack included, not yet tried with two real accounts. Photos switched on 2026-12-26, for 18 and over to add.** What happened is in `LOG.md`. Club channels and messages between friends. The drawings are `design/friends-pond-chat.jpg` (screens 6 to 8, approved) and `design/messages.jpg` (approved by the owner 2026-12-22, with Report moved somewhere quieter). `ROADMAP.md` stays the source of truth for what was decided.
 
 ## What a skater gets
 
@@ -74,7 +74,7 @@ The pieces: `app/supabase/migrations/0054_messages.sql` (who may do what), `app/
 5. Alerts, "Download everything", starting fresh, deleting an account, and the privacy page.
 6. A second separate review of the whole, then a try with two real accounts on two phones.
 
-## Channels like Slack (live since 2026-12-22, photos switched off)
+## Channels like Slack (live since 2026-12-22, photos on since 2026-12-26)
 
 Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). What was decided is in `ROADMAP.md`. The pieces: `app/supabase/migrations/0056_club_channels.sql`, `app/server/picture.js` (cleans a photo), and `js/messages/` (`words.js`, `channel.js`, `pictures.js`).
 
@@ -100,7 +100,7 @@ Drawn in `design/club-channels.jpg`, approved by the owner ("Yes, build it"). Wh
 | Using up everyone's photo space | A limit for one person (about 40 MB), one club (125 MB) and the whole site (250 MB) |
 | Claiming to be on the board | Only the president gives a title, and "President" can't be given at all |
 
-## A member's own photo (built 2026-12-26, switched off)
+## A member's own photo (live and switched on 2026-12-26)
 
 Drawn in `design/club-photos.jpg`. The pieces: `app/supabase/migrations/0091_board_and_photos.sql`, `set-face`, `faces` and `reported-face` in `app/server/messages.js`, `js/club/faces.js` and `js/team/photo.js`. It uses the same switch as photos in channels.
 
@@ -121,4 +121,4 @@ The owner said on 2026-12-26 that they have read this.
 
 **Registering with NCMEC** (looked up 2026-12-26 through web searches; NCMEC's own page was not opened): a copy of its CyberTipline page saved in 2017 says a US company that offers this kind of service to the public may register by emailing its name, company name, phone number and email address to espteam@ncmec.org, and someone writes back to finish it. That address may be out of date. Anyone can report through the public form without registering, but testimony to the US Senate says people who report as the public don't have the legal protection registered services have when they send the actual picture.
 
-**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and whether that address still works. The owner decided on 2026-12-26 to switch photos on without registering first, as Skate Lodge is a personal project and not a company. The page says such a service "may" register, and the public form needs no registration. The duty to report doesn't mention being a company, so we still act as if it applies. The switch goes on once `0092` is in the database and the pages are live.
+**Not confirmed:** whether a small club site counts as a "provider" under that law (we act as if it does), and whether that address still works. The owner decided on 2026-12-26 to switch photos on without registering first, as Skate Lodge is a personal project and not a company. The page says such a service "may" register, and the public form needs no registration. The duty to report doesn't mention being a company, so we still act as if it applies. The owner switched photos on the same day, after `0092` and the pages were live.
