@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d7575d4e3f75";
+const VERSION = "e319d10ec675";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -453,7 +453,7 @@ const SUMS = {
   "/css/challenge.css": "464d57c754b57dff",
   "/css/club.css": "12564e2a8c4b9607",
   "/css/coach.css": "9813812222483e22",
-  "/css/desktop.css": "c57c3108b7cb8cf5",
+  "/css/desktop.css": "675f7c5f7dbfc83b",
   "/css/firstday.css": "a694c118704e1e8c",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "54696405cdb2d979",
@@ -464,7 +464,7 @@ const SUMS = {
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "9c202a59b7bf85fa",
-  "/css/messages.css": "58a2d714c885979a",
+  "/css/messages.css": "1b220e2b2f6a404e",
   "/css/music.css": "95db0a8f65ed9a4b",
   "/css/passport.css": "f980b7a0a99061c6",
   "/css/pond.css": "15d3379581b10e52",
@@ -846,16 +846,16 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "34413b9700309780",
+  "/js/messages.js": "e3037d42486af510",
   "/js/messages/api.js": "e041b18619882ab2",
   "/js/messages/channel.js": "dbfc831b4adc463d",
-  "/js/messages/el.js": "aee54b9631158f5d",
+  "/js/messages/el.js": "99fb55be285207da",
   "/js/messages/emoji.js": "3c2182c9f67c9744",
-  "/js/messages/model.js": "1cbeaa3df6dfc7f4",
+  "/js/messages/model.js": "0d02961cb057b191",
   "/js/messages/newest.js": "44c8b62ecb9b1170",
   "/js/messages/person.js": "98cad131638fe47d",
   "/js/messages/pictures.js": "7ec45a2b4174ed09",
-  "/js/messages/thread.js": "d36ca03796cabe53",
+  "/js/messages/thread.js": "0446526565f14a6d",
   "/js/messages/words.js": "9aa1a6e695592b2a",
   "/js/music.js": "e8ba0e528e8ef5e2",
   "/js/music/clean.js": "69717520c2f201c0",

@@ -151,7 +151,7 @@ test("the same six reactions on the page and in the database; Report sits away f
   const sql = file("supabase/migrations/0054_messages.sql"), list = `('${REACTIONS.map(([k]) => k).join("', '")}')`;
   assert.equal(sql.split(`emoji in ${list}`).length - 1, 1);
   assert.equal(sql.split(`p_emoji not in ${list}`).length - 1, 1);
-  const js = file("public/js/messages.js"), main = js.slice(js.indexOf("const main = () => {"), js.indexOf("const rest = () => {"));
+  const js = file("public/js/messages.js"), main = js.slice(js.indexOf("const main = (from) => {"), js.indexOf("const rest = () => {"));
   assert.ok(main.includes("REACTIONS") && !/Report|Block/.test(main));
   assert.doesNotMatch(js + file("public/js/review.js"), /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
   assert.doesNotMatch(js + file("public/js/messages/api.js"), /localStorage|sessionStorage|indexedDB/);

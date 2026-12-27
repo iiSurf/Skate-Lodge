@@ -156,9 +156,12 @@ test("what the sweep of 2026-12-26 found on the page stays fixed", () => {
 test("the chat has no bubbles, everyone is at the left, and any emoji comes with who reacted (the owner, 2026-12-26)", () => {
   const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8"), js = read("js/messages.js"), css = read("css/messages.css");
   assert.doesNotMatch(js + css + read("css/desktop.css"), /ms-bub|justify-content: flex-end|row-reverse/);
-  const main = js.slice(js.indexOf("const main = () => {"), js.indexOf("const rest = () => {"));
+  const main = js.slice(js.indexOf("const main = (from) => {"), js.indexOf("const rest = () => {"));
   assert.match(main, /for \(const \[k, e, n\] of REACTIONS\)[^]+"More emoji"\);[^]+pick\.append\(any\)/, "six, then the one for the rest");
   assert.match(main, /"Copy message"/);
+  /* The separate review, 2026-12-26. */
+  assert.match(css, /\.ms-w \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/, "a long line of replies never widens the page");
+  assert.match(css, /\.ms-re button::after \{ content: ""; position: absolute; inset: 0 /, "a tap on the words is never a reaction");
   assert.match(js, /"who_reacted", \{ p_id: m\.id \}/);
   assert.match(read("js/messages/emoji.js"), /  field\.focus\(\);\n\}\n$/, "the keyboard opens inside the tap itself");
 });

@@ -59,8 +59,11 @@ select pg_temp.want(public.read_chat(pg_temp.c('ab')) #> '{messages,0,reactions}
 -- Any one emoji (0095), the six from the keyboard counted as their buttons, and who reacted.
 select public.react(pg_temp.mid(1), e, true) from unnest(array[U&'\2764\FE0F', U&'\+01F98B', U&'\+01F468\200D\+01F469\200D\+01F467', U&'\+01F1FA\+01F1F8']) e;
 select pg_temp.want((select jsonb_agg(x ->> 'e' order by x ->> 'e') from jsonb_array_elements(public.read_chat(pg_temp.c('ab')) #> '{messages,0,reactions}') x) @> jsonb_build_array('heart', U&'\+01F98B', U&'\+01F468\200D\+01F469\200D\+01F467', U&'\+01F1FA\+01F1F8'), 'any emoji, and a typed heart is the heart');
-select pg_temp.want(not exists (select 1 from unnest(array['a', '7', '', 'hi', U&'\+01F98B\+01F98B', U&'\+01F98Bx', U&'\+01F1EB\+01F1FA', U&'\+01F595', U&'\+01F595\+01F3FD', U&'\+01F98B ', repeat(U&'\+01F98B', 500)]) e
+select pg_temp.want(not exists (select 1 from unnest(array['a', '7', '', 'hi', U&'\+01F98B\+01F98B', U&'\+01F98Bx', U&'\+01F1EB\+01F1FA', U&'\+01F595', U&'\+01F595\+01F3FD', U&'\+01F98B ', U&'\+01F52A\200D\+01F467\200D\+01F4A5', U&'\262D', U&'\+01F98B\+01F3FD', repeat(U&'\+01F98B', 500)]) e
   where (public.react(pg_temp.mid(1), e, true) ->> 'ok')::boolean), 'one emoji and nothing else');
+reset role;
+select pg_temp.want(public.one_emoji(U&'\+01F9D1\200D\+01FA70') and public.one_emoji(U&'\+01F3F3\FE0F\200D\+01F308'), 'a dancer, and the rainbow flag');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000054b1');
 select pg_temp.want(jsonb_array_length(public.who_reacted(pg_temp.mid(1)) -> 'list') = 4 and jsonb_array_length(public.who_reacted(pg_temp.mid(1)) #> '{list,0,who}') = 1, 'who reacted with what');
 select public.react(pg_temp.mid(1), e, true) from unnest(array[U&'\+01F600', U&'\+01F601', U&'\+01F603', U&'\+01F604', U&'\+01F605', U&'\+01F606']) e;
 select pg_temp.want(public.react(pg_temp.mid(1), U&'\+01F607', true) ->> 'why' = 'emojis' and (public.react(pg_temp.mid(1), U&'\+01F606', true) ->> 'ok')::boolean, 'ten each, and the same one again is fine');

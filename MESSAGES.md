@@ -8,12 +8,13 @@
 - **Channels** in a club: open ones anyone in it can make, and locked ones only the people invited know about. Everyone posts in **# general**, and the president can post there as the club.
 - **Messages between two friends** who both accepted. Never between an adult and someone under 18.
 - **Messages between two clubmates who are both 18 or over**, without being friends (the owner, 2026-12-24, `0079`). Each can switch it off under Club members. Under 18 stays friends only. A block, or one of them leaving the club, ends the chat.
-- **A time on every message, and the weekday and date above each day's first message** (the owner). Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
+- **No bubbles** (the owner, 2026-12-26): everyone's messages start at the left, yours too, with a small picture, the name and the time, and the words straight on the page. Several in a row from one person show the picture once.
+- **A time on every message, and the date on a very thin line above each day's first message** (the owner): "Dec 26th". A day nobody wrote on has no line. Times come from the server's clock and show in the phone's own time zone. Midnight starts a new day.
 - **The list shows each chat's newest line** (`0069`, drawn and approved 2026-12-23): who wrote it, the start of it, and when. Looking at the list marks nothing as read.
-- **Reply in a thread** (the owner). The message shows how many replies and when the last one came. Everyone in the chat can read its threads: a thread is never a private side room.
+- **Reply in a thread** (the owner). Under the message: "2 replies", with small pictures of who replied and when the last one came. On a phone that opens a page with only that message and its replies; on a computer it opens beside the chat. Everyone in the chat can read its threads: a thread is never a private side room.
 - **Forward** (the owner) a channel's message to any chat you can already write in, with a line of your own if you like. Messages between two friends can't be forwarded at all, by either of them.
-- **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥. Tap your own again to take it back.
-- **Copy and delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Nobody else's: only the club's president can also delete what someone else wrote, in the channels they can read (the owner, 2026-12-26). **What stays (the owner, 2026-12-26):** a deleted photo leaves one line, "glide_owl deleted a photo"; a deleted message leaves nothing, unless people replied to it.
+- **React** (the owner) with one of six: 👍 ❤️ 😂 🎉 ⛸️ 🔥, or any other emoji (the owner, 2026-12-26, `0095`): the 7th button opens the phone's own keyboard, and a computer shows them all. They sit just below the message. Tap your own again to take it back. "Who reacted" shows everyone in the chat who put which.
+- **Copy** any message's words. **Delete your own** with the others. **Report and block** sit behind a small ⋯ on every message, away from the reactions (the owner: next to them, they are a downer). Nobody else's: only the club's president can also delete what someone else wrote, in the channels they can read (the owner, 2026-12-26). **What stays (the owner, 2026-12-26):** a deleted photo leaves one line, "glide_owl deleted a photo"; a deleted message leaves nothing, unless people replied to it.
 - **An alert** says only "New message in Skate Lodge", never the words or the name.
 
 ## Who can read a message
@@ -43,6 +44,7 @@ Nothing directly: every chat needs an accepted friend, an adult clubmate or a cl
 | Learning about a channel through a forward | Its name and the writer's show only to people who can read that channel. Anyone else sees "Forwarded" |
 | Joining a channel to read old words | Only a club admin's invite lets anyone in. The channel says that new members can read everything |
 | Lying in a report | The server opens the stored message itself, so the words can't be changed |
+| Sending words, a link or something rude as a "reaction" | The database takes exactly one emoji and nothing else, not the middle finger, and only a real country's flag. Everyone in the chat can see who reacted with what, without the people a block hides from them. One person can put 10 on a message, and a message holds 40 different ones |
 | Flooding a chat | A limit a minute and a day. Reactions and forwards count |
 | Writing something that runs on another phone | Words are only ever put on the page as text. Links aren't made tappable at first |
 | Deleting a message, unfriending or blocking so it can't be reported | Any of those can still be reported. A deleted message's words are kept 14 days for that, shown to nobody. Since `0093` a deleted message leaves nothing in the chat, so it is reported from the line at the top ("Who can read this", then "Report a deleted message"), which lists who wrote it and when, 50 at a time, so deleting more never hides one. Since `0094` a block made after the message takes nothing off that list |

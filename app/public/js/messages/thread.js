@@ -8,7 +8,7 @@ import { ask, readBack } from "./api.js";
 import { rowsOf, repliesWords, say } from "./model.js";
 import { icon } from "../frame/icons.js";
 import { leftOver } from "./words.js";
-import { el, button } from "./el.js";
+import { el, button, likeIt } from "./el.js";
 
 /* page: { row(m, next, inThread), where(), known(m), learn(people), close(), wide(), sent(draft, answer), draft(at), read(thread), mine() } */
 export function besideThread(page) {
@@ -49,7 +49,8 @@ export function besideThread(page) {
         n = make();
         n.dataset.key = key;
         n.sign = sign;
-        if (old?.contains(document.activeElement)) setTimeout(() => log.querySelector(`[data-key="${CSS.escape(key)}"] button`)?.focus({ preventScroll: true }));
+        const was = document.activeElement;
+        if (old?.contains(was)) setTimeout(() => likeIt(log.querySelector(`[data-key="${CSS.escape(key)}"]`), was)?.focus({ preventScroll: true }));
       }
       want.push(n);
     };

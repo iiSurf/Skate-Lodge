@@ -13,7 +13,7 @@ import { ask, readBack } from "./messages/api.js";
 import { dayLong, clock, placeOf as teamPlace } from "./team/model.js";
 import { pickAny } from "./messages/emoji.js";
 import { REACTIONS, readPlace, placeOf, time, shortWhen, listWhen, lineWords, lineFrom, lookOf, rowsOf, repliesWords, lastReply, say, linkOf, inList, toggleList, nextLine, atPart, putIn } from "./messages/model.js";
-import { el, button, hidden, jewel, act, clockOf, sheetOf } from "./messages/el.js";
+import { el, button, hidden, jewel, act, clockOf, sheetOf, likeIt } from "./messages/el.js";
 import { wordsOf as drawWords, photoOf, forgetPhotos, leftOver } from "./messages/words.js";
 import { shrink, logoOf } from "./messages/pictures.js";
 import { drawMake, peopleSheet, roleWords, pill } from "./messages/channel.js";
@@ -737,7 +737,8 @@ function draw() {
       const fresh = make();
       fresh.dataset.key = key;
       fresh.sign = sign;
-      if (n?.contains(document.activeElement)) setTimeout(() => fresh.querySelector("button")?.focus({ preventScroll: true }));
+      const was = document.activeElement;
+      if (n?.contains(was)) setTimeout(() => likeIt(fresh, was)?.focus({ preventScroll: true }));
       n = fresh;
     }
     want.push(n);
@@ -895,7 +896,11 @@ function holdable(r, w, open) {
     timer = setTimeout(() => {
       stop();
       held = true;
-      window.addEventListener("pointerup", () => setTimeout(() => (held = false), 400), { once: true });
+      /* Lifting the finger is not a tap on the menu that came up under it. */
+      const lift = (e) => (e.preventDefault(), e.stopPropagation());
+      window.addEventListener("click", lift, true);
+      const up = () => (setTimeout(() => (held = false), 400), setTimeout(() => window.removeEventListener("click", lift, true), 60));
+      for (const t of ["pointerup", "pointercancel"]) window.addEventListener(t, up, { once: true });
       open();
     }, 450);
   });
@@ -916,6 +921,9 @@ function holdable(r, w, open) {
 }
 
 const reacting = new Set();
+/* A finger, or keys: only keys need the ring that shows where they are (messages.css). */
+addEventListener("pointerdown", (e) => document.body.classList.toggle("is-touched", e.pointerType !== "mouse"), true);
+addEventListener("keydown", (e) => /^(Tab|Arrow|Enter$|Escape$)/.test(e.key) && document.body.classList.remove("is-touched"), true);
 async function react(m, e, on) {
   /* One tap at a time, without switching the button off: that threw a keyboard's place to the top of the page. */
   const key = `${m.id} ${e}`;
@@ -924,7 +932,7 @@ async function react(m, e, on) {
   const r = await gameCall("react", { p_id: m.id, p_emoji: e, p_on: on }).catch(() => null);
   reacting.delete(key);
   if (!stillMe()) return;
-  if (!r?.ok) return ($("ms-msg").textContent = ["limit", "emojis"].includes(r?.why) ? say(r.why) : r && !r.error && !EMOJI[e] ? "That emoji can't be used here. Try another one." : "That didn't go through. Try again in a minute.");
+  if (!r?.ok) return ($("ms-msg").textContent = r?.why === "emojis" && m.reactions?.filter((x) => x.mine).length > 9 ? "You have 10 emoji on this message. Take one off first." : ["limit", "emojis"].includes(r?.why) ? say(r.why) : r && !r.error && !EMOJI[e] ? "That emoji can't be used here. Try another one." : "That didn't go through. Try again in a minute.");
   $("ms-msg").textContent = "";
   await refresh();
 }
@@ -950,7 +958,7 @@ function sheet(m, opener, inThread = false) {
     location.hash = placeOf(place);
   };
   const isAdmin = canRemove() && !m.mine;
-  const main = () => {
+  const main = (from) => {
     const pick = el("div", "ms-pick");
     for (const [k, e, n] of REACTIONS) {
       const mine = Boolean(m.reactions?.find((x) => x.e === k)?.mine);
@@ -965,7 +973,7 @@ function sheet(m, opener, inThread = false) {
     }
     /* The 7th: every other emoji, from the phone's own keyboard. */
     const any = button(null, "ms-any", () => {
-      pickAny(box, { back: main, done: (e) => {
+      pickAny(box, { back: () => main(".ms-any"), done: (e) => {
         d.close();
         react(m, e, true);
       } });
@@ -987,7 +995,7 @@ function sheet(m, opener, inThread = false) {
     const dots = m.mine ? null : button(null, "ms-dots", rest, "More");
     dots?.append(icon("dots"));
     box.replaceChildren(el("div", "bell-grab"), ...[dots].filter(Boolean), ...acts);
-    box.querySelector(".ms-pick button, .ms-act")?.focus();
+    (typeof from === "string" ? box.querySelector(from) : box.querySelector(".ms-pick button, .ms-act"))?.focus();
   };
   /* Who reacted with what, so nobody can react unseen (0095). */
   const who = async () => {

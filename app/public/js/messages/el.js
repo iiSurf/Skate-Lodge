@@ -61,3 +61,9 @@ export function sheetOf(opener, label) {
   };
   return { fill, close: () => d.close(), open: () => d.isConnected && d.open, hold: (on) => (held = on) };
 }
+/* In a row drawn again, the same button as the one that was in use: another one there would be tapped by mistake. */
+const what = (b) => `${b.className} ${(b.getAttribute("aria-label") || "").split(",")[0]}`;
+export const likeIt = (row, was) => {
+  const all = [...(row?.querySelectorAll("button, a") || [])];
+  return all.find((b) => what(b) === what(was)) || all.find((b) => b.matches(".ms-opt")) || all[0];
+};

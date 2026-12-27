@@ -741,6 +741,8 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+- [ ] "Also send to the channel" (the agent, 2026-12-26, from the picture the owner chose for the chat): a box to tick when replying in a thread, so the reply shows in the channel too. Not built.
+- [ ] On a phone, all the emoji laid out in the app too (the agent, 2026-12-26, found in the iPhone simulator). The 7th button opens the phone's own keyboard, as the owner asked, but iPhones open it on letters every time and no page can change that, so it takes one more tap on the smiley key. A computer already shows them all.
 - [ ] Each club makes its own list of positions (the agent, 2026-12-26). Today every club is offered the same seven, which are UW Figure Skating's, and any other title can be typed.
 - Small choices the agent made while building the board (2026-12-26), for the owner to change: only the president sees which places are open; next year's board can be chosen from March; the president can clear a card but never write one; someone who stays on the board is asked for a fresh card each year; a direct message between clubmates shows the skater, not the photo.
 - [ ] The board sees everyone who has logged volunteer hours, not only the competition team (the owner asked on 2026-12-26 whether it does). Today anyone in the club can send in hours and the board approves them all, but once approved, someone who isn't on the team is in no list the board can open. A second list under Competition team on Team hours, with each person's approved and waiting hours for the quarter and no goal. Waiting for the owner's yes.

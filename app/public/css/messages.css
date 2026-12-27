@@ -84,7 +84,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-lock .ic { width: 16px; height: 16px; }
 /* "Dec 26th" on a very thin line, only above a day someone wrote on (the owner, 2026-12-26). */
 .ms-day { display: flex; align-items: center; gap: 11px; margin: 16px 0 4px; font-size: 0.8rem; font-weight: 640; line-height: 1.3; color: var(--mute); }
-.ms-day::before, .ms-day::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--mute) 42%, transparent); }
+.ms-day::before, .ms-day::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--mute) 32%, transparent); }
 .ms-count { margin: 10px 0 2px; font-weight: 520; } .ms-count::before, .ms-side-who::before, .ms-side-who::after { content: none; }
 #ms-older-row { justify-content: center; }
 
@@ -94,7 +94,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-m > .cl-logo { width: 36px; height: 36px; margin-top: 2px; border: 0; border-radius: 30%; font-size: 0.62rem; }
 .ms-m.is-next { padding-top: 2px; padding-bottom: 3px; }
 .ms-gut { text-align: center; font-size: 0.68rem; line-height: 1.5rem; white-space: nowrap; }
-.ms-w { display: grid; justify-items: start; min-width: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ms-w { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; min-width: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .is-held { background: color-mix(in srgb, var(--navy) 7%, transparent); }
 /* The sheet opens under a finger still held down: without this an iPhone selects its first button and covers it with Copy. */
 .ms-sheet button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -110,11 +110,11 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-gone > p { font-style: italic; overflow-wrap: anywhere; }
 
 /* Just below the words, never on their corner (the owner, 2026-12-26). */
-.ms-re { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 2px; }
+.ms-re { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 2px; }
 .ms-re button { position: relative; display: inline-flex; align-items: center; min-height: 27px; padding: 2px 9px; border: 0; border-radius: 99px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--navy); font: 640 0.84rem/1.3 var(--font); white-space: pre; cursor: pointer; }
-.ms-re button::after { content: ""; position: absolute; inset: -8px -2px; }
+.ms-re button::after { content: ""; position: absolute; inset: 0 -2px -8px; } /* a finger's room only below: above are the words, which are held */
 .ms-re button[aria-pressed="true"] { background: color-mix(in srgb, var(--solid) 10%, var(--card)); color: var(--blue-deep); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--solid) 42%, transparent); }
-.ms-thread { position: relative; display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; margin-top: 2px; color: var(--blue-deep); font-size: 0.88rem; text-decoration: none; } .ms-thread::after { content: ""; position: absolute; inset: -7px -4px; } .ms-thread b { flex: none; font-weight: 690; } .ms-thread small { min-width: 0; overflow: hidden; color: var(--mute); font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
+.ms-thread { position: relative; display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 30px; margin-top: 2px; color: var(--blue-deep); font-size: 0.88rem; text-decoration: none; } .ms-thread::after { content: ""; position: absolute; inset: 0 -4px -7px; } .ms-thread b { flex: none; font-weight: 690; } .ms-thread small { min-width: 0; overflow: hidden; color: var(--mute); font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
 .ms-thread .lk-faces .pd-head { --hs: 22px; } .ms-thread .lk-faces .pd-head + .pd-head { margin-left: 4px; }
 .ms-thread .lk-faces .pd-head { box-shadow: none; }
 .ms-fwd { margin-top: 3px; padding: 1px 0 1px 11px; border-left: 3px solid #a48be0; color: var(--navy); font-size: 0.97rem; }
@@ -166,10 +166,12 @@ dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; ma
 .ms-kinds small { color: var(--mute); line-height: 1.35; }
 
 /* The way in for a keyboard, a mouse or a screen reader: out of sight on a phone, where you hold the message. */
-.ms-opts { position: absolute; z-index: 1; top: -13px; right: 8px; display: flex; padding: 2px; border-radius: 11px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 3px 10px rgba(27, 37, 80, 0.12); opacity: 0; pointer-events: none; }
+.ms-opts { position: absolute; z-index: 1; top: -32px; right: 8px; display: flex; padding: 2px; border-radius: 11px; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 3px 10px rgba(27, 37, 80, 0.12); opacity: 0; pointer-events: none; }
 .ms-opts button { display: grid; place-items: center; width: 34px; height: 30px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--navy); cursor: pointer; }
 .ms-opts .ic { width: 19px; height: 19px; } .ms-opt .ic { stroke-width: 3; }
 .ms-opts:focus-within:has(:focus-visible) { opacity: 1; }
+/* After a finger the focus is kept, with no ring: a ring on the first emoji looked picked (seen in the iPhone simulator). */
+.is-touched :is(.ms-sheet button, .ms-re button, .ms-thread, .ms-opts button):focus-visible { outline: none; } .is-touched .ms-opts { opacity: 0; }
 @media (hover: hover) and (pointer: fine) {
   .ms-m:hover { background: color-mix(in srgb, var(--navy) 4%, transparent); } .ms-m:hover .ms-opts { opacity: 1; pointer-events: auto; }
   .ms-opts button:hover { background: var(--floor); }

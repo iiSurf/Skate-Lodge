@@ -165,7 +165,7 @@ export function putIn(t, from, to, words) {
 
 /* Words for what the server said no to. */
 const SAY = {
-  emojis: "That's as many different emoji as one message can hold.",
+  emojis: "No more emoji fit on this message.",
   slow: "That's a lot of messages at once. Wait a minute, then send again.",
   limit: "That's the most for today. Try again tomorrow.",
   long: `Messages can be up to ${LONGEST} characters.`,

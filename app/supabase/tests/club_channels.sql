@@ -129,6 +129,41 @@ do $$ declare r jsonb := public.read_chat(pg_temp.c('gen')); m jsonb := r #> '{m
     raise exception 'TEST FAILED: a post from the club, for someone who blocked its president %', r; end if; end $$;
 select pg_temp.want(pg_temp.ok(public.react(pg_temp.mid(10), 'up', true)) and public.club_logo(pg_temp.c('club')) = pg_temp.pic(), 'and can react');
 select pg_temp.want((public.my_chats() #>> '{clubs,0,channels,0,new}')::int >= 1, 'and it counts as new');
+-- Who reacted (0095): never someone hidden by a block, from either side, and nothing about who posted as the club.
+select pg_temp.act_as('a1');
+select pg_temp.want(pg_temp.ok(public.react(pg_temp.mid(10), U&'\+01F9AD', true)), 'any emoji');
+select pg_temp.want(public.who_reacted(pg_temp.mid(10)) #> '{list,0,who}' = '["pia_ch"]' and jsonb_array_length(public.who_reacted(pg_temp.mid(10)) -> 'list') = 1, 'not the one who blocked her');
+select pg_temp.act_as('d1');
+select pg_temp.want(public.who_reacted(pg_temp.mid(10))::text not like '%pia_ch%' and jsonb_array_length(public.who_reacted(pg_temp.mid(10)) -> 'list') = 1, 'nor the one blocked');
+-- The separate review, 2026-12-26: who reacted is only for a message you can see.
+reset role;
+update public.profiles set closed_at = now() where username = 'pia_ch';
+select pg_temp.act_as('c1');
+select pg_temp.want(not pg_temp.ok(public.who_reacted(pg_temp.mid(10))) and not pg_temp.ok(public.react(pg_temp.mid(10), 'up', true)), 'a post hidden by a pause says nothing');
+reset role;
+update public.profiles set closed_at = null where username = 'pia_ch';
+insert into public.messages (id, chat_id, sender, body, parent) values
+  (pg_temp.mid(901), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000056a1', pg_temp.lk('hers'), null), (pg_temp.mid(902), pg_temp.c('gen'), '00000000-0000-0000-0000-0000000056b1', pg_temp.lk('reply'), pg_temp.mid(901));
+insert into public.message_reactions (message_id, user_id, emoji) values (pg_temp.mid(902), '00000000-0000-0000-0000-0000000056b1', 'up');
+select pg_temp.act_as('d1');
+select pg_temp.want(not pg_temp.ok(public.read_chat(pg_temp.c('gen'), pg_temp.mid(901))) and not pg_temp.ok(public.who_reacted(pg_temp.mid(902))) and not pg_temp.ok(public.react(pg_temp.mid(902), 'up', true)), 'nor a reply in a thread hidden by a block');
+select pg_temp.act_as('b1');
+select pg_temp.want(pg_temp.ok(public.who_reacted(pg_temp.mid(902))), 'anyone else sees it');
+-- 40 on a message, ten of them by someone hidden from her: she isn't told it's full.
+reset role;
+insert into public.message_reactions (message_id, user_id, emoji) select pg_temp.mid(902), ('00000000-0000-0000-0000-0000000056' || (array['a1','b1','c1','e1'])[1 + i / 10])::uuid, chr(128512 + i) from generate_series(0, 39) i;
+delete from public.message_reactions where emoji = 'up' and message_id = pg_temp.mid(902);
+insert into public.message_reactions (message_id, user_id, emoji) values (pg_temp.mid(10), '00000000-0000-0000-0000-0000000056b1', U&'\+01F98B');
+update public.messages set parent = null where id = pg_temp.mid(902);
+select pg_temp.act_as('d1');
+select pg_temp.want(public.react(pg_temp.mid(902), U&'\+01F98B', true) = '{"ok": false}', 'full, and no word on why');
+select pg_temp.act_as('f1');
+select pg_temp.want(not pg_temp.ok(public.who_reacted(pg_temp.mid(902))), 'not for someone outside');
+select pg_temp.act_as('d1');
+select pg_temp.want(pg_temp.ok(public.react(pg_temp.mid(10), U&'\+01F98B\FE0F', true)), 'the same picture written another way');
+reset role;
+select pg_temp.want((select count(*) = 2 and count(distinct r.emoji) = 1 from public.message_reactions r where r.message_id = pg_temp.mid(10) and r.emoji like U&'\+01F98B%'), 'counts as one');
+delete from public.messages where id in (pg_temp.mid(901), pg_temp.mid(902));
 select pg_temp.act_as('c1');
 select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(10), 'other', false, true)), 'it can be reported');
 -- The security review, 2026-12-22: reporting it, or asking name by name, told a member who wrote it.

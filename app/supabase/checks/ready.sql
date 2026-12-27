@@ -710,8 +710,8 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname in ('report_account', 'keep_report', 'report_board_card', 'report_club_photo', 'report_show') and p.prosrc like '%club_at is distinct from%' and (p.proname <> 'keep_report' or p.prosrc like '%is true desc, n limit 60%')))$q$) = 12
     and pg_temp.n($q$select count(*) from pg_catalog.pg_indexes i where i.schemaname = 'public' and i.indexname = 'messages_held'$q$) = 1),
   (118, 'Any one emoji as a reaction, and everyone in the chat can see who reacted (0095)',
-    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'react' and p.prosrc like '%public.one_emoji(p_emoji)%' and p.prosrc like '%''emojis''%')
-      or (p.proname = 'one_emoji' and not has_function_privilege('authenticated', p.oid, 'execute')) or (p.proname = 'who_reacted' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 3
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'react' and p.prosrc like '%public.one_emoji(p_emoji)%' and p.prosrc like '%public.message_open_to(me, p_id)%' and p.prosrc like '%''emojis''%')
+      or (p.proname in ('one_emoji', 'message_open_to') and not has_function_privilege('authenticated', p.oid, 'execute')) or (p.proname = 'who_reacted' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 4
     and pg_temp.n($q$select count(*) from pg_catalog.pg_constraint c where c.conname = 'message_reactions_emoji_check' and pg_get_constraintdef(c.oid) like '%one_emoji%'$q$) = 1)
 ) as t(n, what, ok)
 order by n;
