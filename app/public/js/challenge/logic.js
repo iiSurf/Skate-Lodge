@@ -1,7 +1,7 @@
 /* The weekly club challenge, worked out for the page (design/club-challenge.jpg, the owner's yes 2026-12-25). The database counts
    (0083): everyone's XP, up to 150 each, times 1 plus how many skated over how many usually do. Only counts for the club come
    here, never who. No page and no network in this file. */
-import { toyOf, theToy } from "../toy/list.js";
+import { toyOf, theToy, prizeOn } from "../toy/list.js";
 
 const DAY = 864e5, at = (d) => Date.parse(`${d}T00:00:00Z`);
 export const MOST = 2.5, GIANT = 1.5;
@@ -33,7 +33,7 @@ export const lanternsFor = (skaters, usual) => ({ lit: Math.min(ROOM, skaters), 
    there's nothing to show. at: "soon" before the first week, "small" under four members, "on", "won" (now for a giant one), "giant". */
 export function tell(r) {
   if (!r?.ok) return null;
-  if (r.starts) return { at: "soon", toy: toyOf(r.starts), big: startsWord(r.today, r.starts), unit: "", title: `Win ${theToy(toyOf(r.starts))}`, bar: null, lit: 0, all: 12 };
+  if (r.starts) return { at: "soon", toy: prizeOn(r.starts), big: startsWord(r.today, r.starts), unit: "", title: `Win ${theToy(prizeOn(r.starts))}`, bar: null, lit: 0, all: 12 };
   const toy = toyOf(r.week);
   if (!toy) return null;
   if (r.small) return { at: "small", toy, big: "4", unit: " skaters to start", title: `Win ${theToy(toy)}`, bar: null, lit: 0, all: 12 };

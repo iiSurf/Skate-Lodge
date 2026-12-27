@@ -195,5 +195,5 @@ reset role;
 update public.kill_switches set enabled = true where name = 'club_challenge';
 delete from auth.users where id = pg_temp.id('a2');
 select pg_temp.want((select count(*) = 0 from public.toys_won where user_id = pg_temp.id('a2')), 'an account''s animals go with it');
-create or replace function public.challenge_from() returns date language sql immutable set search_path = '' as $$ select date '2026-12-28' $$;
+create or replace function public.challenge_from() returns date language sql immutable set search_path = '' as $$ select date '2027-01-11' $$;
 alter table public.practice_sessions enable trigger user;

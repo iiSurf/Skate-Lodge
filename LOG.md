@@ -9088,3 +9088,22 @@ The owner said yes to pushing `other-eyes-fixes`, ran `0097` and `ready.sql` in 
 **Checked:** all 648 files on the live site match, and the pages opened (Home, schedules, Club, the challenge, the pond and the Wardrobe) show no errors. The live database still refuses someone who isn't signed in.
 
 **Not checked yet:** a real iPhone. The agent can't see `ready.sql`'s answers in Supabase; the owner read them.
+
+## 2026-12-27: the club challenge starts January 11, and a look at what's there before launch
+
+The owner asked whether to clear test data before people start, and to start the club challenge on Monday, January 11, 2027 instead of tomorrow.
+
+**What could a stranger do with this?** Nothing new. Only the first week moves, and only the database may ask for it. The look at the data is something the owner pastes into Supabase, never a page or an address.
+
+**What changed**
+- `0098_challenge_january.sql` moves the first week. If it's run after December 28, it also clears any week that began counting too early, with the animals given for it. Practice and XP are never touched.
+- The page's list of animals starts on the same day, so the teddy bear is still first. The nine animals last until Sunday, March 14, 2027. Until the start, Home says "Starts Jan 11" and Club says "Jan 11, win the teddy bear".
+- `supabase/checks/before_launch.sql` lists what's in the database: accounts, clubs, channels, dates, fundraisers, orders, shop suggestions and reports, ice times skaters added, and answers about a rink. It only reads. It never shows an email, an age, a message or a locked channel's name. Nothing has been cleared: the owner looks first and says what goes.
+
+**Found on the way and fixed:** with the new pages and the old database, Home would have stopped with an error, because December 28 had no animal any more. A separate review found the list left out channels, answers about how busy a rink was, reports after skating, shops somebody said are wrong, and ice times still waiting for a yes. The answers about a rink matter most: they keep no user, so they'd stay on the rinks page after a test account was deleted.
+
+**Checked:** the page tests and all 77 database files pass. `0098` run twice gives the same result, and `ready.sql` finds nothing missing. Home, Club, the challenge's page and the Wardrobe opened in a real browser at phone and computer sizes, with the new database and with answers like the old one's: no errors.
+
+**Not checked:** the real database, which the agent can't see, and a real iPhone.
+
+**Going live:** the pages and `0098` in either order. If the database is first, the old pages show the bunny for January 11 until the new ones are live. `0098` should be in the main project before Monday, December 28 begins. If it's late, it still puts things right.

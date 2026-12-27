@@ -6,11 +6,11 @@ import { existsSync, readFileSync } from "node:fs";
 import * as toys from "../public/js/toy/list.js";
 import * as ch from "../public/js/challenge/logic.js";
 
-const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8"), SQL = read("supabase/migrations/0083_club_challenge.sql");
-const week = { ok: true, today: "2027-01-08", week: "2027-01-04", usual: 17, goal: 3740, skaters: 14, points: 2316, won: false, giant: false, mine: { xp: 95, skated: true }, wins: [], open: [], missed: null };
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8"), SQL = read("supabase/migrations/0083_club_challenge.sql"), START = read("supabase/migrations/0098_challenge_january.sql");
+const week = { ok: true, today: "2027-01-22", week: "2027-01-18", usual: 17, goal: 3740, skaters: 14, points: 2316, won: false, giant: false, mine: { xp: 95, skated: true }, wins: [], open: [], missed: null };
 
 test("the first week is the database's, a Monday, and every animal has its words and its two pictures", () => {
-  assert.equal(SQL.match(/select date '(\d{4}-\d\d-\d\d)'/)[1], toys.FIRST);
+  assert.equal(START.match(/select date '(\d{4}-\d\d-\d\d)'/)[1], toys.FIRST);
   assert.equal(new Date(`${toys.FIRST}T00:00:00Z`).getUTCDay(), 1);
   assert.equal(new Set(toys.ORDER).size, toys.ORDER.length);
   for (const id of toys.ORDER) {
@@ -23,16 +23,16 @@ test("the first week is the database's, a Monday, and every animal has its words
 test("a new animal each Monday, round again after the last, and none for any other day", () => {
   toys.ORDER.forEach((id, i) => assert.equal(toys.toyOf(toys.weekAfter(toys.FIRST, i)), id));
   assert.equal(toys.toyOf(toys.weekAfter(toys.FIRST, toys.ORDER.length)), toys.ORDER[0]);
-  for (const no of ["2026-12-21", "2026-12-29", "", null, undefined, "soon", "2026-12-28T00:00:00Z"]) assert.equal(toys.toyOf(no), null, String(no));
+  for (const no of ["2026-12-28", "2027-01-04", "2027-01-12", "", null, undefined, "soon", "2027-01-11T00:00:00Z"]) assert.equal(toys.toyOf(no), null, String(no));
   assert.equal(toys.mondayOf("2027-01-03"), "2026-12-28");
   assert.equal(toys.mondayOf("2027-01-04"), "2027-01-04");
-  assert.equal(toys.prizeOn("2026-12-25"), "teddy", "before the first week, the first one");
-  assert.equal(toys.toyOf("2027-03-15"), toys.ORDER[11 % 9], "across the change of clocks");
+  assert.equal(toys.prizeOn("2026-12-28"), "teddy", "before the first week, the first one");
+  assert.equal(toys.toyOf("2027-03-15"), toys.ORDER[9 % 9], "across the change of clocks");
 });
 
 test("the Wardrobe shows an animal once however often it was won, by its newest week", () => {
   const again = toys.weekAfter(toys.FIRST, toys.ORDER.length);
-  assert.deepEqual(toys.oneEach([{ week: again }, { week: "2027-01-04" }, { week: toys.FIRST }, { week: "2026-12-29" }]), [{ week: again }, { week: "2027-01-04" }]);
+  assert.deepEqual(toys.oneEach([{ week: again }, { week: "2027-01-18" }, { week: toys.FIRST }, { week: "2027-01-12" }]), [{ week: again }, { week: "2027-01-18" }]);
   assert.deepEqual(toys.oneEach(null), []);
 });
 
@@ -68,12 +68,15 @@ test("what the cards say", () => {
   assert.equal(ch.tell({ ...week, won: true, giant: true, points: 5700 }).title, "It sits on your pond");
   assert.equal(ch.tell({ ...week, won: true, giant: true, mine: { xp: 0, skated: false } }).title, "Skate to get yours");
   assert.deepEqual([ch.tell({ ok: true, today: "2026-12-25", starts: "2026-12-28" }).big, ch.tell({ ok: true, today: "2026-12-27", starts: "2026-12-28" }).big, ch.tell({ ok: true, today: "2026-12-01", starts: "2026-12-28" }).big], ["Monday", "Tomorrow", "Dec 28"]);
-  assert.equal(ch.tell({ ok: true, today: "2027-01-08", week: "2027-01-04", small: true }).at, "small");
-  for (const no of [null, undefined, { ok: false }, { ...week, goal: 0 }, { ...week, usual: 0 }, { ...week, week: "2027-01-05" }]) assert.equal(ch.tell(no), null);
+  assert.deepEqual((({ at, big, title }) => [at, big, title])(ch.tell({ ok: true, today: "2026-12-28", starts: toys.FIRST })), ["soon", "Jan 11", "Win the teddy bear"], "what Club says until then");
+  assert.equal(ch.tell({ ok: true, today: "2026-12-27", starts: "2026-12-28" }).toy, "teddy", "a database still on the old start, with these pages");
+  assert.equal(ch.tell({ ...week, today: "2026-12-29", week: "2026-12-28" }), null, "and one that already began: nothing, rather than a week that won't count");
+  assert.equal(ch.tell({ ok: true, today: "2027-01-15", week: "2027-01-11", small: true }).at, "small");
+  for (const no of [null, undefined, { ok: false }, { ...week, goal: 0 }, { ...week, usual: 0 }, { ...week, week: "2027-01-19" }]) assert.equal(ch.tell(no), null);
 });
 
 test("what's still to be shown: the toss, then the giant one, and a near miss only when nothing was won", () => {
-  const missed = { week: "2026-12-28", skaters: 15, usual: 17, percent: 88 }, open = [{ week: "2026-12-28", giant: true, picked: false, skaters: 26 }];
+  const missed = { week: "2027-01-11", skaters: 15, usual: 17, percent: 88 }, open = [{ week: "2027-01-11", giant: true, picked: false, skaters: 26 }];
   assert.deepEqual(ch.endsOf({ ...week, open }).map((e) => [e.kind, e.toy, e.skaters]), [["toss", "teddy", 26], ["giant", "teddy", 26]]);
   assert.deepEqual(ch.endsOf({ ...week, open: [{ ...open[0], picked: true }] }).map((e) => e.kind), ["giant"]);
   assert.deepEqual(ch.endsOf({ ...week, open, missed }).map((e) => e.kind), ["toss", "giant"]);
@@ -116,7 +119,7 @@ test("the toss lands in a tumble, never in upright rows (the owner, 2026-12-25),
 /* The sweep of 2026-12-25: what it found in the pages, each so it stays fixed. */
 const js = (p) => read(`public/js/${p}`);
 test("a near miss never comes in a week that's already won, and what was won still shows in a club gone small", () => {
-  const missed = { week: "2026-12-28", percent: 88 }, open = [{ week: "2026-12-28", giant: false, skaters: 4, picked: false }];
+  const missed = { week: "2027-01-11", percent: 88 }, open = [{ week: "2027-01-11", giant: false, skaters: 4, picked: false }];
   assert.deepEqual(ch.endsOf({ ...week, won: true, missed }), []);
   assert.deepEqual(ch.endsOf({ ok: true, small: true, open }).map((e) => [e.kind, e.toy]), [["toss", "teddy"]]);
   assert.match(js("challenge/home.js"), /a\.hidden = !t \|\| \(t\.at === "small" && !won\)/);
@@ -191,4 +194,13 @@ test("turning the phone before the scene is ready never lets the old one near th
   assert.equal(s.match(/gameCall\("challenge_seen"/g).length, 1, "always through seen()");
   assert.ok(js("home/club.js").includes('KEPT = "skatelodge.homeclub.v1"') && s.includes('"skatelodge.homeclub.v1", JSON.stringify({ ...k, x: null })'));
   assert.match(js("club.js"), /none: \(\) => at === "challenge"/);
+});
+
+test("the owner's look before launch only reads, and never an email, an age or anybody's words (2026-12-27)", () => {
+  const sql = read("supabase/checks/before_launch.sql").replace(/--.*$/gm, "");
+  assert.equal(sql.match(/;/g).length, 1, "one question");
+  assert.match(sql, /^\s*select /);
+  assert.doesNotMatch(sql, /\b(insert|update|delete|drop|alter|create|truncate|grant|do|email|age_band|body|note|words|details|skater_name)\b/i);
+  for (const t of ["profiles", "clubs", "chats", "club_dates", "club_fundraisers", "club_orders", "shop_suggestions", "shop_reports", "shared_sessions", "session_changes", "crowd_days", "session_reports"]) assert.match(sql, new RegExp(`public\\.${t}\\b`), t);
+  assert.match(sql, /not h\.main and not h\.locked/, "a locked channel is never named");
 });

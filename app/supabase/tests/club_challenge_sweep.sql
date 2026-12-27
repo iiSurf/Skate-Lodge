@@ -116,5 +116,5 @@ create temp table was as select k.usual, k.points from pg_temp.kept('First Club'
 delete from public.club_members where club_id = pg_temp.club('First Club') and user_id in (select pg_temp.id(x) from unnest(array['e3','e4','e5','e6','e7','e8','e9']) x);
 select pg_temp.work('First Club');
 select pg_temp.want((select k.usual = was.usual and k.goal = 220 * was.usual and k.points = was.points from pg_temp.kept('First Club', pg_temp.monday()) k, was), 'the goal and the points stay as they were');
-create or replace function public.challenge_from() returns date language sql immutable set search_path = '' as $$ select date '2026-12-28' $$;
+create or replace function public.challenge_from() returns date language sql immutable set search_path = '' as $$ select date '2027-01-11' $$;
 alter table public.practice_sessions enable trigger user;
