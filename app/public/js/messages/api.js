@@ -63,7 +63,14 @@ export async function allMine() {
   for (let after = 0; ; ) {
     const r = await ask("mine", { after });
     if (!r.ok) throw new Error("messages");
-    all.push(...r.messages.map(({ id, seq, ...m }) => m));
+    /* The photos you posted, the pictures themselves. One you can't open any more, as after leaving its club, keeps its line. */
+    const pics = new Map(), ids = r.messages.filter((m) => m.had_a_photo).map((m) => m.id);
+    for (let i = 0; i < ids.length; i += 4) await Promise.all(ids.slice(i, i + 4).map(async (id) => {
+      const p = await ask("photo", { id });
+      if (!p.ok && p.why) throw new Error("photos");
+      pics.set(id, p.jpeg ? { photo_jpeg_base64: p.jpeg } : { photo_note: "This photo can't be opened from your account any more." });
+    }));
+    all.push(...r.messages.map(({ id, seq, ...m }) => ({ ...m, ...pics.get(id) })));
     if (r.messages.length < 500) return all;
     after = r.messages.at(-1).seq;
   }

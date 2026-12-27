@@ -61,14 +61,14 @@ function keepPlace(at, change) {
   let s = at.parentElement;
   while (s && s !== document.body && !/auto|scroll/.test(getComputedStyle(s).overflowY)) s = s.parentElement;
   if (!s || s === document.body) s = document.scrollingElement;
-  const end = s.scrollHeight - s.scrollTop - s.clientHeight < 160, above = at.getBoundingClientRect().bottom < 0 && !CSS.supports("overflow-anchor", "auto"), tall = s.scrollHeight;
+  const end = s.scrollHeight - s.scrollTop - s.clientHeight < 160, above = at.getBoundingClientRect().bottom < 0 && !CSS.supports("overflow-anchor", "auto"), rest = s.scrollHeight - s.scrollTop;
   change();
-  if (end || above) s.scrollTop += s.scrollHeight - tall;
+  if (end || above) s.scrollTop = s.scrollHeight - rest; // from the end: the browser may have moved it already
 }
 export function photoOf(id, who) {
   const b = button("Photo", "ms-photo", async () => {
     const u = await b.load();
-    if (u) big(u, who, b);
+    if (u && b.offsetParent && !document.querySelector("dialog[open]")) big(u, who, b, id); // not over another page by now, and not twice
   }, `Photo from ${who}: open it`);
   b.load = async () => {
     const u = await fetchPhoto(id);
@@ -87,7 +87,7 @@ export function photoOf(id, who) {
   return b;
 }
 /* A photo opened, on glass: its own size, made smaller to fit the screen and never stretched, which looks soft (the owner, 2026-12-26). The X, a swipe down, Escape or a tap beside it goes back. */
-function big(url, who, opener) {
+function big(url, who, opener, id) {
   const d = el("dialog", "ms-big"), i = new Image(), x = button(null, null, () => d.close(), "Close the photo");
   d.setAttribute("aria-label", `Photo from ${who}`);
   const fit = () => i.naturalHeight && (i.style.setProperty("--r", i.naturalWidth / i.naturalHeight), i.style.setProperty("--n", `${i.naturalWidth}px`));
@@ -100,10 +100,14 @@ function big(url, who, opener) {
   x.append(icon("close"));
   d.append(x, i);
   d.addEventListener("click", (e) => e.target === d && d.close());
+  const zoom = window.visualViewport, zoomed = () => d.classList.toggle("is-zoomed", (zoom?.scale ?? 1) > 1.02);
+  zoom?.addEventListener("resize", zoomed);
   swipeAway(d, i);
   d.addEventListener("close", () => {
+    zoom?.removeEventListener("resize", zoomed);
     d.remove();
-    opener.focus({ preventScroll: true });
+    /* The message may have been drawn again, or be gone, while its photo was open. */
+    (opener.isConnected ? opener : document.querySelector(`[data-key="${CSS.escape(id)}"] .ms-photo`) || document.getElementById("ms-h"))?.focus({ preventScroll: true });
   });
   document.body.append(d);
   d.showModal();
@@ -129,8 +133,9 @@ function swipeAway(d, i) {
     if (!from) return;
     if (e.touches.length > 1) return back();
     const y = e.touches[0].clientY - from.y, x = e.touches[0].clientX - from.x;
-    if (!down && (Math.abs(y) < 8 || y < Math.abs(x))) return;
-    if (e.cancelable) e.preventDefault();
+    if (!down && Math.hypot(x, y) < 8) return;
+    if (e.cancelable) e.preventDefault(); // the chat behind stays where it is
+    if (!down && y < Math.abs(x)) return;
     i.classList.add("is-held");
     put(y);
   }, { passive: false });

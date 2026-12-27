@@ -231,6 +231,28 @@ select pg_temp.want((public.deleted_messages(pg_temp.c('gen')) ->> 'more')::bool
   where m ->> 'id' in (pg_temp.mid(39)::text, pg_temp.mid(40)::text)) = 2, 'deleting more never hides one');
 reset role;
 delete from public.messages where chat_id = pg_temp.c('gen') and (body = pg_temp.lk('filler') or id = pg_temp.mid(39) or id = pg_temp.mid(40));
+-- Deleted, and then its writer blocks the reader: still found to report, with nothing changed that shows the block. The president sees no name (0094).
+select pg_temp.act_as('b1');
+create temporary table list_before as select public.deleted_messages(pg_temp.c('gen')) as j;
+select pg_temp.act_as('c1');
+select public.block_user('bo_ch'), public.block_user('pia_ch');
+select pg_temp.act_as('b1');
+select pg_temp.want(jsonb_array_length((select j from list_before) -> 'messages') > 0 and public.deleted_messages(pg_temp.c('gen')) = (select j from list_before), 'a block takes nothing off the list');
+select pg_temp.want((public.read_chat(pg_temp.c('gen')) ->> 'deleted')::boolean, 'and the way to it stays');
+select pg_temp.act_as('a1');
+select pg_temp.want((public.read_chat(pg_temp.c('gen')) ->> 'deleted')::boolean and exists (select 1 from jsonb_array_elements(public.deleted_messages(pg_temp.c('gen')) -> 'messages') m
+  where m ->> 'id' = pg_temp.mid(33)::text and (m ->> 'can_report')::boolean and (m ->> 'nameless')::boolean) and public.deleted_messages(pg_temp.c('gen'))::text not like '%sam_ch%', 'the president finds it, with no name');
+select pg_temp.want(pg_temp.ok(public.report_message(pg_temp.mid(33), 'unkind', false, false)), 'and can report it');
+reset role;
+update public.profiles set closed_at = now() where id = '00000000-0000-0000-0000-0000000056c1';
+select pg_temp.act_as('b1');
+select pg_temp.want(jsonb_array_length(public.deleted_messages(pg_temp.c('gen')) -> 'messages') = 0, 'a paused account stays out, as before');
+reset role;
+update public.profiles set closed_at = null where id = '00000000-0000-0000-0000-0000000056c1';
+delete from public.blocks where user_id = '00000000-0000-0000-0000-0000000056c1';
+delete from public.message_reports where reporter = '00000000-0000-0000-0000-0000000056a1';
+delete from public.account_reports where reporter = '00000000-0000-0000-0000-0000000056a1';
+drop table list_before;
 select pg_temp.act_as('b1');
 reset role;
 update public.messages set gone_at = now() - interval '15 days' where id in (pg_temp.mid(30), pg_temp.mid(33), pg_temp.mid(38));

@@ -58,7 +58,7 @@ export function besideThread(page) {
       return d;
     });
     writes = canWrite;
-    const n = Math.max(root?.replies?.n || 0, shown.length);
+    const n = Math.max(root?.replies?.n || 0, shown.filter((m) => !m.gone).length);
     h.textContent = n ? repliesWords(n) : "Replies";
     /* A thread is never a private side room, and says so. */
     if (!rest && root) put("who", page.who(), () => el("p", "ms-day ms-side-who", page.who()));

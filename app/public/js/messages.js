@@ -729,7 +729,7 @@ function draw() {
     }
     want.push(n);
   };
-  const replies = Math.max(root?.replies?.n || 0, shown.length), today = new Date().toDateString();
+  const replies = Math.max(root?.replies?.n || 0, shown.filter((m) => !m.gone).length), today = new Date().toDateString();
   const dayLine = (text) => {
     const d = el("p", "ms-day");
     d.append(el("span", null, text));
@@ -738,7 +738,7 @@ function draw() {
   const one = (m, next) => put(m.id, JSON.stringify([m, next, m.forwarded && today, chat.with, m.official && chat.sign, people[m.from], held.names.get(m.from), held.photos?.ids.get(m.from), roleOf(m), m.replies && m.replies.who?.map((w) => [people[w], held.photos?.ids.get(w)])]), () => row(m, next));
   if (root) {
     for (const r of rowsOf([root])) r.m ? one(r.m, false) : put(`root ${r.key}`, r.day, () => dayLine(r.day));
-    if (shown.length) put("replies", String(replies), () => dayLine(repliesWords(replies)));
+    if (replies) put("replies", String(replies), () => dayLine(repliesWords(replies)));
     const first = new Date(root.at).toDateString();
     for (const r of rowsOf(shown)) if (r.m) one(r.m, r.next); else if (new Date(shown.find((m) => r.key === dayOf(m)).at).toDateString() !== first) put(r.key, r.day, () => dayLine(r.day));
   } else for (const r of rowsOf(shown)) r.m ? one(r.m, r.next) : put(r.key, r.day, () => dayLine(r.day));
@@ -813,12 +813,12 @@ function row(m, next, inThread = false) {
   if (m.gone) {
     w.classList.add("ms-gone");
     if (m.photo_gone) w.classList.add("ms-gone--photo");
-    w.append(el("p", "note", m.gone === "hidden" ? "A message hidden from you" : m.photo_gone ? photoGone(m) : m.can_report ? `${m.from ? called(held, m.from) : clubName()} deleted a message` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
+    w.append(el("p", "note", m.gone === "hidden" ? "A message hidden from you" : m.photo_gone ? photoGone(m) : m.can_report && (m.from || m.official) ? `A message from ${m.from ? called(held, m.from) : clubName()} was deleted` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
     r.append(...face(), w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
     const admins = m.gone === "hidden" && canRemove();
     if (m.can_report || admins) {
-      const more = button(null, "ms-opt", () => sheet(m, more, inThread), admins ? `Delete a message hidden from you, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.photo_gone ? photoGone(m) : `${m.from || clubName()} deleted a message`}`);
+      const more = button(null, "ms-opt", () => sheet(m, more, inThread), admins ? `Delete a message hidden from you, ${time(m.at)}` : `${m.from ? "Report or block" : "Report"}: ${m.photo_gone ? photoGone(m) : `a message from ${m.from || clubName()}, deleted`}`);
       more.append(icon("dots"));
       w.append(more);
       holdable(r, w, () => sheet(m, more, inThread));
@@ -956,7 +956,7 @@ function sheet(m, opener, inThread = false) {
     box.replaceChildren(el("div", "bell-grab"), el("h2", "ms-more", "More"), act(m.gone ? "close" : "back", "quiet", m.gone ? "Close" : "Back", m.gone ? () => d.close() : main), act("flag", "warmup", "Report this message", () => go({ ...here, report: m.id })),
       ...(m.official || !m.from ? [] : [act("minus", "jumplab", `Block ${inFull(held, m.from)}`, () => sure(`Block ${inFull(held, m.from)}?`, "Neither of you sees the other's messages, and you're no longer friends. They aren't told. You can unblock them on your account page.", "Block", () => gameCall("block_user", { p_username: m.from }).then((r) => (r?.ok && ringSweep(), r)), () => {
         /* A thread its blocked writer started can't be read any more: back to its chat. */
-        if (now.thread && chat && !chat.admin && root?.from === m.from) {
+        if (now.thread && chat && !canRemove() && root?.from === m.from) {
           sessionNote = `${m.from} is blocked. You can unblock them on your account page.`;
           return leaveTo(placeOf({ chat: chat.id }));
         }
@@ -970,7 +970,21 @@ function sheet(m, opener, inThread = false) {
     box.classList.add("ms-quiet");
     box.querySelector(".ms-act").focus();
   };
-  const remove = (words) => sure(words, m.photo ? "The photo disappears right away, here and anywhere it was forwarded. One line stays in its place, saying it was deleted. It's kept for 14 days in case someone reports it, then wiped." : "It disappears right away, here and anywhere it was forwarded. Its words are kept for 14 days in case someone reports it, then wiped.", "Delete", () => gameCall("delete_message", { p_id: m.id }), () => (dropLines((l) => l.id === m.id), refresh()));
+  const remove = (words) => sure(words, m.photo ? "The photo disappears right away, here and anywhere it was forwarded. One line stays in its place, saying it was deleted. It's kept for 14 days in case someone reports it, then wiped." : "It disappears right away, here and anywhere it was forwarded. Its words are kept for 14 days in case someone reports it, then wiped.", "Delete", async () => {
+    const r = await gameCall("delete_message", { p_id: m.id });
+    if (r?.ok || r?.error || !stillMe()) return r;
+    /* Already deleted, on another device or by a first try whose answer was lost: then it's done. */
+    if (side.open) await side.refresh();
+    await inLine(() => load());
+    const is = found(m.id);
+    return !is || is.gone === "deleted" ? { ok: true } : r;
+  }, () => {
+    dropLines((l) => l.id === m.id);
+    /* The start of an open thread nobody has replied to leaves nothing, so back to the chat. */
+    const open = now.thread === m.id ? shown : now.side === m.id ? side.messages : null;
+    if (open && !m.replies?.n && !open.some((x) => !x.gone)) return leaveTo(placeOf({ chat: chat.id }));
+    refresh();
+  });
   const sure = (words, note, label, run, then) => {
     const msg = el("p", "note", note);
     msg.setAttribute("role", "status");
@@ -1360,8 +1374,8 @@ async function openReport() {
   const mine = turn, dm = Boolean(chat.with);
   head(chatTitle(chat), "Report", back);
   const what = el("section", "card ms-to"), why = el("fieldset", "card ms-to"), p = el("div", "ms-reported");
-  const who = m.official || !m.from ? clubName() : m.from, club = m.official || !m.from;
-  p.append(el("b", null, `${who} · ${shortWhen(m.at)}`), ...[m.gone ? el("p", "note", "The message they deleted.") : null, m.words != null || m.broken ? wordsOf(m) : null, m.photo && !m.gone ? photoOf(m.id, who) : null, m.forwarded ? quote(m.forwarded) : null].filter(Boolean));
+  const who = m.nameless ? "Someone hidden from you" : m.official || !m.from ? clubName() : m.from, club = m.official || !m.from;
+  p.append(el("b", null, `${who} · ${shortWhen(m.at)}`), ...[m.gone ? el("p", "note", "The deleted message.") : null, m.words != null || m.broken ? wordsOf(m) : null, m.photo && !m.gone ? photoOf(m.id, who) : null, m.forwarded ? quote(m.forwarded) : null].filter(Boolean));
   const [five, before] = tick("checkbox", "And the 5 messages before it"), [also, block] = tick("checkbox", `Also block ${m.from}`);
   block.checked = !club;
   also.hidden = club;
@@ -1391,7 +1405,7 @@ async function openReport() {
     sessionNote = said;
     /* A thread they started can't be read any more, so back to its chat. */
     const thread = now.thread || now.side;
-    leaveTo(block.checked && thread && !chat.admin && found(thread)?.from === m.from ? placeOf({ chat: now.chat }) : back);
+    leaveTo(block.checked && thread && !canRemove() && found(thread)?.from === m.from ? placeOf({ chat: now.chat }) : back);
   };
   f.replaceChildren(what, why, msg, also, row);
   show("report");
@@ -1534,10 +1548,11 @@ function sheetTitle(words) {
   h.dataset.first = "1";
   return h;
 }
-/* A deleted message leaves nothing in the chat, and can still be reported for 14 days: who and when, never the words. */
+/* A deleted message leaves nothing in the chat, and can still be reported for 14 days: who wrote it and when, never the words. */
 async function deletedSheet(s) {
-  const id = chat.id, thread = now.thread, name = (m) => (m.from ? called(held, m.from) : clubName());
-  const ask = (before = null) => gameCall("deleted_messages", { p_chat: id, p_before: before }).catch(() => null);
+  const id = chat.id, thread = now.thread || now.side, name = (m) => (m.nameless ? "Someone hidden from you" : m.from ? called(held, m.from) : clubName());
+  const ask = (before = null) => inTime(gameCall("deleted_messages", { p_chat: id, p_before: before }), 15000).catch(() => null);
+  s.fill(sheetTitle("Report a deleted message"), el("p", "note", "Loading…"), button("Close", "btn btn--plain ms-wide", s.close));
   let r = await ask();
   if (!s.open() || chat?.id !== id) return;
   deletedOnes = r?.ok ? r.messages : [];
@@ -1551,9 +1566,13 @@ async function deletedSheet(s) {
     if (!s.open() || chat?.id !== id) return;
     older.disabled = false;
     if (!next?.ok) return (older.textContent = "Try again");
+    older.textContent = "Show earlier";
     r = next;
+    const box = older.closest("dialog"), at = box.scrollTop, had = deletedOnes.length;
     deletedOnes.push(...next.messages);
     draw();
+    box.scrollTop = at;
+    (box.querySelectorAll(".ms-act")[had] || older).focus({ preventScroll: true }); // on from where they were
   });
   const draw = () => s.fill(sheetTitle("Report a deleted message"), el("p", "note", r?.ok ? "Deleted in the last 14 days. Skate Lodge can still read one if you report it." : "Can't reach your account. Try again in a minute."), ...rows(),
     r?.ok && r.more ? older : null, button("Close", "btn btn--plain ms-wide", s.close));

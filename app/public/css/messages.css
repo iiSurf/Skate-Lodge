@@ -108,7 +108,7 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-words, .ms-fwd p, .ms-gone p { margin: 0; }
 .ms-words { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ms-gone { padding: 9px 15px; border: 1.5px dashed var(--line); border-radius: 22px 22px 22px 7px; } .is-mine .ms-gone { border-radius: 22px 22px 7px 22px; }
-.ms-gone--photo { max-width: 100%; } .ms-gone--photo > p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-gone > p { overflow-wrap: anywhere; }
 
 .ms-re { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0 4px; } .is-mine .ms-re { margin: 6px 4px 0 0; }
 .ms-re button { position: relative; display: inline-flex; align-items: center; min-height: 30px; padding: 3px 11px; border: 0; border-radius: 99px; background: var(--card); box-shadow: 0 3px 10px rgba(27, 37, 80, 0.09); color: var(--navy); font: 680 0.91rem/1.3 var(--font); white-space: pre; cursor: pointer; }
@@ -131,16 +131,16 @@ body.ms-in main { padding-bottom: 0; display: flex; flex-direction: column; min-
 .ms-photo:last-child { margin-bottom: -2px; } .ms-fwd .ms-photo { max-width: 100%; margin: 7px 0 2px; }
 .ms-photo, .ms-url { -webkit-touch-callout: none; } .ms-photo img { -webkit-user-drag: none; width: 100%; height: 100%; object-fit: cover; }
 /* Here: the whole picture, small: never bigger than the box it waits in, until it is tapped (the owner, 2026-12-26). */
-.ms-photo.is-in { width: fit-content; height: auto; min-width: 44px; min-height: 44px; } .ms-photo.is-in img { --pw: 253px; --ph: 158px; display: block; width: auto; height: auto; max-width: min(var(--pw), calc(100vw - 130px)); max-height: var(--ph); } .ms-fwd .ms-photo.is-in img { --pw: 215px; }
+.ms-photo.is-in { display: flex; align-items: center; justify-content: center; width: fit-content; height: auto; min-width: 44px; min-height: 44px; } .ms-photo.is-in img { flex: 0 1 auto; min-width: 0; --pw: 253px; --ph: 158px; display: block; width: auto; height: auto; max-width: min(var(--pw), calc(100vw - 130px)); max-height: var(--ph); } .ms-fwd .ms-photo.is-in img { --pw: 215px; }
 /* Opened: clear glass over the chat, in the theme's own color. */
-dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; outline: none; color: var(--navy);
+dialog.ms-big { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0; border: 0; outline: none; color: var(--navy); overscroll-behavior: contain; touch-action: pinch-zoom;
   background: linear-gradient(180deg, var(--glass), var(--glass-2)); -webkit-backdrop-filter: blur(22px) saturate(2); backdrop-filter: blur(22px) saturate(2); }
-.ms-big::backdrop { background: none; }
+.ms-big.is-zoomed { touch-action: auto; } .ms-big::backdrop { background: none; }
 .ms-big[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; }
 .ms-big button { display: grid; place-items: center; justify-self: end; width: 48px; height: 48px; margin: calc(12px + env(safe-area-inset-top)) 16px 10px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(180deg, var(--bar-a), var(--bar-b)); box-shadow: inset 0 1.5px 0.5px var(--bar-rim), inset 0 0 0 1px rgba(255, 255, 255, 0.42), 0 8px 22px var(--glass-shadow); color: var(--navy); cursor: pointer; }
 .ms-big button svg { width: 22px; height: 22px; }
 /* As wide as the screen, or as tall as what's under the X, whichever comes first. --r is its shape; --n is its own width, so a small one is never stretched. */
-.ms-big img { --tall: calc(100vh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); --tall: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); width: min(calc(100vw - 16px), calc(var(--tall) * var(--r, 1)), var(--n, 100vw)); height: auto; aspect-ratio: var(--r, 1); align-self: center; border-radius: 22px; box-shadow: 0 18px 50px var(--glass-shadow); transform: translateY(var(--down, 0px)); transition: transform 0.2s ease-out; -webkit-user-select: none; user-select: none; }
+.ms-big img { --tall: calc(100vh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); --tall: calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); width: min(calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right)), calc(var(--tall) * var(--r, 1)), var(--n, 100vw)); height: auto; aspect-ratio: var(--r, 1); align-self: center; border-radius: 22px; box-shadow: 0 18px 50px var(--glass-shadow); transform: translateY(var(--down, 0px)); transition: transform 0.2s ease-out; -webkit-user-select: none; user-select: none; }
 .ms-big img.is-held { transition: none; }
 @media (prefers-reduced-motion: reduce) { .ms-big img { transition: none; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { dialog.ms-big { background: var(--card); } }

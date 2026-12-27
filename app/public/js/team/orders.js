@@ -1,7 +1,7 @@
 /* Team orders: choosing sizes, your order with how to pay, and the purchaser's own screens (design/club-life.jpg, screens 11 to 14),
    who ordered what and who has paid (design/order-payments.jpg), and what stays once an order is cleared.
    Skate Lodge never takes or holds money. */
-import { gameCall } from "../account/auto.js";
+import { gameCall, myProfile } from "../account/auto.js";
 import { ask } from "../messages/api.js";
 import { shrink, pictureUrl } from "../messages/pictures.js";
 import { wordsOf } from "../messages/words.js";
@@ -334,7 +334,9 @@ export async function build(t) {
     const r = o.draft ? await save(from, false) : { id };
     if (!r) return;
     if (!id) t.rename((id = r.id)); // kept once, however many things are added or given up on
-    itemSheet(t, id, side, i, from, o.pictures !== false, () => (typed = { id, o: { name: name.value, pay: pay.value, at: { day: day.value, time: time.value } } }));
+    const mine = await myProfile().catch(() => null), young = Boolean(mine) && mine.age_band !== "18+"; // only 18 and over add a picture (0092)
+    if (!from.isConnected && !document.contains(f)) return;
+    itemSheet(t, id, side, i, from, o.pictures === false ? "unchecked" : young ? "age" : null, () => (typed = { id, o: { name: name.value, pay: pay.value, at: { day: day.value, time: time.value } } }));
   };
   const pages = SIDES.map(([s, word]) => {
     const list = o.items.filter((i) => i.side === s), c = card(small(`${word} page${list.length ? ` · ${many(list.length, "item")}` : ""}`), ...list.map((i) => {
@@ -361,7 +363,8 @@ export async function build(t) {
   t.draw({ over: "Team orders", title: id ? o.name : "New order", back: id && !o.draft ? ["run", id] : "orders", left: [f] });
 }
 
-function itemSheet(t, orderId, side, i, opener, allowed, keep) {
+function itemSheet(t, orderId, side, i, opener, shut, keep) { // shut: why no picture can be added, or null
+  const allowed = !shut;
   const s = sheetOf(opener, i ? `Change ${i.name}` : "Add an item"), f = el("form", "stack"), name = input("text", i?.name, { max: 50, need: true, place: "Crewneck, purple" }), price = input("text", i ? money(i.cents).slice(1) : "", { max: 8, mode: "decimal", need: true, place: "42" }), sizes = input("text", i ? i.sizes.join(", ") : "XS, S, M, L, XL", { max: 120, need: true }), file = input("file"), msg = said(), save = el("button", "btn sf-wide", "Save"), show = el("div", "tm-pickpic");
   let itemId = i?.id || null, picture = null, preview = null, behind = false; // behind: saved, and the page under this sheet doesn't show it yet
   file.accept = "image/*";
@@ -393,7 +396,7 @@ function itemSheet(t, orderId, side, i, opener, allowed, keep) {
     keep();
     await t.redraw();
   };
-  f.append(show, ...(allowed ? [note("A picture of the clothes, not of a person.")] : [note(no("unchecked"))]), field("Name", name), pair(field("Price in dollars", price), field("Sizes", sizes)), msg, save);
+  f.append(show, ...(allowed ? [note("A picture of the clothes, not of a person.")] : [note(no(shut))]), field("Name", name), pair(field("Price in dollars", price), field("Sizes", sizes)), msg, save);
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const cents = typedCents(price.value);

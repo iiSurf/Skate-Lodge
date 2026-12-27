@@ -701,6 +701,10 @@ select what, coalesce(ok, false) as ok from (values
   (116, 'A deleted photo leaves one line, a deleted message none, and only its writer or the president deletes (0093)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'read_chat' and p.prosrc like '%''can_remove''%' and p.prosrc like '%''deleted'', exists%' and p.prosrc like '%m.photo_gone is not null or exists%')
       or (p.proname = 'delete_message' and p.prosrc like '%public.my_role(m.club_id) = ''admin''%' and p.prosrc like '%photo_gone = case%') or (p.proname in ('message_seen', 'on_message_writer_gone') and p.prosrc like '%photo_gone%')
-      or (p.proname = 'deleted_messages' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 5)
+      or (p.proname = 'deleted_messages' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 5),
+  (117, 'A deleted message can still be reported after a block, and reading a chat stays quick (0094)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'read_chat' and p.prosrc like '%public.deleted_for(me, z)%' and p.prosrc like '%offset 0))%')
+      or (p.proname = 'deleted_messages' and p.prosrc like '%public.deleted_for(me, z)%') or (p.proname = 'deleted_for' and not has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_indexes i where i.schemaname = 'public' and i.indexname = 'messages_held'$q$) = 1)
 ) as t(n, what, ok)
 order by n;
