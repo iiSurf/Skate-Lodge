@@ -429,7 +429,7 @@
       <!-- The app icon (the owner, 2026-12-11), kept on this phone only: js/account/icon.js. -->
       <div class="lk-h"><h2 id="app-icon">App icon</h2></div>
       <fieldset class="look-grid icon-grid" id="icon-pick">
-        <legend class="note"><span data-on="phone">The icon Skate Lodge gets on your phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</span><span id="icon-before" data-on="computer" hidden>The icon Skate Lodge gets in your Dock or taskbar. Choose it before you add Skate Lodge there.</span></legend>
+        <legend class="note"><span data-on="phone">The icon Skate Lodge gets on your phone's Home Screen. Choose it before you add Skate Lodge there: the phone keeps the icon it was added with.</span><span id="icon-before" data-on="computer" hidden>Pick the icon Skate Lodge gets when you add it to your Dock or taskbar.</span></legend>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="skate"><img src="/icons/skate.webp" alt="" width="56" height="56"><span>White skate</span></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="black"><img src="/icons/black.webp" alt="" width="56" height="56"><span>Black skate</span></label>
         <label class="look-opt icon-opt"><input type="radio" name="icon" value="lodge"><img src="/icons/lodge.webp" alt="" width="56" height="56"><span>Lodge</span></label>
@@ -438,9 +438,30 @@
       </fieldset>
       <p class="note" id="icon-ready" role="status" hidden></p>
       <div class="cluster"><button type="button" class="btn btn--small" id="icon-again" hidden>Open this page again</button></div>
-      <div class="stack" data-on="computer" hidden>
-        <p class="note">Already in your Dock with another icon? You don't have to start over. Choose the icon you want above and save its picture. Then open Skate Lodge from the Dock, choose <strong>Skate Lodge</strong> in the menu bar, then <strong>Settings</strong>, then <strong>General</strong>, and click the icon there to pick the picture. (That's Safari on a Mac. In Chrome or Edge, remove Skate Lodge and install it again.)</p>
-        <div class="cluster"><a class="btn btn--plain btn--small" data-chosen-icon-save download="Skate Lodge icon.png">Save this icon's picture</a></div>
+      <!-- One already added keeps its icon until it's changed there. The steps are for the browser this is open in, in Apple's, Google's and Microsoft's own words (read 2026-12-27). -->
+      <div class="stack" id="icon-steps" data-on="computer" hidden>
+        <h3>Already in your Dock or taskbar?</h3>
+        <p>It keeps its old icon until you change it there:</p>
+        <ol class="plain-steps" data-browser="safari" hidden>
+          <li>Pick an icon above.</li>
+          <li><a data-chosen-icon-save download="Skate Lodge icon.png">Save its picture</a>. It goes to your Downloads.</li>
+          <li data-not-added>Open Skate Lodge from your Dock.</li>
+          <li>Look at the very top of your Mac's screen, not this page. Next to the Apple logo, click <strong>Skate Lodge</strong>, then <strong>Settings</strong>.</li>
+          <li>Click <strong>General</strong>, then click the icon and choose the picture you saved.</li>
+        </ol>
+        <ol class="plain-steps" data-browser="chrome" hidden>
+          <li>Pick an icon above.</li>
+          <li data-not-added>Open Skate Lodge from your Dock or taskbar.</li>
+          <li>Click the three dots at the top right of its window, then <strong>Uninstall Skate Lodge</strong>. Leave "Also delete data" unchecked, then click <strong>Remove</strong>.</li>
+          <li>Open Skate Lodge in Chrome again and click <strong>Install</strong> at the right end of the address bar.</li>
+        </ol>
+        <ol class="plain-steps" data-browser="edge" hidden>
+          <li>Pick an icon above.</li>
+          <li>In Edge, type <strong>edge://apps</strong> in the address bar.</li>
+          <li>Under Skate Lodge, click <strong>Details</strong>, then <strong>Uninstall</strong>. Don't delete its data.</li>
+          <li>Open Skate Lodge in Edge again. Click the three dots at the top right, then <strong>More tools</strong>, <strong>Apps</strong> and <strong>Install this site as an app</strong>.</li>
+        </ol>
+        <p data-browser="other" hidden>Open this page in the browser you added it with (Safari, Chrome or Edge) to see the steps.</p>
       </div>
       <p class="note" id="icon-change" data-on="phone">Already on your Home Screen? It keeps the icon it was added with. To change it, choose a new one here, then press and hold Skate Lodge on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only the Home Screen copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
       <p class="note" id="icon-here" hidden>This Home Screen copy of Skate Lodge keeps the icon it was added with, and choosing one here can't change it. To change it, open Skate Lodge in Safari and choose the icon in Themes there. Then press and hold this one on your Home Screen, tap <strong>Delete Bookmark</strong>, and add it again from Safari. Deleting it also deletes what only this copy keeps, like Jump Lab clips and pictures. Sign in again in the new one and your practice log and Jump Lab results come back.</p>
