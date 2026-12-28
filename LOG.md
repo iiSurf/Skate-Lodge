@@ -9251,3 +9251,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked after:** both fixes on the simulated iPhone, 72 browser checks with none failed, and every test: 1,854 page tests, none failed; of 102 database files only `club_channels.sql`, the old tie.
 
 **Not checked:** a lost authenticator on Supabase itself. `ready.sql` says the function has the right to remove one there; nobody has yet seen it do it. A real phone, and Google Password Manager.
+
+## 2026-12-28: accounts without a club's code, and recovery codes, go live
+
+**Asked:** the owner: "lets instead assume it works and its been well tested, and just push and merge".
+
+**Before the merge:** the owner ran 0099, 0100 and `ready.sql` in the testing project (every row true but "Sign-ups closed", false there on purpose), then in the main project. From outside, with only the public key, the main project refuses the new functions, keeps the three new tables closed, and has sign-ups closed. The robot check is on. GitHub's checks passed on the branch.
+
+**Went live without:** a lost authenticator tried on Supabase itself (the owner's choice; only on a stand-in, though `ready.sql` in testing says the database may do it), the password app steps on a real iPhone and Android phone, and a security review by someone other than the agent that wrote it.
+
+**If replacing an authenticator goes wrong:** `update public.kill_switches set enabled = false where name = 'recovery_codes';` in the main project stops the codes being made or used. A president's codes and ordinary sign-in go on. The owner can still let someone back in by hand (`ACCOUNTS.md`, "A forgotten password").
