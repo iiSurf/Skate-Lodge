@@ -80,7 +80,7 @@
   .cl-top.is-club.is-long .cl-mark { grid-row: 2; } .cl-top.is-club.is-long .top-words { grid-area: 2 / 2 / auto / -1; }
 }
 .cl-life { display: grid; gap: 14px; } .cl-life:not(:has(> :not([hidden]))) { display: none; }
-.cl-hours-box { display: grid; gap: 10px; } .cl-hours-box[hidden], #rooms[hidden], #coming[hidden], #run[hidden], #go-asks[hidden], #go-check[hidden], #go-sign[hidden] { display: none; }
+.cl-hours-box { display: grid; gap: 10px; } .cl-hours-box[hidden], #rooms[hidden], #coming[hidden], #run[hidden], #go-asks[hidden], #go-check[hidden], #go-sign[hidden], #go-back[hidden] { display: none; }
 .cl-hours { display: block; padding: 17px 18px 18px; color: inherit; text-decoration: none; }
 .cl-hours-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--mute); font-size: 0.93rem; }
 .cl-hours-top b { color: var(--navy); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }

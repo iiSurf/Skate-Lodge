@@ -1,0 +1,33 @@
+/* Recovery codes (design/recovery-codes.jpg, -president.jpg and -desk.jpg; the owner's "Build it", 2026-12-28): a rink's punch pass. */
+.ac-page:is([data-top="in"], [data-top="up"]) :is(#newpw, #code, #lost, #gone, #keep, #paste) { position: relative; z-index: 2; margin-top: -52px; }
+@media (max-width: 999.98px) {
+  .ac-page[data-size="short"] .rk-top { --rk: 252px; } .ac-page[data-size="short"] .top h1 { margin-top: 22px; font-size: 3.5rem; } .ac-page[data-size="short"] .rk-top .rk-you { height: 146px; }
+  .ac-page[data-size="fit"] .top h1 { font-size: 3.5rem; max-width: 4.6em; }
+  /* The app's bar steps aside while the codes are shown and pasted: with Safari's own bar it covered the button that saves them (seen on an iPhone, 2026-12-28). */
+  .ac-page:has(> main > :is(#keep, #paste):not([hidden])) > .tabbar { display: none; }
+}
+.rc-keep { display: grid; gap: 14px; } .rc-words { display: grid; gap: 10px; padding: 4px 10px; text-align: center; } .rc-keep[hidden], .rc-words [hidden] { display: none; }
+.rc-words p { margin: 0 0 4px; font-size: 1.06rem; line-height: 1.38; text-wrap: balance; } .rc-words .note, .rc-mid { margin: 0; text-align: center; } .rc-words p:empty { display: none; }
+.rc-words b, .rc-big b { font-weight: 730; } .rc-words .btn { width: 100%; min-height: 58px; justify-content: center; font-size: 1.18rem; }
+.rc-big { font-size: 1.06rem; line-height: 1.38; } .ac-step hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line-soft); }
+
+.rc-pass { position: relative; padding: 18px 18px 16px; border-radius: 26px; background: linear-gradient(155deg, #fff3cf, #ffd977 58%, #f3b740); color: #3d2900; -webkit-mask: radial-gradient(circle at 0 67px, #0000 10px, #000 10.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 67px, #0000 10px, #000 10.5px) right / 51% 100% no-repeat; mask: radial-gradient(circle at 0 67px, #0000 10px, #000 10.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 67px, #0000 10px, #000 10.5px) right / 51% 100% no-repeat; }
+.rc-head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; padding: 0 2px 15px; border-bottom: 2px dashed rgba(110, 72, 0, 0.36); } .rc-head b { flex: 1; font-size: 1.3rem; font-weight: 750; letter-spacing: -0.045em; } .rc-head em { font-size: 1rem; font-style: normal; font-weight: 720; }
+.rc-blade { flex: none; width: 32px; height: 32px; margin: -3px 0; border-radius: 24%; background: url("/icons/skate.webp") center / cover; }
+.rc-pass ol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; } .rc-pass li { display: grid; justify-items: center; gap: 1px; padding: 7px 2px 9px; border-radius: 14px; background: rgba(255, 255, 255, 0.62); } .rc-pass small { color: #6d4b00; font-size: 0.8rem; font-weight: 700; }
+.rc-pass code, .rc-one code { padding: 0; background: none; color: #2c1d00; font-family: ui-monospace, Menlo, monospace; font-weight: 680; white-space: nowrap; -webkit-user-select: all; user-select: all; } .rc-pass code { font-size: clamp(0.76rem, 3.7vw, 0.9rem); line-height: 1.2; letter-spacing: -0.03em; }
+.rc-pass--holes ol { grid-template-columns: repeat(4, 1fr); } .rc-pass--holes li { gap: 7px; padding: 10px 0 13px; }
+.rc-hole { width: 34px; height: 34px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2.5px rgba(110, 72, 0, 0.4); } .is-used { opacity: 0.86; } .is-used .rc-hole { background: #2a2350; box-shadow: inset 0 5px 7px rgba(0, 0, 0, 0.6), 0 1px 0 #fff; }
+
+.rc-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: rc; } .rc-steps li { position: relative; min-height: 26px; padding: 3px 0 3px 44px; font-size: 1.08rem; line-height: 1.3; counter-increment: rc; }
+.rc-steps li::before { content: counter(rc); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--solid); color: var(--on-solid, #fff); font-weight: 740; }
+.rc-app { display: grid; gap: 7px; padding: 12px 14px; border-radius: 20px; background: var(--floor); font-size: 0.95rem; } .rc-app > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .rc-app > :first-child { justify-content: flex-start; padding: 2px 0 5px; font-size: 1.08rem; } .rc-app span { color: var(--mute); }
+.rc-app > .rc-notes { display: grid; justify-content: stretch; gap: 4px; margin: 2px -6px -4px; padding: 9px 11px; border-radius: 14px; background: #ffe9ab; box-shadow: 0 0 0 2.5px #f3b740; } .rc-notes span { color: #6d4b00; font-weight: 700; } .rc-notes code { padding: 0; background: none; color: #2c1d00; font: 660 0.9rem/1.4 ui-monospace, Menlo, monospace; }
+.rc-one { display: grid; justify-items: center; gap: 4px; padding: 18px 8px; border-radius: 20px; background: linear-gradient(155deg, #fff3cf, #ffd977 58%, #f3b740); } .rc-one small { color: #6d4b00; font-size: 0.95rem; font-weight: 700; } .rc-one code { font-size: 1.5rem; line-height: 1.2; }
+.ac-page .rc-mono input { font-family: ui-monospace, Menlo, monospace; font-size: 1.12rem; font-weight: 680; }
+.lk-ln.rc-help { padding-inline: 0; } .rc-help .jelly { background: linear-gradient(150deg, #ffe08a, #f0a92c); color: #4a3000; }
+@media (min-width: 1000px) {
+  .ac-page main > :is(#keep, #paste) { width: min(560px, 100%); margin-inline: auto; } .ac-page:is([data-top="in"], [data-top="up"]) main > :is(#keep, #paste) { margin-top: -225px; }
+  .ac-page:is([data-top="in"], [data-top="up"]) main > :is(#newpw, #code, #lost, #gone) { width: min(480px, 100%); margin: -150px auto 0; }
+  .ac-page[data-size="short"] .top h1 { font-size: 5rem; } .rc-pass { padding: 22px 26px; } .rc-pass code { font-size: 1.08rem; } .ac-page main > #codes-card { width: min(680px, 100%); margin-inline: auto; }
+}

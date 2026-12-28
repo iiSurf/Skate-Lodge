@@ -120,7 +120,7 @@
           </div>
         </fieldset>
         <fieldset class="stack age-more" id="nu-more" hidden disabled>
-          <label class="field"><span>Club name</span><input type="text" id="nu-club" maxlength="60" autocomplete="organization" required></label>
+          <label class="field" id="nu-club-row"><span>Club name</span><input type="text" id="nu-club" maxlength="60" autocomplete="organization" required></label>
           <label class="field"><span>Email</span><input type="email" id="nu-email" autocomplete="email" required maxlength="254"></label>
           <label class="field"><span>Email again</span><input type="email" id="nu-email2" autocomplete="off" required maxlength="254"></label>
           <label class="field"><span>Password</span><input type="password" id="nu-password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="nu-pw-note"></label>
@@ -132,7 +132,8 @@
       </section>
       <p class="note" id="nu-msg" role="status"></p>
       <button type="submit" class="btn sf-wide" id="nu-go">Next</button>
-      <p class="note sf-center">Have an account? <a href="/account">Sign in</a>, then start your club from the Club page.</p>
+      <p class="note sf-center" id="nu-have">Have an account? <a href="/account">Sign in</a>, then start your club from the Club page.</p>
+      <p class="note sf-center" id="me-have" hidden>Have an account? <a href="/account">Sign in</a>. Have a club's code? <a href="/account#code">Use it</a>.</p>
     </form>
 
     <section class="lk-card is-empty" id="young" hidden>
@@ -145,6 +146,12 @@
       <h2>Sign in to start a club</h2>
       <p>New accounts can't start clubs yet. Have one? Sign in, then start yours on the Club page.</p>
       <a class="btn" href="/account">Go to your account</a>
+    </section>
+    <section class="lk-card is-empty" id="me-closed" hidden>
+      <span class="jelly" data-c="club" data-pic="club" aria-hidden="true"></span>
+      <h2>New accounts need a club's code right now</h2>
+      <p>Your club's president has it.</p>
+      <a class="btn" href="/account#code">I have a code</a>
     </section>
   </main>
   <footer>

@@ -277,7 +277,7 @@ async function open(id) {
   $("go-check").hidden = r.role !== "admin" || (r.checked !== false && r.grown !== false);
   $("go-asks").hidden = !r.asks?.length;
   $("asks-n").textContent = r.asks?.length ? `${r.asks.length} ${r.asks.length === 1 ? "person" : "people"}` : "";
-  $("go-sign").hidden = r.role !== "admin";
+  $("go-sign").hidden = $("go-back").hidden = r.role !== "admin";
   inPlace($("invite-btns"), $("club-h"), () => $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(id, role, r.role, e.currentTarget)))));
   $("history").hidden = !r.history;
   $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
@@ -315,12 +315,12 @@ $("doors").addEventListener("click", (e) => {
   $("roster-h").focus({ preventScroll: true });
 });
 
-/* ---------- the club's other screens: #challenge for everyone in it; #ready, #check, #invite, #asks, #sign ---------- */
+/* ---------- the club's other screens: #challenge for everyone in it; #ready, #check, #invite, #asks, #sign, #back ---------- */
 
-const PLACES = { challenge: "Club challenge", ready: "Your club is ready", check: "Club", invite: "Invite people", asks: "Asked to join", sign: "Club" };
+const PLACES = { challenge: "Club challenge", ready: "Your club is ready", check: "Club", invite: "Invite people", asks: "Asked to join", sign: "Club", back: "Help someone back in" };
 let at = null;
 function view() {
-  const want = location.hash.slice(1), can = club && (want === "challenge" || club.role === "admin" || (club.role === "coach" && want === "invite"));
+  const [want, whom] = location.hash.slice(1).split("="), can = club && (want === "challenge" || club.role === "admin" || (club.role === "coach" && want === "invite"));
   const was = at;
   at = PLACES[want] && can ? want : null;
   if (!at && location.hash) history.replaceState(null, "", location.pathname);
@@ -339,6 +339,7 @@ function view() {
   if (at === "invite") drawLink();
   if (at === "asks") drawAsks();
   if (at === "sign") drawSign(was !== "sign");
+  if (at === "back") drawBack(whom);
   if (was !== at) {
     window.scrollTo(0, 0);
     if (at) $("club-h").focus({ preventScroll: true });
@@ -385,6 +386,32 @@ function drawRoster() {
   $("roster-list").replaceChildren(...list.map((m) => member(m, role)));
   siftMembers();
 }
+/* "Help someone back in" (design/recovery-codes-president.jpg): who, then the three steps and one code. Drawn once for each person, so a
+   code just made stays on the screen. */
+let backFor = null;
+function drawBack(whom) {
+  const { id, held, members } = club, m = members.find((x) => !x.me && x.username === whom), box = $("back"), unchecked = club.checked === false;
+  if (m) $("club-h").textContent = `Let ${called(held, m.username)} in`;
+  const is = JSON.stringify([id, m?.username || members.map((x) => x.username), unchecked]);
+  if (backFor === is) return;
+  backFor = is;
+  const card = el("section", "card stack");
+  if (unchecked) card.append(el("p", null, "This works once Skate Lodge has checked your club."), Object.assign(el("a", "btn btn--plain", "See what works now"), { href: "#check" }));
+  else if (m) card.append(...pwCodeForm(m.username, id, called(held, m.username)));
+  else {
+    const list = el("div", "cl-people"), others = members.filter((x) => !x.me);
+    list.append(...others.map((x) => {
+      const a = el("a", "sf-person fr-link"), who = el("span", "sf-who", called(held, x.username));
+      a.href = `#back=${x.username}`;
+      who.append(el("span", null, beside(held, x.username) || ROLE[x.role] || ""));
+      a.append(clubHead(x, held), who);
+      return a;
+    }));
+    card.append(el("p", null, others.length ? "Who lost their recovery codes?" : "Nobody else is in the club yet."), list);
+  }
+  box.replaceChildren(card);
+}
+
 $("roster-all").addEventListener("click", () => {
   allShown = true;
   const next = $("roster-list").children[SOME];
@@ -405,7 +432,7 @@ function member(m, myRole) {
     const extras = myRole === "admin" ? [{
       label: "Title and jobs", sub: "A title like Treasurer, and who helps run fundraisers, hours and orders.", icon: "pen", go: `/team#c=${id}&v=title&u=${m.username}`,
     }, {
-      label: "Help with a forgotten password", sub: "Makes a code for them to set a new one.", icon: "key", form: () => pwCodeForm(m.username, id),
+      label: "Help them back in", sub: "A code for when their recovery codes are lost.", icon: "key", form: () => pwCodeForm(m.username, id, called(held, m.username)),
     }, {
       label: "Remove from the club", sub: "Their coaching here ends too.", icon: "minus",
       sure: { title: `Remove ${full} from ${name}?`, words: "Their coaching there ends too. The club's link won't let them back in, only an invite of their own.", yes: "Remove" },

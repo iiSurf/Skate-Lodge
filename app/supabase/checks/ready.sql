@@ -21,7 +21,7 @@ select what, coalesce(ok, false) as ok from (values
   (2, 'Accounts: profiles, invites and the owner list',
     to_regclass('public.profiles') is not null and to_regclass('public.invites') is not null and to_regclass('public.staff') is not null),
   -- False in the testing project, where sign-ups are switched on for test accounts. Must be true in the real one.
-  (3, 'Sign-ups closed: an invite is needed',
+  (3, 'Sign-ups closed: a code, an invite or the robot check is needed',
     pg_temp.n('select count(*) from public.kill_switches where name = ''signups'' and not enabled') = 1),
   (4, 'Every account table needs two-step sign-in',
     pg_temp.n($q$
@@ -452,8 +452,8 @@ select what, coalesce(ok, false) as ok from (values
   (66, 'Anyone can start a club, and a new one waits to be checked (0058)',
     pg_temp.n($q$select count(*) where has_function_privilege('authenticated', 'public.start_club(text)', 'execute')
       and not has_function_privilege('anon', 'public.start_club(text)', 'execute')
-      and not has_function_privilege('authenticated', 'public.make_start_ticket()', 'execute')
-      and has_function_privilege('service_role', 'public.make_start_ticket()', 'execute')
+      and not has_function_privilege('authenticated', 'public.make_start_ticket(text)', 'execute')
+      and has_function_privilege('service_role', 'public.make_start_ticket(text)', 'execute')
       and exists (select 1 from pg_trigger t where t.tgname = 'on_member_age' and t.tgenabled = 'O')
       and exists (select 1 from public.kill_switches k where k.name = 'club_starts')$q$) = 1),
   -- The third sweep (0059).
@@ -728,6 +728,22 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'stamp_row_facts' and p.prosrc like '%new.minutes = 0 and trim(old.note)%'))$q$) = 7),
   (122, 'The club challenge starts on January 11, 2027, and no week before it is kept (0098)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'challenge_from' and p.prosrc like '%2027-01-11%'$q$) = 1
-    and pg_temp.n($q$select count(*) from public.club_weeks where week < '2027-01-11'$q$) = 0)
+    and pg_temp.n($q$select count(*) from public.club_weeks where week < '2027-01-11'$q$) = 0),
+  (123, 'An account can be made without a club''s code, after the robot check (0099)',
+    pg_temp.n($q$select count(*) from public.kill_switches k where k.name = 'open_accounts'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'on_new_account' and p.prosrc like '%open_accounts%')
+      or (p.proname = 'make_start_ticket' and p.prosrc like '%open_accounts%' and has_function_privilege('service_role', p.oid, 'execute')
+        and not has_function_privilege('anon', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 2),
+  (124, 'Recovery codes: kept scrambled, read by nobody, and able to replace a lost authenticator (0100)',
+    pg_temp.n($q$select count(*) from public.kill_switches k where k.name = 'recovery_codes'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.oid in (to_regclass('public.recovery_sets'), to_regclass('public.recovery_codes'), to_regclass('public.code_passwords')) and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('swap_authenticator', 'recovery_status', 'make_recovery_codes', 'recovery_saved', 'check_recovery_code')
+        and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute'))
+      or (p.proname in ('recovery_on', 'sign_in_open', 'take_recovery_code', 'helper_code_good') and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute'))
+      or (p.proname = 'use_password_code' and p.prosrc like '%public.take_recovery_code(%') or (p.proname = 'make_password_code' and p.prosrc like '%unchecked%') or (p.proname = 'inbox_items' and p.prosrc like '%new recovery codes%'))$q$) = 12
+    -- The one that replaces an authenticator runs as its owner, who has to be able to remove one, past any row rules.
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_roles r on r.oid = p.proowner join pg_catalog.pg_class c on c.oid = to_regclass('auth.mfa_factors')
+      where p.pronamespace = 'public'::regnamespace and p.proname = 'swap_authenticator' and has_table_privilege(r.oid, c.oid, 'select') and has_table_privilege(r.oid, c.oid, 'delete') and (r.rolbypassrls or r.rolsuper or not c.relrowsecurity)$q$) = 1)
 ) as t(n, what, ok)
 order by n;

@@ -24,9 +24,13 @@ for (const n of document.querySelectorAll("[data-ic]")) n.append(icon(n.dataset.
 
 /* you: your skater on your picture. in: signing in, on the night rink. band: a step or a part of the page. */
 const TOPS = { in: "Back to the ice", up: "New here?", you: "Profile", band: "Profile" };
-let top = "band";
-export function topOf(kind) {
+/* words: a step's own big title, on the night rink. size: how small its top is drawn (css/codes.css). */
+let said = "", size = "";
+let top = ["in", "up", "you"].includes(document.body.dataset.top) ? document.body.dataset.top : "band"; // account/room.js, before this ran
+export function topOf(kind, words = "", small = "") {
   top = kind;
+  said = words;
+  size = small;
   if (!viewNow()) paint();
 }
 export function titled(words) {
@@ -35,7 +39,8 @@ export function titled(words) {
 }
 function paint() {
   document.body.dataset.top = top;
-  $("ac-h").textContent = TOPS[top];
+  document.body.dataset.size = size;
+  $("ac-h").textContent = said || TOPS[top];
   $("ac-acts").hidden = top !== "you";
   $("ac-back").hidden = true;
   const scene = { in: "night-land", up: "night-stroke" }[top];
@@ -53,7 +58,7 @@ addEventListener("pageshow", showLearned);
 
 /* ---------- the parts a line opens ---------- */
 
-const VIEWS = { colors: "Themes", who: "Who can add me", blocked: "Blocked", coach: "My coach", season: "Season starts", install: onComputer() ? "Add to Dock" : "Add to Home Screen" };
+const VIEWS = { colors: "Themes", who: "Who can add me", blocked: "Blocked", codes: "Recovery codes", coach: "My coach", season: "Season starts", install: onComputer() ? "Add to Dock" : "Add to Home Screen" };
 const viewNow = () => {
   if (location.hash === "#app-icon") return "colors";
   const v = /^#v=([a-z]+)$/.exec(location.hash)?.[1];
@@ -101,8 +106,8 @@ addEventListener("hashchange", () => {
 /* Someone signed out or changed: nothing of the last skater stays on the page, and none of their parts stays open. */
 export function forgetYou() {
   if (!$("ac-name").textContent) return;
-  for (const id of ["ac-name", "ac-title", "v-wardrobe", "v-who", "v-blocked", "v-coach", "blocked-msg", "my-coaches-msg"]) $(id).textContent = "";
-  for (const id of ["ac-nums", "ac-pic", "ac-charm", "blocked-list", "my-coaches-list"]) $(id).replaceChildren();
+  for (const id of ["ac-name", "ac-title", "v-wardrobe", "v-who", "v-blocked", "v-codes", "rc-msg", "v-coach", "blocked-msg", "my-coaches-msg"]) $(id).textContent = "";
+  for (const id of ["ac-nums", "ac-pic", "ac-charm", "blocked-list", "my-coaches-list", "rc-pass"]) $(id).replaceChildren();
   for (const r of document.querySelectorAll('input[name="who"]')) r.checked = false;
   $("ac-you").removeAttribute("src");
   $("ac-you").classList.remove("is-in");

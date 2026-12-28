@@ -40,10 +40,10 @@ export function showWelcome() {
   nav.setAttribute("aria-label", "Skate Lodge");
   brand.append(mark, "Skate Lodge");
   nav.append(brand, link("Ice times", "/"), link("Jump Lab", "/jumplab"), link("Clubs", "/club"), link("Sign in", "/account", "wel-btn"));
-  const words = el("div", "wel-words"), h1 = el("h1"), acts = el("div", "wel-acts"), own = el("p", "wel-own", "On your own? ");
+  const words = el("div", "wel-words"), h1 = el("h1"), acts = el("div", "wel-acts"), own = el("p", "wel-own");
   h1.append("Your skating,", el("br"), "all in one lodge");
-  acts.append(link("Start a club", "/start", "wel-btn wel-btn--go"), link("I have a club's code", "/account#code", "wel-btn"));
-  own.append(link("Look around without an account", "/first-day"));
+  acts.append(link("Make an account", "/start#me", "wel-btn wel-btn--go"), link("Start a club", "/start", "wel-btn"));
+  own.append(link("I have a club's code", "/account#code"), " · ", link("Look around without an account", "/first-day"));
   words.append(h1, el("p", null, "Ice times, practice, jumps and your club, on your phone and your computer. Free."), acts, own);
   const cards = el("div", "wel-cards");
   cards.append(...FEATURES.map(([id, name, text, href]) => {

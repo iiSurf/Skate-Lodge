@@ -34,7 +34,7 @@ export const SWITCH = "spike_alerts";
 /* Thresholds: an alert when a count reaches its number. Guesses for an invite-only trial of a few dozen skaters, to be
    raised as the app grows (the owner changes them here). A count under its threshold is never sent. */
 export const THRESHOLDS = Object.freeze({
-  signups: 10, // new accounts in 9 hours (sign-ups are invite-only)
+  signups: 10, // new accounts in 9 hours (a club's code, an invite, or the robot check: 0099)
   reports: 5, // reports of accounts, schedule changes and shops in 9 hours
   under13: 1, // reports that an account seems to be under 13: every one (SECURITY.md section 1: deleted at once)
   blocks: 10, // blocks in 9 hours

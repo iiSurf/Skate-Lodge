@@ -1,5 +1,5 @@
-/* The account page: sign in, make an account (open to anyone 13 and over while the "signups" switch is on, by invite
-   while it's off), two-step sign-in for every account, then the username and age question, a forgotten password (which
+/* The account page: sign in, make an account (open to anyone 13 and over while the "signups" switch is on, with a code or an invite
+   while it's off; without one, on /start#me), two-step sign-in for every account, then the username and age question, a forgotten password (which
    asks for the code too), sync (asking first before a phone's own log goes into an account), sign out (here, everywhere,
    or clearing this phone), download everything, delete the account (with the code again), and (the owner only) invites.
    Passwords go from here straight to Supabase; our own server never sees one. */
@@ -25,14 +25,15 @@ import { ringSweep } from "./coachclip/api.js";
 import { trouble } from "./account/trouble.js";
 import { waitingClubCode, keepClubCode, CODE } from "./friends/code.js";
 import { waitingStart, forgetStart } from "./start/name.js";
+import { cleaned, isCode, OWN, NOT_A_CODE, codesText, passOf, stepsOf, PASTE, pasteFor, cardFor } from "./account/codes.js";
 
 const $ = (id) => document.getElementById(id);
 const show = (id, on = true) => ($(id).hidden = !on);
 const say = (id, text) => ($(id).textContent = text);
-const SCREENS = ["off", "out", "newpw", "mail", "setup", "code", "profile", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "phone-data", "my-coaches"];
+const SCREENS = ["off", "out", "newpw", "lost", "gone", "mail", "setup", "code", "profile", "keep", "paste", "codes-card", "codes", "pick", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "phone-data", "my-coaches"];
 /* What a signed-in skater's page is made of. It stays on the screen while the same skater's sign-in is looked at again, as
    it is each time the app comes back, so the page doesn't blink or jump to its top. */
-const KEEP = ["home", "ac-card", "in", "owner", "install", "leave", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "my-coaches"];
+const KEEP = ["pick", "keep", "paste", "codes-card", "codes", "home", "ac-card", "in", "owner", "install", "leave", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "my-coaches"];
 const bare = () => KEEP.forEach((id) => show(id, false));
 
 /* Set only by the library's own event when a new-password code or link is used here, never by the address. */
@@ -47,7 +48,23 @@ const NEWPW = "skatelodge.newpw";
 /* Whether Skate Lodge has an email sender (EMAIL.md). Without one, a forgotten password takes a code from the club's president
    instead (the owner, 2026-12-22; ACCOUNTS.md), and nobody is told to wait for an email that won't come. */
 const EMAILS = false;
-let forgot = false; // the "Set a new password" card is open, signed out
+/* The account that has just chosen its username, in this tab only: it's asked once whether it wants a club (drawPick). */
+const PICK = "skatelodge.clubpick";
+function keepPick(id) {
+  try {
+    id ? sessionStorage.setItem(PICK, id) : sessionStorage.removeItem(PICK);
+  } catch {}
+}
+const pickingFor = (id) => {
+  try {
+    return sessionStorage.getItem(PICK) === id;
+  } catch {
+    return false;
+  }
+};
+let forgot = false; // the "New password" card is open, signed out
+let lost = false; // "Lost your authenticator?" is open, after the password
+let gone = false; // "Lost your codes?", from either of those
 let saving = false;
 let fresh = false; // "Change my password": the authenticator's code is asked for again
 function setRecovering(id) {
@@ -83,11 +100,14 @@ function forgetWaitingCodes() {
   forgot = false;
   mailing = null; // and the wait for an emailed code
   forgetStart(); // and a club half started
+  keepPick(null);
   try {
     for (const k of ["skatelodge.friendcode.v1", "skatelodge.clubcode.v1"]) sessionStorage.removeItem(k);
     sessionStorage.removeItem("skatelodge.startclub.sent");
     localStorage.removeItem("skatelodge.clubcode.v1");
   } catch {}
+  forgetCodes();
+  settling = null; // the next account here begins its own first sync
 }
 
 /* The first draw reads the sign-in itself, and the library then says it twice more (SIGNED_IN, then INITIAL_SESSION), which drew
@@ -189,7 +209,8 @@ async function draw() {
   const user = data.session?.user;
   const same = Boolean(user) && me?.user?.id === user.id && !me.profile.closed_at && !mailing && !fresh && !recovering;
   for (const id of SCREENS) if (!same || !KEEP.includes(id)) show(id, false);
-  if (!same) forgetYou(), topOf("band");
+  if (!same) forgetYou();
+  if (!same && (mailing || sessionError)) topOf("band"); // the rest set their own below: twice made the page jump
   document.body.classList.remove("ac-none");
   clubStep(0);
   /* Someone signed in or out in another tab since the code was asked for: that wait is over, or its code would swap the account. */
@@ -199,7 +220,7 @@ async function draw() {
     return;
   }
   if (user) forgot = false;
-  if (forgot) return show("newpw");
+  if (forgot) return gone ? showGone() : (topOf("up", "New password", "fit"), show("newpw"));
   if (!user && !sessionError) import("./skill/pictures.js").then((m) => m.dropOthers()).catch(() => {});
   if (!user) {
     me = null;
@@ -222,7 +243,7 @@ async function draw() {
   }
   /* aal1: the password only. aal2: the password and the code. Nothing in the account opens before aal2. */
   const { data: level, error: levelError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (levelError && needWhy({ failed: true }) === "away") return bare(), away();
+  if (levelError && needWhy({ failed: true }) === "away") return bare(), topOf("band"), away();
   if (level?.currentLevel !== "aal2" || recovering || recoveringFor(user.id)) bare(), toHome(), topOf("band");
   if (fresh && level?.currentLevel === "aal2") return askCode();
   if (level?.nextLevel === "aal2") keepSetup(null); // it's set up, so its key is kept nowhere here
@@ -252,6 +273,7 @@ async function draw() {
     show("paused");
     $("download").hidden = true;
     show("home");
+    show("go-codes", false);
     document.body.classList.add("ac-shut");
     return show("leave");
   }
@@ -262,15 +284,32 @@ async function draw() {
 
 /* ---------- tabs ---------- */
 
-for (const [tab, form, other, otherForm] of [["tab-in", "form-in", "tab-up", "form-up"], ["tab-up", "form-up", "tab-in", "form-in"]]) {
+/* "New here": an account on its own, or the form for a code. Only the form while "signups" is on (the testing project). */
+let hasCode = false;
+function newHere() {
+  const at = isYoung() ? "up-young" : signupsOpen || hasCode ? "form-up" : "up-pick";
+  for (const id of ["up-young", "up-pick", "form-up"]) show(id, id === at);
+  $("tab-up").setAttribute("aria-controls", at);
+}
+function withCode() {
+  hasCode = true;
+  if ($("tab-up").getAttribute("aria-selected") === "true") newHere();
+}
+$("up-has").addEventListener("click", () => {
+  withCode();
+  $("up-age").querySelector("input").focus();
+});
+
+for (const [tab, other] of [["tab-in", "tab-up"], ["tab-up", "tab-in"]]) {
   $(tab).addEventListener("click", () => {
     $(tab).setAttribute("aria-selected", "true");
     $(other).setAttribute("aria-selected", "false");
-    topOf(form === "form-up" ? "up" : "in");
-    show(form === "form-up" && isYoung() ? "up-young" : form);
-    show(otherForm, false);
-    if (form === "form-in") show("up-young", false);
-    else import("./frame/visits.js").then((m) => m.countStep("signup")).catch(() => {});
+    const up = tab === "tab-up";
+    topOf(up ? "up" : "in");
+    show("form-in", !up);
+    if (up) newHere();
+    else for (const id of ["up-young", "up-pick", "form-up"]) show(id, false);
+    if (up) import("./frame/visits.js").then((m) => m.countStep("signup")).catch(() => {});
   });
 }
 
@@ -308,8 +347,9 @@ $("forgot").addEventListener("click", async () => {
     for (const id of ["np-code", "np-password"]) $(id).value = "";
     $("np-email").value = email;
     say("np-msg", "");
+    gone = false;
     await render();
-    return $("np-h").focus();
+    return $("ac-h").focus();
   }
   if (!email) return say("in-msg", "Type your email above first.");
   if (!(await sendReset(email))) return say("in-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
@@ -317,7 +357,7 @@ $("forgot").addEventListener("click", async () => {
   askMail("recovery", email);
 });
 
-/* ---------- a forgotten password, with a code from the club's president (0057) ---------- */
+/* ---------- a forgotten password, with a recovery code (0100) or one from the club's president (0057) ---------- */
 
 $("np-out").addEventListener("click", () => {
   forgot = false;
@@ -328,8 +368,8 @@ let changing = false; // saving: "Not now" waits, so nothing changes unseen
 $("form-newpw").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (changing) return;
-  const email = $("np-email").value.trim().toLowerCase(), code = $("np-code").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), password = $("np-password").value;
-  if (!CODE.test(code)) return say("np-msg", "The code is 10 letters and numbers.");
+  const email = $("np-email").value.trim().toLowerCase(), code = cleaned($("np-code").value), password = $("np-password").value;
+  if (!isCode(code)) return say("np-msg", NOT_A_CODE);
   const weak = passwordProblem(password, { email });
   if (weak) return say("np-msg", weak);
   changing = $("np-out").disabled = true;
@@ -344,7 +384,7 @@ $("form-newpw").addEventListener("submit", async (e) => {
     /* A code works once, so if an earlier answer was lost on the way, a second try is refused though the password is saved.
        Signing in with it tells. */
     const { error: no } = await sb.auth.signInWithPassword({ email, password });
-    if (data !== true && no) return say("np-msg", "That didn't work. Check the email and the code. A code works once, for a day, and a newer one replaces it.");
+    if (data !== true && no) return say("np-msg", "That didn't work. Check the email and the code. Each code works once. A recovery code can set one new password a day, and a president's code lasts a day.");
     $("np-password").value = $("np-code").value = "";
     forgot = false;
     if (no) $("in-email").value = email;
@@ -352,6 +392,75 @@ $("form-newpw").addEventListener("submit", async (e) => {
     if (no) say("in-msg", "Your new password is saved. Sign in with it.");
   } finally {
     changing = $("np-out").disabled = false;
+  }
+});
+
+$("np-lost").addEventListener("click", () => openGone(true));
+
+/* ---------- no codes, and a lost authenticator (design/recovery-codes.jpg, 6, and -president.jpg, 7) ---------- */
+
+function showGone() {
+  topOf("up", "No codes?", "short");
+  show("gone");
+}
+async function openGone(on) {
+  gone = on;
+  await render();
+  $("ac-h").focus();
+}
+$("gone-have").addEventListener("click", () => openGone(false));
+$("lost-gone").addEventListener("click", () => openGone(true));
+async function openLost(on) {
+  lost = on;
+  gone = false;
+  for (const id of ["lost-code", "lost-password"]) $(id).value = "";
+  $("lost-email").value = (on && (await sb.auth.getSession()).data.session?.user?.email) || "";
+  say("lost-msg", "");
+  await render();
+  $("ac-h").focus();
+}
+$("code-lost").addEventListener("click", () => openLost(true));
+$("lost-out").addEventListener("click", () => openLost(false));
+const LOST_NO = {
+  password: "Choose a password of at least 10 characters.",
+  same: "Choose a new password, not the one you have now.",
+  code: "That code didn't work. Each one works once, and a president's code lasts a day.",
+};
+$("form-lost").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (changing) return;
+  const code = cleaned($("lost-code").value), password = $("lost-password").value;
+  if (!isCode(code)) return say("lost-msg", NOT_A_CODE);
+  const { data: now } = await sb.auth.getSession(), email = now.session?.user?.email || "";
+  const weak = passwordProblem(password, { email });
+  if (weak) return say("lost-msg", weak);
+  changing = $("lost-out").disabled = $("lost-gone").disabled = true;
+  try {
+    say("lost-msg", "Checking your password hasn't turned up in a data breach…");
+    const seen = await breachCount(password);
+    if (seen === null) return say("lost-msg", "The password check isn't available right now. Try again in a minute.");
+    if (seen > 0) return say("lost-msg", "That password has turned up in known data breaches. Choose another.");
+    say("lost-msg", "Saving…");
+    const { data, error } = await sb.rpc("swap_authenticator", { p_code: code, p_password: password });
+    if (!error && data?.why === "again") return say("lost-msg", "First sign out, and sign in again with your password. Then tap Lost your authenticator?");
+    if (!error && data?.why === "both") return say("lost-msg", OWN.test(code)
+      ? "A recovery code already changed your password, so another one can't replace your authenticator. Ask your club's president for a code."
+      : "A code made for you already changed your password, so another one can't replace your authenticator. Use one of your own recovery codes.");
+    if (!error && !data?.ok) return say("lost-msg", LOST_NO[data?.why] || LOST_NO.code);
+    /* Done, or the answer was lost on the way: signing in with the new password tells which. Every sign-in was ended, this one too. */
+    const { error: no } = await sb.auth.signInWithPassword({ email, password });
+    if (error && no) return say("lost-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
+    $("lost-password").value = $("lost-code").value = "";
+    lost = gone = false;
+    setRecovering(null);
+    if (no) {
+      await sb.auth.signOut({ scope: "local" });
+      $("in-email").value = email;
+    }
+    await render();
+    if (no) say("in-msg", "Your new password is saved. Sign in with it to set up a new authenticator.");
+  } finally {
+    changing = $("lost-out").disabled = $("lost-gone").disabled = false;
   }
 });
 
@@ -501,6 +610,7 @@ $("form-setup").addEventListener("submit", async (e) => {
   if (error) return say("setup-msg", trouble(error) || "That code didn't work. The code changes every 30 seconds: type the newest one.");
   setupFactor = null;
   keepSetup(null);
+  justSet = true;
   /* Two-step sign-in set up again on an account that had it: this is its sign-in too. */
   signedInAgain(data?.user?.id);
   say("setup-msg", "");
@@ -508,7 +618,10 @@ $("form-setup").addEventListener("submit", async (e) => {
 });
 
 function askCode() {
-  say("code-why", recovering ? "Before you set a new password, type the 6 digit code from your authenticator app." : "Type the 6 digit code from your authenticator app.");
+  if (lost && gone) return showGone();
+  if (lost) return topOf("up", "Get back in", "fit"), show("lost");
+  topOf("in", "Your code");
+  say("code-why", recovering ? "Before you set a new password, type the 6 digit code from your authenticator app." : wantCodes ? "Before you get new recovery codes, type the 6 digit code from your authenticator app." : "");
   $("code-out").textContent = fresh ? "Not now" : "Sign out";
   show("code");
   $("code-input").focus();
@@ -538,6 +651,8 @@ for (const id of ["setup-out", "code-out", "pf-out"]) {
   $(id).addEventListener("click", async () => {
     if (id === "code-out" && fresh) {
       setRecovering(null);
+      wantCodes = false;
+      skipCodes = true;
       $("code-input").value = "";
       say("code-msg", "");
       return render();
@@ -556,6 +671,7 @@ function bringCode() {
   /* Home's "I have a club's code". */
   if (location.hash === "#code") {
     history.replaceState(history.state, "", location.pathname + location.search);
+    withCode();
     $("tab-up").click();
     if ($("up-age").offsetParent) $("up-age").querySelector("input").focus();
   }
@@ -563,6 +679,7 @@ function bringCode() {
   if (brought || !code) return;
   brought = true;
   $("up-code").value = `${code.slice(0, 5)}-${code.slice(5)}`;
+  withCode();
   $("tab-up").click();
 }
 
@@ -573,6 +690,7 @@ async function prepareSignUp(left = 2) {
   if (left < 2 && (document.activeElement === $("up-code") || $("up-code").value)) return; // never taken away from under someone typing a code
   signupsOpen = !error && data === true;
   show("up-invite", !signupsOpen);
+  if ($("tab-up").getAttribute("aria-selected") === "true") newHere();
   $("up-code").required = !signupsOpen;
 }
 
@@ -616,16 +734,294 @@ $("form-profile").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("pf-name").value.trim().toLowerCase();
   say("pf-msg", "Saving…");
+  const whose = (await sb.auth.getSession()).data.session?.user?.id;
   /* The age group comes from the sign-up, in the database; the page doesn't send one. */
   const { data: problem, error } = await sb.rpc("create_my_profile", { p_username: name, p_age_band: null });
   if (error || problem) {
     /* Saved the last time, and only the answer was lost: they go on (sweep 4, 2026-12-25). */
-    const { data: got } = await sb.from("profiles").select("username").eq("id", (await sb.auth.getSession()).data.session?.user?.id ?? "").maybeSingle().then((r) => r, () => ({}));
-    if (got?.username) return say("pf-msg", ""), render();
+    const { data: got } = await sb.from("profiles").select("username").eq("id", whose ?? "").maybeSingle().then((r) => r, () => ({}));
+    if (got?.username) return say("pf-msg", ""), keepPick(whose), render();
     return say("pf-msg", problem || "That couldn't be saved right now. Try again in a minute.");
   }
   say("pf-msg", "");
+  keepPick(whose);
   render();
+});
+
+/* ---------- a club, or none: once, right after the username (the owner, 2026-12-28) ---------- */
+
+/* The first sync of a new account, begun while the question is read, so the answer isn't waited on and leaving without one
+   (Home, in the bar) still leaves an account that syncs. A log from before the account waits for a yes: "ask". */
+let settling = null;
+async function settle(id) {
+  const next = moveInStep({ user: id, lastUser: lastSync()?.user || null, counts: await localCounts(), asked: false });
+  if (next.step === "sync") await firstSync();
+  return next.step;
+}
+function drawPick() {
+  topOf("band");
+  settling ||= settle(me.user.id).catch(() => "ask");
+  if (!$("pick").hidden) return; // still here from before (KEEP): a code being typed stays
+  pickCode(false);
+  show("pick");
+  $("pick-h").focus();
+}
+function pickCode(on) {
+  show("pick-two", !on);
+  show("pick-p", !on);
+  show("form-pick", on);
+  say("pick-h", on ? "Join a club" : "Skate with a club?");
+  say("pick-msg", "");
+}
+$("pick-join").addEventListener("click", () => {
+  pickCode(true);
+  $("pick-code").focus();
+});
+$("pick-back").addEventListener("click", () => {
+  pickCode(false);
+  $("pick-join").focus();
+});
+$("pick-start").addEventListener("click", () => keepPick(null));
+/* The Club page shows whose code it is, and asks to join. */
+$("form-pick").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = $("pick-code").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!CODE.test(code)) return say("pick-msg", "A club's code is 10 letters and numbers.");
+  say("pick-msg", "One moment…");
+  await Promise.race([settling, soon(4000)]);
+  keepPick(null);
+  location.href = `/club#join=${code}`;
+});
+/* On to the first of the three first steps that's still empty: "Make an account" is on step 1, so on a phone they already count as
+   shown and Home wouldn't open them (firstday/model.js, afterJoining). A log kept on this device from before the account is asked about first, here. */
+$("pick-no").addEventListener("click", async () => {
+  $("pick-no").disabled = true;
+  try {
+    say("pick-msg", "One moment…");
+    const [how, { afterJoining, readFirstDay }, { doneNow }] = await Promise.all([Promise.race([settling, soon(4000)]), import("./firstday/model.js"), import("./home/firstday.js")]);
+    keepPick(null);
+    if (how && how !== "sync") return void render();
+    const step = afterJoining(readFirstDay(), doneNow());
+    location.href = step ? `/first-day#${step}` : "/home";
+  } catch {
+    keepPick(null);
+    location.href = "/home"; // a part of the page didn't load
+  } finally {
+    $("pick-no").disabled = false;
+  }
+});
+
+/* ---------- recovery codes (0100; account/codes.js): right after the username, and from Profile ---------- */
+
+/* The set on the screen, in memory only: { user, set, codes, copied }. */
+let made = null;
+let wantCodes = false; // asked for from Profile
+let skipCodes = false; // "Not now", or they couldn't be made: not again until the page is opened again
+let justSet = false; // an authenticator was just set up here, so a set is due now
+let codesAre = null; // what the database last said about this skater's set
+/* Which set was copied and not yet said to be in the password app: its number, never its codes. Phones often reload a page after a visit
+   to another app, and a new set made then would leave the one just pasted there useless. */
+const CODESET = "skatelodge.codeset.v1", LATER = "skatelodge.codes.later.v1";
+const keptFor = (key, id) => {
+  try {
+    const k = JSON.parse(localStorage.getItem(key) || "null");
+    return k?.user === id ? k.is : null;
+  } catch {
+    return null;
+  }
+};
+function keepFor(key, id, is) {
+  try {
+    is ? localStorage.setItem(key, JSON.stringify({ user: id, is })) : localStorage.removeItem(key);
+  } catch {}
+}
+function forgetCodes() {
+  made = codesAre = null;
+  wantCodes = skipCodes = justSet = lost = gone = false;
+  keepFor(CODESET);
+  $("keep-pass").replaceChildren();
+}
+/* Asking also tells the database that they're here with their own authenticator, so a password set with a code before is theirs. */
+const codesStatus = () => Promise.resolve(sb.rpc("recovery_status")).then(({ data, error }) => (error ? null : data), () => null);
+
+/* True while a codes screen is up. A new account sees it before anything else is asked; anyone else only when they ask for it. */
+async function codesStep(user, status) {
+  if (made && made.user !== user.id) made = null;
+  const due = pickingFor(user.id) || justSet || Boolean(waitingStart(user.id, { email: user.email })), waiting = keptFor(CODESET, user.id);
+  if (!made && !waiting && !wantCodes) {
+    if (skipCodes || !due || !(await status)?.ask) return false;
+  }
+  if (pickingFor(user.id)) settling ||= settle(user.id).catch(() => "ask");
+  if (!made && !waiting) {
+    const { data, error } = await sb.rpc("make_recovery_codes");
+    if (data?.why === "code") {
+      fresh = wantCodes = true;
+      bare();
+      toHome();
+      askCode();
+      return true;
+    }
+    if (error || !data?.ok) {
+      if (wantCodes) codesSaid = data?.why === "limit" ? "You've made the most sets for today. Try again tomorrow." : "New codes couldn't be made right now. Try again in a minute.";
+      wantCodes = false;
+      skipCodes = true;
+      return false;
+    }
+    made = { user: user.id, set: data.set, codes: data.codes, copied: false };
+  }
+  showCodes(made && !made.copied ? "keep" : "paste", !due && !codesAre?.must);
+  return true;
+}
+let codesSaid = ""; // why a set asked for from Profile couldn't be made
+function showCodes(which, canWait) {
+  toHome();
+  for (const id of KEEP) if (id !== which) show(id, false);
+  topOf("up", which === "keep" ? "Keep these" : "Paste them", "short");
+  if (!$(which).hidden) return; // drawn again as the app comes back: it stays as it was
+  if (which === "keep") {
+    $("keep-pass").replaceChildren(passOf({ codes: made.codes }));
+    show("keep-done", false);
+    show("keep-later", canWait);
+    say("keep-msg", "");
+  } else {
+    $("keep-pass").replaceChildren();
+    pasteSteps(pasteFor(navigator.userAgent));
+    say("paste-again", made ? "Copy again" : "Start again with new codes");
+    say("paste-msg", "");
+  }
+  show(which);
+  scrollTo(0, 0);
+  $("ac-h").focus({ preventScroll: true });
+}
+function pasteSteps(app) {
+  for (const b of document.querySelectorAll("[data-paste]")) b.setAttribute("aria-pressed", String(b.dataset.paste === app));
+  $("paste-steps").replaceChildren(stepsOf(PASTE[app].steps));
+  say("paste-box", PASTE[app].box);
+}
+for (const b of document.querySelectorAll("[data-paste]")) b.addEventListener("click", () => pasteSteps(b.dataset.paste));
+const copyCodes = async () => Boolean(made) && Boolean(await navigator.clipboard?.writeText(codesText(made.codes)).then(() => true, () => false));
+
+$("keep-copy").addEventListener("click", async () => {
+  if (!(await copyCodes())) {
+    show("keep-done");
+    return say("keep-msg", "This device didn't let the page copy. Save a file, or write them down.");
+  }
+  if (!made) return;
+  made.copied = true;
+  keepFor(CODESET, made.user, made.set);
+  showCodes("paste");
+});
+$("keep-file").addEventListener("click", () => {
+  if (!made) return;
+  const url = URL.createObjectURL(new Blob([codesText(made.codes) + "\n"], { type: "text/plain" })), a = document.createElement("a");
+  a.href = url;
+  a.download = "skate-lodge-recovery-codes.txt";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  show("keep-done");
+  say("keep-msg", "Keep the file somewhere only you can open.");
+});
+$("paste-again").addEventListener("click", async () => {
+  if (made) return say("paste-msg", (await copyCodes()) ? "Copied." : "This device didn't let the page copy.");
+  startCodes();
+});
+/* The set before this one works until here. */
+async function codesIn(msg) {
+  const id = me?.user?.id, set = made?.set || keptFor(CODESET, id);
+  if (!set) return render();
+  for (const b of ["paste-done", "keep-done"]) $(b).disabled = true;
+  say(msg, "One moment…");
+  const { data, error } = await Promise.resolve(sb.rpc("recovery_saved", { p_set: set })).catch((e) => ({ error: e }));
+  for (const b of ["paste-done", "keep-done"]) $(b).disabled = false;
+  if (error) return say(msg, "Can't reach Skate Lodge right now. Check your signal and try again.");
+  if (data !== true) {
+    say(msg, "These were replaced by a newer set. Start again, and delete these from your password app.");
+    made = null;
+    keepFor(CODESET);
+    return say("paste-again", "Start again with new codes");
+  }
+  made = null;
+  wantCodes = justSet = false;
+  keepFor(CODESET);
+  keepFor(LATER);
+  $("keep-pass").replaceChildren();
+  render();
+}
+$("paste-done").addEventListener("click", () => codesIn("paste-msg"));
+$("keep-done").addEventListener("click", () => codesIn("keep-msg"));
+$("keep-later").addEventListener("click", () => {
+  made = null;
+  wantCodes = false;
+  skipCodes = true;
+  $("keep-pass").replaceChildren();
+  if (codesAre?.ask) keepFor(LATER, me?.user?.id, "ask");
+  render();
+});
+function startCodes() {
+  made = null;
+  keepFor(CODESET);
+  wantCodes = true;
+  skipCodes = false;
+  for (const id of ["keep", "paste"]) show(id, false);
+  render();
+}
+
+/* Profile's line, the part it opens, and the one card at the top. */
+async function drawCodes(status, left = 2) {
+  const who = me?.user?.id, s = await status;
+  if (!isStill(who) || !$("keep").hidden || !$("paste").hidden) return;
+  if (!s) onceMore(left, () => isStill(who) && drawCodes(codesStatus(), left - 1));
+  codesAre = s;
+  const on = Boolean(s) && !s.none;
+  show("go-codes", on);
+  show("codes", on);
+  const card = cardFor(s, keptFor(LATER, who) || "");
+  show("codes-card", Boolean(card));
+  if (card) {
+    for (const [id, words] of [["cc-h", card.title], ["cc-p", card.text], ["cc-go", card.go], ["cc-no", card.no]]) say(id, words);
+    show("cc-no", Boolean(card.no));
+    $("cc-go").onclick = card.what === "find" ? () => foundCodes() : startCodes;
+    $("cc-no").onclick = card.what === "find" ? startCodes : () => {
+      keepFor(LATER, who, card.what);
+      show("codes-card", false);
+      $("ac-h").focus({ preventScroll: true });
+    };
+  }
+  if (!on) return;
+  say("v-codes", s.ask ? "Not saved" : `${s.left} left`);
+  $("rc-pass").replaceChildren(...(s.ask ? [] : [passOf({ used: s.used, left: s.left })]));
+  say("rc-says", s.ask ? "They're how you get back in if you lose your password or your phone." : "Each code works once.");
+  for (const id of ["rc-check", "rc-ends"]) show(id, !s.ask);
+  if (s.ask) show("form-check", false);
+  say("rc-new", s.ask ? "Get my codes" : "Make new codes");
+  if (codesSaid) say("rc-msg", codesSaid), (location.hash = "#v=codes"), (codesSaid = "");
+}
+async function foundCodes() {
+  const { error } = await Promise.resolve(sb.rpc("check_recovery_code")).catch((e) => ({ error: e }));
+  if (!error) show("codes-card", false);
+}
+$("rc-new").addEventListener("click", startCodes);
+$("rc-check").addEventListener("click", () => {
+  show("rc-check", false);
+  show("form-check");
+  say("rc-msg", "");
+  $("rc-code").focus();
+});
+$("form-check").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const code = cleaned($("rc-code").value);
+  if (!OWN.test(code)) return say("rc-msg", "A recovery code is 12 letters and numbers.");
+  say("rc-msg", "Checking…");
+  const { data, error } = await Promise.resolve(sb.rpc("check_recovery_code", { p_code: code })).catch((err) => ({ error: err }));
+  if (error) return say("rc-msg", "Can't reach Skate Lodge right now. Check your signal and try again.");
+  if (!data?.ok) return say("rc-msg", data?.why === "limit" ? "That's the most checks for today. Try again tomorrow." : "That one doesn't work. It may be used, or from an older set.");
+  $("rc-code").value = "";
+  show("form-check", false);
+  show("rc-check");
+  say("rc-msg", "That one works. It wasn't used up.");
+  if (codesAre?.find) codesAre.find = false, show("codes-card", false);
 });
 
 /* ---------- a new password: the email link, then the code, then the password ---------- */
@@ -671,10 +1067,16 @@ async function drawOwner(who, left = 2) {
 }
 async function signedIn(user, profile) {
   me = { user, profile };
+  lost = gone = false;
+  const status = codesStatus();
+  if (await codesStep(user, status)) return;
+  show("keep", false);
+  show("paste", false);
   /* A club half started: its own page opens it. Once in each tab, as below. */
   try {
     if (waitingStart(user.id, { email: user.email }) && !sessionStorage.getItem("skatelodge.startclub.sent")) {
       sessionStorage.setItem("skatelodge.startclub.sent", "1");
+      keepPick(null);
       return location.replace("/start");
     }
   } catch {}
@@ -686,9 +1088,12 @@ async function signedIn(user, profile) {
     const { code } = waitingClubCode() || {};
     if (code && sessionStorage.getItem("skatelodge.clubcode.sent") !== code) {
       sessionStorage.setItem("skatelodge.clubcode.sent", code);
+      keepPick(null);
       return location.replace("/club");
     }
   } catch {}
+  if (pickingFor(user.id)) return drawPick();
+  show("pick", false);
   say("hello", `Hello, ${profile.username}`);
   say("who", `${user.email} · ${profile.age_band === "18+" ? "18 and over" : "13 to 17"} · two step sign in on`);
   topOf("you");
@@ -701,6 +1106,7 @@ async function signedIn(user, profile) {
   atHome();
   /* The invite form shows only for the owner; the database refuses anyone else anyway. */
   await drawOwner(user.id);
+  drawCodes(status);
   drawBlocked();
   drawSharing();
   drawAlerts();

@@ -96,6 +96,7 @@
 .ac-page .field :is(input:not([type="radio"], [type="checkbox"]), select) { min-height: 56px; padding-inline: 16px; border-radius: 18px; background: var(--floor); }
 .ac-step .btn[type="submit"] { width: 100%; min-height: 58px; font-size: 1.18rem; } .ac-step .cluster { justify-content: center; }
 .ac-link { justify-self: center; min-height: 44px; padding: 6px 14px; border: 0; background: none; color: var(--blue-deep); font: 660 1rem/1.2 var(--font); cursor: pointer; }
+.ac-step .ac-big { width: 100%; min-height: 58px; font-size: 1.18rem; justify-content: center; } a.ac-link { display: inline-flex; align-items: center; text-decoration: none; }
 .ac-step .age-opt { min-height: 56px; border-radius: 18px; }
 .ac-step input[inputmode="numeric"] { font-size: 1.7rem; font-weight: 700; letter-spacing: 0.24em; text-align: center; }
 
