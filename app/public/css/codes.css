@@ -3,6 +3,8 @@
 @media (max-width: 999.98px) {
   .ac-page[data-size="short"] .rk-top { --rk: 252px; } .ac-page[data-size="short"] .top h1 { margin-top: 22px; font-size: 3.5rem; } .ac-page[data-size="short"] .rk-top .rk-you { height: 146px; }
   .ac-page[data-size="fit"] .top h1 { font-size: 3.5rem; max-width: 4.6em; }
+  /* The app's bar steps aside while the codes are shown and pasted: with Safari's own bar it covered the button that saves them (seen on an iPhone, 2026-12-28). */
+  .ac-page:has(> main > :is(#keep, #paste):not([hidden])) > .tabbar { display: none; }
 }
 .rc-keep { display: grid; gap: 14px; } .rc-words { display: grid; gap: 10px; padding: 4px 10px; text-align: center; } .rc-keep[hidden], .rc-words [hidden] { display: none; }
 .rc-words p { margin: 0 0 4px; font-size: 1.06rem; line-height: 1.38; text-wrap: balance; } .rc-words .note, .rc-mid { margin: 0; text-align: center; } .rc-words p:empty { display: none; }

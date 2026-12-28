@@ -61,6 +61,19 @@ test("the pages say what to do with no codes, and nobody is told to ask for an e
   for (const id of ["code-lost", "np-lost", "lost-gone", "gone-have", "keep-copy", "paste-done", "rc-new", "rc-check"]) assert.ok(html.includes(`id="${id}"`) && js.includes(`$("${id}")`), id);
 });
 
+test("a password app saves a new password under the email, never under the recovery code", () => {
+  for (const [form, email] of [["form-newpw", "np-email"], ["form-lost", "lost-email"]]) {
+    const inside = html.slice(html.indexOf(`id="${form}"`)).split("</form>")[0];
+    assert.match(inside, new RegExp(`id="${email}"[^>]*autocomplete="username"`), form);
+    assert.ok(inside.indexOf(email) < inside.indexOf('autocomplete="new-password"'), `${form}: the email comes before the password`);
+  }
+  assert.match(js, /\$\("lost-email"\)\.value = \(on && /);
+});
+
+test("the app's bar steps aside while the codes are shown and pasted", () => {
+  assert.match(read("public/css/codes.css"), /:has\(> main > :is\(#keep, #paste\):not\(\[hidden\]\)\) > \.tabbar \{ display: none; \}/);
+});
+
 test("Profile's top starts where it will end up for someone signed in", () => {
   const top = (aal, status) => {
     const body = { dataset: { top: "band" } }, h = { textContent: "Profile" };

@@ -9232,3 +9232,22 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Not checked:** Supabase itself, above all that a database function may remove an authenticator there; two people using codes at the very same moment; the exact words in Apple's Passwords and Google Password Manager; a real phone. The security review was done by the agent that wrote it, so it hasn't had a second pair of eyes.
 
 **Going live:** `ACCOUNTS.md`, "Before it goes live". The scripts first, then the pages.
+
+## 2026-12-28: a lost authenticator, tried on a simulated iPhone
+
+**Asked:** the owner ran 0099, 0100 and `ready.sql` in the testing project (every row true but "Sign-ups closed", which is false there on purpose), and asked the agent to try the lost authenticator on the simulator.
+
+**How:** Safari on a simulated iPhone 18 Pro (iOS 27.3), with a made-up account, all on this Mac: the real pages and all 100 migrations on a throwaway Postgres (PGlite), behind a stand-in for Supabase's sign-in service. The testing project itself wasn't used, since that means typing a password into a service off this Mac.
+
+**Worked:** sign up, authenticator, username, eight codes, copy, "They're in", Continue without a club, sign out, sign in, "Lost your authenticator?", one code and a new password. The old authenticator came off, the other seven codes stopped, the inbox was told, and it went straight to a new authenticator and eight new codes. An unused code from the first set: "That one doesn't work." The old password was refused and the new one worked.
+
+**Checked from outside, on the testing project itself:** with only the public key, every new function that needs a sign-in refuses, and the three new tables can't be read.
+
+**Found, and fixed the same day** (the owner: "Fix and push them")
+- The app's bar and Safari's own bar covered "Copy my codes" and "They're in" until the page was scrolled. The app's bar now steps aside on those two steps only, and comes back after. The drawing had the bar there, but not Safari's.
+- "Get back in" had no email on it, and the iPhone's Passwords app saved the new password under the recovery code. The email is now in the form, out of sight (a screen reader can read it), and Passwords saved it under the email. "New password" marks its email the same way; that page wasn't tried on the phone.
+- The steps' words "Edit" and "Notes" match the Passwords app. It lists a login by the site's address, though, so on the live site it may say skate-lodge.vercel.app where our steps say Skate Lodge.
+
+**Checked after:** both fixes on the simulated iPhone, 72 browser checks with none failed, and every test: 1,854 page tests, none failed; of 102 database files only `club_channels.sql`, the old tie.
+
+**Not checked:** a lost authenticator on Supabase itself. `ready.sql` says the function has the right to remove one there; nobody has yet seen it do it. A real phone, and Google Password Manager.

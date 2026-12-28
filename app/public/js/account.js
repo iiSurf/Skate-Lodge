@@ -414,6 +414,7 @@ async function openLost(on) {
   lost = on;
   gone = false;
   for (const id of ["lost-code", "lost-password"]) $(id).value = "";
+  $("lost-email").value = (on && (await sb.auth.getSession()).data.session?.user?.email) || "";
   say("lost-msg", "");
   await render();
   $("ac-h").focus();

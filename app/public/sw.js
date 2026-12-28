@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "778a8c84978b";
+const VERSION = "6dbc3c970856";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -449,7 +449,7 @@ const FILES = [
 ];
 const LIB_DIRS = ["/img/buddies/","/img/ponds/","/img/toys/","/img/trophies/","/models/","/vendor/mediapipe-1.2.3/","/vendor/three-0.160.0/"];
 const SUMS = {
-  "/account": "b137635a06e77d66",
+  "/account": "a9aed81e08faa64b",
   "/apple-touch-icon.png": "2063fd85c830e7f9",
   "/club": "f1692f639835b346",
   "/coach": "bc4cef07b3e2c412",
@@ -459,7 +459,7 @@ const SUMS = {
   "/css/challenge.css": "cf1e0f42e5c93f12",
   "/css/club.css": "3f9c6155339a8358",
   "/css/coach.css": "9813812222483e22",
-  "/css/codes.css": "6506389ec305c522",
+  "/css/codes.css": "09fc776da52be06a",
   "/css/desktop.css": "e8c2497f97001372",
   "/css/firstday.css": "6c23b5b1c80f7912",
   "/css/fonts.css": "f4d1e39c0c3befb0",
@@ -700,7 +700,7 @@ const SUMS = {
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
   "/": "195055cf876187dc",
   "/journal": "cf58f4d40797b37a",
-  "/js/account.js": "a99f5b25243e0da9",
+  "/js/account.js": "c4816e2673e9a776",
   "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "e8f998c0c4ea6f00",

@@ -196,7 +196,7 @@
     <!-- A forgotten password: a recovery code, or one from the club's president, and no email (design/recovery-codes.jpg, screen 4) -->
     <section class="lk-card stack ac-step" id="newpw" aria-label="New password" hidden>
       <form id="form-newpw" class="stack">
-        <label class="field"><span>Email</span><input type="email" id="np-email" autocomplete="email" required maxlength="254"></label>
+        <label class="field"><span>Email</span><input type="email" id="np-email" autocomplete="username" required maxlength="254"></label>
         <label class="field rc-mono"><span>Recovery code</span><input type="text" id="np-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required></label>
         <label class="field"><span>New password</span><input type="password" id="np-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
         <p class="note" id="np-msg" aria-live="polite"></p>
@@ -208,6 +208,8 @@
     <!-- A lost authenticator, after the password (screen 6) -->
     <section class="lk-card stack ac-step" id="lost" aria-label="Get back in" hidden>
       <form id="form-lost" class="stack">
+        <!-- Out of sight: the account's email, so a password app saves the new password under it and not under the code (seen on an iPhone, 2026-12-28) -->
+        <input type="email" class="sr-only" id="lost-email" aria-label="Email" autocomplete="username" readonly tabindex="-1">
         <label class="field rc-mono"><span>Recovery code</span><input type="text" id="lost-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required></label>
         <label class="field"><span>New password</span><input type="password" id="lost-password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="lost-next"></label>
         <p class="note" id="lost-msg" aria-live="polite"></p>
