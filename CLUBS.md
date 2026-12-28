@@ -33,7 +33,7 @@ The owner sees new clubs on Reports, gets an alert, and can check or pause one. 
 | Pretending to be a real club | The same name as a checked club, or Skate Lodge's own, is refused, and two clubs of one name can't both be checked. Only the owner gives the Checked mark. A look-alike name can still be made: the mark, reports and Pause are the answer |
 | Getting checked, then becoming something else | A club's name can't be changed. Its short name and logo can: reports and Pause |
 | Making themselves a president to change every rink's schedule | Presidents and coaches count as trusted only in checked clubs |
-| Making accounts with a script | Cloudflare's robot check, on our server, gives a ticket that opens one account, for an hour. At most 300 tickets a day for everyone. Without a ticket, a club's code or an invite, the database refuses the account |
+| Making accounts with a script | Cloudflare's robot check, on our server, gives a ticket that opens one account, for an hour. At most 300 tickets a day for everyone (and 300 more, of their own kind, for accounts made without a club, since `0099`). Without a ticket, a club's code or an invite, the database refuses the account |
 | Using up the day's 300 tickets | Each costs a passed robot check. New clubs would wait until tomorrow; nothing else stops. **Known gap** |
 | Getting an account and never starting a club | They can. It's an ordinary account, 13 and over, with the same limits as any other |
 | Making hundreds of clubs | Three tries a day, and three unchecked clubs at a time, for each account. One everybody has left still counts for 30 days after it was started (0059) |

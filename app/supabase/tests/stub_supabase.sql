@@ -23,7 +23,7 @@ create table auth.users (
 );
 -- Two-step sign-in's authenticators and the sign-ins open now, as far as 0057 touches them.
 create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, status text not null default 'verified');
-create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade);
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade, created_at timestamptz default now());
 -- How each account signs in. identity_data is Supabase's own second copy of what the sign-up page sent.
 create table auth.identities (
   id uuid primary key default gen_random_uuid(),

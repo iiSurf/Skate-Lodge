@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="/css/frame.css">
   <link rel="stylesheet" href="/css/pond.css">
   <link rel="stylesheet" href="/css/club.css">
+  <link rel="stylesheet" href="/css/codes.css">
   <link rel="stylesheet" href="/css/team.css">
   <link rel="stylesheet" href="/css/challenge.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
@@ -58,6 +59,7 @@
   <link rel="modulepreload" href="/js/skill/outfit.js">
   <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/game/rewards.js">
+  <link rel="modulepreload" href="/js/account/codes.js">
   <link rel="modulepreload" href="/js/frame/meter.js">
   <link rel="modulepreload" href="/js/messages/el.js">
   <link rel="modulepreload" href="/js/team/parts.js">
@@ -180,6 +182,7 @@
 
       <section class="card stack" id="roster" hidden>
         <h2 id="roster-h" tabindex="-1">Members <span class="note" id="roster-n"></span></h2>
+        <a class="lk-ln rc-help" id="go-back" href="#back" hidden><span class="jelly jelly--s" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l3 3"/></svg></span><span class="lk-words"><b>Help someone back in</b><small>Lost their codes? Only you can.</small></span><svg class="ic ic-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
         <div class="cl-people" id="roster-list"></div>
         <button type="button" class="btn btn--plain" id="roster-all" hidden>See all</button>
         <p class="note">Everyone joins as a skater. Only the president gives a title.</p>
@@ -233,6 +236,7 @@
       </section>
     </div>
 
+    <div class="stack" id="back" hidden></div>
     <div class="stack" id="check" hidden>
       <p><span class="cl-new">New club</span></p>
       <section class="card">

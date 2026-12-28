@@ -9143,3 +9143,92 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **From now on:** the full comparison runs once for each update, after Vercel says it's finished.
 
 **Not checked:** whether any alert was late in those minutes.
+
+# Week of Monday 2026-12-28 to Sunday 2027-01-03
+
+## 2026-12-28: anyone 13 and over can make an account, and picks a club after, or none (built, not live)
+
+**Asked:** the owner said "Yes, no code needed" after someone was stopped at "Accounts open with your club's code". Then: make the account first, and after that choose to carry on without a club or to join one.
+
+**What could a stranger do with this?** Answered in `ACCOUNTS.md`, "Without a code". What an account can see or do doesn't change. The new way in takes a robot check, has 300 a day of its own, and has its own off switch, `open_accounts`.
+
+**What changed**
+- **Make an account** is the first button on the welcome page (computers), on step 1 of the first-day setup (phones), on Home while signed out, and under "New here" on Profile. It opens `/start#me`: age, email, password, robot check, and no club.
+- **Skate with a club?** comes once, right after the username: Join a club (type its code), Continue without a club (on to Home), or Start a club. Someone who came with a club's code, or who is starting one, isn't asked.
+- A practice log kept on the device from before the account is still asked about before it's moved in.
+- `0099_open_accounts.sql`: a ticket says whether it's for a club or for an account, and neither works as the other.
+- A club's code, invites and Start a club work as before.
+
+**Checked:** 1,842 page tests: 1,832 passed, 0 failed, one waits for a drawing and nine need the testing project. All 99 migrations run on a throwaway Postgres (PGlite), `0099` twice gives the same result, and `ready.sql` finds nothing missing but the scheduled jobs, which it can't have there. All 101 database files passed, one of them (`club_channels.sql`) only on some runs: two reports made in the same moment tie, and it does the same without `0099`. In a real browser with a stand-in for Supabase: the whole way from the first screen to Home at phone size; joining with a code; signing up with a club's code; an older log on the device; and the welcome page and the choice at computer size.
+
+**Not checked:** Supabase itself, where `0099` hasn't been run; Cloudflare's real check (its own test key was used); a real iPhone. The review is in the next entry.
+
+**Going live:** `0099` first, in the testing project and then the main one, with `ready.sql` after each. Then the pages. The other way around, Make an account and Start a club would both fail until `0099` is in.
+
+## 2026-12-28: accounts without a code, reviewed for bugs, logic and speed (not live)
+
+**Asked:** the owner asked for speed, bugs and logic errors to be checked before this is pushed.
+
+**What could a stranger do with this?** Nothing new: no new door, and the review read the sign-in and ticket parts again.
+
+**Fixed**
+- Coming back from copying a club's code closed the code box and lost what was typed.
+- On a phone, Continue without a club skipped the three first steps, because Make an account sits on the first of them. It goes to the first empty one now.
+- Someone who left the club question without answering had nothing saved to their account until they opened Profile again. The first sync starts as the question shows.
+- A refused sign-up with no club told people to "start your club from there".
+- A club given up on earlier could start by itself after a plain account was made with the same email.
+- The privacy page still said "run by invite for now".
+- Profile, signed out, was drawn small and then pushed down by almost a whole screen, on the live site too. `js/account/room.js` starts it at the right height: the jump measured 0.96 before and 0.14 now on a phone, 0.56 and 0.12 on a computer.
+
+**Open, for the owner:** someone with no club who forgets their password or loses their authenticator is told to "Ask Skate Lodge", and no page says how.
+
+**Speed:** Home, first-day setup, Profile and Start against the version that is live, three times each in Chrome on this Mac, slowed to a mid-range phone on 10 megabits: the same within a few hundredths of a second, no more requests, and 1 to 5 KB more. Measured before the Profile fix, which adds one small file.
+
+**Checked:** 1,844 page tests: 1,834 passed, 0 failed, one waits for a drawing and nine need the testing project. All 101 database files passed. In a real browser with a stand-in for Supabase, seven ways through sign-up, each fix among them, with no page errors.
+
+**Not checked:** as in the entry before: Supabase itself, Cloudflare's real check and a real iPhone. The review was done by the agent that wrote the club question, so that part hasn't had a second pair of eyes.
+
+## 2026-12-28: recovery codes, planned and drawn (not built)
+
+**Asked:** the owner doesn't want a contact email for lost passwords ("What if I get 100,000 users asking me for a password reset?") and has no money for a domain. Then: "Plan and draw them".
+
+**Planned:** `ACCOUNTS.md`, "Recovery codes": how they're given, what each one can do, and who is still locked out.
+
+**What could a stranger do with this?** Answered there. The main rule: a sheet of codes alone never opens an account, so someone who loses both their password and their authenticator, with no club, is locked out even with their codes.
+
+**Drawn:** `design/recovery-codes.jpg` (six phone screens) and `recovery-codes-desk.jpg`, over the real Profile page. The codes are a rink's punch pass.
+
+**Not checked:** whether a database function may remove an authenticator in Supabase, which the plan depends on. The new sign-up stays off the live site until the codes are ready.
+
+## 2026-12-28: recovery codes, planned again around the skater alone (not built)
+
+**Asked:** the owner: "maybe club president doesnt need to be involved", the president only makes new codes when they're lost and should know they can, skaters are warned at sign-up, and the codes go in their own password app "next to authenticator, password, email".
+
+**Changed in the plan** (`ACCOUNTS.md`): the skater gets back in alone. The president makes one code for one day, for lost codes only, from the top of the member list. Codes are copied into the password app's notes. Two codes from the same place can't change both the password and the authenticator.
+
+**Drawn again:** `design/recovery-codes.jpg`, a new `recovery-codes-president.jpg`, and `-desk.jpg`.
+
+**Read on the web, not tried on a phone:** Apple's Passwords and Google Password Manager both have a notes box on a saved password. That a website can't write into it is from memory. The exact taps have to be checked on a real iPhone and an Android phone before the steps ship.
+
+## 2026-12-28: recovery codes, built (not live)
+
+**Asked:** the owner: "Build it".
+
+**What could a stranger do with this?** Answered in `ACCOUNTS.md`, "Recovery codes", and gone through again against what was built. Two things were added on the way: the rest of a set stops when an authenticator is replaced, since the codes may be on the lost phone; and an older account's first set is said in its inbox, since someone else may be holding the phone.
+
+**What changed**
+- `0100_recovery_codes.sql`: the codes, what each one may do, and the rule that codes from one place never change both the password and the authenticator.
+- Right after the username: Keep these, then Paste them. Then the club question, the club or Start a club, as before.
+- New password takes a recovery code or a president's. Your code has "Lost your authenticator?", which opens Get back in. "Lost your codes?" says who can help.
+- Profile, Recovery codes: the punch pass, Check one, Make new codes. One card at the top when there is something to say: save them, 2 left, or can you still find them.
+- The Club page has "Help someone back in" above the members, for the president. A club that isn't checked yet is told so. Reports uses the same steps.
+- "Ask Skate Lodge" is gone from the sign-in pages. The privacy page says what is kept.
+- Profile starts at its right height for someone signed in too: the jump measured 0.89 before and 0.13 now on a phone.
+
+**Different from the drawing:** a president's code is still 10 characters, not 12, so the pages that are live now keep working with it. The phone choice says Apple, not iPhone, because a Mac has the same app. "Not now", "Back" and "Sign out" are there as small links.
+
+**Checked:** 1,852 page tests: 1,842 passed, 0 failed, one waits for a drawing and nine need the testing project. All 100 migrations on a throwaway Postgres (PGlite), `0100` twice gives the same result. 102 database files: all passed but `club_channels.sql`, which fails on some runs from an old tie that isn't part of this. In a real browser with a stand-in for Supabase, at phone and computer size: saving, pasting, a reload halfway, no signal, a forgotten password, a lost authenticator, one sheet refused for both, checking one, making new ones, older accounts, a club's code, starting a club, and the president's part.
+
+**Not checked:** Supabase itself, above all that a database function may remove an authenticator there; two people using codes at the very same moment; the exact words in Apple's Passwords and Google Password Manager; a real phone. The security review was done by the agent that wrote it, so it hasn't had a second pair of eyes.
+
+**Going live:** `ACCOUNTS.md`, "Before it goes live". The scripts first, then the pages.

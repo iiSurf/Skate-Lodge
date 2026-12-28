@@ -17,6 +17,7 @@
   <script src="/js/fresh.js"></script>
   <script src="/js/early.js"></script>
   <script type="module" src="/js/frame.js"></script>
+  <link rel="preload" as="script" href="/js/account/room.js">
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/frame.css">
@@ -24,6 +25,7 @@
   <link rel="stylesheet" href="/css/club.css">
   <link rel="stylesheet" href="/css/you.css">
   <link rel="stylesheet" href="/css/profile.css">
+  <link rel="stylesheet" href="/css/codes.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -51,6 +53,7 @@
   <link rel="modulepreload" href="/js/account/trouble.js">
   <link rel="modulepreload" href="/js/friends/code.js">
   <link rel="modulepreload" href="/js/start/name.js">
+  <link rel="modulepreload" href="/js/account/codes.js">
   <link rel="modulepreload" href="/js/account/stamps.js">
   <link rel="modulepreload" href="/js/season/open.js">
   <link rel="modulepreload" href="/js/season/model.js">
@@ -121,6 +124,7 @@
     </div>
     <div class="ac-acts" id="ac-acts" hidden><a class="btn" href="/profile"><span data-ic="pen" aria-hidden="true"></span>Edit</a><a class="btn ac-only-wide" href="/wardrobe"><span data-ic="shirt" aria-hidden="true"></span>Wardrobe</a></div>
   </header>
+  <script src="/js/account/room.js"></script>
 
   <main id="main">
     <p class="note" id="loading">Loading…</p>
@@ -154,6 +158,11 @@
         <button type="button" class="ac-link" id="have-code" hidden>I have a code from an email</button>
       </form>
 
+      <!-- An account needs no code (the owner, 2026-12-28). It's made on /start, the one page that runs the robot check. -->
+      <div id="up-pick" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
+        <a class="btn" href="/start#me">Make an account</a>
+        <button type="button" class="btn btn--plain" id="up-has">I have a club's code or an invite</button>
+      </div>
       <form id="form-up" class="stack" role="tabpanel" aria-labelledby="tab-up" hidden>
         <fieldset class="field" id="up-age">
           <legend>How old are you?</legend>
@@ -165,7 +174,7 @@
         </fieldset>
         <fieldset class="stack age-more" id="up-more" hidden disabled>
           <div id="up-invite" class="stack" hidden>
-            <p class="note">Accounts open with your club's code. Its president has it. Or use an invite Skate Lodge sent you, with the email it's for. No club here yet? <a href="/start">Start one</a>.</p>
+            <p class="note">Your club's president has its code. An invite from Skate Lodge works only with the email it's for. No code? <a href="/start#me">Make an account without one</a>.</p>
             <label class="field"><span>Club code or invite</span><input type="text" id="up-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
           </div>
           <label class="field"><span>Email</span><input type="email" id="up-email" autocomplete="email" required maxlength="254"></label>
@@ -184,17 +193,68 @@
       </div>
     </section>
 
-    <!-- A forgotten password, with a code from the club's president and no email -->
-    <section class="lk-card stack ac-step" id="newpw" hidden>
-      <h2 id="np-h" tabindex="-1">Set a new password</h2>
-      <p id="np-why">Ask your club's president for a new password code. They make it on the Club page, from the menu next to your name. No club? Ask Skate Lodge. You'll need your own authenticator app too.</p>
+    <!-- A forgotten password: a recovery code, or one from the club's president, and no email (design/recovery-codes.jpg, screen 4) -->
+    <section class="lk-card stack ac-step" id="newpw" aria-label="New password" hidden>
       <form id="form-newpw" class="stack">
-        <label class="field"><span>Email you sign in with</span><input type="email" id="np-email" autocomplete="email" required maxlength="254"></label>
-        <label class="field"><span>Code from your president</span><input type="text" id="np-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required></label>
+        <label class="field"><span>Email</span><input type="email" id="np-email" autocomplete="email" required maxlength="254"></label>
+        <label class="field rc-mono"><span>Recovery code</span><input type="text" id="np-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required></label>
         <label class="field"><span>New password</span><input type="password" id="np-password" autocomplete="new-password" required minlength="10" maxlength="72"></label>
         <p class="note" id="np-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Save the new password</button><button type="button" class="ac-link" id="np-out">Not now</button></div>
+        <button type="submit" class="btn">Save</button>
+        <div class="cluster"><button type="button" class="ac-link" id="np-lost">Lost your codes?</button><button type="button" class="ac-link" id="np-out">Not now</button></div>
       </form>
+    </section>
+
+    <!-- A lost authenticator, after the password (screen 6) -->
+    <section class="lk-card stack ac-step" id="lost" aria-label="Get back in" hidden>
+      <form id="form-lost" class="stack">
+        <label class="field rc-mono"><span>Recovery code</span><input type="text" id="lost-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required></label>
+        <label class="field"><span>New password</span><input type="password" id="lost-password" autocomplete="new-password" required minlength="10" maxlength="72" aria-describedby="lost-next"></label>
+        <p class="note" id="lost-msg" aria-live="polite"></p>
+        <button type="submit" class="btn">Next</button>
+        <div class="cluster"><button type="button" class="ac-link" id="lost-gone">Lost your codes?</button><button type="button" class="ac-link" id="lost-out">Back</button></div>
+        <p class="note rc-mid" id="lost-next">Next, you'll set up a new authenticator and get new codes.</p>
+      </form>
+    </section>
+
+    <!-- No codes (screen 7) -->
+    <section class="lk-card stack ac-step" id="gone" aria-label="No codes?" hidden>
+      <p class="rc-big"><b>Look in your password app first.</b> They're in the notes for Skate Lodge.</p>
+      <hr>
+      <p class="rc-big"><b>In a club?</b> Your president can make you a code that works for a day.</p>
+      <button type="button" class="btn ac-big" id="gone-have">I have a code</button>
+      <hr>
+      <p class="rc-big"><b>No club?</b> We can't open the account. You can start a new one with another email.</p>
+    </section>
+
+    <!-- Eight recovery codes, seen once, then into the skater's own password app (screens 1 and 2; js/account/codes.js) -->
+    <section class="rc-keep" id="keep" aria-label="Your recovery codes" hidden>
+      <div id="keep-pass"></div>
+      <div class="rc-words">
+        <p><b>These are how you get back in.</b> Without them, and with no club, nobody can help you. Not even us.</p>
+        <button type="button" class="btn" id="keep-copy">Copy my codes</button>
+        <button type="button" class="ac-link" id="keep-file">Save a file</button>
+        <button type="button" class="btn btn--plain" id="keep-done" hidden>I've saved them</button>
+        <p class="note" id="keep-msg" role="status"></p>
+        <button type="button" class="ac-link" id="keep-later" hidden>Not now</button>
+      </div>
+    </section>
+    <section class="lk-card stack ac-step" id="paste" aria-label="Paste them" hidden>
+      <div class="seg" role="group" aria-label="Your password app">
+        <button type="button" aria-pressed="true" data-paste="apple">Apple</button>
+        <button type="button" aria-pressed="false" data-paste="android">Android</button>
+      </div>
+      <div id="paste-steps"></div>
+      <div class="rc-app" aria-hidden="true">
+        <div><i class="rc-blade"></i><b>Skate Lodge</b></div>
+        <div><span>User name</span><b>maya@example.com</b></div>
+        <div><span>Password</span><b>••••••••••</b></div>
+        <div class="rc-notes"><span id="paste-box">Notes</span><code>Skate Lodge recovery codes …</code></div>
+      </div>
+      <button type="button" class="btn ac-big" id="paste-done">They're in</button>
+      <p class="note rc-mid" id="paste-msg" role="status"></p>
+      <button type="button" class="ac-link" id="paste-again">Copy again</button>
+      <p class="note rc-mid">Another app? Paste them beside your Skate Lodge password.</p>
     </section>
 
     <!-- The code we email, to prove an email is yours or to set a new password -->
@@ -230,15 +290,14 @@
     </section>
 
     <!-- Two-step sign-in: the code -->
-    <section class="lk-card stack ac-step" id="code" hidden>
-      <h2>Your code</h2>
-      <p id="code-why">Type the 6 digit code from your authenticator app.</p>
+    <section class="lk-card stack ac-step" id="code" aria-label="Your code" hidden>
+      <p id="code-why"></p>
       <form id="form-code" class="stack">
-        <label class="field"><span>6 digit code</span><input type="text" id="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+        <label class="field"><span>From your authenticator app</span><input type="text" id="code-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
         <p class="note" id="code-msg" aria-live="polite"></p>
-        <div class="cluster"><button type="submit" class="btn">Continue</button><button type="button" class="ac-link" id="code-out">Sign out</button></div>
+        <button type="submit" class="btn">Continue</button>
+        <div class="cluster"><button type="button" class="ac-link" id="code-lost">Lost your authenticator?</button><button type="button" class="ac-link" id="code-out">Sign out</button></div>
       </form>
-      <p class="note">Lost your authenticator? Ask Skate Lodge for help: the owner can reset it for you after checking it's you.</p>
     </section>
 
     <!-- After two-step sign-in, once: a username (the age was asked at sign-up) -->
@@ -250,6 +309,23 @@
         <p class="note" id="pf-msg" aria-live="polite"></p>
         <div class="cluster"><button type="submit" class="btn" id="pf-go">Save</button><button type="button" class="ac-link" id="pf-out">Sign out</button></div>
       </form>
+    </section>
+
+    <!-- Right after the username, once: a club, or none (the owner, 2026-12-28). Not for someone who came with a club's code or is starting one. -->
+    <section class="lk-card stack ac-step" id="pick" hidden>
+      <h2 id="pick-h" tabindex="-1">Skate with a club?</h2>
+      <p id="pick-p">You can join one any time, on the Club page.</p>
+      <div class="stack" id="pick-two">
+        <button type="button" class="btn ac-big" id="pick-join">Join a club</button>
+        <button type="button" class="btn btn--plain ac-big" id="pick-no">Continue without a club</button>
+        <a class="ac-link" id="pick-start" href="/start">Start a club</a>
+      </div>
+      <form id="form-pick" class="stack" hidden>
+        <label class="field"><span>Club code</span><input type="text" id="pick-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" required aria-describedby="pick-msg"></label>
+        <button type="submit" class="btn">Next</button>
+        <button type="button" class="ac-link" id="pick-back">Back</button>
+      </form>
+      <p class="note" id="pick-msg" role="status"></p>
     </section>
 
     <!-- A new password, after a reset link -->
@@ -271,6 +347,13 @@
         <button type="button" class="btn btn--plain btn--small" id="movein-no">Not now</button>
       </div>
       <p class="note" id="movein-msg" aria-live="polite"></p>
+    </section>
+
+    <!-- One thing about your recovery codes, when there is one (js/account/codes.js, cardFor) -->
+    <section class="card stack" id="codes-card" aria-labelledby="cc-h" hidden>
+      <h2 id="cc-h">Save your recovery codes</h2>
+      <p id="cc-p"></p>
+      <div class="cluster"><button type="button" class="btn" id="cc-go">Get my codes</button><button type="button" class="btn btn--plain btn--small" id="cc-no">Not now</button></div>
     </section>
 
     <section class="lk-card is-empty" id="paused" hidden>
@@ -312,6 +395,7 @@
         </section>
         <section class="lk-card" id="leave" aria-label="Your data" hidden>
           <button class="lk-ln" type="button" id="change-password"><span class="jelly jelly--s" data-c="quiet" data-ic="key" aria-hidden="true"></span><span class="lk-words"><b>Password</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></button>
+          <a class="lk-ln" href="#v=codes" id="go-codes" hidden><span class="jelly jelly--s" data-c="quiet" data-ic="pass" aria-hidden="true"></span><span class="lk-words"><b>Recovery codes</b></span><span class="ac-val" id="v-codes"></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></a>
           <button class="lk-ln" type="button" id="download"><span class="jelly jelly--s" data-c="quiet" data-ic="down" aria-hidden="true"></span><span class="lk-words"><b>Download everything</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></button>
           <details class="ac-out">
             <summary class="lk-ln"><span class="jelly jelly--s" data-c="quiet" data-ic="out" aria-hidden="true"></span><span class="lk-words"><b>Sign out</b></span><span class="ac-go" data-ic="go" aria-hidden="true"></span></summary>
@@ -363,6 +447,21 @@
         <label class="lk-ln"><span class="lk-words"><b>Nobody</b></span><input type="radio" name="who" value="nobody"></label>
       </div>
       <p class="note" id="who-note" role="status">Your QR code always works, whatever you choose here. Showing it to someone counts as your yes.</p>
+    </section>
+    <!-- Recovery codes (screen 3) -->
+    <section class="ac-view" id="codes" data-view="codes" hidden>
+      <div id="rc-pass"></div>
+      <div class="rc-words">
+        <p id="rc-says">Each code works once.</p>
+        <button type="button" class="btn" id="rc-check">Check one</button>
+        <form class="stack" id="form-check" hidden>
+          <label class="field rc-mono"><span>Recovery code</span><input type="text" id="rc-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required aria-describedby="rc-msg"></label>
+          <button type="submit" class="btn">Check</button>
+        </form>
+        <p class="note" id="rc-msg" role="status"></p>
+        <button type="button" class="btn btn--plain" id="rc-new">Make new codes</button>
+        <p class="note" id="rc-ends">New ones end the old ones.</p>
+      </div>
     </section>
     <section class="ac-view" id="blocked" data-view="blocked" hidden>
       <div class="lk-card" id="blocked-list"></div>

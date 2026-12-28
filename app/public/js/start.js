@@ -2,6 +2,8 @@
    Without one: the club and you on one page, then two-step sign-in and a username on the account page, and back here to
    open the club. The database decides everything (0058_start_a_club.sql).
 
+   /start#me is the same without the club: an account of your own (the owner, 2026-12-28; ACCOUNTS.md).
+
    Cloudflare's robot check is fetched only here, and only for someone with no account; every other page refuses outside code
    (vercel.json). */
 
@@ -34,6 +36,9 @@ const NO = {
   many: "Skate Lodge needs to check the clubs you've started first.",
 };
 
+/* An account and no club. */
+const solo = location.hash === "#me";
+
 let sb = null;
 async function begin() {
   sb = await getClient();
@@ -42,6 +47,7 @@ async function begin() {
   $("loading").hidden = true;
   if (!sb || (!user && needWhy() === "away")) return view("other"), explainNeed({ failed: true });
   if (!user) return signedOut();
+  if (solo) return location.replace("/account");
   const mine = await gameCall("my_clubs");
   if (mine?.error) return view("other"), explainNeed({ failed: true });
   /* Signed in, but the code or the username is still to do: the account page has both. */
@@ -94,13 +100,26 @@ async function signedOut() {
   view("other");
   config = await fetch("/api/config").then((r) => r.json()).catch(() => ({}));
   if (isYoung()) return tooYoung();
-  if (!config.robotKey) return ($("closed").hidden = false);
+  if (solo) {
+    document.title = "Skate Lodge: make an account";
+    say("st-h", "Make your account");
+    import("./frame/visits.js").then((m) => m.countStep("signup")).catch(() => {});
+  }
+  if (!config.robotKey) return ($(solo ? "me-closed" : "closed").hidden = false);
+  if (solo) {
+    $("nu-club-row").hidden = $("nu-club").disabled = true;
+    $("nu-have").hidden = true;
+    $("me-have").hidden = $("form-new").hidden = false;
+    return;
+  }
   say("st-over", "Start a club · 1 of 3");
   $("st-over").hidden = false;
   say("st-h", "Your club and you");
   $("steps").hidden = $("form-new").hidden = false;
 }
 
+const ACTION = solo ? "new-account" : "start-club"; // the server gives a ticket of this kind only
+const GO = solo ? "Make my account" : "Next";
 let robotDrawn = false;
 function drawRobot() {
   robotDrawn = true;
@@ -110,7 +129,7 @@ function drawRobot() {
     if (!window.turnstile) return s.onerror();
     say("robot-msg", "");
     widget = window.turnstile.render("#robot", {
-      sitekey: config.robotKey, action: "start-club", size: "flexible", theme: "light",
+      sitekey: config.robotKey, action: ACTION, size: "flexible", theme: "light",
       callback: (t) => (robot = t),
       "expired-callback": () => (robot = null),
       "error-callback": () => {
@@ -131,10 +150,10 @@ function freshRobot() {
 
 /* The age first, alone (account/age.js). The robot check loads once the rest opens, so Cloudflare sees nobody under 13. */
 const ageAsked = ageFirst({
-  form: $("form-new"), more: $("nu-more"), button: $("nu-go"), words: "Next", refuse: () => (tooYoung(), $("young-h").focus()),
+  form: $("form-new"), more: $("nu-more"), button: $("nu-go"), words: GO, refuse: () => (tooYoung(), $("young-h").focus()),
   opened: () => {
     if (!robotDrawn) drawRobot();
-    $("nu-club").focus();
+    $(solo ? "nu-email" : "nu-club").focus();
   },
 });
 
@@ -145,12 +164,12 @@ $("form-new").addEventListener("submit", async (e) => {
   const age = ageAsked();
   if (!age) return;
   const name = tidyName($("nu-club").value);
-  if (!CLUB_NAME.test(name)) return say("nu-msg", NO.name);
+  if (!solo && !CLUB_NAME.test(name)) return say("nu-msg", NO.name);
   const email = $("nu-email").value.trim().toLowerCase(), password = $("nu-password").value;
   if ($("nu-email2").value.trim().toLowerCase() !== email) return say("nu-msg", "The two emails aren't the same. Check them.");
   const weak = passwordProblem(password, { email });
   if (weak) return say("nu-msg", weak);
-  if (!robot && !ticket) return say("nu-msg", "Wait for the robot check to finish, then tap Next.");
+  if (!robot && !ticket) return say("nu-msg", `Wait for the robot check to finish, then tap ${GO}.`);
   $("nu-go").disabled = true;
   try {
     say("nu-msg", "Checking your password hasn't turned up in a data breach…");
@@ -159,20 +178,21 @@ $("form-new").addEventListener("submit", async (e) => {
     if (seen > 0) return say("nu-msg", `That password has turned up in ${seen.toLocaleString()} known data breaches, so it's easy to guess. Choose another.`);
     say("nu-msg", "Making your account…");
     if (!ticket) {
-      const got = await fetch("/api/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: robot }) }).then((r) => r.json()).catch(() => null);
+      const got = await fetch("/api/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: robot, action: ACTION }) }).then((r) => r.json()).catch(() => null);
       freshRobot();
-      if (!got?.ok) return say("nu-msg", got?.why === "robot" ? "The robot check ran out. It's running again: wait for it, then tap Next." : got?.why === "full" || got?.why === "off" ? "No more clubs can start today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
+      if (!got?.ok) return say("nu-msg", got?.why === "robot" ? `The robot check ran out. It's running again: wait for it, then tap ${GO}.` : got?.why === "full" || got?.why === "off" ? solo ? "No more accounts can be made today without a club's code. Try again tomorrow." : "No more clubs can start today. Try again tomorrow." : "That didn't go through. Try again in a minute.");
       ticket = got.ticket;
     }
-    keepStart(name, null, { email });
+    if (solo) forgetStart(); // a club given up on earlier, kept for this same email
+    else keepStart(name, null, { email });
     const { data, error } = await sb.auth.signUp({ email, password, options: { data: { age_band: age, invite: ticket } } });
     if (error) {
       const lost = error.name === "AuthRetryableFetchError" && !error.status;
       if (!trouble(error, true)) ticket = null;
       if (error.status && error.status !== 429 && error.status < 500) forgetStart();
-      return say("nu-msg", lost ? "The answer didn't come back. Check your signal, then try signing in on the Profile page: your account may already be made." : error.status === 429 ? trouble(error, true) : trouble(error, true) ? "Can't reach Skate Lodge right now. Wait a minute, then try signing in on the Profile page: your account may already be made." : "That didn't work. If you already have an account, sign in on the Profile page, then start your club from there.");
+      return say("nu-msg", lost ? "The answer didn't come back. Check your signal, then try signing in on the Profile page: your account may already be made." : error.status === 429 ? trouble(error, true) : trouble(error, true) ? "Can't reach Skate Lodge right now. Wait a minute, then try signing in on the Profile page: your account may already be made." : `That didn't work. If you already have an account, sign in on the Profile page${solo ? "" : ", then start your club from there"}.`);
     }
-    keepStart(name, data?.user?.id);
+    if (!solo) keepStart(name, data?.user?.id);
     $("nu-password").value = "";
     location.replace("/account");
   } finally {

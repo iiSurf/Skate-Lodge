@@ -58,8 +58,8 @@ do $$ declare x text; begin
    where n.nspname = 'public' and p.prosrc ~* '(user_metadata|raw_user_meta_data|raw_app_meta)' and p.proname not in ('on_new_account', 'on_new_account_age', 'forget_sign_up_details');
   if x is not null then raise exception 'TEST FAILED: functions read user-editable metadata (only the sign-up triggers may): %', x; end if;
   select string_agg(p.proname, ', ') into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-   where n.nspname = 'public' and p.prosrc ~* 'jwt\(\)' and p.proname not in ('passed_two_step', 'code_given_recently');
-  if x is not null then raise exception 'TEST FAILED: functions read jwt claims outside the two reviewed helpers: %', x; end if;
+   where n.nspname = 'public' and p.prosrc ~* 'jwt\(\)' and p.proname not in ('passed_two_step', 'code_given_recently', 'sign_in_open');
+  if x is not null then raise exception 'TEST FAILED: functions read jwt claims outside the three reviewed helpers: %', x; end if;
   raise notice 'ok: no authorisation from user-editable fields';
 end $$;
 
@@ -161,7 +161,7 @@ do $$ declare x text; begin
   select string_agg(p.proname, ', ' order by p.proname) into x from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in (
-      'account_ready','am_i_owner','start_club','set_club_page','wait_for_club','owner_check_club','owner_pause_club','make_password_code','use_password_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
+      'account_ready','am_i_owner','start_club','set_club_page','wait_for_club','owner_check_club','owner_pause_club','make_password_code','use_password_code','swap_authenticator','recovery_status','make_recovery_codes','recovery_saved','check_recovery_code','crowd_history','crowd_live','end_checkin_share','my_here_now','report_crowd','share_checkin','who_checked_in','answer_request','answer_rink_share','ask_for_club','ask_friend','ask_rink_share','block_user','can_report','cancel_request','check_in','check_invite',
       'clip_access','clip_answer','clip_coaches','clip_delete','clip_detail','clip_note','clip_pending','clip_reply','clip_start','clips_for_coach',
       'my_clips','my_coach_clips','report_clip_note','report_clip_reply',
       'my_coach_videos','owner_keep_show','owner_show','owner_show_done','owner_shows','report_show','show_access','show_delete','show_detail','show_hide','show_pending','show_start','show_who','shows_by_me','shows_for_me',
@@ -198,7 +198,8 @@ do $$ declare x text; begin
    where n.nspname = 'public' and p.prosecdef and has_function_privilege('authenticated', p.oid, 'execute')
      and p.proname not in ('check_invite', 'crowd_history', 'crowd_live', 'rink_reports', 'shared_week', 'shops_live', 'signups_open', 'use_password_code')
      and p.prosrc !~ '(ready_or_stop|account_ready|owner_check|passed_two_step|code_given_recently)';
-  if x is distinct from 'forget_all_phones' then raise exception 'TEST FAILED: gated by uid only (no aal2, no paused check): %', x; end if;
+  -- swap_authenticator (0100) is for someone who can't pass two-step sign-in: it asks for a password sign-in of the last hour and a code.
+  if x is distinct from 'forget_all_phones, swap_authenticator' then raise exception 'TEST FAILED: gated by uid only (no aal2, no paused check): %', x; end if;
   raise notice 'ok: gates';
 end $$;
 

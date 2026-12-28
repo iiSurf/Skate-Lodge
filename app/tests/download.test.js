@@ -47,6 +47,9 @@ const THROUGH = {
 /* Left out on purpose. Empty for now; a table added here needs its reason, and the privacy page should say so. */
 const LEFT_OUT = {
   club_code_accounts: "the club code an account was opened with, kept only until its person joins",
+  recovery_sets: "how many recovery codes are left shows in Profile; the codes are scrambled, and a secret isn't for a file",
+  recovery_codes: "the same codes, scrambled, under their set",
+  code_passwords: "that a code set the password, until its person signs in with their authenticator; the inbox says when",
   password_codes: "a scrambled code for a forgotten password, for a day at most: its secret is not for a file",
   messages: "what you wrote comes through /api/messages, which unlocks it (messages/api.js, allMine)",
   chats: "which chats you're in shows in the messages you wrote",
