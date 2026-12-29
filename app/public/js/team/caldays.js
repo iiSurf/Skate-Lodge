@@ -77,9 +77,9 @@ export function whenLines(d) {
   if (d.last_day) return [`${dayBrief(d.day)} to ${dayBrief(d.last_day)}`, d.at ? `Starts ${clock(d.at)}${d.until ? `, ends ${clock(d.until)}` : ""}` : `${daysTo(d.day, d.last_day) + 1} days`];
   return [dayLong(d.day), d.what === "order" ? `Closes ${clock(d.at)}` : fromTo(d.at, d.until)];
 }
-/* Under a title in a list: when, then where. */
-export function underLine(d, day = d.day) {
-  const when = d.what === "ice" ? `Your ice, ${clock(d.at)}` : d.last_day ? (day === d.last_day ? "Last day" : `Until ${daysTo(day, d.last_day) < 7 ? weekday(d.last_day) : dayBrief(d.last_day)}`) : d.what === "order" ? `Closes ${clock(d.at)}` : fromTo(d.at, d.until);
+/* Under a title in a list: when, then where. brief: "Until Wed", for a week's narrow columns. */
+export function underLine(d, day = d.day, brief = false) {
+  const when = d.what === "ice" ? `Your ice, ${clock(d.at)}` : d.last_day ? (day === d.last_day ? "Last day" : `Until ${daysTo(day, d.last_day) < 7 ? weekday(d.last_day).slice(0, brief ? 3 : undefined) : dayBrief(d.last_day)}`) : d.what === "order" ? `Closes ${clock(d.at)}` : fromTo(d.at, d.until);
   return [when, d.place].filter(Boolean).join(", ");
 }
 /* All of it, for a screen reader and when pointed at. */

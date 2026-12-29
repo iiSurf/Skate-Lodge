@@ -9354,3 +9354,23 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Not checked:** Supabase itself, a real phone, Safari, a screen reader, and the fixes above by a second reviewer. The Week view was only a button in the drawing, so the owner hasn't seen its look.
 
 **SQL to run before it goes live:** `app/supabase/migrations/0101_club_calendar.sql`, the whole file at once. Then `app/supabase/checks/ready.sql`: the line that starts "The club calendar: colors" should say true.
+
+## 2026-12-29: a sweep of the club calendar, tablets too
+
+**Asked:** the owner: test it on "computer and phones like you have tested but also tablets as well", and "do a bug sweep for this latest change" before a real person starts a club and tries the president's parts.
+
+**Found and fixed**
+- A tablet on its side: "December 2026" ran into Week, Month and Schedule. The buttons go on their own line when there's no room.
+- A tablet on its side: words in the Week view broke in the middle. They are smaller there, and say "Until Wed".
+- A tablet on its side: events were 18 pixels tall, hard to hit with a finger. They are 26 on a touch screen.
+- Home on a computer, in Week: an event just taken off stayed under "Coming up" until the page was opened again.
+- Add an event: a last day too far away, then "Every week" switched off, could stop Save without a word.
+- When the days couldn't load, the list said "Nothing coming up yet". It says "Couldn't load."
+- Safari and Firefox on a computer have no box for picking a month, so in a narrow window the arrow beside its name did nothing. It's left out there.
+- The details box touched the line above it.
+
+**What could a stranger do with this?** Nothing new: only the pages changed, not the database.
+
+**Checked:** 1,874 page tests: 1,859 passed, 0 failed, 14 skipped, and one waits for a drawing. Two are new. Safari on a simulated iPad, both ways up (Home, adding an event, the month, one event) and on a simulated iPhone 17 (the month and the form). The built-in browser at 1024, 1180 and 820 wide. All with a made-up club.
+
+**Not checked:** a real iPad, iPhone or Android tablet, Safari on a computer, and Supabase itself.

@@ -38,10 +38,12 @@ export function makeCalendar({ today, ask, open, start = {}, shows = () => true,
   };
   const jump = el("input", "cal-jump"), named = el("span", "cal-named"), before = round("back", "", -1), after = round("go", "", 1);
   jump.type = "month";
+  /* Safari and Firefox on a computer have no month box, only an empty line nobody can see: the arrows do it there. */
+  const canJump = jump.type === "month";
   jump.setAttribute("aria-label", "Go to a month");
   jump.addEventListener("change", () => /^20\d\d-(0[1-9]|1[0-2])$/.test(jump.value) && move({ day: jump.value === today().slice(0, 7) ? today() : `${jump.value}-01` }));
   title.setAttribute("aria-live", "polite");
-  named.append(title, icon("go"), jump);
+  named.append(title, ...(canJump ? [icon("go"), jump] : []));
   bar.append(button("Today", "cal-pill", () => move({ day: today(), picked: null })), before, after, named, views, ...(tail ? [tail] : []));
   const drawBar = () => {
     const [name, year] = [monthWord(s.day.slice(0, 7), "").split(" ")[0], s.day.slice(0, 4)], what = s.view === "week" ? "week" : "month";
@@ -70,9 +72,9 @@ export function makeCalendar({ today, ask, open, start = {}, shows = () => true,
     b.append(dated(day, today()), hidden("", "cal-line"), w, more || go());
     return b;
   };
-  const block = (d, day) => {
+  const block = (d, day, brief) => {
     const b = tap(d, "cal-ev cal-block", day);
-    b.append(el("b", null, d.title), el("small", null, underLine(d, day)));
+    b.append(el("b", null, d.title), el("small", null, underLine(d, day, brief)));
     return b;
   };
 
@@ -122,7 +124,7 @@ export function makeCalendar({ today, ask, open, start = {}, shows = () => true,
       if (cls === "is-list" && day.slice(0, 7) !== last) d.append(el("h3", null, monthWord((last = day.slice(0, 7)), today())));
       const one = el("section", "cal-one"), blocks = el("div", "cal-blocks");
       one.setAttribute("aria-label", dayLong(day));
-      blocks.append(...(on.length ? on.map((x) => block(x, day)) : [el("span", "cal-none", "Nothing")]));
+      blocks.append(...(on.length ? on.map((x) => block(x, day, cls === "is-week" && isWide())) : [el("span", "cal-none", "Nothing")]));
       one.append(dated(day, today()), blocks);
       d.append(one);
     }
@@ -152,7 +154,7 @@ export function makeCalendar({ today, ask, open, start = {}, shows = () => true,
       return (soon ? soon(all) : all.slice(0, most)).map((x) => line(x, x.day < t ? t : x.day));
     };
     const on = d ? dayRows(d) : other ? inMonth.slice(0, 8).map((x) => line(x, x.day)) : next(), ends = d && dayEnds(d);
-    list.replaceChildren(top, ...(on.length ? on : [note(d ? "Nothing on this day." : !s.rows ? "Loading…" : other ? "Nothing this month." : "Nothing coming up yet.")]), ...(!d && inMonth?.length > 8 ? [button(`All ${inMonth.length}`, "linkish cal-all", () => move({ view: "schedule" }))] : []), ...(ends ? [ends] : []));
+    list.replaceChildren(top, ...(on.length ? on : [note(d ? "Nothing on this day." : s.failed ? "Couldn't load." : !(other ? s.rows : s.next) ? "Loading…" : other ? "Nothing this month." : "Nothing coming up yet.")]), ...(!d && inMonth?.length > 8 ? [button(`All ${inMonth.length}`, "linkish cal-all", () => move({ view: "schedule" }))] : []), ...(ends ? [ends] : []));
   };
   /* A day: its list beside the month or under it, or in a small window on the calendar's own page on a computer. */
   function pick(d, from = null) {
@@ -186,10 +188,15 @@ export function makeCalendar({ today, ask, open, start = {}, shows = () => true,
     p.append(button("Try again", "linkish", () => load()));
     return p;
   };
+  /* A week knows only its own days, so what's coming up beside it on a computer's Home is asked for as well (the sweep, 2026-12-29:
+     one just taken off stayed in that list). */
+  const asksNext = () => s.view === "week" && panel === "always" && isWide();
   async function load() {
-    const mine = ++turn, [from, to] = rangeOf(s.view, s.day, today()), key = `${from} ${to}`, r = await ask(from, to).catch(() => null);
+    const mine = ++turn, [from, to] = rangeOf(s.view, s.day, today()), key = `${from} ${to}`, soonToo = asksNext();
+    const [r, n] = await Promise.all([ask(from, to).catch(() => null), soonToo ? ask(...rangeOf("month", today(), today())).catch(() => null) : null]);
     if (mine !== turn) return;
-    s.failed = !r;
+    s.failed = !r || (soonToo && !n);
+    if (n) s.next = n;
     if (r) {
       known.set(key, (s.rows = r));
       if (s.view !== "week" && holdsToday([from, to])) s.next = r;
@@ -207,7 +214,7 @@ export function makeCalendar({ today, ask, open, start = {}, shows = () => true,
     return load();
   }
   globalThis.matchMedia?.(WIDE).addEventListener?.("change", function again() {
-    if (box.isConnected) draw();
+    if (box.isConnected) draw(), asksNext() && !s.next && load();
     else this.removeEventListener("change", again);
   });
   two.append(body, list);

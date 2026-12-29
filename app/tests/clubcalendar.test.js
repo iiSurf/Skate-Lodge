@@ -83,6 +83,7 @@ test("times in words", () => {
   assert.equal(C.timeShort("20:00:00"), "8:00");
   assert.deepEqual(C.whenLines(ev("2027-01-15", "Trip", { last_day: "2027-01-17", at: "18:00:00", until: "12:00:00" })), ["Fri, Jan 15 to Sun, Jan 17", "Starts 6 pm, ends 12 pm"]);
   assert.equal(C.underLine(ev("2027-01-15", "Trip", { last_day: "2027-01-17", place: "Rink A" }), "2027-01-15"), "Until Sunday, Rink A");
+  assert.equal(C.underLine(ev("2027-01-15", "Trip", { last_day: "2027-01-17" }), "2027-01-15", true), "Until Sun");
 });
 
 /* ---------- the page itself, on the made-up browser ---------- */
@@ -150,6 +151,38 @@ test("the form sends what was chosen: the end, a color only when it isn't the ki
   box("The last day it could be on").value = "2027-03-09";
   await save();
   assert.deepEqual([t.sent[1].p_colour, t.sent[1].p_until, t.sent[1].p_weekly], ["yellow", null, "2027-03-09"]);
+});
+
+test("a last day out of range, hidden again, never stops Save (the sweep, 2026-12-29)", async () => {
+  const { addDate } = await fresh("js/team/calendar.js"), t = club({ club_calendar: () => ({ ok: true, can_edit: true, days: [] }) }, { view: "add-date" });
+  await addDate(t);
+  const form = t.drawn.left[0], stop = form.find((n) => n.attrs["aria-label"] === "The last day it could be on"), weekly = form.findAll((n) => n.attrs.role === "switch")[1];
+  assert.equal(stop.disabled, true);
+  weekly.checked = true;
+  await weekly.dispatch("change");
+  assert.equal(stop.disabled, false);
+  weekly.checked = false;
+  await weekly.dispatch("change");
+  assert.equal(stop.disabled, true);
+});
+
+test("a computer's Home in Week: one taken off leaves what's coming up too (the sweep, 2026-12-29)", async () => {
+  club({});
+  const was = globalThis.matchMedia;
+  globalThis.matchMedia = () => ({ matches: true, addEventListener() {} });
+  try {
+    const { makeCalendar } = await fresh("js/team/grid.js");
+    let on = [days[0]];
+    const cal = makeCalendar({ today: () => TODAY, ask: async () => on, open() {}, start: { rows: on } }), list = () => cal.box.find((n) => /\bcal-list\b/.test(n.className)).allText;
+    await buttonNamed(cal.box, /^Week$/).click();
+    await tick(5);
+    assert.match(list(), /Team dinner/);
+    on = [];
+    await cal.load();
+    assert.doesNotMatch(list(), /Team dinner/);
+  } finally {
+    globalThis.matchMedia = was;
+  }
 });
 
 test("changing one that comes back asks which, and Cancel changes nothing", async () => {

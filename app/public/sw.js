@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d11f8c03231b";
+const VERSION = "ac38899c6370";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -463,7 +463,7 @@ const SUMS = {
   "/css/addhome.css": "2a9ebe34f67259aa",
   "/css/app.css": "ad259fbd8514bcf9",
   "/css/board.css": "b6e037ca5dc93490",
-  "/css/calendar.css": "09a6282ce5b480dd",
+  "/css/calendar.css": "b97f252d12b3505c",
   "/css/challenge.css": "cf1e0f42e5c93f12",
   "/css/club.css": "3f9c6155339a8358",
   "/css/coach.css": "9813812222483e22",
@@ -978,14 +978,14 @@ const SUMS = {
   "/js/team.js": "201d226f305c3d84",
   "/js/team/approve.js": "483db41550931f77",
   "/js/team/board.js": "249b22208bd4610c",
-  "/js/team/caldays.js": "00194950495afed3",
-  "/js/team/calendar.js": "815652959ef2739e",
+  "/js/team/caldays.js": "24558a1464542f4f",
+  "/js/team/calendar.js": "5e6e9552bb39a7e2",
   "/js/team/came.js": "241f0271c47be334",
   "/js/team/doors.js": "d92890aaf4a09490",
   "/js/team/event.js": "533b3a5a887fc295",
   "/js/team/fundraisers.js": "ca4419d659894c07",
   "/js/team/garment.js": "1251463758cbb180",
-  "/js/team/grid.js": "3bdd8625ef6b9b8c",
+  "/js/team/grid.js": "6111f5e3701a5cb0",
   "/js/team/hours.js": "80320cf6ec1b197a",
   "/js/team/ics.js": "a29885e16a23b173",
   "/js/team/likes.js": "877b67d7cc3aab98",

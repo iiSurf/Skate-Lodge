@@ -156,6 +156,7 @@ export async function addDate(t) {
     at.required = !all.checked;
     stops.hidden = !weekly.checked;
     stop.required = weekly.checked;
+    stop.disabled = !weekly.checked; // a date out of range in a hidden box stopped Save without a word
     [stop.min, stop.max] = [plusDays(day.value || today, 7), plusDays(day.value || today, 371)];
     last.min = day.value;
   };
