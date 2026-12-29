@@ -70,6 +70,15 @@ update t set s = (public.save_club_event(t.club, null, 'collegiate', 'Collegiate
 select pg_temp.want((select array_agg((x ->> 'day')::date order by x ->> 'day') from jsonb_array_elements(public.club_calendar(club, day, day + 60) -> 'days') x where x ->> 'title' = 'Collegiate') = array[day, day + 7, day + 14, day + 21, day + 28], 'the same weekday, until then') from t;
 select pg_temp.want(public.club_date(s) -> 'repeats' = jsonb_build_object('last', day + 28, 'after', 4), 'and how many more') from t;
 select pg_temp.want((public.save_club_event(club, null, 'collegiate', 'Collegiate', day, null, '11:30', '12:30', 'The rink', null, null, day + 30) ->> 'id')::bigint = s and jsonb_array_length(public.club_calendar(club, day + 7, day + 7) -> 'days') = 1, 'a double tap adds no second set') from t;
+-- The same one until a later day goes on with the same weeks (the separate review, 2026-12-29: it said yes and added nothing).
+select pg_temp.want(pg_temp.ok(public.save_club_event(club, null, 'practice', 'Longer', day + 1, null, '07:00', null, null, null, null, day + 15)) and pg_temp.ok(public.save_club_event(club, null, 'practice', 'Longer', day + 8, null, '07:00', null, null, null, null, day + 29)), 'until a later day') from t;
+reset role;
+select pg_temp.want((select array_agg(d.day order by d.day) = array[t.day + 1, t.day + 8, t.day + 15, t.day + 22, t.day + 29] and count(distinct d.series) = 1 from public.club_dates d where d.club_id = t.club and d.title = 'Longer'), 'the later weeks are added, none twice, all one set') from t;
+select pg_temp.act_as('a1');
+select pg_temp.want(pg_temp.ok(public.remove_club_event((select (x ->> 'ref')::bigint from jsonb_array_elements(public.club_calendar(club, day + 1, day + 1) -> 'days') x where x ->> 'title' = 'Longer'), true)), 'and go together') from t;
+reset role;
+select pg_temp.want(not exists (select 1 from public.club_dates d where d.club_id = t.club and d.title = 'Longer'), 'all of them') from t;
+select pg_temp.act_as('a1');
 select pg_temp.want(pg_temp.no(public.save_club_event(club, s, 'collegiate', 'Collegiate', day, null, '11:30', '12:30', null, null, null, day + 60), 'weekly'), 'it isn''t made to come back twice') from t;
 update t set mid = (select (x ->> 'ref')::bigint from jsonb_array_elements(public.club_calendar(t.club, t.day + 14, t.day + 14) -> 'days') x);
 -- Ada wants a reminder for the one in the middle.

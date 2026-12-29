@@ -54,6 +54,7 @@ declare
   v_details text := nullif(trim(coalesce(p_details, '')), '');
   v_last date := nullif(p_last, p_day);
   v_until time := case when p_at is not null then p_until end;
+  v_days date[];
   v_series uuid;
   was public.club_dates;
   x public.club_dates;
@@ -91,9 +92,21 @@ begin
     n := (p_weekly - p_day) / 7 + 1;
   end if;
   -- The same one again: a double tap, or the answer to the first got lost on the way.
-  if p_id is null then
+  -- For one that comes back, the same one until a later day goes on with those weeks: only the days it doesn't have yet are added.
+  if p_id is null and p_weekly is not null then
+    select d.series into v_series from public.club_dates d where d.club_id = p_club and d.series is not null and (d.kind, d.title) = (p_kind, v_title)
+      and d.day between p_day and p_weekly and (d.day - p_day) % 7 = 0
+      and (d.last_day - d.day, d.at, d.until, d.place, d.details, d.colour) is not distinct from (v_last - p_day, p_at, v_until, v_place, v_details, p_colour) order by d.day, d.id limit 1;
+    select array_agg(p_day + 7 * w order by w) into v_days from generate_series(0, n - 1) w
+      where not exists (select 1 from public.club_dates d where d.club_id = p_club and d.series = v_series and d.day = p_day + 7 * w);
+    n := coalesce(cardinality(v_days), 0);
+    if n = 0 then
+      select d.id into v_id from public.club_dates d where d.club_id = p_club and d.series = v_series and d.day = p_day order by d.id limit 1;
+      return jsonb_build_object('ok', true, 'id', v_id);
+    end if;
+  elsif p_id is null then
     select d.id into v_id from public.club_dates d where d.club_id = p_club and (d.kind, d.title, d.day) = (p_kind, v_title, p_day)
-      and (d.last_day, d.at, d.until, d.place, d.details, d.colour) is not distinct from (v_last, p_at, v_until, v_place, v_details, p_colour) and (d.series is not null) = (p_weekly is not null) order by d.id limit 1;
+      and (d.last_day, d.at, d.until, d.place, d.details, d.colour) is not distinct from (v_last, p_at, v_until, v_place, v_details, p_colour) and d.series is null order by d.id limit 1;
     if v_id is not null then
       return jsonb_build_object('ok', true, 'id', v_id);
     end if;
@@ -110,11 +123,16 @@ begin
   if not public.safety_try('date', 150) or ((p_id is null or p_weekly is not null) and (select count(*) from public.club_dates d where d.club_id = p_club) + n - (p_id is not null)::integer > 1000) then
     return jsonb_build_object('ok', false, 'why', 'limit');
   end if;
-  v_series := case when p_weekly is not null then gen_random_uuid() else was.series end;
-  if p_id is null then
+  if p_id is null and p_weekly is not null then
+    v_series := coalesce(v_series, gen_random_uuid());
     insert into public.club_dates (club_id, kind, title, day, last_day, at, until, place, details, colour, series)
-      values (p_club, p_kind, v_title, p_day, v_last, p_at, v_until, v_place, v_details, p_colour, v_series) returning id into v_id;
+      select p_club, p_kind, v_title, x_day, x_day + (v_last - p_day), p_at, v_until, v_place, v_details, p_colour, v_series from unnest(v_days) x_day;
+    select d.id into v_id from public.club_dates d where d.club_id = p_club and d.series = v_series and d.day >= p_day order by d.day, d.id limit 1;
+  elsif p_id is null then
+    insert into public.club_dates (club_id, kind, title, day, last_day, at, until, place, details, colour, series)
+      values (p_club, p_kind, v_title, p_day, v_last, p_at, v_until, v_place, v_details, p_colour, null) returning id into v_id;
   else
+    v_series := case when p_weekly is not null then gen_random_uuid() else was.series end;
     -- All of them are looked at before any is changed: who came to one that is over holds its day and kind.
     if exists (select 1 from public.club_dates d join public.club_visits v on v.what = 'date' and v.ref = d.id
         where (d.id = p_id or (p_all and d.series = was.series and d.club_id = p_club and (d.day, d.id) > (was.day, was.id)))
@@ -133,7 +151,7 @@ begin
       n := n + 1;
     end loop;
   end if;
-  if p_weekly is not null then
+  if p_id is not null and p_weekly is not null then
     insert into public.club_dates (club_id, kind, title, day, last_day, at, until, place, details, colour, series)
       select p_club, p_kind, v_title, p_day + 7 * w, v_last + 7 * w, p_at, v_until, v_place, v_details, p_colour, v_series from generate_series(1, (p_weekly - p_day) / 7) w;
   end if;

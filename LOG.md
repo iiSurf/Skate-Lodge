@@ -9328,3 +9328,29 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Privacy:** the screenshot stays outside the repository, and none of its events are in the drawing.
 
 **Not checked:** the app's own seven colors will change to these everywhere they show (the calendar page, Home and the key), and the words on them have to be measured for contrast in each theme when it is built.
+
+## 2026-12-29: the club calendar, built (not live)
+
+**Asked:** the owner: "Build it", to the changed drawing.
+
+**What changed (branch `club-calendar`)**
+- Database, `0101`: an event can have an end time, one of 12 colors, and come back every week until a day. The pages from before keep working with it.
+- The calendar page: Month, Week and Schedule, Today and arrows, events as bars across their days, tap one to read it. The president has Create, edit and remove. One that comes back asks: only this one, or this one and those after it.
+- The same calendar on Home, in place of "Coming up", with a member's own ice beside it if they want it.
+- The seven kinds have the drawing's colors everywhere they show.
+- The old month's styles are gone.
+
+**What could a stranger do with this?** The answers of the plan, above, hold: see the review.
+
+**The separate review** (another agent, by reading only) found no way for anyone but the president to change an event, and no way into another club's. It found two things, both fixed:
+- Plain "Sign out" left the month's events in the tab's own storage. No page showed them to anyone else, but they could be dug out. They go at every sign-out now.
+- Adding the same weekly event again until a later day said "Saved." and added nothing. Now the later weeks are added to the ones there.
+
+**Checked**
+- Page tests: 1,872, 1,857 passed, 0 failed, 14 skipped, and one waits for a drawing. Ten are new (`tests/clubcalendar.test.js`).
+- Database tests: 104 files on a throwaway copy on this Mac (PGlite, not the usual Postgres). 11 fail there, with or without `0101`: two use commands that copy can't read, and why the other nine fail wasn't looked into. Two more, `club_life` and `sweep_18_abuse`, failed when the Mac was busy and pass on their own. GitHub's checks, on real Postgres, haven't run on this branch.
+- In a browser with a made-up club: phone (390 and 320 wide), tablet and computer sizes, two other themes, as the president and as a member.
+
+**Not checked:** Supabase itself, a real phone, Safari, a screen reader, and the fixes above by a second reviewer. The Week view was only a button in the drawing, so the owner hasn't seen its look.
+
+**SQL to run before it goes live:** `app/supabase/migrations/0101_club_calendar.sql`, the whole file at once. Then `app/supabase/checks/ready.sql`: the line that starts "The club calendar: colors" should say true.

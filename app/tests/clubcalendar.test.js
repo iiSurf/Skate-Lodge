@@ -199,5 +199,13 @@ test("Home: every club's events together, none when club life is off, and what t
   const home = read("js/home/club.js"), gone = read("js/account/clear.js");
   assert.match(home.slice(home.indexOf("function clear()"), home.indexOf("/* told(")), /noCal\(\);/);
   for (const k of ["skatelodge.homecal.v1", "skatelodge.calview.v1"]) assert.ok(gone.includes(`"${k}"`), k);
+  /* Every sign-out, not only "Sign out and clear" (the separate review, 2026-12-29). */
+  const { forgetClub } = await import("../public/js/account/clear.js"), went = [];
+  forgetClub({ removeItem: (k) => went.push(k) });
+  assert.deepEqual(went, ["skatelodge.homeclub.v1"]);
+  const account = read("js/account.js");
+  for (const id of ["signout", "signout-all"]) assert.match(account.slice(account.indexOf(`$("${id}").addEventListener`)).split("\n});")[0], /forgetClub\(\);/, id);
+  assert.match(home, /if \(!me\) return forgetClub\(\)/);
+  assert.match(home.slice(home.indexOf("function clear()"), home.indexOf("/* told(")), /forgetClub\(\);/);
   assert.match(read("js/home/room.js"), /if \(signedIn && read\("homecal"\)\) room\.push\("cal"\);/);
 });

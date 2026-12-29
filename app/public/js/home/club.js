@@ -3,6 +3,7 @@
    the account once Home itself is drawn, at most once a minute, and only what the Club page and Messages ask too: nothing
    here is new to the server, and "on now" says who, never where. Built with text, never HTML. */
 
+import { forgetClub } from "../account/clear.js";
 import { icon, thing } from "../frame/icons.js";
 import { askOnce, newMessages } from "../frame/side.js";
 import { storedSession } from "../frame/cloud.js";
@@ -288,6 +289,7 @@ function clear() {
   club = null;
   for (const id of ["hm-chal", "hm-msgs", "hm-club", "hm-level", "hm-seat"]) $(id).replaceChildren(), ($(id).hidden = true);
   noCal();
+  forgetClub();
 }
 /* told({ club, hours, week, goal }): what the rings and "Start here" need, said once it's known; { held }: their skater holds
    something new. fresh: something new came
@@ -297,7 +299,7 @@ export async function start(told, { fresh = false } = {}) {
   const me = user();
   if (drawnFor && drawnFor !== me) clear();
   drawnFor = me || null;
-  if (!me) return placed("club", "msgs", "chal", "seat"), void placed("level", "cal");
+  if (!me) return forgetClub(), placed("club", "msgs", "chal", "seat"), void placed("level", "cal");
   const show = (c, l) => {
     club = c && { id: c.id, coming: l?.ok ? l.coming : [] };
     if (day) drawComing();

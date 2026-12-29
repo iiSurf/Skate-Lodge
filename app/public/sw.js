@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "e102ff7a41a3";
+const VERSION = "d11f8c03231b";
 const LIBS_VERSION = "5696bec0d24a";
 const FILES = [
   "/account",
@@ -708,11 +708,11 @@ const SUMS = {
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
   "/": "195055cf876187dc",
   "/journal": "cf58f4d40797b37a",
-  "/js/account.js": "557c07992cd87a60",
+  "/js/account.js": "529928193c3ceb64",
   "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "e8f998c0c4ea6f00",
-  "/js/account/clear.js": "48854ce93bf7c34f",
+  "/js/account/clear.js": "9e35ce318af0edcf",
   "/js/account/client.js": "d4f240673991cfa1",
   "/js/account/coaches.js": "934730248ebe55af",
   "/js/account/codes.js": "04866e3e82526f1c",
@@ -820,7 +820,7 @@ const SUMS = {
   "/js/home.js": "d280e077f3ee13be",
   "/js/home/after.js": "83c2b5907b0978c7",
   "/js/home/calendar.js": "eb294ada48bc3648",
-  "/js/home/club.js": "77a1763e84534254",
+  "/js/home/club.js": "19772d90161e96fc",
   "/js/home/firstday.js": "dcc4f39d415efefa",
   "/js/home/hero.js": "63db926571b9fa9d",
   "/js/home/jump.js": "4b99b0369f786b98",
