@@ -70,8 +70,15 @@ test("every no the database can give has words of its own", () => {
 
 test("the pages put words on as text only, and keep nothing on the phone", () => {
   for (const f of ["public/js/team.js", ...readdirSync(new URL("../public/js/team/", import.meta.url)).map((f) => `public/js/team/${f}`)]) {
-    assert.doesNotMatch(read(f), /innerHTML|insertAdjacentHTML|outerHTML|localStorage|sessionStorage|\.style\b/, f);
+    assert.doesNotMatch(read(f), /innerHTML|insertAdjacentHTML|outerHTML|sessionStorage/, f);
+    /* Your choices of how the calendar is shown, and your own picks of ice: nothing of the club's (likes.js, mine.js). */
+    if (!/\/(likes|mine)\.js$/.test(f)) assert.doesNotMatch(read(f), /localStorage/, f);
+    /* Where an event sits in its week, and a small window beside it: numbers worked out here (grid.js, event.js). */
+    if (!/\/(grid|event)\.js$/.test(f)) assert.doesNotMatch(read(f), /\.style\b/, f);
   }
+  assert.deepEqual(read("public/js/team/likes.js").match(/setItem\(.*\)/g), ["setItem(KEY, JSON.stringify({ view, off: [...off], ice }))"]);
+  assert.doesNotMatch(read("public/js/team/mine.js"), /setItem/);
+  for (const m of read("public/js/team/grid.js").matchAll(/\.style\.(\w+)/g)) assert.match(m[1], /^grid(Row|Column)$/);
 });
 
 test("the hourly job sends what's due with the job's secret, and says nothing", async () => {

@@ -554,8 +554,8 @@ input[type="radio"]:not(.sr)::after { width: 44%; height: 44%; border-radius: 50
 .sk-pic .rg { position: absolute; right: 8px; top: 8px; width: 26px; height: 26px; }
 
 /* What kind of thing a line is about: your ice, or the club's calendar. */
-.lk-bar[data-k="ice"] { --c: #19b38f; } .lk-bar[data-k="fundraiser"] { --c: #f0a92e; } .lk-bar[data-k="practice"] { --c: #8b5cf0; } .lk-bar[data-k="bonding"] { --c: #ff6f9f; } .lk-bar[data-k="registration"] { --c: #ff7d6b; }
-.lk-bar[data-k="collegiate"] { --c: #2f6bff; } .lk-bar[data-k="competition"] { --c: #c0307a; } .lk-bar[data-k="order"] { --c: #e0622a; } .lk-bar[data-k="other"] { --c: #7c89a8; } .lk-bar[data-k="yes"] { --c: #f7b731; } .lk-bar[data-k="wait"] { --c: #c9d2e6; }
+.lk-bar[data-k="ice"] { --c: #8fdcc0; } .lk-bar[data-k="fundraiser"] { --c: #a9c4f5; } .lk-bar[data-k="practice"] { --c: #f7cf97; } .lk-bar[data-k="bonding"] { --c: #e9aacb; } .lk-bar[data-k="registration"] { --c: #a3ccce; }
+.lk-bar[data-k="collegiate"] { --c: #ab9bdc; } .lk-bar[data-k="competition"] { --c: #b8dba4; } .lk-bar[data-k="order"] { --c: #a3ccce; } .lk-bar[data-k="other"] { --c: #ecbfae; } .lk-bar[data-k="yes"] { --c: #f7b731; } .lk-bar[data-k="wait"] { --c: #c9d2e6; }
 .lk-meter[data-c="gold"] { --c: #f7b731; } .lk-meter[data-c="blade"] { --c: #5674c0; } .lk-meter[data-c="due"] { --c: #e4572e; }
 
 /* What the skate button opens (frame/go.js). */

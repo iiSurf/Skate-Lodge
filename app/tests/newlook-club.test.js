@@ -4,37 +4,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { kindOf, colourOf } from "../public/js/team/garment.js";
-import { monthDays, plusDays, daysTo, KINDS } from "../public/js/team/model.js";
 
 const read = (f) => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
-const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((n, c, i) => n + c * [0.2126, 0.7152, 0.0722][i], 0);
-const contrast = (a, b) => ([a, b] = [light(a), light(b)].sort((x, y) => y - x), (a + 0.05) / (b + 0.05));
 
 test("clothes with no photo are drawn from their name: the shape, and the colour when it says one", () => {
   for (const [name, kind] of [["Jacket", "jacket"], ["Crewneck, purple", "jacket"], ["Leggings", "pants"], ["Beanie, gold", "hat"], ["Gloves", "glove"], ["Skate bag", "bag"], ["T-shirt", "tee"], ["", "tee"], [undefined, "tee"]]) assert.equal(kindOf(name)[0], kind, name);
   assert.equal(colourOf("Crewneck, purple"), "#5b35b5");
   assert.equal(colourOf("Goldfish shirt"), null, "a whole word only");
   assert.match(read("js/team/orders.js"), /box\.append\(garment\(item\.name\)\);\s*if \(!item\.photo\) return box;/, "a real photo takes its place");
-});
-
-test("the calendar: what's coming up looks past the month's end, never past what the database answers (62 days)", () => {
-  const c = read("js/team/calendar.js");
-  assert.match(c, /const to = now \? \[\[days\.at\(-1\), plusDays\(today, 30\)\]\.sort\(\)\.at\(-1\), plusDays\(days\[0\], 62\)\]\.sort\(\)\[0\] : days\.at\(-1\);/);
-  for (const today of ["2026-12-01", "2026-12-24", "2027-01-31", "2027-05-31", "2028-02-29"]) {
-    const days = monthDays(today.slice(0, 7)), to = [[days.at(-1), plusDays(today, 30)].sort().at(-1), plusDays(days[0], 62)].sort()[0];
-    assert.ok(daysTo(days[0], to) <= 62 && to >= days.at(-1) && daysTo(today, to) >= 26, today);
-  }
-});
-
-test("the calendar on a computer names each day's dates, and every kind's label can be read on its colour", () => {
-  const css = read("css/team.css"), wide = css.slice(css.indexOf("@media (min-width: 1000px)"));
-  assert.match(css, /\.tm-week span, \.tm-chips \{ display: none; \}/);
-  assert.match(wide, /\.tm-dots \{ display: none; \} \.tm-chips \{ display: grid;/);
-  const usual = /\.tm-chip, \.tm-chip-more \{[^}]*background: (#[0-9a-f]{6}); color: #fff/.exec(wide)[1];
-  for (const [k] of [...KINDS, ["order"]]) {
-    const own = [...wide.matchAll(/([^{}]*)\{ background: (#[0-9a-f]{6}); \}/g)].find(([, who]) => who.includes(`.tm-c-${k}`))?.[2] || usual;
-    assert.ok(contrast(own, "#ffffff") >= 4.5, `${k}: ${own} is ${contrast(own, "#ffffff").toFixed(2)}`);
-  }
 });
 
 test("a fundraiser's times are links to that time, and the list still works before script 0074", () => {

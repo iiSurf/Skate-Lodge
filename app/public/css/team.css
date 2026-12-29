@@ -1,7 +1,7 @@
 /* Club life: the calendar, fundraisers, volunteer hours and team orders, and their doors on the Club page
    (design/club-life.jpg, approved by the owner 2026-12-23). */
-.tm-k-fundraiser { background: #f0a92e; } .tm-k-bonding { background: #ff6f9f; } .tm-k-registration { background: #ff7d6b; } .tm-k-collegiate { background: #2f6bff; }
-.tm-k-practice { background: #8b5cf0; } .tm-k-competition { background: #c0307a; } .tm-k-other { background: #7c89a8; } .tm-k-order { background: #e0622a; }
+.tm-k-fundraiser { background: #a9c4f5; } .tm-k-bonding { background: #e9aacb; } .tm-k-registration { background: #a3ccce; } .tm-k-collegiate { background: #ab9bdc; }
+.tm-k-practice { background: #f7cf97; } .tm-k-competition { background: #b8dba4; } .tm-k-other { background: #ecbfae; } .tm-k-order { background: #a3ccce; }
 
 .tm-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tm-doors[hidden] { display: none; }
@@ -47,22 +47,6 @@
 .tm-tick.is-on { background: var(--solid); }
 .tm-warn { margin: 0; padding: 11px 14px; border: 1.5px solid #ecd9a4; border-radius: 16px; background: #fdf6e3; color: #4f3a05; }
 .tm-sent { margin: 0; color: var(--mute); font-weight: 700; }
-
-.tm-monthbar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 14px; max-width: 1320px; margin: 12px auto 0; color: #fff; }
-.tm-monthbar b { min-width: 0; font-size: min(2.5rem, 10.2vw); font-weight: 720; letter-spacing: -0.05em; line-height: 1; } .tm-monthbar small { font-size: 0.42em; font-weight: 650; letter-spacing: -0.01em; opacity: 0.85; } .tm-turns { flex: none; display: flex; gap: 9px; }
-.tm-turn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.17); color: #fff; cursor: pointer; } .tm-turn .ic { width: 22px; height: 22px; }
-.tm-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; padding: 14px 10px 12px; text-align: center; }
-.tm-week { padding-bottom: 3px; color: var(--mute); font-size: 0.82rem; font-weight: 650; } .tm-week span, .tm-chips { display: none; }
-.tm-day { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 46px; min-width: 0; padding: 0; border: 0; border-radius: 15px; background: none; color: inherit; font: 660 1.04rem/1.1 var(--font); cursor: pointer; }
-.tm-day.is-out { color: var(--mute); opacity: 0.92; font-weight: 520; }
-.tm-day.is-today { background: var(--solid); color: var(--on-solid); }
-.tm-day[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--solid); } .tm-day.is-today[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--solid), inset 0 0 0 4.5px var(--on-solid); }
-.tm-dots { display: flex; gap: 3px; min-height: 6px; }
-.tm-dots i { width: 6px; height: 6px; border-radius: 50%; }
-.tm-day.is-today .tm-dots i { background: var(--on-solid); }
-.tm-key { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 0; padding: 0 8px; color: var(--mute); list-style: none; font-size: 0.88rem; font-weight: 700; }
-.tm-key li { display: inline-flex; align-items: center; gap: 6px; }
-.tm-dot { width: 10px; height: 10px; border-radius: 50%; }
 
 .tm-two, .tm-three { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tm-three { grid-template-columns: repeat(3, 1fr); }
@@ -122,7 +106,7 @@ body[data-scene] .top:has(.wait-btn) h1 { font-size: 1.4rem; } body[data-scene] 
 body[data-scene] .top-in { align-items: center; }
 
 /* ---------- the night rink with a big number, and the month's band (design/new-look-more-club.jpg, the owner's yes 2026-12-24) ---------- */
-body[data-scene="rink"] .top { --rk: 296px; } body:is([data-scene="rink"], [data-scene="month"]) .top > .tm-hero { position: static; }
+body[data-scene="rink"] .top { --rk: 296px; } body[data-scene="rink"] .top > .tm-hero { position: static; }
 .tm-big { position: relative; z-index: 2; max-width: 1320px; margin: 18px auto 0; padding-left: 4px; color: rgba(255, 255, 255, 0.9); font-size: 1.05rem; font-weight: 650; letter-spacing: -0.015em; }
 .tm-big b { display: block; margin-left: -0.03em; color: #fff; font-size: 5.6rem; font-weight: 740; letter-spacing: -0.07em; line-height: 0.95; font-variant-numeric: lining-nums; } .tm-big b[data-long="5"] { font-size: 4.3rem; } .tm-big b[data-long="6"] { font-size: 3.5rem; } .tm-big span { display: block; margin-top: 6px; }
 .tm-big.is-beside { display: flex; align-items: flex-end; gap: 9px; } .tm-big.is-beside b { font-size: 7.6rem; line-height: 0.84; } .tm-big.is-beside span { max-width: 4.2em; margin-bottom: 2px; font-size: 1.24rem; line-height: 1.12; }
@@ -204,22 +188,13 @@ body[data-scene="finish"] main { position: relative; z-index: 1; padding-top: 0;
   .tm-view.is-two { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); max-width: none; }
   .tm-side { gap: var(--gap); }
   .tm-doors { grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
-  body[data-scene="month"] .tm-view.is-two { grid-template-columns: minmax(0, 1fr) 356px; } .tm-key { display: none; }
-  /* The month says what's on each day (design/new-look-more-desk.jpg). */
-  .tm-monthbar { justify-content: flex-start; gap: 28px; margin-top: 4px; } .tm-monthbar b { font-size: 3.1rem; }
-  .tm-month { gap: 6px; padding: 16px 14px; } .tm-week { padding-left: 9px; text-align: left; } .tm-week span { display: inline; }
-  .tm-day { align-items: stretch; justify-content: flex-start; gap: 4px; min-height: 96px; padding: 9px 5px; border-radius: 16px; background: color-mix(in srgb, var(--solid) 5%, var(--card)); text-align: left; } .tm-day.is-out { background: none; }
-  .tm-num { padding-left: 5px; } .tm-dots { display: none; } .tm-chips { display: grid; gap: 3px; min-width: 0; }
-  .tm-chip, .tm-chip-more { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 3px 4px; border-radius: 7px; background: #56607c; color: #fff; font-size: 0.73rem; font-weight: 660; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: break-word; }
-  .tm-chip-more { background: none; color: var(--mute); padding-block: 0; } .tm-day.is-today .tm-chip-more { color: inherit; } .tm-day.is-today .tm-chip { background: #fff; color: #12162b; }
-  .tm-c-fundraiser { background: #a05c00; } .tm-c-bonding { background: #c93470; } .tm-c-registration, .tm-c-order { background: #c03a2a; } .tm-c-collegiate { background: #1f45ff; } .tm-c-practice { background: #6a3fc6; } .tm-c-competition { background: #a62467; }
   .tm-items { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
   body[data-scene="rink"] .tm-big b { font-size: 8.4rem; } body[data-scene="rink"] .tm-big b[data-long="5"] { font-size: 6.4rem; } body[data-scene="rink"] .tm-big b[data-long="6"] { font-size: 5.4rem; }
   .tm-me { height: 262px; right: 16%; } .tm-mate { height: 268px; right: calc(16% + 150px); }
 }
 .tm-user { color: var(--mute); font-size: 0.85rem; font-weight: 500; }
 /* A sideways iPad, or a narrow window (2026-12-26). */
-@media (min-width: 1000px) and (max-width: 1239.98px) { body[data-scene="month"] .tm-view.is-two { grid-template-columns: minmax(0, 1fr); } body[data-scene="rink"] .top .rk-you:is(.tm-me, .tm-mate) { translate: -46px 0; } }
+@media (min-width: 1000px) and (max-width: 1239.98px) { body[data-scene="rink"] .top .rk-you:is(.tm-me, .tm-mate) { translate: -46px 0; } }
 /* The smallest phones: the page's name clears the bell, and the words by the number clear the skaters. */
 @media (max-width: 340px) {
   body[data-scene] .top:is(:has(.wait-btn), .top) h1 { font-size: 1.2rem; }

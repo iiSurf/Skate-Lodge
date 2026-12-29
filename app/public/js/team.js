@@ -22,9 +22,9 @@ import { clubHead } from "./club/faces.js";
 import { clubNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
-/* How tall the top is, and what it is: the night rink, a band with the month, or the plain one (css/rink.css, css/team.css). */
+/* How tall the top is, and what it is: the night rink, or the plain one (css/rink.css, css/team.css). */
 const SHOW = "top rk-top rk-band bd-band"; // the board's own spotlights (css/board.css)
-const TOPS = { board: "top bd-top", show: SHOW, rink: "top rk-top rk-std", month: "top rk-top rk-band" };
+const TOPS = { board: "top bd-top", show: SHOW, rink: "top rk-top rk-std" };
 const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended, finish, board, person, "board-card": boardCard, "new-board": newBoard, seat: seatFor, title: titleMenu, photo };
 const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
 const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
@@ -98,11 +98,17 @@ function screen(at, mine, name, turned = false, same = false) {
       if (here()) history.replaceState(null, "", t.href(at.view, id, null, at.who));
       shownAt = placeOf(at);
     },
+    /* The calendar turned to another month by itself: the address follows, so Back and a new visit come to it. */
+    month(m) {
+      at.month = m;
+      if (here()) history.replaceState(null, "", t.href(at.view, null, m));
+      shownAt = placeOf(at);
+    },
     /* Whose photo shows changed here: the names are asked for again. */
     fresh: async () => (t.held = await clubNames(at.club, { fresh: true })),
     say: (words) => here() && ($("team-said").textContent = words || ""),
     /* scene: how the band is drawn (css/team.css): "hours" and "finish" are the night rink, "rink" the same
-       with a big number, "month" a band, "take" a big day; hero: what's in it. */
+       with a big number, "take" a big day, "cal" the club's calendar; hero: what's in it. */
     draw({ over = name, title, left = [], right = [], back: to = null, scene = "", hero = [] }) {
       if (!here()) return;
       back = !to || to === "/club" ? (at.club ? `/club#roster=${at.club}` : "/club") : typeof to === "string" && to.startsWith("/") ? to : t.href(...[].concat(to));

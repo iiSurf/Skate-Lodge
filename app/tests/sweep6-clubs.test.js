@@ -151,7 +151,7 @@ test("Back from a date goes to the month it was opened from; the calendar itself
   assert.equal(t.href(...[].concat(t.drawn.back)), "#c=1&v=calendar&m=2027-02");
   const plain = see(null);
   await calendar(plain);
-  assert.match(plain.drawn.hero[1].allText, /December/);
+  assert.match(words(plain), /December/);
   await date(t);
   assert.equal(t.href(...[].concat(t.drawn.back)), "#c=1&v=calendar", "from this month, an address that still means this month tomorrow");
 });

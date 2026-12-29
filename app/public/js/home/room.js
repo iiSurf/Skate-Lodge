@@ -35,6 +35,7 @@
     else room.push(first.seen === true || done ? "join" : "first");
     if (signedIn && read("chal")) room.push("chal");
     if (signedIn && read("homeseat")) room.push("seat");
+    if (signedIn && read("homecal")) room.push("cal");
     if (first.seen === true && first.notNow !== true && done < 3) room.push("left");
     if (plan || !(first.seen === true && first.notNow !== true && done < 3)) room.push("plan");
     if (!signedIn && done) room.push("phone");
