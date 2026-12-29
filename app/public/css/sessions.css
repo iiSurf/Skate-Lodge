@@ -9,6 +9,7 @@ main.ss { gap: 18px; padding-top: 18px; } .ss h2 { margin: 0; } .ss-body h1 { ou
 
 /* The night: the number, the bars and the gold line. */
 .ss-hero { margin-top: 12px; }
+.ss-hero:empty { min-height: 224px; } /* the room of the bars, until they're drawn */
 .ss-hero[data-view="list"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: end; }
 .ss-seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 18px; background: rgba(255, 255, 255, 0.13); color: #fff; } .ss-seg button { color: #fff; } .ss-seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
 .ss-hero .rk-gold { grid-column: 1 / -1; margin-top: 10px; }

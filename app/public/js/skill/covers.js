@@ -4,7 +4,7 @@
    is in `with`. No three.js here. */
 import { PALMS } from "./heads.js";
 
-const H = Math.PI / 2, wide = { lua: [-0.15, 0, 1.4], lfa: [-0.12], rua: [-0.15, 0, -1.4], rfa: [-0.12] };
+const wide = { lua: [-0.15, 0, 1.4], lfa: [-0.12], rua: [-0.15, 0, -1.4], rfa: [-0.12] };
 const UP = { lua: [-0.1, 0, 2.35], lfa: [-0.35], rua: [-0.1, 0, -2.35], rfa: [-0.35], ...PALMS };
 /* A hand on the hip, and a hand on a neighbor's shoulder: [the left one, the right one]. */
 const HIP = [{ lua: [0.25, 0, 0.75], lfa: [-0.5, 0, -1.35] }, { rua: [0.25, 0, -0.75], rfa: [-0.5, 0, 1.35] }], LINK = [{ lua: [0.12, 0, 1.42], lfa: [0] }, { rua: [0.12, 0, -1.42], rfa: [0] }];

@@ -205,7 +205,7 @@ export function hatch(canvas, id, { bare = false, dpr = 2, view = { fov: 25, y: 
       top.rotation.set(-.06 + petBox.rotation.x, petBox.rotation.y, .16 + petBox.rotation.z);
       top.scale.set(1.5, 2, 1.5);
     } else {
-      const k = h - .1, y = petBox.position;
+      const k = h - .1;
       top.position.set(-.75 * k * 1.1, Math.max(.05, high + .32 + 2.1 * k + .5 * FALL * k * k), -.35 * k);
       top.rotation.set(-2.4 * Math.min(k, 1), 0, .16 + 4.4 * Math.min(k, 1));
       const z = 1 - ease((k - 1.05) / .5);

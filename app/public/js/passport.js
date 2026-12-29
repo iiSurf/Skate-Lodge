@@ -37,7 +37,6 @@ addEventListener("pageshow", (e) => e.persisted && location.reload());
 
 async function start() {
   sb = await getClient();
-  $("loading").hidden = true;
   if (!sb) return needWhy() === "away" ? away() : need("Accounts aren't switched on here yet.");
   /* Right after another page, the sign-in can take a moment to be read back (found on the simulated iPhone, 2026-11-29):
      ask once more before saying there's no account. */
@@ -63,6 +62,7 @@ async function start() {
   });
   rinks = await places;
   if (!(await loadStamps(kept))) return away();
+  $("loading").hidden = true; // only now: on a slow signal the page was blank until the stamps came (sweep 7, 2026-12-28)
   $("checkin").hidden = false;
   showHere($("here"), rinkName).catch(() => {});
   /* Left open overnight: last night's "You're at" goes, and so does a check-in found but not tapped (the sweep,
@@ -81,6 +81,7 @@ async function start() {
 
 /* No stamps to show: the closed book lies on the desk, over the reason. */
 function shut() {
+  $("loading").hidden = true;
   document.body.dataset.view = "need";
   $("desk").hidden = false;
   $("desk").inert = true;

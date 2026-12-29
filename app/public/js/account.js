@@ -4,6 +4,7 @@
    or clearing this phone), download everything, delete the account (with the code again), and (the owner only) invites.
    Passwords go from here straight to Supabase; our own server never sees one. */
 
+import { todayISO } from "./util.js";
 import { getClient } from "./account/client.js";
 import { breachCount, passwordProblem } from "./account/breach.js";
 import { syncNow, whenIdle, lastSync, pushAllowed, localCounts, allRows, startedFresh, noSignal } from "./account/sync.js";
@@ -28,7 +29,11 @@ import { waitingStart, forgetStart } from "./start/name.js";
 import { cleaned, isCode, OWN, NOT_A_CODE, codesText, passOf, stepsOf, PASTE, pasteFor, cardFor } from "./account/codes.js";
 
 const $ = (id) => document.getElementById(id);
-const show = (id, on = true) => ($(id).hidden = !on);
+/* "Loading…" stays until the first part shows: on a slow signal the page was blank in between (sweep 7, 2026-12-28). */
+const show = (id, on = true) => {
+  $(id).hidden = !on;
+  if (on && SCREENS.includes(id)) $("loading").hidden = true;
+};
 const say = (id, text) => ($(id).textContent = text);
 const SCREENS = ["off", "out", "newpw", "lost", "gone", "mail", "setup", "code", "profile", "keep", "paste", "codes-card", "codes", "pick", "reset", "home", "ac-card", "in", "movein", "owner", "install", "leave", "paused", "blocked", "sharing", "alerts", "seen", "landed", "go-who", "phone-data", "my-coaches"];
 /* What a signed-in skater's page is made of. It stays on the screen while the same skater's sign-in is looked at again, as
@@ -116,8 +121,8 @@ function forgetWaitingCodes() {
 let opening = true;
 const soon = (ms) => new Promise((go) => setTimeout(go, ms));
 const sb = await getClient();
-show("loading", false);
 if (!sb) {
+  show("loading", false);
   if (needWhy() === "away") away();
   else show("off"), noAccount();
   show("look");
@@ -201,6 +206,8 @@ function clubStep(step) {
 function render() {
   resetSide(); // the side menu says who is signed in
   drawing = drawing.then(draw, draw);
+  const done = () => show("loading", false);
+  drawing.then(done, done);
   return drawing;
 }
 
@@ -1101,6 +1108,13 @@ async function signedIn(user, profile) {
   drawChoices(() => isStill(user.id));
   showLastSync(user.id);
   drawCoaches();
+  /* The one card at the top comes with the rest, not after it, so nothing moves under a finger (sweep 7, 2026-12-28). A slow answer
+     isn't waited for. */
+  if ($("home").hidden) {
+    const card = await Promise.race([status, soon(700)]);
+    if (!isStill(user.id)) return;
+    if (card) await drawCodes(card, 0);
+  }
   $("movein-ask").checked = asksEachSignIn(user.id);
   for (const id of ["home", "ac-card", "in", "leave"]) show(id);
   atHome();
@@ -1358,7 +1372,7 @@ $("download").addEventListener("click", async () => {
   const blob = new Blob([JSON.stringify(all, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url;
-  a.download = `skate-lodge-account-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `skate-lodge-account-${todayISO()}.json`;
   document.body.append(a);
   a.click();
   a.remove();

@@ -153,8 +153,7 @@ async function show(same = false, words = null, turned = false) {
   if (!clubs) {
     const r = await gameCall("my_clubs").catch(() => null);
     if (turn !== mine) return;
-    $("loading").hidden = true;
-    if (!r || r.error) return explainNeed({ failed: Boolean(r?.error) });
+    if (!r || r.error) return ($("loading").hidden = true), explainNeed({ failed: Boolean(r?.error) }); // otherwise it stays until the screen is drawn
     clubs = r.clubs;
   }
   const club = clubs.find((c) => c.id === at.club) || (at.club ? null : clubs[0]);

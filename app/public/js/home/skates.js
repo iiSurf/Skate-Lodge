@@ -4,7 +4,6 @@
    the clock's start never leaves the phone. Built with DOM calls, never HTML strings. */
 
 import * as S from "../skates/model.js";
-import * as C from "../skates/clock.js";
 import { readSkates, writeSkates, readClock, readLog } from "../skates/store.js";
 import { bladePicture } from "../skates/blade.js";
 import { el, btn, link, longDay, sheet } from "../skates/ui.js";

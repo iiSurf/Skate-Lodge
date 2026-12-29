@@ -5,6 +5,9 @@
 
 /* ---------- the desk: dark wood under the light (design/new-look-more-out.jpg, the owner's yes 2026-12-24) ---------- */
 .pp-body { background-color: #1b1009; }
+/* The words stand on their own while the book is coming, so nothing moves when it's there (sweep 7, 2026-12-28). */
+.pp-body[data-view="wait"] .pp-top { min-height: 565px; } .pp-body[data-view="wait"] main { visibility: hidden; }
+.pp-body[data-view="wait"] #loading { visibility: visible; position: absolute; z-index: 1; top: 130px; color: rgba(255, 255, 255, 0.86); }
 .pp-top { height: auto; padding-bottom: 0; background: none; color: #fff; }
 .rk-top > .pp-wood { position: absolute; z-index: 0; inset: 0 0 31px; overflow: hidden; background: radial-gradient(80% 60% at 50% 60%, #8a5a35, #4d2f1a 78%); }
 .pp-wood::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(92deg, transparent 0 74px, rgba(42, 23, 10, 0.22) 74px 76px), linear-gradient(180deg, rgba(27, 16, 9, 0.88), transparent 200px); }

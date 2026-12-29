@@ -178,10 +178,11 @@ test("C1: the room held on Home agrees with the rules the page itself follows", 
     assert.equal(room.includes("in"), signed, why);
     assert.equal(room.includes("left"), Boolean(leftCard(readFirstDay(s), done)), why);
     assert.equal(room.includes("join"), !signed && !shouldStart(readFirstDay(s), done), why);
+    assert.equal(room.includes("first"), !signed && shouldStart(readFirstDay(s), done), why);
     assert.equal(room.includes("phone"), !signed && Object.values(done).some(Boolean), why);
     assert.equal(room.includes("plan"), clean.plan.items.length > 0 || !leftCard(readFirstDay(s), done), why);
   }
-  assert.deepEqual(roomOf({}), ["plan"], "tonight's skills, or the line to Practice");
+  assert.deepEqual(roomOf({}), ["first", "plan"], "nothing set up: the welcome page is coming; then tonight's skills, or the line to Practice");
   const tab = (friends) => ({ "skatelodge.side.v2": { user: "u1", friends } });
   assert.ok(roomOf({ "sb-abc-auth-token": token("aal2") }).includes("friends"));
   assert.ok(!roomOf({ "sb-abc-auth-token": token("aal2") }, tab(false)).includes("friends"), "no friends: no room kept for them");

@@ -44,7 +44,6 @@ async function begin() {
   sb = await getClient();
   const { data } = sb ? await sb.auth.getSession() : { data: null };
   const user = data?.session?.user;
-  $("loading").hidden = true;
   if (!sb || (!user && needWhy() === "away")) return view("other"), explainNeed({ failed: true });
   if (!user) return signedOut();
   if (solo) return location.replace("/account");
@@ -200,4 +199,6 @@ $("form-new").addEventListener("submit", async (e) => {
   }
 });
 
-begin();
+/* "Loading…" stays until there's something to show: on a slow signal the page was blank (sweep 7, 2026-12-28). */
+const ready = () => ($("loading").hidden = true);
+begin().then(ready, ready);

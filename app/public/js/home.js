@@ -291,7 +291,7 @@ import("./home/pond.js").then((m) => {
 const toFirstDay = () => location.replace("/first-day"), yours = firstTime(), then = (go) => () => (yours ? yours.finally(go) : go());
 const toSetup = !signedIn() && setupIfNew(then(isWide() ? () => import("./home/welcome.js").then((m) => m.showWelcome()).catch(toFirstDay) : toFirstDay));
 $("hm-join").hidden = toSetup || signedIn();
-placed("join");
+placed("join", ...(toSetup ? [] : ["first"]));
 if (!toSetup) {
   start();
   drawCard();

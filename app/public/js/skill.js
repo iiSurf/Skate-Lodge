@@ -159,7 +159,6 @@ async function about() {
 
 /* /skill on its own, or a skill with no card: every card, by level. */
 async function every(wanted) {
-  $("loading").hidden = true;
   $("none").hidden = false;
   $("sk-show").hidden = true;
   $("sk-title").textContent = "Skill cards";
@@ -168,6 +167,7 @@ async function every(wanted) {
   $("none-h").hidden = !wanted;
   if (wanted) $("none-h").textContent = "There's no card for that skill";
   const [lists, mine] = await Promise.all([loadSkills().catch(() => null), shownToMe()]);
+  $("loading").hidden = true; // not before the list is here, or the page's last lines show first and are pushed away
   if (!lists) {
     $("none-p").hidden = false;
     return ($("none-p").textContent = "The skill lists couldn't be loaded. Check your connection and reload.");

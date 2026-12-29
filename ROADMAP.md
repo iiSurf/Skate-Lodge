@@ -1010,6 +1010,10 @@ Replaced on 2026-11-22 by the phased plan in `BUILD.md`. The owner said "start b
 
 - When a president's account is deleted and nobody was named after them, should the club choose its next president by itself (the vice president, or whoever has been on the board longest)? For now the owner's list says the club needs one, and the owner names them.
 
+### From the seventh sweep (the agent, 2026-12-28)
+
+- [ ] About 39 links between tables have no index. It makes no difference at today's size, but deleting an account or a club would slow down with many thousands of rows. It would be one small migration.
+
 ### From the sweep fixes (the agent, 2026-12-13)
 
 - Both items were answered by the owner the same day: see Decided, "From the sweep, 2026-12-13".
@@ -1229,6 +1233,7 @@ The owner asked for names with "skate" in them and a theme attached. In the U.S.
 
 ## Set aside
 
+- **A new trailer video** (the owner, 2026-12-28: "We will scrap this video idea for the moment"). The skaters' legs went through their skates, bodies moved oddly, and one skater's pants looked skin-colored.
 - A free backup of the database on the owner's computer (asked for, then set aside by the owner, 2026-12-25: "lets skip this back up for now. We will rely on supabase for now"). The plan is in LOG.md. Supabase's free plan makes no backups, so this or Supabase Pro comes back before anyone is charged.
 - Music controls beyond the music room: the phone's lock-screen and Control Center controls, and a small player floating over a program's views (the owner asked about them on 2026-12-11; the agent suggested both). The owner, the same day: "lets ignore my suggestion in the last message". The music room is built as drawn.
 - Attaching a video of a run-through to a planned program (asked about by the owner, set aside by the owner, 2026-12-06): a video would have to live in the browser's storage, which is temporary and may disappear, and is far too big for Supabase's free 1 GB file storage. A journal of how each run-through went takes its place.

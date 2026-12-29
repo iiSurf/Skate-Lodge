@@ -41,6 +41,7 @@
   try {
     var log = read("skatelodge.practice.v1");
     var items = list(log.plan && log.plan.items).filter(function (it) { return it && typeof it.skillId === "string"; });
+    if (items.length) document.documentElement.setAttribute("data-room", (document.documentElement.getAttribute("data-room") || "") + " pane");
     fill("plan-list", items.length ? items.map(function (it) {
       var name = el("span", "lk-words", [el("b", "", words(it.skillId)), el("small", "", "New tonight")]);
       if (list(it.cues).length) name.appendChild(el("small", "pl-cues", (it.coach || "") + ": " + it.cues.join(", ")));
@@ -55,7 +56,7 @@
   var letGo = function (names) {
     root.setAttribute("data-room", (root.getAttribute("data-room") || "").split(" ").filter(function (x) { return names.indexOf(x) < 0; }).join(" "));
   };
-  if (typeof MutationObserver !== "function") return letGo(["in", "bell"]);
+  if (typeof MutationObserver !== "function") return letGo(["in", "bell", "pane"]);
   /* Each box is filled the moment it's read, before it can be drawn empty. */
   var watch = new MutationObserver(function () {
     Object.keys(held).forEach(function (id) {
@@ -68,13 +69,18 @@
       });
       delete held[id];
     });
+    /* The first skill opens beside the plan on a computer, or nothing does: said once, either way. */
+    if (!pane && (pane = $("pane"))) new MutationObserver(function (_, me) {
+      me.disconnect();
+      letGo(["pane"]);
+    }).observe(pane, { attributes: true, attributeFilter: ["hidden"] });
     if (!progress && (progress = $("progress"))) new MutationObserver(function (_, me) {
       me.disconnect();
       letGo(["in"]);
     }).observe(progress, { attributes: true, attributeFilter: ["hidden"] });
   });
-  var progress = null;
+  var progress = null, pane = null;
   watch.observe(root, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", function () { watch.disconnect(); });
-  setTimeout(function () { letGo(["in", "bell"]); }, 10000);
+  setTimeout(function () { letGo(["in", "bell", "pane"]); }, 10000);
 })();

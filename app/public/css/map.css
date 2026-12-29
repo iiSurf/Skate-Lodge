@@ -3,7 +3,7 @@
 
 /* ---------- the picture ---------- */
 .rm-page { --rm-night: #0a0f3a; background: var(--floor); }
-.rm-page:is([data-view="map"], [data-view="wait"]) { background: var(--rm-night); }
+.rm-page:is([data-view="map"], [data-view="wait"]) { background: var(--rm-night); } .rm-page[data-view="wait"] #loading { color: rgba(255, 255, 255, 0.86); }
 .rm-map { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: linear-gradient(#04061c, #1c2b84 24%, #2f49b8 60%, #24338f); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .rm-map:active { cursor: grabbing; } .rm-map[hidden] { display: none; }
 .rm-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
