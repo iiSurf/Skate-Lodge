@@ -744,6 +744,13 @@ select what, coalesce(ok, false) as ok from (values
       or (p.proname = 'use_password_code' and p.prosrc like '%public.take_recovery_code(%') or (p.proname = 'make_password_code' and p.prosrc like '%unchecked%') or (p.proname = 'inbox_items' and p.prosrc like '%new recovery codes%'))$q$) = 12
     -- The one that replaces an authenticator runs as its owner, who has to be able to remove one, past any row rules.
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p join pg_catalog.pg_roles r on r.oid = p.proowner join pg_catalog.pg_class c on c.oid = to_regclass('auth.mfa_factors')
-      where p.pronamespace = 'public'::regnamespace and p.proname = 'swap_authenticator' and has_table_privilege(r.oid, c.oid, 'select') and has_table_privilege(r.oid, c.oid, 'delete') and (r.rolbypassrls or r.rolsuper or not c.relrowsecurity)$q$) = 1)
+      where p.pronamespace = 'public'::regnamespace and p.proname = 'swap_authenticator' and has_table_privilege(r.oid, c.oid, 'select') and has_table_privilege(r.oid, c.oid, 'delete') and (r.rolbypassrls or r.rolsuper or not c.relrowsecurity)$q$) = 1),
+  (125, 'The club calendar: colors, when an event ends, and events that come back every week, changed only by the president (0101)',
+    pg_temp.n($q$select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'club_dates' and column_name in ('until', 'colour', 'series')$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('save_club_event', 'remove_club_event') and p.prosrc like '%is distinct from ''admin''%'
+        and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute'))
+      or (p.proname = 'save_club_date' and p.prosrc like '%public.save_club_event(%') or (p.proname = 'remove_club_date' and p.prosrc like '%public.remove_club_event(%')
+      or (p.proname = 'club_date' and p.prosrc like '%''repeats''%')
+      or (p.proname = 'club_days' and p.prosrc like '%d.colour%' and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 6)
 ) as t(n, what, ok)
 order by n;
