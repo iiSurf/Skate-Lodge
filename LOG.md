@@ -9386,3 +9386,11 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** 1,875 page tests: 1,860 passed, 0 failed, 14 skipped, one waits for a drawing. One is new. With a made-up club, as a member who isn't the president: a computer, a tablet both ways up, phones of 375 and 393 wide, and Safari on a simulated iPhone. Signed out, Calendar isn't there.
 
 **Not checked:** a real phone or tablet. On the very smallest phones (320 wide) the All menu scrolls a little, because "Account and settings" takes two lines there.
+
+## 2026-12-29: GitHub's checks stopped the calendar, over a line in the readiness list
+
+**What happened:** the first push of `club-calendar` failed the "sql" check. The line for 0089 in `ready.sql` ("nothing saved twice") looked for that protection in `save_club_date`. 0101 moved it into `save_club_event`, so the line said false although the protection is there. The agent's own check before the push had only looked at the calendar's line.
+
+**Changed:** `ready.sql` accepts it in either place. No database script changed, so nothing has to be run again.
+
+**Checked:** every line of the list, with 0101 and without it: only the calendar's own is false without it, none with it (besides the "Scheduled" ones, which need the real database's timer). The calendar and club database tests pass, and all page tests. From outside, with only the public key, the main project has the two new calendar functions and refuses to run them.
