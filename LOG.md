@@ -9316,3 +9316,15 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **What changed:** only the drawing, `design/club-calendar.html` and `.jpg`. Every event in it is made up.
 
 **Not checked:** the owner's screenshot, `uwfsCalendar`. It isn't in this copy of the repository, so the drawing follows Google Calendar's usual layout from memory.
+
+## 2026-12-29: the calendar drawing, matched to the team's own sheet
+
+**Asked:** the owner said of the first drawing "it looks great", and put the screenshot where the agent could read it.
+
+**What the screenshot showed:** the team's calendar is a Google Sheet, not Google Calendar. Each kind has a soft color and dark words, with a key beside the months. A day can hold four events. Most have a start and an end time, and the Collegiate times come back every week. Its seven kinds are the seven Skate Lodge already has.
+
+**What changed in the drawing:** every event is a soft colored box with dark words, in the sheet's colors. The key is under the month. A day on a computer shows four events; a phone shows two and how many more. The 12 colors are soft ones. Pink and the sheet's other pink were nearly the same, so they are further apart.
+
+**Privacy:** the screenshot stays outside the repository, and none of its events are in the drawing.
+
+**Not checked:** the app's own seven colors will change to these everywhere they show (the calendar page, Home and the key), and the words on them have to be measured for contrast in each theme when it is built.
