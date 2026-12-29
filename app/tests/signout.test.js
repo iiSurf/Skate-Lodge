@@ -85,7 +85,7 @@ test("if it can't tell whether the phone is still signed in, it removes nothing"
 
 test("the You page uses it, and has no fixed \"cleared\" message of its own", () => {
   const page = readFileSync(new URL("../public/js/account.js", import.meta.url), "utf8");
-  assert.match(page, /import \{ signOutAndClear, clearWords \} from "\.\/account\/clear\.js";/);
+  assert.match(page, /import \{ signOutAndClear, clearWords, forgetClub \} from "\.\/account\/clear\.js";/);
   assert.match(page, /\$\("signout-clear"\)[\s\S]*?signOutAndClear\(\{[\s\S]*?clearWords\(result\)/);
   assert.ok(!page.includes(CLEARED), "the words come from clear.js, which checks first");
 });

@@ -4,7 +4,7 @@
    its posts, handing the club over, and its history. The database decides everything (0015_clubs.sql, 0055, 0056); names go
    on the page as text only. */
 
-import { isWide, WIDE } from "./frame/side.js";
+import { isWide, WIDE, keepClub } from "./frame/side.js";
 import { icon } from "./frame/icons.js";
 import { gameCall, myProfile, autoSync } from "./account/auto.js";
 import { ringSweep } from "./coachclip/api.js";
@@ -98,6 +98,7 @@ function settle(now = true) {
 }
 function show(mine) {
   clubs = mine.clubs || [];
+  keepClub(clubs.length);
   settle(!clubs.length);
   if (mine.asked) {
     $("ask-msg").textContent = mine.asked.status === "pending"

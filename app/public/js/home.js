@@ -266,7 +266,7 @@ function askClub(fresh = false) {
     if ("club" in t) clubIs(t.club);
     Object.assign(facts, "hours" in t ? { hours: t.hours } : { week: t.week, goal: t.goal });
     rings();
-  }, { fresh })).catch(() => placed("club", "msgs", "chal", "seat", "level"));
+  }, { fresh })).catch(() => placed("club", "msgs", "chal", "seat", "level", "cal"));
 }
 
 /* Your skater on the pond, friends who are on now, and what you wear by the account: after everything the page is for, so

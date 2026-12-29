@@ -186,6 +186,7 @@ const NO = {
   waiting: "You have a lot waiting already. Ask the board to look at it first.", busy: "You're already signed up for another fundraiser then.",
   early: "Mark who came once it's over.", late: "It's been more than 14 days, so the list has closed.", small: "Club trophies start once your club has four members.",
   themself: "Someone else on the board has to mark you as there.", ticked: "Someone is already marked as there, so its day and kind can't change.",
+  until: "It has to end after it starts.", colour: "Pick one of the colors.", weekly: "An event can come back every week for up to a year, and has to end before the next one starts.",
   signal: "No signal. Try again when you have one.", signin: "Sign in with your code first.",
 };
 /* An open channel takes messages from four members on (0056). */

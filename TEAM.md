@@ -25,7 +25,8 @@ A title is only words, so it gives no powers. The president switches a member's 
 
 - **Fundraisers.** A name, place, day and times, cut into slots, with how many people each needs. A member taps a slot and types the name to show. The club sees that name. The account behind it is kept with it, so the hours reach the right person.
 - **Hours.** After a fundraiser, the board marks who came and corrects the minutes. Only approved minutes count as served; the rest shows as waiting. A skater can also send in other volunteering for approval. Hours are kept as whole minutes, for one quarter each.
-- **Calendar.** The seven kinds in the owner's own calendar: Fundraisers, Team bonding, Registration deadlines, Collegiate, Team practice, Competitions, Other. Fundraisers and order deadlines appear by themselves.
+- **Calendar.** The seven kinds in the owner's own calendar: Fundraisers, Team bonding, Registration deadlines, Collegiate, Team practice, Competitions, Other. Fundraisers and order deadlines appear by themselves. Only the president adds, changes and removes.
+- **How it looks** (`0101`, 2026-12-29; `design/club-calendar.jpg`). Month, Week and Schedule, on Home and on its own page. An event can end at a time, come back every week until a day (at least a week on, at most 371 days), and have one of 12 colors; without one it takes its kind's. Changing or removing one that comes back asks: only this one, or this one and those after it. Each member can hide kinds and show their own ice picks beside the club's events. That choice stays on their own device.
 - **Reminders.** Each member picks their own for a date. If the date or deadline moves, the reminder moves with it. The database looks every 5 minutes and rings the site when one is due (0062), so an alert should come within about 5 minutes of its time. GitHub's job is only the spare.
 - **On a phone's calendar.** Each member can have one private link per club that their phone's calendar follows (`/api/club-dates`). It gives the club's name, and what, when and where, never who signed up. They can replace it or turn it off, and it stops when they leave. Any one date can also be added by itself, as a copy.
 - **Team orders.** Women's and men's pages, each item with a picture, sizes and a price; then a total and the purchaser's own words about paying. **Skate Lodge never takes or holds money.** A choice can be changed until the deadline, then it's locked. The purchaser can move the deadline later, which opens it again.
@@ -52,6 +53,8 @@ A stranger can do nothing: every part needs a membership, checked by the databas
 | Keeping a job by blocking the president | The president always sees who holds a job, and can take it away |
 | Learning someone's clothing size | Only the purchaser, the president and the person see an order |
 | Uploading a harmful picture | Pictures of clothes only, from the purchaser or president, redrawn as a plain picture on the way in, with a size limit, and reportable |
+| Adding or changing an event without being the president | The database asks who the president is each time, for one event and for every week of one. Hiding the buttons is never the only check |
+| Filling the calendar with an event that never ends | It needs a last day, and each week counts toward the club's 1,000 |
 | Flooding the club | Limits a day on fundraisers, dates, orders and posts |
 | Reading a lock screen | Alerts say only that something on the club's calendar is coming up |
 | Staying after being removed | Every part checks membership each time |

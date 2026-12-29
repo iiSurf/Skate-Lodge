@@ -1,14 +1,16 @@
-/* Further down Home (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): what's coming up (your ice and your club's
-   calendar together), the newest message (right under your level, and it opens Messages), your club's weekly challenge (challenge/home.js), its open order and hours, and your level. Asked of
+/* Further down Home (design/new-look-mix-home.jpg, the owner's yes 2026-12-23): the club's calendar (home/calendar.js), or what's
+   coming up without one, the newest message (right under your level, and it opens Messages), your club's weekly challenge (challenge/home.js), its open order and hours, and your level. Asked of
    the account once Home itself is drawn, at most once a minute, and only what the Club page and Messages ask too: nothing
    here is new to the server, and "on now" says who, never where. Built with text, never HTML. */
 
+import { forgetClub } from "../account/clear.js";
 import { icon, thing } from "../frame/icons.js";
-import { askOnce, newMessages } from "../frame/side.js";
+import { askOnce, newMessages, keepClub } from "../frame/side.js";
 import { storedSession } from "../frame/cloud.js";
 import { gameCall, myProgress } from "../account/auto.js";
 import { fmtTime, kindName, toMin } from "../ice.js";
 import { placeOf, clock as clubClock, kindWord, dayBrief, placeInTime, daysTo, weekday, many } from "../team/model.js";
+import { rangeOf } from "../team/caldays.js";
 import { parseISODate } from "../util.js";
 import { newestIn } from "../messages/newest.js";
 import { picOf, titleOf, yearsOf, seatOf } from "../team/seats.js";
@@ -56,29 +58,70 @@ const small = { small: true };
 
 /* Your ice and the club's calendar as one list, soonest first: { day, at, title, small, end, kind, href }. */
 export function comingUp({ ice = [], rinks = new Map(), club = null, today, most = 4 }) {
-  const mine = ice.map((s) => ({ day: s.date, at: toMin(s.start), title: kindName(s.kind), small: rinks.get(s.rinkId)?.name || "", end: fmtTime(s.start).toLowerCase(), kind: "ice", href: "/" }));
+  const mine = ice.map((s) => ({ day: s.date, at: toMin(s.start), title: kindName(s.kind), small: rinks.get(s.rinkId)?.name || "", end: fmtTime(s.start).toLowerCase(), kind: "ice", href: "/", s }));
   const ours = (club?.coming || []).filter((c) => (c.last_day || c.day) >= today).map((c) => ({
     day: c.day < today ? today : c.day, at: c.at ? toMin(c.at.slice(0, 5)) : -1, title: c.title, small: c.place || (c.what === "order" ? "Order closes" : kindWord(c.kind)), end: c.at ? clubClock(c.at) : "", kind: c.what === "order" ? "order" : c.kind || "other",
-    href: `/team${placeOf({ club: c.club || club.id, view: c.what === "order" ? "order" : c.what === "fundraiser" ? "fundraiser" : "date", id: c.ref })}`,
+    href: `/team${placeOf({ club: c.club || club.id, view: c.what === "order" ? "order" : c.what === "fundraiser" ? "fundraiser" : "date", id: c.ref })}`, d: c,
   }));
   /* A skater who follows a kind of ice has some every day: the club's next dates still get two places. */
   return [...mine.slice(0, Math.max(1, most - Math.min(2, ours.length))), ...ours].sort((a, b) => (a.day === b.day ? a.at - b.at : a.day < b.day ? -1 : 1)).slice(0, most);
 }
-let ice = [], rinks = new Map(), day = "", club = null;
+let ice = [], rinks = new Map(), day = "", club = null, calendar = null; // calendar: home/calendar.js, once the club's is on the page
 export function iceComing(sessions, names, today) {
   [ice, rinks, day] = [sessions, names, today];
+  calendar?.iceIs(ice, rinks);
   drawComing();
 }
 function drawComing() {
   const box = $("hm-coming"), rows = comingUp({ ice, rinks, club, today: day });
-  box.hidden = !rows.length;
-  if (!rows.length) return;
+  box.hidden = Boolean(calendar) || !rows.length;
+  if (box.hidden) return;
   box.replaceChildren(club ? head("Coming up", "Calendar", `/team${placeOf({ club: club.id, view: "calendar" })}`) : head("Coming up", "Ice", "/"), list(rows.map((r) => {
     const d = el("span", "lk-date"), bar = el("i", "lk-bar"), date = parseISODate(r.day);
     d.append(el("small", null, date.toLocaleDateString("en-US", { weekday: "short" })), String(date.getDate()));
     bar.dataset.k = r.kind;
     return line(r.href, d, bar, words(r.title, r.small), r.end && el("span", "lk-end", r.end));
   })));
+}
+
+/* The club's calendar takes its place, for anyone in a club (design/club-calendar.jpg). Whether there was one is kept, so its place is
+   held next time (home/room.js). */
+const CAL = "skatelodge.homecal.v1";
+async function showCal(clubs, rows) {
+  const me = user(), m = await import("./calendar.js");
+  if (user() !== me) return;
+  calendar = m;
+  m.showCalendar($("hm-cal"), clubs, rows, comingUp);
+  m.iceIs(ice, rinks);
+  $("hm-coming").hidden = true;
+  try {
+    localStorage.setItem(CAL, "1");
+  } catch {
+    /* no place held next time */
+  }
+  placed("cal");
+}
+function noCal() {
+  calendar?.gone();
+  calendar = null;
+  $("hm-cal").hidden = true;
+  $("hm-cal").replaceChildren();
+  try {
+    localStorage.removeItem(CAL);
+  } catch {
+    /* nothing kept */
+  }
+  if (day) drawComing();
+  placed("cal");
+}
+/* This month's events, asked for and shown. Gives the rows to keep for the next visit in this tab, or null. */
+async function askCal(clubs, me, ms) {
+  const m = await import("./calendar.js"), today = placeInTime(Date.now()).day, r = await m.askAll(clubs, ...rangeOf("month", today, today), ms);
+  if (user() !== me) return null;
+  if (r?.none) return noCal(), null; // switched off for now
+  if (r) await showCal(clubs, r.rows);
+  else placed("cal");
+  return r?.rows || null;
 }
 
 /* ---------- your club ---------- */
@@ -245,7 +288,8 @@ async function drawChallenge({ r, id, clubs }, { me, told, now = true }) {
 function clear() {
   club = null;
   for (const id of ["hm-chal", "hm-msgs", "hm-club", "hm-level", "hm-seat"]) $(id).replaceChildren(), ($(id).hidden = true);
-  if (day) drawComing();
+  noCal();
+  forgetClub();
 }
 /* told({ club, hours, week, goal }): what the rings and "Start here" need, said once it's known; { held }: their skater holds
    something new. fresh: something new came
@@ -255,7 +299,7 @@ export async function start(told, { fresh = false } = {}) {
   const me = user();
   if (drawnFor && drawnFor !== me) clear();
   drawnFor = me || null;
-  if (!me) return placed("club", "msgs", "chal", "seat"), void placed("level");
+  if (!me) return forgetClub(), placed("club", "msgs", "chal", "seat"), void placed("level", "cal");
   const show = (c, l) => {
     club = c && { id: c.id, coming: l?.ok ? l.coming : [] };
     if (day) drawComing();
@@ -266,6 +310,7 @@ export async function start(told, { fresh = false } = {}) {
   const old = kept();
   if (old) {
     show(old.c, old.l);
+    if (old.cal && old.on === placeInTime(Date.now()).day) showCal(old.clubs, old.cal).catch(() => {});
     if (old.seat || old.sure) drawSeat(old.seat || null); // not known yet: the place held for it stays
     if (old.m) drawMessages(old.m), placed("msgs");
     if (old.x?.r) drawChallenge(old.x, { me, told, now: false });
@@ -276,10 +321,11 @@ export async function start(told, { fresh = false } = {}) {
     told({ week: p.week, goal: p.goal });
   }).catch(() => {}).finally(() => placed("level"));
   const chats = await askOnce("chats", () => gameCall("my_chats"), fresh ? { ms: 0 } : {}).catch(() => null);
-  if (!chats || chats.error || user() !== me) return void placed("club", "msgs", "chal", "seat");
+  if (!chats || chats.error || user() !== me) return void placed("club", "msgs", "cal", "chal", "seat");
   /* With Messages switched off for everyone, that answer has no clubs in it, and Home said "Join or start a club" (2026-12-26). */
   const clubs = chats.clubs || (await gameCall("my_clubs").catch(() => null))?.clubs || null;
-  if (!clubs || user() !== me) return void placed("club", "msgs", "chal", "seat");
+  if (!clubs || user() !== me) return void placed("club", "msgs", "cal", "chal", "seat");
+  keepClub(clubs.length);
   const first = clubs[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
   drawMessages(m);
   placed("msgs");
@@ -291,9 +337,10 @@ export async function start(told, { fresh = false } = {}) {
     } catch {
       /* nothing kept */
     }
-    return noChallenge(), drawSeat(null), placed("chal"), show(null);
+    return noChallenge(), noCal(), drawSeat(null), placed("chal"), show(null);
   }
-  const [lives, x] = await Promise.all([Promise.all(clubs.slice(0, MOST).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {})]);
+  const mine = clubs.slice(0, MOST).map(({ id, name }) => ({ id, name })), asked = askCal(mine, me, fresh ? { ms: 0 } : {}).catch(() => (placed("cal"), null));
+  const [lives, x, cal] = await Promise.all([Promise.all(clubs.slice(0, MOST).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {}), asked]);
   if (user() !== me) return;
   const { c, l } = clubToShow(clubs, lives), sure = lives.every((x) => x && !x.error), found = seatOf(clubs, lives), was = kept()?.seat || null;
   /* A club that didn't answer may be the one with the title: what was kept stays until every one has said. */
@@ -302,5 +349,5 @@ export async function start(told, { fresh = false } = {}) {
   drawSeat(seat, sure);
   if (!x.r?.error) drawChallenge(x, { me, told });
   else placed("chal");
-  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, sure, ...(x.r?.ok && { x }) });
+  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, sure, ...(x.r?.ok && { x }), ...(cal && { cal, clubs: mine, on: placeInTime(Date.now()).day }) });
 }

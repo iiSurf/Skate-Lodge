@@ -263,3 +263,25 @@ test("a friend's or clubmate's profile lights Friends; your own lights You (bug 
   assert.equal(activeTab("/profile#u=ice_fan", ["home", "ice", "practice", "friends"]), "friends");
   assert.equal(activeTab("/profile#u=ice_fan", ["home", "ice", "practice", "passport"]), "all");
 });
+
+test("Calendar is in both menus right after Club, for someone in a club only (the owner, 2026-12-29)", async () => {
+  const { menuPage, CALENDAR } = await import("../public/js/frame/pages.js"), { sideGroups, inClub, CLUB_KEY } = await import("../public/js/frame/side.js");
+  const lodge = (gs) => gs.find((g) => g.id === "lodge").pages.map((p) => p.name);
+  assert.ok(!sheetGroups().flatMap((g) => g.pages).some((p) => p.id === "calendar"), "not in a club: the twenty as drawn");
+  assert.deepEqual(lodge(sheetGroups(true)), ["Home", "Messages", "Friends", "Club", "Calendar", "Trophies", "Pond", "Shops", "Explore"]);
+  assert.deepEqual(lodge(sideGroups()), ["Friends", "Club", "Calendar", "Trophies", "Explore"]);
+  assert.deepEqual(lodge(sideGroups()), ["Friends", "Club", "Calendar", "Trophies", "Explore"], "asked twice, still there once");
+  assert.equal(PAGES.some((p) => p.id === "calendar"), false, "it can't be kept as a tab of the bar");
+  /* Which one is lit. */
+  for (const p of [CALENDAR.path, "/team", "/team.html#c=4&v=calendar&m=2026-12", "/team#c=4&v=date&id=9", "/team#v=add-date", "/team#v=attended&id=9"]) assert.equal(menuPage(p), "calendar", p);
+  for (const p of ["/team#c=4&v=orders", "/team#v=hours", "/club", "/start"]) assert.equal(menuPage(p), "club", p);
+  assert.equal(menuPage("/home"), "home");
+  assert.deepEqual([sheetPage("/team#v=calendar"), sheetPage("/team#v=calendar", true), sheetPage("/pond", true)], ["club", "calendar", "pond"]);
+  /* Kept for one account only, and a plain yes. */
+  const tab = (v) => ({ getItem: (k) => (k === CLUB_KEY ? v : null) });
+  assert.equal(inClub("u1", tab('{"user":"u1","any":true}')), true);
+  for (const v of ['{"user":"u2","any":true}', '{"user":"u1","any":false}', '{"user":"u1","any":"yes"}', "null", "{", null]) assert.equal(inClub("u1", tab(v)), false, String(v));
+  assert.equal(inClub(null, tab('{"user":null,"any":true}')), false);
+  const { TAB_KEYS } = await import("../public/js/account/clear.js");
+  assert.ok(TAB_KEYS.includes(CLUB_KEY), "cleared with the account");
+});

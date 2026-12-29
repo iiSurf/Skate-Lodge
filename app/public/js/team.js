@@ -6,7 +6,7 @@ import { needWhy, explainNeed } from "./account/need.js";
 import { onlyFor } from "./friends/same.js";
 import { ringPush } from "./push.js";
 import { onNewDay } from "./util.js";
-import { WIDE } from "./frame/side.js";
+import { WIDE, keepClub, lightSide } from "./frame/side.js";
 import { el } from "./messages/el.js";
 import { readPlace, placeOf, placeInTime, no } from "./team/model.js";
 import { calendar, date, addDate } from "./team/calendar.js";
@@ -22,9 +22,9 @@ import { clubHead } from "./club/faces.js";
 import { clubNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
-/* How tall the top is, and what it is: the night rink, a band with the month, or the plain one (css/rink.css, css/team.css). */
+/* How tall the top is, and what it is: the night rink, or the plain one (css/rink.css, css/team.css). */
 const SHOW = "top rk-top rk-band bd-band"; // the board's own spotlights (css/board.css)
-const TOPS = { board: "top bd-top", show: SHOW, rink: "top rk-top rk-std", month: "top rk-top rk-band" };
+const TOPS = { board: "top bd-top", show: SHOW, rink: "top rk-top rk-std" };
 const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended, finish, board, person, "board-card": boardCard, "new-board": newBoard, seat: seatFor, title: titleMenu, photo };
 const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
 const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
@@ -98,11 +98,17 @@ function screen(at, mine, name, turned = false, same = false) {
       if (here()) history.replaceState(null, "", t.href(at.view, id, null, at.who));
       shownAt = placeOf(at);
     },
+    /* The calendar turned to another month by itself: the address follows, so Back and a new visit come to it. */
+    month(m) {
+      at.month = m;
+      if (here()) history.replaceState(null, "", t.href(at.view, null, m));
+      shownAt = placeOf(at);
+    },
     /* Whose photo shows changed here: the names are asked for again. */
     fresh: async () => (t.held = await clubNames(at.club, { fresh: true })),
     say: (words) => here() && ($("team-said").textContent = words || ""),
     /* scene: how the band is drawn (css/team.css): "hours" and "finish" are the night rink, "rink" the same
-       with a big number, "month" a band, "take" a big day; hero: what's in it. */
+       with a big number, "take" a big day, "cal" the club's calendar; hero: what's in it. */
     draw({ over = name, title, left = [], right = [], back: to = null, scene = "", hero = [] }) {
       if (!here()) return;
       back = !to || to === "/club" ? (at.club ? `/club#roster=${at.club}` : "/club") : typeof to === "string" && to.startsWith("/") ? to : t.href(...[].concat(to));
@@ -155,6 +161,7 @@ async function show(same = false, words = null, turned = false) {
     if (turn !== mine) return;
     if (!r || r.error) return ($("loading").hidden = true), explainNeed({ failed: Boolean(r?.error) }); // otherwise it stays until the screen is drawn
     clubs = r.clubs;
+    keepClub(clubs.length);
   }
   const club = clubs.find((c) => c.id === at.club) || (at.club ? null : clubs[0]);
   if (!club) {
@@ -178,6 +185,7 @@ async function show(same = false, words = null, turned = false) {
     if (!first) $("team-h").focus({ preventScroll: true });
   }
   shownAt = now;
+  lightSide();
 }
 /* The title menu is two steps on a phone and one page on a computer. */
 matchMedia(WIDE).addEventListener?.("change", () => clubs && readPlace(location.hash).view === "title" && show(true, null, true));

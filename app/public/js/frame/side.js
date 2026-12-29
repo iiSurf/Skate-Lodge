@@ -3,7 +3,7 @@
    fixed list in pages.js. Your name, level, picture and count of new messages are asked for once the page has loaded, and
    kept in this tab for two minutes for that account only, as the bell's inbox is (game/inboxcache.js). */
 
-import { grouped, page } from "./pages.js";
+import { grouped, page, menuPage, CALENDAR } from "./pages.js";
 import { icon } from "./icons.js";
 import { storedSession } from "./cloud.js";
 
@@ -52,6 +52,29 @@ export function keepFriends(any) {
   if (kept && kept.friends !== any) keepSide(user, { ...kept, fresh: undefined, friends: any }, { now: kept.at });
 }
 
+/* Whether you're in a club, for the menu's Calendar: only yes or no, for that account and this tab. Said by whichever page has just
+   been told your clubs (Home, Club, the club's pages) and by whoAmI below, so it costs no question of its own. */
+export const CLUB_KEY = "skatelodge.inclub.v1";
+export function inClub(user = readyAs(), tab = null) {
+  if (!user) return false;
+  try {
+    const c = JSON.parse((tab || sessionStorage).getItem(CLUB_KEY) || "null");
+    return c?.user === user && c.any === true;
+  } catch {
+    return false;
+  }
+}
+export function keepClub(any) {
+  const user = readyAs();
+  if (!user) return;
+  try {
+    sessionStorage.setItem(CLUB_KEY, JSON.stringify({ user, any: Boolean(any) }));
+  } catch {
+    /* no storage: the menu goes without Calendar */
+  }
+  lightSide();
+}
+
 /* How many messages are new, from my_chats' answer: channels and friends. */
 export function newMessages(chats) {
   if (!chats || chats.on === false) return 0;
@@ -79,6 +102,8 @@ const BESIDE_HOME = ["home", "messages"];
    card at the bottom. */
 export function sideGroups() {
   const groups = grouped().filter((g) => g.id !== "you").map((g) => ({ ...g, pages: g.pages.filter((p) => !BESIDE_HOME.includes(p.id)) }));
+  const lodge = groups.find((g) => g.id === "lodge").pages;
+  lodge.splice(lodge.findIndex((p) => p.id === "club") + 1, 0, CALENDAR); // hidden until you're known to be in a club (lightSide)
   return [{ id: "top", name: "", pages: [page("home"), { id: "messages", name: "Messages", path: "/messages", icon: "bubble" }] }, ...groups];
 }
 
@@ -99,6 +124,7 @@ export function resetSide() {
   if (!user || (shownFor && shownFor !== user)) {
     try {
       sessionStorage.removeItem(SIDE_KEY);
+      sessionStorage.removeItem(CLUB_KEY);
     } catch {
       /* no storage: nothing was kept */
     }
@@ -110,11 +136,21 @@ export function resetSide() {
 }
 globalThis.window?.addEventListener?.("pageshow", (e) => e.persisted && resetSide());
 
+/* Calendar shows for someone in a club, and the page you're on is lit: the club's pages change without a new page (team.js). */
+export function lightSide() {
+  if (!built) return;
+  const { links, onId } = built, any = inClub(), here = location.pathname.replace(/\.html$/, "");
+  links.get("calendar").parentNode.hidden = !any;
+  const on = here === "/messages" ? "messages" : here === "/team" && any ? menuPage(here + location.hash) : onId;
+  for (const [id, a] of links) id === on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+}
+
 export function sideMenu(nav, onId) {
   const wide = matchMedia(WIDE);
   const go = () => {
     if (!wide.matches || built) return;
     built = build(nav, onId);
+    lightSide();
   };
   go();
   wide.addEventListener?.("change", go);
@@ -129,7 +165,7 @@ function build(nav, onId) {
   mark.alt = "";
   mark.width = mark.height = 38;
   home.append(mark, el("span", null, "Skate Lodge"));
-  const on = location.pathname.replace(/\.html$/, "") === "/messages" ? "messages" : onId;
+  const links = new Map();
   let count = null;
   const list = el("div", "side-list");
   for (const g of sideGroups()) {
@@ -144,7 +180,7 @@ function build(nav, onId) {
       const li = el("li"), a = el("a", "side-a");
       a.href = p.path;
       a.dataset.page = p.id;
-      if (p.id === on) a.setAttribute("aria-current", "page");
+      links.set(p.id, a);
       a.append(icon(p.icon), el("span", null, p.name));
       if (p.id === "messages") {
         count = el("span", "side-n");
@@ -158,11 +194,11 @@ function build(nav, onId) {
   }
   const me = el("a", "side-me");
   me.href = "/account";
-  if (on === "account") me.setAttribute("aria-current", "page");
+  if (onId === "account") me.setAttribute("aria-current", "page");
   box.append(home, list, me);
   nav.append(box);
   addFind();
-  const mine = { me, count };
+  const mine = { me, count, links, onId };
   const user = readyAs(), kept = keptSide(user), same = !kept?.picture || kept.worn === wornNow();
   if (!same) kept.picture = null;
   shownFor = user;
@@ -189,6 +225,7 @@ function showMe({ me, count }, user, facts) {
   words.append(el("b", null, facts ? facts.name : user ? "Profile" : "Sign in"), el("small", null, facts?.level ? `Level ${facts.level}` : user ? "Your account" : "Or make an account"));
   me.replaceChildren(pic, words);
   if (!count) return;
+  lightSide();
   const n = facts?.unread || 0;
   count.hidden = !n;
   count.replaceChildren(n > 99 ? "99+" : String(n), el("span", "sr", " new"));
@@ -199,6 +236,7 @@ function showMe({ me, count }, user, facts) {
 export async function whoAmI(user, kept, part = true) {
   const { gameCall, myName, myProgress } = await import("../account/auto.js");
   const [name, chats, progress] = await Promise.all([askOnce("name", myName), askOnce("chats", () => gameCall("my_chats")).catch(() => null), askOnce("progress", myProgress).catch(() => null)]);
+  if (readyAs() === user && Array.isArray(chats?.clubs)) keepClub(chats.clubs.length); // with Messages off there are no clubs in it
   if (!name?.username || readyAs() !== user) return null;
   const { levelFrom } = await import("../game/xp.js"), level = Number.isFinite(progress?.total) ? levelFrom(progress.total).level : kept?.level ?? null;
   const facts = { name: name.username, level, unread: chats && !chats.error ? newMessages(chats) : kept?.unread || 0, picture: kept?.picture || null, worn: kept?.worn, friends: keptSide(user)?.friends, part: part && !kept?.picture };

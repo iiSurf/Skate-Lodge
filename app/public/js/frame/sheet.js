@@ -6,7 +6,7 @@
 import { sheetGroups, sheetPage } from "./pages.js";
 import { icon, thing } from "./icons.js";
 import { keptFace } from "./face.js";
-import { keptSide, whoAmI } from "./side.js";
+import { keptSide, whoAmI, inClub } from "./side.js";
 import { storedSession } from "./cloud.js";
 
 const el = (tag, cls, text) => {
@@ -34,14 +34,15 @@ let sheet = null;
 export function openAll() {
   if (!sheet) sheet = build();
   if (sheet.box.open) return;
+  showPages();
   sheet.box.showModal();
   const user = me(), kept = keptSide(user);
   showYou(user, kept);
-  if (user && !kept?.fresh) whoAmI(user, kept).then((facts) => facts && me() === user && showYou(user, facts)).catch(() => {});
+  if (user && !kept?.fresh) whoAmI(user, kept).then((facts) => facts && me() === user && (showPages(), showYou(user, facts))).catch(() => {});
 }
 
 function build() {
-  const box = el("dialog", "all-sheet"), inner = el("div", "all-in"), on = sheetPage(location.pathname + location.hash);
+  const box = el("dialog", "all-sheet"), inner = el("div", "all-in");
   box.setAttribute("aria-label", "All pages");
   const grab = el("button", "all-grab");
   grab.type = "button";
@@ -55,26 +56,6 @@ function build() {
   for (const [a, path] of [[you, "/account"], [learn, "/learn"], [privacy, "/privacy"]]) if (location.pathname.replace(/\.html$/, "") === path) a.setAttribute("aria-current", "page");
   top.append(you, learn, privacy);
   inner.append(grab, top);
-  let count = null;
-  for (const g of sheetGroups()) {
-    const sec = el("section", "all-group"), h = el("h2", null, g.name), list = el("ul", "all-list");
-    sec.dataset.group = g.id;
-    for (const p of g.pages) {
-      const li = el("li"), a = link(p.path, "all-tile"), ic = thing(p.id, { cls: "all-ic" });
-      a.dataset.page = p.id;
-      if (p.id === on) a.setAttribute("aria-current", "page");
-      a.append(ic, el("span", "all-name", p.name));
-      if (p.id === "messages") {
-        count = el("span", "all-n");
-        count.hidden = true;
-        a.append(count);
-      }
-      li.append(a);
-      list.append(li);
-    }
-    sec.append(h, list);
-    inner.append(sec);
-  }
   box.append(inner);
   /* A tap outside closes it, and so does a swipe down from its top. */
   box.addEventListener("click", (e) => e.target === box && box.close());
@@ -86,7 +67,38 @@ function build() {
     from = null;
   }, { passive: true });
   document.body.append(box);
-  return { box, pic, words, count };
+  return { box, inner, pic, words, count: null, sign: null };
+}
+
+/* The three groups. Drawn again only when the page you're on, or being in a club, has changed since. */
+function showPages() {
+  const any = inClub(), on = sheetPage(location.pathname + location.hash, any), sign = `${any}|${on}`;
+  if (sheet.sign === sign) return;
+  sheet.sign = sign;
+  let count = null;
+  const groups = sheetGroups(any).map((g) => {
+    const sec = el("section", "all-group"), h = el("h2", null, g.name), list = el("ul", g.pages.length % 4 ? "all-list is-five" : "all-list");
+    sec.dataset.group = g.id;
+    for (const p of g.pages) {
+      const li = el("li"), a = link(p.path, "all-tile"), ic = thing(p.id === "calendar" ? "ice" : p.id, { color: p.id, cls: "all-ic" });
+      a.dataset.page = p.id;
+      a.addEventListener("click", () => a.href === location.href && sheet.box.close()); // already here: with a # in it, nothing would happen
+      if (p.id === on) a.setAttribute("aria-current", "page");
+      a.append(ic, el("span", "all-name", p.name));
+      if (p.id === "messages") {
+        count = el("span", "all-n");
+        count.hidden = true;
+        a.append(count);
+      }
+      li.append(a);
+      list.append(li);
+    }
+    sec.append(h, list);
+    return sec;
+  });
+  for (const old of sheet.inner.querySelectorAll(".all-group")) old.remove();
+  sheet.inner.append(...groups);
+  sheet.count = count;
 }
 
 function showYou(user, facts) {

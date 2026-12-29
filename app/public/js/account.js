@@ -15,7 +15,7 @@ import { somethingWaiting } from "./account/waiting.js";
 import { CHANGED } from "./frame/cloud.js";
 import { rememberNotNow, forgetAllNotNow, asksEachSignIn, setAskEachSignIn, signedInAgain, moveInStep, moveInWhat, QUIET_WORDS } from "./account/movein.js";
 import { ageFirst, isYoung } from "./account/age.js";
-import { signOutAndClear, clearWords } from "./account/clear.js";
+import { signOutAndClear, clearWords, forgetClub } from "./account/clear.js";
 import { pushSupport, pushState, turnOn, turnOff, ringPush, forgetEverywhere, keepOnlyThisPhone, renewAlerts } from "./push.js";
 import { draw as drawCoaches } from "./account/coaches.js";
 import { drawChoices } from "./friends/choices.js";
@@ -1249,11 +1249,13 @@ $("form-invite").addEventListener("submit", async (e) => {
 $("signout").addEventListener("click", async () => {
   /* This phone stops getting this account's alerts (the separate review, 2026-12-02). */
   await turnOff().catch(() => {});
+  forgetClub();
   await sb.auth.signOut({ scope: "local" });
   render();
 });
 $("signout-all").addEventListener("click", async () => {
   await forgetEverywhere();
+  forgetClub();
   /* Without signal the library keeps this sign-in, and nothing said so (sweep 3, 2026-12-23). */
   const { error } = (await sb.auth.signOut({ scope: "global" }).catch((e) => ({ error: e }))) || {};
   await render();

@@ -9298,3 +9298,99 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Asked:** the owner: "make it live". Branch `sweep7` into `main`, once GitHub's checks pass on it. No SQL to run.
 
 **Went live without:** a real phone, Safari while signed in, and Supabase itself, as said above.
+
+## 2026-12-29: a club calendar like Google's, on Home (drawn, not built)
+
+**Asked:** the owner: "our own version of calendar into the skate-lodge application. Right now the team uses google calendar and will need it to be similar so there is not a learning curve and be able to apply colors and dates, etc." It goes on Home, and only the club president manages it.
+
+**Already there:** the club's calendar (`0060`) has seven kinds, dates of up to 32 days, reminders, a link for a phone's calendar, and only the president can change it, checked by the database. It has no choice of color, no end time, nothing that repeats, no week or list view, and Home shows only the next few dates.
+
+**Planned (on branch `club-calendar`):** build on what's there, so today's dates and reminders stay.
+1. Database, `0101`: a color, an end time, and repeating every week until a date. A color is one of a fixed list, never a typed one.
+2. The calendar page: Today, arrows, Month, Week and Schedule; events as bars across their days; tap one to read it; Create, edit and remove for the president.
+3. The same month on Home, on a phone and a computer.
+4. A separate review, since it touches permissions.
+
+**What could a stranger do with this?** Nothing: every part needs a membership, asked of the database each time. A member could try to add or change an event by calling the database directly: it refuses anyone but the president, as it does now, and hiding the buttons is never the only check. A repeating event could fill the calendar, so it needs an end date, and its dates count toward the limits a club already has. On a shared computer, Home must clear the calendar when someone signs out.
+
+**What changed:** only the drawing, `design/club-calendar.html` and `.jpg`. Every event in it is made up.
+
+**Not checked:** the owner's screenshot, `uwfsCalendar`. It isn't in this copy of the repository, so the drawing follows Google Calendar's usual layout from memory.
+
+## 2026-12-29: the calendar drawing, matched to the team's own sheet
+
+**Asked:** the owner said of the first drawing "it looks great", and put the screenshot where the agent could read it.
+
+**What the screenshot showed:** the team's calendar is a Google Sheet, not Google Calendar. Each kind has a soft color and dark words, with a key beside the months. A day can hold four events. Most have a start and an end time, and the Collegiate times come back every week. Its seven kinds are the seven Skate Lodge already has.
+
+**What changed in the drawing:** every event is a soft colored box with dark words, in the sheet's colors. The key is under the month. A day on a computer shows four events; a phone shows two and how many more. The 12 colors are soft ones. Pink and the sheet's other pink were nearly the same, so they are further apart.
+
+**Privacy:** the screenshot stays outside the repository, and none of its events are in the drawing.
+
+**Not checked:** the app's own seven colors will change to these everywhere they show (the calendar page, Home and the key), and the words on them have to be measured for contrast in each theme when it is built.
+
+## 2026-12-29: the club calendar, built (not live)
+
+**Asked:** the owner: "Build it", to the changed drawing.
+
+**What changed (branch `club-calendar`)**
+- Database, `0101`: an event can have an end time, one of 12 colors, and come back every week until a day. The pages from before keep working with it.
+- The calendar page: Month, Week and Schedule, Today and arrows, events as bars across their days, tap one to read it. The president has Create, edit and remove. One that comes back asks: only this one, or this one and those after it.
+- The same calendar on Home, in place of "Coming up", with a member's own ice beside it if they want it.
+- The seven kinds have the drawing's colors everywhere they show.
+- The old month's styles are gone.
+
+**What could a stranger do with this?** The answers of the plan, above, hold: see the review.
+
+**The separate review** (another agent, by reading only) found no way for anyone but the president to change an event, and no way into another club's. It found two things, both fixed:
+- Plain "Sign out" left the month's events in the tab's own storage. No page showed them to anyone else, but they could be dug out. They go at every sign-out now.
+- Adding the same weekly event again until a later day said "Saved." and added nothing. Now the later weeks are added to the ones there.
+
+**Checked**
+- Page tests: 1,872, 1,857 passed, 0 failed, 14 skipped, and one waits for a drawing. Ten are new (`tests/clubcalendar.test.js`).
+- Database tests: 104 files on a throwaway copy on this Mac (PGlite, not the usual Postgres). 11 fail there, with or without `0101`: two use commands that copy can't read, and why the other nine fail wasn't looked into. Two more, `club_life` and `sweep_18_abuse`, failed when the Mac was busy and pass on their own. GitHub's checks, on real Postgres, haven't run on this branch.
+- In a browser with a made-up club: phone (390 and 320 wide), tablet and computer sizes, two other themes, as the president and as a member.
+
+**Not checked:** Supabase itself, a real phone, Safari, a screen reader, and the fixes above by a second reviewer. The Week view was only a button in the drawing, so the owner hasn't seen its look.
+
+**SQL to run before it goes live:** `app/supabase/migrations/0101_club_calendar.sql`, the whole file at once. Then `app/supabase/checks/ready.sql`: the line that starts "The club calendar: colors" should say true.
+
+## 2026-12-29: a sweep of the club calendar, tablets too
+
+**Asked:** the owner: test it on "computer and phones like you have tested but also tablets as well", and "do a bug sweep for this latest change" before a real person starts a club and tries the president's parts.
+
+**Found and fixed**
+- A tablet on its side: "December 2026" ran into Week, Month and Schedule. The buttons go on their own line when there's no room.
+- A tablet on its side: words in the Week view broke in the middle. They are smaller there, and say "Until Wed".
+- A tablet on its side: events were 18 pixels tall, hard to hit with a finger. They are 26 on a touch screen.
+- Home on a computer, in Week: an event just taken off stayed under "Coming up" until the page was opened again.
+- Add an event: a last day too far away, then "Every week" switched off, could stop Save without a word.
+- When the days couldn't load, the list said "Nothing coming up yet". It says "Couldn't load."
+- Safari and Firefox on a computer have no box for picking a month, so in a narrow window the arrow beside its name did nothing. It's left out there.
+- The details box touched the line above it.
+
+**What could a stranger do with this?** Nothing new: only the pages changed, not the database.
+
+**Checked:** 1,874 page tests: 1,859 passed, 0 failed, 14 skipped, and one waits for a drawing. Two are new. Safari on a simulated iPad, both ways up (Home, adding an event, the month, one event) and on a simulated iPhone 17 (the month and the form). The built-in browser at 1024, 1180 and 820 wide. All with a made-up club.
+
+**Not checked:** a real iPad, iPhone or Android tablet, Safari on a computer, and Supabase itself.
+
+## 2026-12-29: Calendar in the menu
+
+**Asked:** the owner: "add Calendar to the menu and push the branch".
+
+**Changed:** Calendar is right after Club in the side menu on a computer and in the All menu on phones and tablets, only for someone in a club. It opens the club's calendar and is lit while you're on it. The lodge's nine pages go five across in the All menu, so it's still two rows and no taller. The side menu's spacing is a little tighter on short screens, so Profile isn't cut off. Its small picture in the All menu is the same one as Ice, as it already was on the Club page.
+
+**What could a stranger do with this?** Nothing new. The menu keeps only yes or no, "in a club", in this tab and for that account, and it's cleared at sign-out. The database still decides who sees a calendar.
+
+**Checked:** 1,875 page tests: 1,860 passed, 0 failed, 14 skipped, one waits for a drawing. One is new. With a made-up club, as a member who isn't the president: a computer, a tablet both ways up, phones of 375 and 393 wide, and Safari on a simulated iPhone. Signed out, Calendar isn't there.
+
+**Not checked:** a real phone or tablet. On the very smallest phones (320 wide) the All menu scrolls a little, because "Account and settings" takes two lines there.
+
+## 2026-12-29: GitHub's checks stopped the calendar, over a line in the readiness list
+
+**What happened:** the first push of `club-calendar` failed the "sql" check. The line for 0089 in `ready.sql` ("nothing saved twice") looked for that protection in `save_club_date`. 0101 moved it into `save_club_event`, so the line said false although the protection is there. The agent's own check before the push had only looked at the calendar's line.
+
+**Changed:** `ready.sql` accepts it in either place. No database script changed, so nothing has to be run again.
+
+**Checked:** every line of the list, with 0101 and without it: only the calendar's own is false without it, none with it (besides the "Scheduled" ones, which need the real database's timer). The calendar and club database tests pass, and all page tests. From outside, with only the public key, the main project has the two new calendar functions and refuses to run them.
