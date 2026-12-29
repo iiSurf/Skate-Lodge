@@ -9298,3 +9298,21 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Asked:** the owner: "make it live". Branch `sweep7` into `main`, once GitHub's checks pass on it. No SQL to run.
 
 **Went live without:** a real phone, Safari while signed in, and Supabase itself, as said above.
+
+## 2026-12-29: a club calendar like Google's, on Home (drawn, not built)
+
+**Asked:** the owner: "our own version of calendar into the skate-lodge application. Right now the team uses google calendar and will need it to be similar so there is not a learning curve and be able to apply colors and dates, etc." It goes on Home, and only the club president manages it.
+
+**Already there:** the club's calendar (`0060`) has seven kinds, dates of up to 32 days, reminders, a link for a phone's calendar, and only the president can change it, checked by the database. It has no choice of color, no end time, nothing that repeats, no week or list view, and Home shows only the next few dates.
+
+**Planned (on branch `club-calendar`):** build on what's there, so today's dates and reminders stay.
+1. Database, `0101`: a color, an end time, and repeating every week until a date. A color is one of a fixed list, never a typed one.
+2. The calendar page: Today, arrows, Month, Week and Schedule; events as bars across their days; tap one to read it; Create, edit and remove for the president.
+3. The same month on Home, on a phone and a computer.
+4. A separate review, since it touches permissions.
+
+**What could a stranger do with this?** Nothing: every part needs a membership, asked of the database each time. A member could try to add or change an event by calling the database directly: it refuses anyone but the president, as it does now, and hiding the buttons is never the only check. A repeating event could fill the calendar, so it needs an end date, and its dates count toward the limits a club already has. On a shared computer, Home must clear the calendar when someone signs out.
+
+**What changed:** only the drawing, `design/club-calendar.html` and `.jpg`. Every event in it is made up.
+
+**Not checked:** the owner's screenshot, `uwfsCalendar`. It isn't in this copy of the repository, so the drawing follows Google Calendar's usual layout from memory.
