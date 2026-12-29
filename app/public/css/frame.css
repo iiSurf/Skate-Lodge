@@ -399,6 +399,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 /* Warm glass needs a little more tint for the cool group to read as its color. */
 :root[data-theme="cabin"] .all-group[data-group="rink"] { --g-a: rgba(76, 155, 255, 0.38); --g-b: rgba(29, 95, 214, 0.24); }
 .all-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 0.9vh, 8px) 0; }
+.all-list.is-five { grid-template-columns: repeat(5, minmax(0, 1fr)); } /* with the club calendar: nine pages in the same two rows */
 .all-tile { position: relative; display: grid; justify-items: center; gap: clamp(2px, 0.5vh, 5px); border-radius: 16px; color: var(--navy); text-decoration: none; font-weight: 660; font-size: clamp(0.75rem, 1.9vh, 0.86rem); letter-spacing: -0.015em; line-height: 1.25; text-align: center; }
 .all-tile:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 .all-name { white-space: nowrap; } :root[data-theme="candy"] .all-name { color: #3d2146; }
@@ -417,7 +418,7 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 :root .jelly:is(.bd-thing, .bd-obj, .bd-cap, .bd-big, .hm-seat-pic)[data-pic] { background: none; } /* these stand on their own, with no square, in every theme */
 .jelly:is([data-c="ice"], [data-c="sessions"], [data-c="programs"], [data-c="club"], [data-c="shops"], [data-c="learn"]) { --sq: #dfe8ff; --ik: #1d4fd6; }
 .jelly:is([data-c="map"], [data-c="warmup"], [data-c="journal"], [data-c="trophies"], [data-c="account"]) { --sq: #e0f3ec; --ik: #0f6b5e; }
-.jelly:is([data-c="passport"], [data-c="jumplab"], [data-c="home"], [data-c="pond"], [data-c="privacy"]) { --sq: #efe6ff; --ik: #6a3fc4; }
+.jelly:is([data-c="passport"], [data-c="jumplab"], [data-c="home"], [data-c="calendar"], [data-c="pond"], [data-c="privacy"]) { --sq: #efe6ff; --ik: #6a3fc4; }
 .jelly:is([data-c="skates"], [data-c="practice"], [data-c="music"], [data-c="messages"], [data-c="explore"], [data-c="skill"], [data-c="warm"]) { --sq: #fdf0d8; --ik: #94500a; }
 .jelly:is([data-c="coach"], [data-c="friends"], [data-c="wardrobe"]) { --sq: #ffe5ec; --ik: #b8305c; }
 .jelly:is([data-c="quiet"]) { --sq: #e7ebf4; --ik: #4c5c7c; }

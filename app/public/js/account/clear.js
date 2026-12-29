@@ -25,7 +25,7 @@ export const PHONE_PREFIXES = ["skatelodge.drills.v1."];
 export const PICTURES = "skater-pictures-v1";
 /* In this tab only (sessionStorage): the bell's inbox, and a friend's or club's code waiting for a sign-in, which the next
    person to sign in here would otherwise be sent on with; and the rink checked in at (passport/here.js). */
-export const TAB_KEYS = ["skatelodge.toss.v1", "skatelodge.setup", "skatelodge.side.v2", "skatelodge.side.v1", "skatelodge.welcomed", "skatelodge.bell.cache.v1", "skatelodge.friendcode.v1", "skatelodge.clubcode.v1", "skatelodge.clubcode.sent", "skatelodge.startclub.sent", "skatelodge.clubpick", "skatelodge.herenow", "skatelodge.newpw", "skatelodge.homeclub.v1", "skatelodge.nextice.v1", "skatelodge.tour.at"];
+export const TAB_KEYS = ["skatelodge.toss.v1", "skatelodge.setup", "skatelodge.side.v2", "skatelodge.inclub.v1", "skatelodge.side.v1", "skatelodge.welcomed", "skatelodge.bell.cache.v1", "skatelodge.friendcode.v1", "skatelodge.clubcode.v1", "skatelodge.clubcode.sent", "skatelodge.startclub.sent", "skatelodge.clubpick", "skatelodge.herenow", "skatelodge.newpw", "skatelodge.homeclub.v1", "skatelodge.nextice.v1", "skatelodge.tour.at"];
 
 /* What Home keeps of your clubs in this tab: their names and the month's events. It goes at every sign-out, the plain one too
    (the separate review, 2026-12-29). Nobody else is shown it, but it could be found in the tab. */

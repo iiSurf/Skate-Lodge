@@ -8,6 +8,8 @@ const NS = "http://www.w3.org/2000/svg";
 export const ICONS = {
   home: ["M4 11 12 4l8 7v9H4z", "M10 20v-5h4v5"],
   cal: [{ r: [3, 5, 18, 16, 3] }, "M3 10h18M8 3v4M16 3v4"],
+  /* The club calendar: a month with its days, so it isn't taken for Ice (2026-12-29). */
+  month: [{ r: [3, 5, 18, 16, 3] }, "M3 10h18M8 3v4M16 3v4", "M7.5 13.8h.01M12 13.8h.01M16.5 13.8h.01M7.5 17.4h.01M12 17.4h.01"],
   book: ["M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z", "M9 9h6M9 13h6"],
   clip: [{ r: [3, 5, 14, 14, 3] }, "m17 10 4-2v8l-4-2", "M8 9.5v5l4-2.5z"],
   grid: [{ r: [4, 4, 6, 6, 1.5] }, { r: [14, 4, 6, 6, 1.5] }, { r: [4, 14, 6, 6, 1.5] }, { r: [14, 14, 6, 6, 1.5] }],

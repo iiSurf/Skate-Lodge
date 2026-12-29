@@ -9374,3 +9374,15 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** 1,874 page tests: 1,859 passed, 0 failed, 14 skipped, and one waits for a drawing. Two are new. Safari on a simulated iPad, both ways up (Home, adding an event, the month, one event) and on a simulated iPhone 17 (the month and the form). The built-in browser at 1024, 1180 and 820 wide. All with a made-up club.
 
 **Not checked:** a real iPad, iPhone or Android tablet, Safari on a computer, and Supabase itself.
+
+## 2026-12-29: Calendar in the menu
+
+**Asked:** the owner: "add Calendar to the menu and push the branch".
+
+**Changed:** Calendar is right after Club in the side menu on a computer and in the All menu on phones and tablets, only for someone in a club. It opens the club's calendar and is lit while you're on it. The lodge's nine pages go five across in the All menu, so it's still two rows and no taller. The side menu's spacing is a little tighter on short screens, so Profile isn't cut off. Its small picture in the All menu is the same one as Ice, as it already was on the Club page.
+
+**What could a stranger do with this?** Nothing new. The menu keeps only yes or no, "in a club", in this tab and for that account, and it's cleared at sign-out. The database still decides who sees a calendar.
+
+**Checked:** 1,875 page tests: 1,860 passed, 0 failed, 14 skipped, one waits for a drawing. One is new. With a made-up club, as a member who isn't the president: a computer, a tablet both ways up, phones of 375 and 393 wide, and Safari on a simulated iPhone. Signed out, Calendar isn't there.
+
+**Not checked:** a real phone or tablet. On the very smallest phones (320 wide) the All menu scrolls a little, because "Account and settings" takes two lines there.

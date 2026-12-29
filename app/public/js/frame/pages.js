@@ -87,6 +87,18 @@ export function activeTab(path, favs) {
   return id && favs.includes(id) ? id : "all";
 }
 
+/* The club calendar (the owner, 2026-12-29: "add Calendar to the menu"): in the side menu and the All sheet right after Club, only for
+   someone in a club. It's one screen of the club's page, so it has no place in the list above. */
+export const CALENDAR = { id: "calendar", name: "Calendar", path: "/team#v=calendar", icon: "month" };
+const DATES = ["calendar", "date", "add-date", "attended"];
+/* Which line of a menu that has Calendar in it is the page you're on. */
+export function menuPage(path) {
+  const [p, hash = ""] = String(path || "/").split("#");
+  if (p.split("?")[0].replace(/\.html$/, "").replace(/\/+$/, "") !== "/team") return pageForPath(path);
+  return DATES.includes(new URLSearchParams(hash).get("v") || "calendar") ? "calendar" : "club";
+}
+const withCalendar = (pages) => pages.flatMap((p) => (p.id === "club" ? [p, CALENDAR] : [p]));
+
 /* The side menu: every page in its group, in the order above. */
 export function grouped() {
   return GROUPS.map(([id, name]) => ({ id, name, pages: PAGES.filter((p) => p.group === id) })).filter((g) => g.pages.length);
@@ -108,15 +120,16 @@ const SHEET = [
   ["lodge", ["home", "messages", "friends", "club", "trophies", "pond", "shops", "explore"]],
 ];
 const SHORT = { music: "Music" }; // so every name fits on one line
-export function sheetGroups() {
+/* inClub: with Calendar, nine in the lodge, which goes five across so the sheet is no taller (css/frame.css). */
+export function sheetGroups(inClub = false) {
   return SHEET.map(([id, ids]) => ({
     id,
     name: GROUPS.find((g) => g[0] === id)[1],
-    pages: ids.map((x) => page(x) || ROOMS.find((r) => r.id === x)).map((p) => (SHORT[p.id] ? { ...p, name: SHORT[p.id] } : p)),
+    pages: (inClub ? withCalendar : (x) => x)(ids.map((x) => page(x) || ROOMS.find((r) => r.id === x)).map((p) => (SHORT[p.id] ? { ...p, name: SHORT[p.id] } : p))),
   }));
 }
 /* Which of the sheet's pages is open now: one of the five above is itself here. A friend's pond is still the pond. */
-export function sheetPage(path) {
+export function sheetPage(path, inClub = false) {
   const p = String(path || "/").split(/[?#]/)[0].replace(/\.html$/, "").replace(/\/+$/, "");
-  return ROOMS.find((r) => r.path === p)?.id || pageForPath(path);
+  return ROOMS.find((r) => r.path === p)?.id || (inClub ? menuPage : pageForPath)(path);
 }

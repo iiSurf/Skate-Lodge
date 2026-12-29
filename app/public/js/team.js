@@ -6,7 +6,7 @@ import { needWhy, explainNeed } from "./account/need.js";
 import { onlyFor } from "./friends/same.js";
 import { ringPush } from "./push.js";
 import { onNewDay } from "./util.js";
-import { WIDE } from "./frame/side.js";
+import { WIDE, keepClub, lightSide } from "./frame/side.js";
 import { el } from "./messages/el.js";
 import { readPlace, placeOf, placeInTime, no } from "./team/model.js";
 import { calendar, date, addDate } from "./team/calendar.js";
@@ -161,6 +161,7 @@ async function show(same = false, words = null, turned = false) {
     if (turn !== mine) return;
     if (!r || r.error) return ($("loading").hidden = true), explainNeed({ failed: Boolean(r?.error) }); // otherwise it stays until the screen is drawn
     clubs = r.clubs;
+    keepClub(clubs.length);
   }
   const club = clubs.find((c) => c.id === at.club) || (at.club ? null : clubs[0]);
   if (!club) {
@@ -184,6 +185,7 @@ async function show(same = false, words = null, turned = false) {
     if (!first) $("team-h").focus({ preventScroll: true });
   }
   shownAt = now;
+  lightSide();
 }
 /* The title menu is two steps on a phone and one page on a computer. */
 matchMedia(WIDE).addEventListener?.("change", () => clubs && readPlace(location.hash).view === "title" && show(true, null, true));

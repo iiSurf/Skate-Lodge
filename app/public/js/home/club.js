@@ -5,7 +5,7 @@
 
 import { forgetClub } from "../account/clear.js";
 import { icon, thing } from "../frame/icons.js";
-import { askOnce, newMessages } from "../frame/side.js";
+import { askOnce, newMessages, keepClub } from "../frame/side.js";
 import { storedSession } from "../frame/cloud.js";
 import { gameCall, myProgress } from "../account/auto.js";
 import { fmtTime, kindName, toMin } from "../ice.js";
@@ -325,6 +325,7 @@ export async function start(told, { fresh = false } = {}) {
   /* With Messages switched off for everyone, that answer has no clubs in it, and Home said "Join or start a club" (2026-12-26). */
   const clubs = chats.clubs || (await gameCall("my_clubs").catch(() => null))?.clubs || null;
   if (!clubs || user() !== me) return void placed("club", "msgs", "cal", "chal", "seat");
+  keepClub(clubs.length);
   const first = clubs[0] || null, m = { chat: chatToShow(chats), unread: newMessages(chats) };
   drawMessages(m);
   placed("msgs");

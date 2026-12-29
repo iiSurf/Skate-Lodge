@@ -40,13 +40,14 @@ body:has(> .tabbar) { padding-left: var(--side); --xp10-side: calc(var(--side) /
 .side-a[data-page="home"] { --c1: #ffd166; }
 .side-a[data-page="trophies"] { --c1: #ffdd55; } .side-a[data-page="explore"] { --c1: #7cc4ff; }
 .side-a[data-page="friends"] { --c1: #ffb766; }
-.side-a[data-page="club"] { --c1: #f6c56d; }
+.side-a[data-page="club"] { --c1: #f6c56d; } .side-a[data-page="calendar"] { --c1: #ff9ec4; }
 .side-a[data-page="skates"] { --c1: #9ab7e0; }
 .side-a[data-page="music"] { --c1: #b693ff; }
 .side-a[data-page="sessions"] { --c1: #4fd3e6; }
 .side-a[data-page="warmup"] { --c1: #ffb15e; }
 /* A short window: the menu closes up a little before it has to scroll. */
-@media (max-height: 800px) { .side { padding-top: 14px; } .side-a { min-height: 32px; padding-block: 3px; } .side-h { margin-top: 7px; } }
+@media (max-height: 930px) { .side-a { min-height: 36px; } .side-h { margin-top: 9px; } }
+@media (max-height: 800px) { .side { padding: 10px 14px 8px; gap: 4px; } .side-brand { padding-bottom: 4px; } .side-a { min-height: 32px; padding-block: 3px; } .side-h { margin: 4px 10px 2px; } .side-me { min-height: 48px; padding: 5px 9px; } .side-pic { width: 38px; height: 38px; } } /* all of it on a tablet on its side */
 
 /* ---------- The page: a band across the top, then as much width as reads well ---------- */
 .top { padding: 24px 32px 22px; margin-bottom: 8px; border-radius: 0; }
