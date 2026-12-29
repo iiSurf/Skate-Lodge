@@ -9261,3 +9261,40 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Went live without:** a lost authenticator tried on Supabase itself (the owner's choice; only on a stand-in, though `ready.sql` in testing says the database may do it), the password app steps on a real iPhone and Android phone, and a security review by someone other than the agent that wrote it.
 
 **If replacing an authenticator goes wrong:** `update public.kill_switches set enabled = false where name = 'recovery_codes';` in the main project stops the codes being made or used. A president's codes and ordinary sign-in go on. The owner can still let someone back in by hand (`ACCOUNTS.md`, "A forgotten password").
+
+## 2026-12-28: the video is set aside
+
+**The owner:** "We will scrap this video idea for the moment". The skaters' legs went through their skates, bodies moved oddly, and one skater's pants looked skin-colored. The two tries and the scripts are in `demo/trailer/` on the owner's Mac, not in Git. `demo/skate-lodge-demo.mp4` is as it was.
+
+## 2026-12-28: a sweep of the whole app (the seventh)
+
+**Asked:** the owner: "a full complete sweep of the whole application and look for bugs, logical errors, performance improvements and anything else to improve and debug the application".
+
+**Planned:** use the app more than read it, since six sweeps have read it. The real pages, server functions and all 100 migrations ran on this Mac only, with made-up skaters. On branch `sweep7`.
+
+**Found and fixed**
+- Pages moved while they loaded. Sessions was the worst on a computer: 0.67, where 0.1 is the most a page should move. Practice, Music, Programs, the skill cards, Warm up, Passport, Trophies and Profile did it too. Each top now starts at its full height, and the small print waits for the page above it. The most any page moves is now 0.099.
+- Someone new on a computer saw an empty Home for a moment before the welcome page.
+- On a slow signal, Profile, Passport and the club's calendar pages took "Loading…" away too early and stood empty.
+- Passport's title was white on pale blue while it loaded, and "Loading…" on the Rink map was nearly invisible.
+- The account download was named with tomorrow's date in the evening.
+- Reports asked the database two owner's questions for anyone who opened it, and was refused twice. Now it asks one. The database refused them before and still does.
+- A rule no browser knows any more (`interest-cohort`) put a warning on every page. It's gone from `vercel.json`.
+- Unused lines came out of eight files.
+- `club_channels.sql`, the old tie: its two reports landed in the same instant. It waits a moment between them now. The app was right.
+
+**Looked at, and fine:** who can read and call what in the database; accounts and recovery codes; the club challenge; the server functions; signing out with no signal; 26 pages on 7 clocks (New Year, both clock changes, a leap day, other time zones). The 3-D skater's files load once for each picture, then never again, except for the glide on Home, which was asked for.
+
+**What could a stranger do with this?** Nothing new. No table, permission, sign-in rule or server function changed. `account.js` changed only in when it shows its parts and the download's name.
+
+**Checked:** 1,864 page tests: 1,849 passed, 0 failed, 14 skipped (9 need the testing project, 5 need clips that aren't here), and one waits for a drawing. 102 database files, 0 failed. Ten of the page tests are new (`tests/sweep7.test.js`). A script that taps at random made about 5,000 taps as nine different visitors, at phone, small phone and computer size: no page broke. Four sign-ups from start to finish, two of them starting a club, with every button tapped twice. Two ran with sign-ups closed, as on the live site. Each made one account, used one ticket, and started one club at most. The changed pages looked at in pictures, at phone and computer size. Sessions, Passport, the skill cards and Profile opened, signed out, in Safari on a simulated iPhone 18 Pro.
+
+**Not checked:** a real phone, Safari while signed in, Supabase itself, and a slow phone's processor. The slow signal was made up by holding back answers.
+
+**No SQL to run.**
+
+## 2026-12-28: the seventh sweep goes live
+
+**Asked:** the owner: "make it live". Branch `sweep7` into `main`, once GitHub's checks pass on it. No SQL to run.
+
+**Went live without:** a real phone, Safari while signed in, and Supabase itself, as said above.
