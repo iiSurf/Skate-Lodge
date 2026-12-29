@@ -5,7 +5,7 @@
 .pg-page h1 { outline: none; }
 #main.pg { gap: 14px; padding-top: 18px; }
 .pg-says { margin: -4px 6px 0; } .pg-says:empty { display: none; } .pg-none { margin: 0; padding: 22px 20px; text-align: center; color: var(--mute); }
-.pg-big { display: flex; align-items: flex-end; gap: 12px; margin-top: 8px; } .pg-big[hidden] { display: none; } .pg-big b { font-size: clamp(4.4rem, 20vw, 5.2rem); } .pg-big span { padding-bottom: 0.62em; }
+.pg-big { display: flex; align-items: flex-end; gap: 12px; margin-top: 8px; } .pg-big[hidden] { display: none; } :root[data-room~="progs"] body:has(main > #loading) .pg-big[hidden] { display: flex !important; visibility: hidden; } .pg-big b:empty::before { content: "0"; } .pg-big b { font-size: clamp(4.4rem, 20vw, 5.2rem); } .pg-big span { padding-bottom: 0.62em; }
 .pg-what { overflow-wrap: anywhere; margin: 2px 0 12px; color: rgba(255, 255, 255, 0.86); font-weight: 600; }
 .pg-seg { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 480px; background: rgba(255, 255, 255, 0.13); }
 .pg-seg button { padding-left: 4px; padding-right: 4px; color: #fff; } .pg-seg button[aria-pressed="true"] { background: #fff; color: #12162b; }

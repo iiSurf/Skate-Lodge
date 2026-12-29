@@ -68,7 +68,7 @@ function round(name, list, { R = 3, side = "l", back = false, from = -1.1, drill
   }), { drills, times });
 }
 const LFO = "Left forward outside edge", RFI = "Right forward inside edge", LFI = "Left forward inside edge", RFO = "Right forward outside edge";
-const RBO = "Right back outside edge", LBI = "Left back inside edge", LBO = "Left back outside edge";
+const RBO = "Right back outside edge", LBI = "Left back inside edge";
 
 /* Half circles down the rink, each with a swing of the free leg: push, leg behind, leg in front. */
 function rolls(name, { edge = "out", back = false, words, counts, drills, lobes = 2 }) {

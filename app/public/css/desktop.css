@@ -149,6 +149,9 @@ main.home .lk-h { position: static; width: auto; height: auto; clip-path: none; 
 .hw-days .is-today { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--blue); }
 
 /* ---------- The welcome page, signed out (8-welcome-signed-out.jpg) ---------- */
+/* Nothing set up and signed out: Home isn't drawn for a moment before the welcome page takes its place (sweep 7, 2026-12-28; js/home/room.js says it).
+   Should the welcome not come, Home shows by itself. */
+:root[data-room~="first"] body:has(main.home):not(.is-welcome) :is(.top, main) { animation: wel-soon 2.5s step-end; } @keyframes wel-soon { from { visibility: hidden; } to { visibility: visible; } }
 body.is-welcome { padding: 0; }
 body.is-welcome :is(.top, .tabbar), body.is-welcome main > :not(.wel) { display: none; }
 body.is-welcome main.home { display: block; max-width: none; padding: 0; }

@@ -28,7 +28,8 @@ const day = (d) => {
 let counts = {}; // how many reports about each account hold messages (0054)
 
 async function load() {
-  const [v, held] = await Promise.all([gameCall("review_reports"), gameCall("reported_message_counts").catch(() => null)]);
+  /* The counts are asked for only once the owner's list has answered: anyone else is refused once, not twice (2026-12-28). */
+  const v = await gameCall("review_reports"), held = Array.isArray(v?.accounts) ? await gameCall("reported_message_counts").catch(() => null) : null;
   counts = held && !held.error ? held : {};
   $("loading").hidden = true;
   if (!v || v.error || !Array.isArray(v.accounts)) return void showNeed(needWhy()); // a non-owner's call fails too, so only no signal says "away"

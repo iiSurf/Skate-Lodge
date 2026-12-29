@@ -8,7 +8,6 @@ export const OUTFITS = [
   { name: "Your example: green toque, white jacket, red pants, purple gloves, black skates", toque: "#1f7a4f", jacket: "#f4f4f0", pants: "#c8402f", gloves: "#7b4fc8", skates: "#1b1d22", skin: "#b9805b", hair: "#1e1611" },
   { name: "Night skate", toque: "#c9b8ff", jacket: "#2c4466", pants: "#111827", gloves: "#9fd3f5", skates: "#f7f7f2", skin: "#f0c7a8", hair: "#a0662c" },
 ];
-const NAMES = { toque: "Toque", jacket: "Jacket", pants: "Pants", gloves: "Gloves", skates: "Skates" };
 
 export function mats(o) {
   const m = (c, r = 0.65, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0, ...extra });

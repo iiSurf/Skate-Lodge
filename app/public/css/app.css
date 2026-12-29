@@ -88,6 +88,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 16px max(16px, env(safe-area-
 .btn:disabled { background: var(--chip); color: var(--mute); box-shadow: none; cursor: not-allowed; transform: none; opacity: 0.75; }
 /* "Loading…" keeps about a card's room, so what's below it moves less when the page's card arrives. */
 main > #loading { min-height: 9rem; margin: 0; }
+/* The small print waits for the page above it: it was seen halfway up, then pushed away (sweep 7, 2026-12-28). */
+body:is(:has(main > #loading:not([hidden])), [data-view="wait"]) footer { visibility: hidden; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 13px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--navy); font-weight: 600; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--solid); border-color: var(--solid); color: #fff; }
 .seg { display: inline-flex; gap: 2px; border: 0; border-radius: 17px; padding: 4px; background: var(--track); color: var(--navy-2); }

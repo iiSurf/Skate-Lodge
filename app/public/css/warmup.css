@@ -8,6 +8,7 @@
 .wu-hero { max-width: 560px; margin: 10px auto 0; }
 .wu-n, .wu-many { margin: 0; font-size: 2.25rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
 .wu-n b { font-size: clamp(6.6rem, 34vw, 8.4rem); font-weight: 740; letter-spacing: -0.075em; line-height: 0.86; margin-left: -0.05em; } .wu-n b[data-long="2"] { font-size: clamp(5.2rem, 26vw, 6.6rem); }
+.wu-n b:empty::before { content: "0"; visibility: hidden; } .wu-name:empty::before { content: "\00a0"; } /* their room, until they are said */
 .wu-n span, .wu-many span { margin-left: 2px; opacity: 0.88; }
 .wu-many { display: none; }
 .wu-name { max-width: 10.5rem; margin: 12px 0 0; color: #fff; font-size: 1.13rem; font-weight: 660; line-height: 1.22; letter-spacing: -0.015em; }

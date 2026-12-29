@@ -117,6 +117,8 @@ label:has(> .mr-file-in) { position: relative; cursor: pointer; } label:has(> .m
 
 /* The computer: the whole program across the top, then the list, the elements and the week side by side. */
 @media (min-width: 1000px) {
+  /* A program opens by itself here, so its top starts as tall as it will be. */
+  :root[data-room~="progs"] .mr-page:has(main > #loading) .mr-hero[hidden] { display: block !important; min-height: 386px; visibility: hidden; }
   .mr-page .rk-top { padding: 20px max(32px, calc((100% - 1320px) / 2 + 32px)) 26px; border-radius: 0; } .mr-page[data-view="list"] .rk-top { padding-bottom: 20px; }
   .mr-page .top h1 { font-size: 1.3rem; font-weight: 650; letter-spacing: -0.015em; }
   .mr-page .rk-top .hm-beam { height: 470px; width: 220px; } .mr-page .rk-top .hm-beam:nth-child(1) { left: 12%; } .mr-page .rk-top .hm-beam:nth-child(2) { left: 66%; } .mr-page .rk-top .hm-beam:nth-child(3) { left: 42%; }

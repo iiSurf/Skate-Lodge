@@ -29,7 +29,6 @@ const ring = (cx, cz, r, a0, a1, side = "l", n = 16) => Array.from({ length: n +
 /* A key on a circle: [t, pose, x, z, facing, height, lean]. */
 const kOn = (t, pose, c, a, { back = false, h = 0, lean = 0 } = {}) => [t, pose, ...on(c[0], c[1], c[2], a, c[3]), face(a, c[3]) + (back ? π : 0), h, lean];
 
-const note = "Follow your own coach: this is a picture to learn from, not coaching.";
 
 export const CARDS = {
   // ---------- jumps ----------

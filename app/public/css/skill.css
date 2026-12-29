@@ -80,3 +80,6 @@
 .sk-drill small { display: block; font-weight: 400; color: var(--mute); }
 .sk-drill .sk-where { flex: none;  font-size: 0.7rem; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: var(--blue-soft); color: var(--blue-deep); }
 @media (max-width: 350px) { .sk-steps { gap: 2px; } .sk-steps button { padding-inline: 7px; font-size: 0.88rem; } }
+/* The line under the name comes with the account's answer: its room is kept, so the stage doesn't move down (sweep 7, 2026-12-28). */
+:root:not([data-room~="cards"]) body:has(#none[hidden]) .top-sub#sk-sub:empty { min-height: 1.5em; }
+:root[data-room~="cards"] #sk-show { display: none; }

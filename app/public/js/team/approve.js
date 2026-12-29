@@ -3,7 +3,7 @@
 import { icon } from "../frame/icons.js";
 import { el, button, sheetOf } from "../messages/el.js";
 import { hm, typedMinutes } from "./model.js";
-import { card, note, said, field, input, lengthBoxes } from "./parts.js";
+import { note, said, field, input, lengthBoxes } from "./parts.js";
 
 export function approveList(t, people, none) {
   const rows = people.map((p) => ({ ...p, was: p.state === "waiting" ? null : p.minutes, min: p.state === "waiting" || !p.state ? p.asked : p.minutes, why: p.note || "" }));

@@ -1,4 +1,4 @@
-/* What Home, Ice, Practice and Messages are about to show, worked out from what this browser keeps and said to the styles before the page is
+/* What Home, Ice, Practice, Messages, Programs, Music and the skill cards are about to show, worked out from what this browser keeps and said to the styles before the page is
    first drawn, so each part's place is held and nothing jumps when it's filled in (sweep 3, 2026-12-23: Home moved by 0.8
    of a phone's screen at every visit). Names go in <html data-room="...">; css/home.css, css/app.css and css/messages.css hold the room, and
    home.js or practice/room.js takes each name off again once that part is drawn, or turns out not to be shown.
@@ -32,13 +32,16 @@
     var plan = list(log.plan && log.plan.items).length, pairs = list(skates.pairs);
     var done = [list(read("myice")).length > 0, pairs.length > 0, plan > 0 || list(log.sessions).length > 0].filter(Boolean).length;
     if (signedIn) room.push("in", "bell", "level", "msgs", "club", "friends");
-    else if (first.seen === true || done) room.push("join");
+    else room.push(first.seen === true || done ? "join" : "first");
     if (signedIn && read("chal")) room.push("chal");
     if (signedIn && read("homeseat")) room.push("seat");
     if (first.seen === true && first.notNow !== true && done < 3) room.push("left");
     if (plan || !(first.seen === true && first.notNow !== true && done < 3)) room.push("plan");
     if (!signedIn && done) room.push("phone");
     if (localStorage.getItem("skatelodge.iceview.v1") === "all") room.push("all");
+    if (list((read("programs") || {}).programs).length) room.push("progs");
+    /* /skill with no skill in its address is the list of them all: the stage isn't shown first, then taken away. */
+    if (typeof location === "object" && location.pathname === "/skill" && !/[#&]id=/.test(location.hash)) room.push("cards");
     /* No friends to show in this tab a moment ago: no room is held for them (home/pond.js). */
     if (sessionStorage.getItem("skatelodge.side.v2") && JSON.parse(sessionStorage.getItem("skatelodge.side.v2")).friends === false) room = room.filter(function (x) { return x !== "friends"; });
   } catch (e) {

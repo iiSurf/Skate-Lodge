@@ -144,7 +144,7 @@ button.lk-ln { cursor: pointer; } .skt-mini { flex: none; width: 58px; height: 2
 /* ---------- Skate shops (design/new-look-more-gear.jpg, the owner's yes 2026-12-24) ---------- */
 main.sh { gap: 13px; padding-top: 18px; }
 .sh-big { display: flex; align-items: flex-end; gap: 10px; margin-top: 8px; } .sh-big span { padding-bottom: 0.72em; font-size: 1.25rem; font-weight: 660; letter-spacing: -0.02em; } .sh-big b { font-size: clamp(5rem, 24vw, 6rem); }
-.sh-chips { display: flex; flex-wrap: wrap; gap: clamp(4px, 1.6vw, 7px); margin-top: 6px; }
+.sh-chips:empty { min-height: 40px; } .sh-chips { display: flex; flex-wrap: wrap; gap: clamp(4px, 1.6vw, 7px); margin-top: 6px; }
 .rk-top .sh-chips .chip { min-height: 40px; padding: 4px clamp(9px, 3vw, 15px); border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.15); color: #fff; box-shadow: none; font-size: 0.97rem; font-weight: 660; } .rk-top .sh-chips .chip[aria-checked="true"] { background: #fff; color: #12162b; } .sh-chips .chip::after { content: ""; position: absolute; inset: -3px 0; } .sh-chips .chip { position: relative; }
 #sh-rinks { margin: 0 6px; } #sh-rinks:empty { display: none; }
 .sh-list { display: grid; gap: 12px; }

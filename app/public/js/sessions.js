@@ -91,7 +91,6 @@ function load() {
 }
 /* A skill's name without its long note in brackets ("One-foot upright spin"), as the kiss and cry says it. */
 const skillName = (id) => state.skills?.skills.get(id)?.name.split(" (")[0] || id.split(".").pop().replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
-const isJump = (id) => state.skills?.skills.get(id)?.cat === "jumps";
 /* A pair's short name: its blades and boots, or the kind of blade. */
 function pairName(id) {
   const p = skates.pairs.find((x) => x.id === id);

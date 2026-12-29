@@ -302,6 +302,7 @@ select pg_temp.want(prosrc like '%public.message_reports%', 'and can see and act
 delete from public.account_reports where reporter = '00000000-0000-0000-0000-0000000056a1';
 select pg_temp.act_as('a1');
 select public.report_message(pg_temp.mid(33), 'under-13', false, false);
+select pg_sleep(0.02); -- two reports in one tick of a coarse clock look like one (a local Postgres in WebAssembly)
 select public.report_account('sam_ch', 'other', null, false);
 select pg_temp.want(public.my_reports() #>> '{accounts,0,reason}' = 'other', 'a report by name never carries the other''s reason');
 reset role;
