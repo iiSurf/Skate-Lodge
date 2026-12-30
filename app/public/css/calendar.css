@@ -48,7 +48,7 @@
 .cal-block { width: 100%; min-height: 48px; margin: 0; padding: 8px 12px; border-radius: 13px; font: 500 0.88rem/1.3 var(--font); white-space: normal; overflow-wrap: anywhere; cursor: pointer; } .is-week .cal-block { -webkit-hyphens: auto; hyphens: auto; } .cal-block b { display: block; font-size: 1rem; font-weight: 680; } .cal-block small { display: block; font-size: 0.88rem; font-weight: 540; }
 
 /* ---------- what's coming up ---------- */
-.cal-list { margin: 10px 8px 0; padding-top: 10px; border-top: 1px solid var(--line-soft); } .cal-list[hidden] { display: none; }
+.cal-list { margin: 10px 8px 0; padding-top: 10px; border-top: 1px solid var(--line-soft); } .cal-list[hidden] { display: none; } @media (max-width: 999.98px) { .cal-list { scroll-margin-bottom: 124px; } } /* clear of the bottom bar when a day is tapped */
 .cal-list-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .cal-list h3 { margin: 2px 4px 4px; font-size: 1.16rem; letter-spacing: -0.025em; outline: none; } .cal-list-h button { min-height: 44px; margin: -8px 0; padding: 0 4px; border: 0; background: none; color: var(--blue-deep); font: 650 0.95rem/1.2 var(--font); cursor: pointer; }
 .cal-list .note { margin: 6px 4px 8px; } .cal-list .btn { margin-top: 8px; }
 .cal-ln { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 58px; padding: 9px 2px; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .cal-list-h + .cal-ln, .cal-sheet > .cal-ln:first-child { border-top: 0; }

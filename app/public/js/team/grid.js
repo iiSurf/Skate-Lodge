@@ -167,6 +167,8 @@ export function makeCalendar({ today, ask, open, start = {}, shows = () => true,
     s.picked = d;
     for (const b of body.querySelectorAll("[data-day]")) b.setAttribute("aria-pressed", String(b.dataset.day === d));
     drawList();
+    /* On a phone the day's list is under the month, behind the bottom bar: a tap looked as if it did nothing (2026-12-29). */
+    if (d && from && !isWide()) list.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     moved({ view: s.view, day: s.day, picked: d });
   }
 
