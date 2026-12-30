@@ -9446,3 +9446,11 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 - Learn that someone is sick: a request goes to the board only, with a kind and dates and nothing typed.
 
 **Checked:** the drawing, looked at whole. **Not checked:** everything else, since nothing is built. It needs its own security review before it's called done.
+
+## 2026-12-30: practice hours, someone at the rink who isn't skating
+
+**Asked:** the owner: someone could go to the rink and log it as practice without skating. Their ideas: at least 25 minutes, and maybe a QR code at the front desk.
+
+**Planned:** the 25 minutes, plus counting only while the rink had ice to skate on, where its schedule is known, and letting the board take a session off. No QR code for now. The reasons are in `ROADMAP.md`, Suggested. Nothing is built.
+
+**Not proof:** nothing here shows that someone skated. Only a person who saw them can.

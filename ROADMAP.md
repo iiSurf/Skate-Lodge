@@ -769,6 +769,11 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 - [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`. **Waiting for the owner's yes**; nothing is built.
   - What proves a session: check in at the rink by location, and check out at the same rink by location. The server keeps the time from one to the other; the skater can't type it or add to it. At most 3 hours a session. A session typed into the log never counts.
+  - Going to the rink without skating (the owner raised it the same day: "someone could make a trip to the rink and log there session as practice time"). The owner's idea: at least 25 minutes from check-in to check-out, or it doesn't count toward the goal; it still stays in the skater's own log. The agent adds two:
+    - Ice times: where the app knows a rink's schedule, only the time while there was ice to skate on counts (freestyle or public), with 10 minutes' room at each end. A session outside those times waits under "Needs a look". Where it doesn't know the schedule, the row says "Ice time not known" and the board judges.
+    - The board can take off any session, with a reason the skater sees.
+    - Not proof of skating: someone can still sit in the lobby during a session. Only a person who saw them can say otherwise.
+  - A QR code at the rink's front desk: the owner thought of it, and that it may be too much. The agent agrees, for now: a printed code can be photographed and shared, it needs each rink's help, and it only proves someone was at the desk, which the location check already does.
   - Forgot to check out: it waits under "Needs a look", where the board sets the time or says it doesn't count. Nobody decides their own.
   - Team practices on the club calendar count for the skaters the board marks as there (ticking is built, `0061`), for as long as the calendar says. Never twice for the same time.
   - Who it's for: a "Practice hours required" switch when letting someone in, on by itself for the competition team, and a list to change it at any time. The skater is shown what the board will see, and says yes, before it starts.
