@@ -9420,3 +9420,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** the fix on the same simulated iPhone, in a month of six weeks. 1,876 page tests: 1,861 passed, 0 failed, 14 skipped, one waits for a drawing. One is new.
 
 **Not checked:** the live site signed in, a member who isn't the president on a real Supabase (the database tests cover what they may do), turning on a reminder, the fix on a tablet, and a real phone. The fix isn't live yet.
+
+## 2026-12-29: the day-tapping fix goes live
+
+**Asked:** the owner: "Make it live".
+
+**Changed:** `calendar-day-list` merged into `main` (`f77a833`). On a phone, a tapped day's events come into view.
+
+**Checked:** the live site hands out the new files, the same as in the repository, and its pages open. GitHub's three checks passed on the merge.
+
+**Not checked:** the fix on the live site signed in, on a tablet, or on a real phone.
