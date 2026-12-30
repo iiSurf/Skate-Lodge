@@ -769,6 +769,15 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+### A history page for the board (the owner asked if it's worth having, 2026-12-30; the details are the agent's)
+
+- Today `club_history` keeps the newest 500 lines of each of four kinds, and only the president sees any: the newest 50, plus 25 each of hours, payments and jobs, as a plain list at the bottom of Club.
+- A History page inside Club for the whole board: who did what and when, newest first, a page at a time, with filters (people and jobs, practice, hours, money, calendar) and a search by name. Nobody can edit or delete a line.
+- Fill the gaps: saying no to someone who asked to join, who went on or off the competition team, and who may make locked channels aren't written down today. Practice hours adds its own: time added, changed or refused, time off answered, the goal changed.
+- Only decisions, never every tap or page opened. Never a reason for time off, a rink, or what a message said. What's between a coach and a student, and new-password codes, stay with the president.
+- Lines go after 2 years, by themselves, in place of the 500 limit: this year's board and last year's. About 2 MB for a busy club over 5 years even if nothing were deleted (an estimate: 40 lines a week).
+- The privacy page says the president sees the history, so it changes first, and members are told.
+
 ### Practice hours: how it would work (the agent, 2026-12-30)
 
 - [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`. **Waiting for the owner's yes**; nothing is built.
