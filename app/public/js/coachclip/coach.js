@@ -263,7 +263,7 @@ function answer(c, start) {
       return b;
     }));
     own.disabled = !mine && picked.length >= 3;
-    count.textContent = `${picked.length + mine} of 3 cues${mine ? ` · your own words ${own.value.length} / 80` : ""}. Kept in the club's history, and ${c.student} can report a note.`;
+    count.textContent = `${picked.length + mine} of 3 cues${mine ? ` · your own words ${own.value.length} / 80` : ""}. ${c.student} keeps it, and can report a note.`;
   };
   own.addEventListener("input", drawChips);
   drawChips();

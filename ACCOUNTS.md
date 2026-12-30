@@ -54,7 +54,7 @@ They sign in straight away, set up a new authenticator, and change the password 
 | Signing up with someone else's email | It works, because emails aren't checked. They get an empty account, and that person can't make one until the owner deletes it |
 | Finding out which emails have accounts | The page says the same words for every refusal. **Known gap:** someone calling Supabase directly can tell |
 | Setting someone's password | Takes a code only a president or the owner can make, and their email. It still doesn't open the account without their authenticator |
-| A president getting into a member's account | The same: they would need the member's phone. They could lock someone out by changing the password, if they know the email. The person's inbox says so, the club's history keeps it, and the owner can put it right |
+| A president getting into a member's account | The same: they would need the member's phone. They could lock someone out by changing the password, if they know the email. The person's inbox says so, Skate Lodge's own record keeps who made the code (`0102`; before, the club's history), and the owner can put it right |
 | An ex-president using a code they kept | It stops working when they hand over, are paused, or the member leaves |
 | Guessing a password code | About a million billion possible codes, and it lasts a day. Wrong tries aren't counted, because then a stranger could end anyone's code |
 | Learning from how long an answer takes | A right code takes longer. A wrong one takes about the same for any email. Not measured |
@@ -131,7 +131,7 @@ They can make a new account, with a different email, since the old account still
 | Using a sheet they found | They need the email as well, and could then only change the password, not get in. The person can set it back with another code. At most one password a day by recovery code, so a thief can't use them all up at once. **Known gap:** the person is held up for that day too, unless their president helps |
 | Using a password they stole | They need a recovery code as well. **Known gap, chosen:** with everything in one password app, whoever opens that app has the account. The authenticator is often in there already, the app has its own lock, and codes nobody can find are the likelier trouble |
 | Taking codes from a copy of the database | Only scrambled codes are kept, each account's scrambled its own way |
-| A president getting into a member's account | One code changes only the password, and a second can't then remove the authenticator. **Known gap:** a president who already knows the password could. The member's inbox says a code was made and used, and the club's history keeps it |
+| A president getting into a member's account | One code changes only the password, and a second can't then remove the authenticator. **Known gap:** a president who already knows the password could. The member's inbox says a code was made and used, and Skate Lodge's own record keeps who made it (`0102`; before, the club's history) |
 | Making new codes on a phone left open | Takes the authenticator's code from the last 5 minutes. A first set takes one from the last hour, and an account more than a day old is told in its inbox |
 | Using a phone whose sign-in was ended | A phone keeps its pass for up to an hour after. Making codes, replacing the authenticator and clearing the rule above all check that the sign-in is still open |
 | Finding out which emails have accounts | The same words for every refusal, and about the same time taken |

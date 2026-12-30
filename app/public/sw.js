@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "8d868cf87471";
+const VERSION = "ef12d6a72160";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -470,7 +470,7 @@ const SUMS = {
   "/account": "8cacd5172b1fc933",
   "/apple-touch-icon.png": "2063fd85c830e7f9",
   "/club": "7f2526d8d554242d",
-  "/coach": "bc4cef07b3e2c412",
+  "/coach": "0224bfd1f683f91b",
   "/css/addhome.css": "2a9ebe34f67259aa",
   "/css/app.css": "ad259fbd8514bcf9",
   "/css/board.css": "b6e037ca5dc93490",
@@ -778,9 +778,9 @@ const SUMS = {
   "/js/club/names.js": "c9f95e44d84efc5e",
   "/js/club/rink.js": "fd465e56ec59c751",
   "/js/club/rooms.js": "cfade8404857d9f7",
-  "/js/coach.js": "5329187c75dea6cb",
+  "/js/coach.js": "50aa7e17afa38fc1",
   "/js/coachclip/api.js": "79c5fad0b773a6e0",
-  "/js/coachclip/coach.js": "900b92ce7f4a8967",
+  "/js/coachclip/coach.js": "ddeac03f75e58411",
   "/js/coachclip/cues.js": "d31441ad43acdf35",
   "/js/coachclip/dressed.js": "aab6ce75f779f04b",
   "/js/coachclip/duo.js": "4dad20e0fd02bc96",
@@ -1093,7 +1093,7 @@ const SUMS = {
   "/passport": "1fb34e208cc4d207",
   "/pond": "81f52e65c5fa5d6f",
   "/practice": "f7d827c16737ca3d",
-  "/privacy": "94a6f47a7d8891fe",
+  "/privacy": "66e580e6ab6b9d4b",
   "/probe": "c3128cb001c339ba",
   "/profile": "09e8bc7d63033fde",
   "/programs": "85482744c7fabc88",

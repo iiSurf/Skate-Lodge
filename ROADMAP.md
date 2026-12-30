@@ -754,11 +754,11 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 ### The club's history, for the whole board (the owner, 2026-12-30)
 
 - Every executive board member sees the same history, not only the president. The owner asked for it, and answered the agent's list of what to keep to the president: codes for a new password, notes and homework between a coach and a student, and deleted messages don't need to be in the history at all. So nothing in it is the president's alone.
-- This changes the rule of 2026-11-30 that cue cards are kept in the club's history. The rest of how it would work is under Suggested.
+- This changes the rule of 2026-11-30 that cue cards are kept in the club's history. How it works is below.
 
 ### Practice hours for the team (the owner, 2026-12-30)
 
-- [ ] The club's board asked for something "to make sure people are practicing". Decided by the owner the same day; not built, and the look waits for a yes to `design/practice-leaderboard.jpg`:
+- [ ] The club's board asked for something "to make sure people are practicing". Decided by the owner the same day, and built on the branch `practice-goal` after "Yes, build it all"; not live yet:
   - A page of its own inside Club, in the style of a leaderboard, that only the club's executive members see. For each skater who has to practice, by name: the day skated, the rink checked into, the hours and minutes practiced, and the hours and minutes left of the goal for that quarter. It should be "eye catching and pretty to look at".
   - Ending a session works as it does for anyone, with a choice, each time, to share that session toward the goal or not.
   - The board says who has to practice when someone is added to the club (or a better way, if there is one).
@@ -772,9 +772,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
   - Letting someone into a club is one screen, not several (the owner): what's on "Title and jobs" today comes together with practice hours.
   - This is an exception, for the board alone and only for sessions a skater shares, to "only totals, never who is missing" and to session times and rinks being the skater's own.
 
-## Suggested (waiting for a yes or no)
-
-### A history page for the board (the owner asked if it's worth having, 2026-12-30; the details are the agent's)
+### A history page for the board: how it works (the agent's details; the owner, 2026-12-30: "Yes, build it all")
 
 - Today `club_history` keeps the newest 500 lines of each of four kinds, and only the president sees any: the newest 50, plus 25 each of hours, payments and jobs, as a plain list at the bottom of Club.
 - A History page inside Club for the whole board: who did what and when, newest first, a page at a time, with filters (people and jobs, practice, hours, money, calendar) and a search by name. Nobody can edit or delete a line.
@@ -784,16 +782,16 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - Lines go after 2 years, by themselves, in place of the 500 limit: this year's board and last year's. About 2 MB for a busy club over 5 years even if nothing were deleted (an estimate: 40 lines a week).
 - The privacy page says the president sees the history, so it changes first, and members are told.
 
-### Three things to go with practice hours (the agent, 2026-12-30; the owner asked if anything is missing)
+### Three things to go with practice hours (suggested by the agent; the owner, 2026-12-30: "Yes, build it all")
 
 - [ ] "Waiting for you", one list for the board: time off, missed time and volunteer hours, and for the president also who asked to join. Today volunteer hours and who asked to join are in different places. Your own requests show there as waiting for someone else.
 - [ ] A private heads-up to a skater before they fall behind: the time to catch up, and the next freestyle or public ice at a rink whose schedule we read. Once a week at most, the skater can switch it off, and nobody else is told it was sent.
 - [ ] A quarter's summary for the board when it ends: each skater's practice hours, volunteer hours and approved time off, and whether they reached the goal, to download as a spreadsheet. No rinks and no reasons. Days, times and rinks go 30 days after the quarter; these totals stay 2 years, like the history, and skaters are told so when they start.
-- For later: "I'm going" on a club calendar event, so the board knows how many to expect. Today it's only on a rink's ice times.
+- For later, not part of the yes: "I'm going" on a club calendar event, so the board knows how many to expect. Today it's only on a rink's ice times.
 
-### Practice hours: how it would work (the agent, 2026-12-30)
+### Practice hours: how it works (the agent's details; the owner, 2026-12-30: "Yes, build it all")
 
-- [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`. **Waiting for the owner's yes**; nothing is built.
+- [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`, `-2`, `-3` and `-4`. Built on the branch `practice-goal` (`0102`); not live.
   - What proves a session: check in at the rink by location, and check out at the same rink by location. The server keeps the time from one to the other; the skater can't type it or add to it. Sessions back to back count as one stretch: 4 half-hour freestyle sessions in a row are 2 hours (the owner, the same day), and there's no limit but the ice itself. A session typed into the log never counts.
   - Going to the rink without skating (the owner raised it the same day: "someone could make a trip to the rink and log there session as practice time"). The owner's idea: at least 25 minutes from check-in to check-out, or it doesn't count toward the goal; it still stays in the skater's own log. The agent adds two:
     - Ice times, checked by the app and not by the board (the owner, the same day: "checking to see if there actually was ice time happening when the skater checks in", with a buffer, "because sometimes rinks will let skaters skate a little early"). Where the app knows the rink's schedule, time counts from 30 minutes before a freestyle or public session to 15 minutes after it (the two numbers are the agent's). With no ice at all then, the skater is warned when checking in and again at the end, and can still send it; it counts only once the board says so (the owner: "allow the opportunity to share but to warn the skater").
@@ -814,6 +812,19 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
   - Check-ins are forgotten after a few hours today. For skaters with practice hours the rink and time stay 14 days (Decided).
   - Under 18: the board sees the day and how long, not the rink or the times of day.
   - The days, times and rinks go 30 days after the quarter ends. The totals and medals stay.
+  - Settled while building (the agent, 2026-12-30), for the owner to change:
+    - The goal uses the same first and last day as the quarter's volunteer hours.
+    - The even pace starts the day practice hours were first asked of that skater. Nobody is behind in their first week, and behind means 15 minutes or more.
+    - Collegiate and adult skating count as ice, beside freestyle and public.
+    - The board's reasons are picked from a short list, not typed.
+    - A skater can stop sharing at any time, and take back a skate they shared, but not one the board said no to.
+    - Leaving the club deletes the rinks and times at once; the minutes and medals stay.
+    - Medals need a club of four or more and a goal of 2 hours or more, as volunteer hours do.
+    - Beside a request, only the board sees which teammates skated then, and only those of 18 and over. For a skater under 18 it isn't shown at all.
+    - The medal a skater wears on Home shows on that device only.
+    - Google's terms let no copy of a past calendar be kept. So at Kent and Bremerton only the app's own answer (ice, no ice, not known) stays with a skate, and a request for an earlier day says "Ice times not known". Kraken said yes in writing, so its last 14 days are kept. Sprinker publishes only its public skating, so "no ice" is never said there.
+
+## Suggested (waiting for a yes or no)
 
 - [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
 - [ ] On a phone set to save data, show the pictures of the skater and leave the 3-D files until asked for (the agent, 2026-12-27, from the outside check). Not built.
