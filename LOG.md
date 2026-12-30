@@ -9472,3 +9472,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **What could a stranger do with this?** As before. New: a skater who fills in a time later could make it longer than it was. It's kept within the rink's ice where that's known, marked, and the board can change it.
 
 **Checked:** both drawings. Trophies already show how many times one was earned (`trophies.js`), so the medals can use it. **Not checked:** the medals on the real skater, which will need fitting to each outfit.
+
+## 2026-12-30: practice hours, "Competition ready" for the whole club, and asking for missed time
+
+**Asked:** the owner chose B, seen by everyone, and wants a skater who forgot to track to be able to ask the board for the time, with proof beside it.
+
+**Changed:** no code. A third drawing (`design/practice-leaderboard-3.jpg`) and the plan. Check-ins are cleared after a few hours today (0005), so this needs them kept longer for these skaters, which changes a rule the owner set on 2026-11-29. The agent suggests 14 days, and waits for a yes.
+
+**What could a stranger do with this?** Someone outside the club sees none of it. A skater could ask for time they didn't skate: the facts come from the server, so an empty request looks empty. A real check-in without skating still looks real; only someone who was there can tell.
+
+**Checked:** the drawing.

@@ -761,6 +761,8 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
   - Time off, such as for being sick, is a request the board approves or not.
   - A skater who falls behind has an alert on that page.
   - No recording practice from just anywhere: "there absolutely will be misuse and skaters logging in hours without ever having practiced".
+  - The top of the page is "Competition ready", not a podium, and everyone in the club sees it, to "encourage others to reach the needed practice time" (the owner chose B from `design/practice-leaderboard-2.jpg`, the same day). The page with the days, rinks and hours stays the board's.
+  - A skater who forgot to track a session can ask the board to add the time, and the board is shown what the app knows (the rink, the check-in, the time logged) "to make sure its a real request so that skaters can not fake it with a request either".
   - This is an exception, for the board alone and only for sessions a skater shares, to "only totals, never who is missing" and to session times and rinks being the skater's own.
 
 ## Suggested (waiting for a yes or no)
@@ -782,7 +784,9 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
   - Falling behind: under an even pace for today. The row turns red with a bell and the time behind; the skater sees it on their own page too.
   - Time off: a kind (sick, hurt, exams, away, something else) and dates, nothing typed. Approved time takes its share off the goal, so 1 week of 10 makes 20 hours 18.
   - The reward: a bronze, silver and gold medal at half, three quarters and all of the goal, worn by the skater on Home, and 150 XP with the gold. They're trophies, with a number for how many times each was earned, and made in Blender (the owner, the same day). An emblem for each quarter: a leaf for autumn, a snowflake for winter, a blossom for spring (`design/medals/medals.py`). Separate from the stuffed animals; a session still earns its usual XP toward those.
-  - The top of the page, two ways, drawn in `design/practice-leaderboard-2.jpg` (the owner asked for both): **A, the podium**, the three with the most hours; **B, competition ready**, everyone keeping up on the ice and anyone behind at the side. The agent suggests B, and "Competition ready" on each skater's own page too, because skaters never see the board's page, so a podium there can't encourage them. Waiting for the owner's choice.
+  - What the club sees of "Competition ready" (`design/practice-leaderboard-3.jpg`): the skaters who are keeping up, by first name, with no hours. Nobody is shown or counted as behind; a skater who isn't there yet sees an empty spotlight, "Your spot", with their own time to go, and nobody else sees it. In a small team people can still work out who's missing. The board's own view shows everyone.
+  - Asking for time that wasn't tracked, within 7 days: the skater gives the rink, day and times. The app adds what it knows, which the skater sees and can't change: a check-in that day or none, the rink's ice then or none, how many teammates' counted sessions were there then (the board sees who), whether a session was tracked, and how many requests this quarter. It never counts until someone else on the board adds it, and they can change the time first.
+  - Check-ins are forgotten after a few hours today. For skaters with practice hours, who are told so first, the rink and time are kept 14 days, for this alone.
   - Under 18: the board sees the day and how long, not the rink or the times of day.
   - The days, times and rinks go 30 days after the quarter ends. The totals and medals stay.
 
