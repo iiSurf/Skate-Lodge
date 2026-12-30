@@ -751,6 +751,20 @@ select what, coalesce(ok, false) as ok from (values
         and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute'))
       or (p.proname = 'save_club_date' and p.prosrc like '%public.save_club_event(%') or (p.proname = 'remove_club_date' and p.prosrc like '%public.remove_club_event(%')
       or (p.proname = 'club_date' and p.prosrc like '%''repeats''%')
-      or (p.proname = 'club_days' and p.prosrc like '%d.colour%' and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 6)
+      or (p.proname = 'club_days' and p.prosrc like '%d.colour%' and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 6),
+  (126, 'Practice hours: what counts is worked out by the database, its tables are read by nobody, and the board''s pages ask who you are each time (0102)',
+    pg_temp.n($q$select count(*) from public.kill_switches k where k.name = 'practice_hours'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('practice_open', 'practice_checkins', 'ice_kept', 'practice_times', 'practice_off', 'practice_medals', 'practice_totals', 'practice_nudges') and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 8
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('practice_board', 'practice_person', 'decide_practice', 'decide_time_off', 'save_practice_goal', 'save_practice_skaters', 'club_waiting', 'practice_summary', 'club_happened')
+      and p.prosrc like '%public.is_board(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 9
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_trigger g where g.tgname in ('on_practice_time_new', 'on_practice_time', 'on_practice_goal', 'on_practice_checkin', 'on_ice_gone', 'on_team_practice') and g.tgenabled = 'O'$q$) = 6
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'badges_for' and p.prosrc like '%medal-winter-gold%') or (p.proname = 'xp_items' and p.prosrc like '%paid_medals%') or (p.proname = 'inbox_items' and p.prosrc like '%practice_nudges%')
+      or (p.proname = 'on_member_gone_life' and p.prosrc like '%practice_times%') or (p.proname = 'my_club_life' and p.prosrc like '%practice_checkins%') or (p.proname in ('push_due_reminders', 'ring_reminders') and p.prosrc like '%practice_nudges%'))$q$) = 7),
+  (127, 'Letting someone in on one screen, and the club''s history for its board, without password codes, a coach''s notes or deleted messages (0102)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'save_member' and p.prosrc like '%is distinct from ''admin''%') or (p.proname = 'club_log' and p.prosrc like '%history_group%') or (p.proname = 'club_roster' and p.prosrc like '%history_group%')
+      or (p.proname = 'make_password_code' and p.prosrc like '%by_name%' and p.prosrc not like '%club_log%') or (p.proname = 'decide_asks' and p.prosrc like '%who asked to join%') or (p.proname = 'set_team' and p.prosrc like '%off the competition team%'))$q$) = 6),
+  (128, 'Scheduled: the practice heads up and its nightly tidying (0102)',
+    pg_temp.n($q$select count(*) from cron.job where jobname in ('nudge-practice', 'tidy-practice') and active$q$) = 2)
 ) as t(n, what, ok)
 order by n;

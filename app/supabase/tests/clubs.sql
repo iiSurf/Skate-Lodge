@@ -200,7 +200,7 @@ do $$
 declare v jsonb := public.club_roster((select v::bigint from kept where k = 'club'));
 begin
   if jsonb_array_length(v -> 'members') <> 4 or v::text ~ '@example|13-17|kent' then raise exception 'TEST FAILED: the roster was %', v; end if;
-  if v::text !~ 'sent a cue card' then raise exception 'TEST FAILED: the admin''s history missed the cue card'; end if;
+  if v::text ~ 'sent a cue card' then raise exception 'TEST FAILED: a cue card is in the club''s history (0102: it isn''t kept)'; end if;
   if not (public.friend_profile('oli_other') ->> 'ok')::boolean then raise exception 'TEST FAILED: a clubmate couldn''t open a profile'; end if;
 end;
 $$;

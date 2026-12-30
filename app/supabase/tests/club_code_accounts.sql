@@ -97,7 +97,7 @@ update t set pw = public.make_password_code('mo_cc', (select club from t)) ->> '
 select pg_temp.want((select pw ~ '^[A-HJ-NP-Z2-9]{10}$' from t), 'the president makes one');
 reset role;
 select pg_temp.want(not exists (select 1 from public.password_codes k, t where position(convert_to(t.pw, 'UTF8') in k.code_hash) > 0), 'kept scrambled');
-select pg_temp.want(exists (select 1 from public.club_history where club_id = (select club from t) and action = 'made a password code for mo_cc' and actor = 'pia_cc'), 'and written down');
+select pg_temp.want(exists (select 1 from public.owner_actions where action = 'made a new-password code for' and username = 'mo_cc' and by_name = 'pia_cc') and not exists (select 1 from public.club_history where action like '%password code%'), 'and written down in Skate Lodge''s own record, never the club''s history (0102)');
 select pg_temp.act_as(null);
 select pg_temp.want(not public.use_password_code('cc.b1@example.com', 'ABCDEFGH22', 'a long new password'), 'a wrong code');
 select pg_temp.want(not public.use_password_code('cc.c1@example.com', (select pw from t), 'a long new password'), 'someone else''s email');

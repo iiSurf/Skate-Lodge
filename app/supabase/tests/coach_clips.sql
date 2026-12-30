@@ -288,7 +288,7 @@ do $$
 begin
   if (select count(*) from public.coach_clip_notes where clip_id = (select v::uuid from kept where k = 'clip')) <> 1 then raise exception 'TEST FAILED: two notes on one clip'; end if;
   if not exists (select 1 from public.cue_cards where student = '00000000-0000-0000-0000-0000000044c1' and cues[2] = 'Look up') then raise exception 'TEST FAILED: the cues didn''t become a cue card'; end if;
-  if not exists (select 1 from public.club_history where action like 'answered a jump clip from glidepenguin%') then raise exception 'TEST FAILED: not in the club''s history'; end if;
+  if exists (select 1 from public.club_history where action like 'answered a jump clip%') then raise exception 'TEST FAILED: in the club''s history (0102: it isn''t kept there)'; end if;
 end;
 $$;
 
@@ -321,9 +321,8 @@ $$;
 reset role;
 do $$
 begin
-  -- The club's history says a reply was sent, never its words.
-  if not exists (select 1 from public.club_history where actor = 'glidepenguin' and action = 'replied to rowan_edges''s note on a jump clip') then raise exception 'TEST FAILED: a reply isn''t in the club''s history'; end if;
-  if exists (select 1 from public.club_history where action ~ 'Reply|knees') then raise exception 'TEST FAILED: a reply''s words in the club''s history'; end if;
+  -- The club's history has nothing of it (0102).
+  if exists (select 1 from public.club_history where action ~ 'Reply|knees|replied to') then raise exception 'TEST FAILED: a reply''s words in the club''s history'; end if;
 end;
 $$;
 -- The coach can't reply (no typed words from a coach outside the cues), can read the replies, and can report one.
