@@ -185,6 +185,27 @@ test("a computer's Home in Week: one taken off leaves what's coming up too (the 
   }
 });
 
+test("a day tapped on a phone brings its list up from behind the bottom bar; on a computer nothing moves (2026-12-29)", async () => {
+  const { makeCalendar } = await import("../public/js/team/grid.js"), was = globalThis.matchMedia;
+  try {
+    for (const [wide, less, moved] of [[false, false, ["smooth"]], [false, true, ["auto"]], [true, false, []]]) {
+      globalThis.matchMedia = (q) => ({ matches: /reduced-motion/.test(q) ? less : wide, addEventListener() {} });
+      const cal = makeCalendar({ today: () => TODAY, ask: async () => [ev(TODAY, "Pad skate")], open() {} }), went = [];
+      await cal.load();
+      const list = cal.box.findAll((n) => n.className === "cal-list")[0], day = () => cal.box.findAll((n) => n.dataset?.day === TODAY)[0];
+      list.scrollIntoView = (o) => went.push(o.behavior);
+      day().click();
+      assert.equal(cal.at().picked, TODAY);
+      day().click(); // the same day again: back to what's coming up, and the page stays where it is
+      assert.equal(cal.at().picked, null);
+      assert.deepEqual(went, moved);
+    }
+  } finally {
+    globalThis.matchMedia = was;
+  }
+  assert.match(css, /max-width: 999\.98px\) \{ \.cal-list \{ scroll-margin-bottom/);
+});
+
 test("changing one that comes back asks which, and Cancel changes nothing", async () => {
   const { addDate } = await fresh("js/team/calendar.js"), t = club({ club_date: () => ({ ok: true, can_edit: true, id: 4, kind: "collegiate", title: "Collegiate", day: "2027-01-14", at: "15:15:00", until: "16:15:00", colour: null, repeats: { last: "2027-03-11", after: 8 } }) }, { view: "add-date", id: 4 });
   await addDate(t);

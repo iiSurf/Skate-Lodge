@@ -9404,3 +9404,19 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** GitHub's three checks passed on the branch before the merge. The live site hands out the new files, the same as in the repository. Signed out, the calendar page asks for an account and the menu has no Calendar. From outside, with only the public key, the main project has the new calendar functions and refuses to run them.
 
 **Not checked:** the live calendar signed in, as a president or a member. The owner and a clubmate are about to try it.
+
+## 2026-12-29: the calendar tried signed in, and a tapped day comes into view
+
+**Asked:** the owner: "you are able to test it using the test account and can sign in using a simulator".
+
+**How:** Safari on a simulated iPhone 18 Pro Max, with the made-up test account, which was still signed in there. It's the president of a made-up club in the testing project, with a real Supabase behind it. The calendar's code was the same as the live site's until the fix below.
+
+**Worked:** adding an event every week, opening one, changing the color of only one (the others stayed as they were), removing one and the ones after it, from the calendar page and from Home, Home's calendar and its list, and Calendar in the All menu. The test events are gone again.
+
+**Found and fixed:** on a phone, tapping a day listed its events under the month, behind the bottom bar, so it looked as if nothing happened. The page now moves just enough to show them, without the gliding for anyone who asks for less motion. On a computer nothing moves.
+
+**What could a stranger do with this?** Nothing new: only how the page scrolls.
+
+**Checked:** the fix on the same simulated iPhone, in a month of six weeks. 1,876 page tests: 1,861 passed, 0 failed, 14 skipped, one waits for a drawing. One is new.
+
+**Not checked:** the live site signed in, a member who isn't the president on a real Supabase (the database tests cover what they may do), turning on a reminder, the fix on a tablet, and a real phone. The fix isn't live yet.
