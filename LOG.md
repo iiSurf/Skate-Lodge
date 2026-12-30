@@ -9454,3 +9454,11 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Planned:** the 25 minutes, plus counting only while the rink had ice to skate on, where its schedule is known, and letting the board take a session off. No QR code for now. The reasons are in `ROADMAP.md`, Suggested. Nothing is built.
 
 **Not proof:** nothing here shows that someone skated. Only a person who saw them can.
+
+## 2026-12-30: practice hours, ice times checked by the app
+
+**Asked:** the owner: check for real ice time, with a buffer for rinks that let skaters on early; the board looks closer only if it wants to, under more options; rinks without a schedule yet are fine for now.
+
+**Changed:** the plan (`ROADMAP.md`, Suggested) and the drawing (`design/practice-leaderboard.jpg`, screen 10 is new, and screens 1, 3 and 4 changed). The board now also sees when a skater checked in and out, so the skater is shown that before sharing. No code.
+
+**Checked:** the drawing. The live site reads ice times for Kraken, Kent, Bremerton and Sprinker today, and not for the other eight rinks.

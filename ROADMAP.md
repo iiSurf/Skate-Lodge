@@ -770,18 +770,20 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`. **Waiting for the owner's yes**; nothing is built.
   - What proves a session: check in at the rink by location, and check out at the same rink by location. The server keeps the time from one to the other; the skater can't type it or add to it. At most 3 hours a session. A session typed into the log never counts.
   - Going to the rink without skating (the owner raised it the same day: "someone could make a trip to the rink and log there session as practice time"). The owner's idea: at least 25 minutes from check-in to check-out, or it doesn't count toward the goal; it still stays in the skater's own log. The agent adds two:
-    - Ice times: where the app knows a rink's schedule, only the time while there was ice to skate on counts (freestyle or public), with 10 minutes' room at each end. A session outside those times waits under "Needs a look". Where it doesn't know the schedule, the row says "Ice time not known" and the board judges.
+    - Ice times, checked by the app and not by the board (the owner, the same day: "checking to see if there actually was ice time happening when the skater checks in", with a buffer, "because sometimes rinks will let skaters skate a little early"). Where the app knows the rink's schedule, time counts from 30 minutes before a freestyle or public session to 15 minutes after it (the two numbers are the agent's). Anything outside that doesn't count, and the skater is told so when checking in, not afterward. They can ask the board about it.
+    - Looking closer is under "more options" for one skater, never a list the board has to work through (the owner: reviewing it all "would be tiring"): each session beside the rink's ice times that day, with when they checked in and out. The app keeps the ice times it matched with the session, because the schedule is replaced each time it's read.
+    - A rink whose schedule isn't read yet: the time counts, marked "Ice times not known". It's checked by itself once that rink is added (the owner: "we can add those in when those get added in at a later date").
     - The board can take off any session, with a reason the skater sees.
     - Not proof of skating: someone can still sit in the lobby during a session. Only a person who saw them can say otherwise.
   - A QR code at the rink's front desk: the owner thought of it, and that it may be too much. The agent agrees, for now: a printed code can be photographed and shared, it needs each rink's help, and it only proves someone was at the desk, which the location check already does.
-  - Forgot to check out: it waits under "Needs a look", where the board sets the time or says it doesn't count. Nobody decides their own.
+  - Forgot to check out: it doesn't count unless the skater asks the board, which sets the time or says no. Nobody decides their own. Only what a skater asks (this, or time off) ever waits for the board.
   - Team practices on the club calendar count for the skaters the board marks as there (ticking is built, `0061`), for as long as the calendar says. Never twice for the same time.
   - Who it's for: a "Practice hours required" switch when letting someone in, on by itself for the competition team, and a list to change it at any time. The skater is shown what the board will see, and says yes, before it starts.
   - Falling behind: under an even pace for today. The row turns red with a bell and the time behind; the skater sees it on their own page too.
   - Time off: a kind (sick, hurt, exams, away, something else) and dates, nothing typed. Approved time takes its share off the goal, so 1 week of 10 makes 20 hours 18.
   - The reward: a bronze, silver and gold medal at half, three quarters and all of the goal, new each quarter, worn by the skater on Home, and 150 XP with the gold. Separate from the stuffed animals; a session still earns its usual XP toward those.
-  - Under 18: the board sees the day and the time, not the rink.
-  - The days and rinks go 30 days after the quarter ends. The totals and medals stay.
+  - Under 18: the board sees the day and how long, not the rink or the times of day.
+  - The days, times and rinks go 30 days after the quarter ends. The totals and medals stay.
 
 - [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
 - [ ] On a phone set to save data, show the pictures of the skater and leave the 3-D files until asked for (the agent, 2026-12-27, from the outside check). Not built.
