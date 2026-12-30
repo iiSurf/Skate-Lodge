@@ -165,9 +165,9 @@ select pg_temp.want(not m ? 'mates' and not (m ->> 'seen')::boolean and not (m -
 select pg_temp.act_as('a5'); select pg_temp.want(pg_temp.ok(public.ask_practice(club, 'kraken', day - 1, '10:30', '11:30')), 'Tess asks') from t;
 select pg_temp.act_as('a7');
 select pg_temp.want(m #> '{mates,names}' = '["bea_ph"]' and m -> 'slots' <> 'null', 'the board sees who') from t, lateral (select x m from jsonb_array_elements(public.practice_person(club, 'ada_ph') -> 'times') x where x ->> 'how' = 'asked') y;
-select pg_temp.want(not (m -> 'mates') ? 'names' and not m ? 'rink' and (m #>> '{mates,n}')::integer = 1, 'never who was there with someone under 18') from t, lateral (select x m from jsonb_array_elements(public.practice_person(club, 'tess_ph') -> 'times') x where x ->> 'how' = 'asked') y;
+select pg_temp.want(not m ? 'mates' and not m ? 'rink' and not m ? 'came', 'never who, or how many, were there with someone under 18: that would say which rink') from t, lateral (select x m from jsonb_array_elements(public.practice_person(club, 'tess_ph') -> 'times') x where x ->> 'how' = 'asked') y;
 select pg_temp.want((select public.decide_practice(club, (x ->> 'id')::bigint, 60) ->> 'ok' from jsonb_array_elements(public.practice_person(club, 'tess_ph') -> 'times') x where x ->> 'how' = 'asked') = 'true', 'Tess''s counts') from t;
-select pg_temp.want(m #> '{mates,names}' = '["bea_ph"]' and (m #>> '{mates,n}')::integer = 2, 'and she is a number, never a name') from t, lateral (select x m from jsonb_array_elements(public.practice_person(club, 'ada_ph') -> 'times') x where x ->> 'how' = 'asked') y;
+select pg_temp.want(m #> '{mates,names}' = '["bea_ph"]' and (m #>> '{mates,n}')::integer = 1, 'and beside someone else''s she isn''t even counted') from t, lateral (select x m from jsonb_array_elements(public.practice_person(club, 'ada_ph') -> 'times') x where x ->> 'how' = 'asked') y;
 
 -- ---------- time off ----------
 select pg_temp.act_as('a3');
@@ -201,6 +201,10 @@ select pg_temp.want(pg_temp.ok(public.take_back_practice(id)) and pg_temp.no(pub
 select pg_temp.want(public.my_practice(club) -> 'medals' = '["bronze", "silver"]', 'and the gold with it') from t;
 select pg_temp.want(pg_temp.no(public.take_back_practice((select (x ->> 'id')::bigint from jsonb_array_elements(public.my_practice(club) -> 'times') x where x ->> 'how' = 'team')), 'gone'), 'not what the board ticked') from t;
 select pg_temp.act_as('a3'); select pg_temp.want(pg_temp.no(public.take_back_practice(id), 'gone'), 'nor someone else''s') from t;
+select pg_temp.want(pg_temp.ok(public.ask_practice(club, 'kraken', day - 2, '05:00', '06:00')), 'asked') from t;
+update t set id = (select (x ->> 'id')::bigint from jsonb_array_elements(public.my_practice(t.club) -> 'times') x where x ->> 'state' = 'waiting' and (x ->> 'day')::date = t.day - 2);
+select pg_temp.act_as('a7'); select pg_temp.want(pg_temp.ok(public.decide_practice(club, id, 0, 'away')), 'a no') from t;
+select pg_temp.act_as('a3'); select pg_temp.want(pg_temp.no(public.take_back_practice(id), 'gone'), 'a no can''t be taken off, or asking again would look like the first time') from t;
 
 -- ---------- competition ready ----------
 reset role; update public.club_members set practice_since = now() - interval '30 days' where practice;

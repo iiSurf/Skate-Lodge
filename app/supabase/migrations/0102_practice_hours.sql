@@ -582,14 +582,15 @@ begin
 end;
 $$;
 
--- Their own, taken back. What a board member ticked at a team practice isn't theirs to take off.
+-- Their own, taken back. What a board member ticked at a team practice isn't theirs to take off, and a no stays, so asking again shows as
+-- asking again. It goes with the rest 30 days after the quarter, or when they leave.
 create or replace function public.take_back_practice(p_id bigint)
 returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare
   t public.practice_times;
 begin
   perform public.ready_or_stop();
-  delete from public.practice_times x where x.id = p_id and x.user_id = auth.uid() and x.how <> 'team' returning * into t;
+  delete from public.practice_times x where x.id = p_id and x.user_id = auth.uid() and x.how <> 'team' and x.state <> 'no' returning * into t;
   if not found then
     return jsonb_build_object('ok', false, 'why', 'gone');
   end if;
@@ -711,11 +712,12 @@ returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.practice_sessions s where s.user_id = p_uid and s.date = p_day and s.minutes > 0);
 $$;
 
--- How many teammates have counted time at the same rink over the same minutes, for the board. Names only of adults: they place someone at a rink.
+-- Which adult teammates have counted time at the same rink over the same minutes, for the board. Someone under 18 isn't even counted: beside
+-- the days the board sees, "and one more" would say which rink they were at. For the same reason it is never given for their own requests.
 create or replace function public.practice_mates(t public.practice_times)
 returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('n', count(distinct x.user_id), 'names', coalesce(jsonb_agg(distinct p.username) filter (where p.age_band = '18+'), '[]'::jsonb))
-  from public.practice_times x join public.profiles p on p.id = x.user_id and p.closed_at is null join public.club_members m on m.club_id = x.club_id and m.user_id = x.user_id
+  select jsonb_build_object('n', count(distinct x.user_id), 'names', coalesce(jsonb_agg(distinct p.username), '[]'::jsonb))
+  from public.practice_times x join public.profiles p on p.id = x.user_id and p.closed_at is null and p.age_band = '18+' join public.club_members m on m.club_id = x.club_id and m.user_id = x.user_id
   where t.rink_id is not null and x.club_id = t.club_id and x.user_id <> t.user_id and x.rink_id = t.rink_id and x.state = 'yes' and tstzrange(x.came, x.went) && tstzrange(t.came, t.went);
 $$;
 -- One skate, as its skater or an adult's board sees it; for someone under 18 the board gets the day and the length, and only yes or no
@@ -836,7 +838,7 @@ begin
     'term', q.term, 'quarter', case when q.club_id is not null then jsonb_build_object('starts', q.starts, 'ends', q.ends, 'practice', q.practice) end,
     'state', case when q.practice is not null then public.practice_state(p_club, who.id, q) end,
     'requests', (select count(*) from public.practice_times t where t.club_id = p_club and t.user_id = who.id and t.how = 'asked' and (q.club_id is null or t.day between q.starts and q.ends)),
-    'times', coalesce((select jsonb_agg(public.practice_line(t, grown) || case when t.how = 'asked' then jsonb_build_object('mates', case when grown then public.practice_mates(t) else public.practice_mates(t) - 'names' end) else '{}'::jsonb end order by t.day desc, t.id desc)
+    'times', coalesce((select jsonb_agg(public.practice_line(t, grown) || case when t.how = 'asked' and grown then jsonb_build_object('mates', public.practice_mates(t)) else '{}'::jsonb end order by t.day desc, t.id desc)
       from public.practice_times t where t.club_id = p_club and t.user_id = who.id and (q.club_id is null or t.day between q.starts and q.ends)), '[]'::jsonb),
     'off', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'kind', x.kind, 'from', x.from_day, 'to', x.to_day, 'state', x.state) order by x.from_day desc)
       from public.practice_off x where x.club_id = p_club and x.user_id = who.id and (q.club_id is null or x.from_day between q.starts and q.ends)), '[]'::jsonb));

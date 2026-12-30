@@ -50,7 +50,7 @@ export function facts(x, { you = false, who = "", rink = "", names = (l) => l.jo
   out.push(x.seen ?? x.seen_in ? fact("good", you ? "You checked in" : "Checked in at the rink", [rink, x.seen_in && timeOf(x.seen_in)].filter(Boolean).join(", ") || null)
     : fact(you ? "look" : "bad", you ? "You didn't check in" : "No check in that day", you ? "Checking in at the rink helps your board say yes" : `Nothing shows ${who} was there`));
   if (x.ice) out.push(x.ice === "yes" ? fact("good", "There was ice", iceWords(x.slots) || null) : x.ice === "none" ? fact(you ? "look" : "bad", "No ice then", iceWords(x.slots) || "Nothing on the rink's schedule at that time") : fact("look", "Ice times not known", "This rink's times for that day aren't kept"));
-  if (x.mates) out.push(x.mates.n ? fact("good", `${many(x.mates.n, "teammate")} skated then`, x.mates.names?.length ? `${names(x.mates.names)}${x.mates.n > x.mates.names.length ? `, and ${x.mates.n - x.mates.names.length} more` : ""}` : null) : fact("look", "No teammates skated then", "None who counted their time"));
+  if (x.mates) out.push(x.mates.n ? fact("good", `${many(x.mates.n, "teammate")} skated then`, x.mates.names?.length ? names(x.mates.names) : null) : fact("look", "No teammates skated then", "None who counted their time"));
   if (x.tracked !== undefined) out.push(x.tracked ? fact("good", you ? "In your log" : "In their log", "A session was tracked that day") : fact("look", you ? "Not in your log" : "No session tracked", requests ? requests : you ? "No session was tracked" : null));
   return out;
 }

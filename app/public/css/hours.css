@@ -92,3 +92,5 @@ body[data-scene="ready"] .top { --rk: auto; } .pr-line { position: relative; z-i
 }
 @media (min-width: 1000px) and (max-width: 1239.98px) { .bd-title.is-member { grid-template-columns: 210px minmax(0, 1fr) 300px; gap: 20px; } .is-member .bd-tiles { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { .pr-pic img { transition: none; } }
+/* The narrowest phones: the picture beside a time box goes, so the box fits, and a rink's name isn't cut in two. */
+@media (max-width: 374.98px) { .pr-line-in > .jelly { display: none; } .pr-line-in :is(input, select) { max-width: 62%; } .tm-side .lk-ln:has(> .tm-x) { gap: 8px; padding-inline: 12px; } .lk-ln:has(> .tm-x) b { font-size: 0.94rem; } .lk-ln:has(> .tm-x) > .tm-x { width: 34px; margin-right: -8px; } .pr-count span { font-size: 0.8rem; } }
