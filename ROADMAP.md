@@ -784,6 +784,13 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - Lines go after 2 years, by themselves, in place of the 500 limit: this year's board and last year's. About 2 MB for a busy club over 5 years even if nothing were deleted (an estimate: 40 lines a week).
 - The privacy page says the president sees the history, so it changes first, and members are told.
 
+### Three things to go with practice hours (the agent, 2026-12-30; the owner asked if anything is missing)
+
+- [ ] "Waiting for you", one list for the board: time off, missed time and volunteer hours, and for the president also who asked to join. Today volunteer hours and who asked to join are in different places. Your own requests show there as waiting for someone else.
+- [ ] A private heads-up to a skater before they fall behind: the time to catch up, and the next freestyle or public ice at a rink whose schedule we read. Once a week at most, the skater can switch it off, and nobody else is told it was sent.
+- [ ] A quarter's summary for the board when it ends: each skater's practice hours, volunteer hours and approved time off, and whether they reached the goal, to download as a spreadsheet. No rinks and no reasons. Days, times and rinks go 30 days after the quarter; these totals stay 2 years, like the history, and skaters are told so when they start.
+- For later: "I'm going" on a club calendar event, so the board knows how many to expect. Today it's only on a rink's ice times.
+
 ### Practice hours: how it would work (the agent, 2026-12-30)
 
 - [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`. **Waiting for the owner's yes**; nothing is built.
