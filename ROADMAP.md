@@ -753,6 +753,20 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+### A team practice goal (2026-12-30)
+
+- [ ] The owner passed on what the club's board has been asking for: "Cause a lot of exec members have been talking about doing something to make sure people are practicing." The design below is the agent's and **waits for the owner's yes**; nothing is built or drawn.
+  - The board sets a weekly goal for the competition team, for example 2 practices a week.
+  - What counts: ice sessions the skater logs, and team practices on the club calendar that the board ticks them at (ticking who came is already built, `0061`).
+  - Each skater says yes before the board sees anything about them, and can stop at any time. The board then sees, by name, only "2 of 2 this week" and the last few weeks. Never rinks, days, times, skills or notes.
+  - Someone who hasn't said yes shows as "Not sharing", so the board can ask them in person.
+  - A skater can mark a week off (sick, sore, exams). The board sees "Week off", never why.
+  - The rest of the club sees one number, how many reached the goal, with no names.
+  - A friendly reminder to the skater alone, late in a week they're short.
+  - To start, accounts of 18 and over only.
+  - Known limit: a logged session is the skater's word. Only the ticked team practices are confirmed by someone else.
+  - This would be an exception to "only totals, never who is missing" (Decided, team goals), for the board alone, so it needs the owner's own yes.
+
 - [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
 - [ ] On a phone set to save data, show the pictures of the skater and leave the 3-D files until asked for (the agent, 2026-12-27, from the outside check). Not built.
 - [ ] Around the new alerts (the agent, 2026-12-26), none built: quieting one channel for yourself; a "Send me a test alert" button; the president seeing how many members have alerts on (a number, never who); tapping an alert to open that very chat; the alert saying which channel it is; a number on the app's icon.
