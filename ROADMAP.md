@@ -751,6 +751,11 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 - [x] A session with 0 minutes, no skill and no note earns nothing: no XP, no streak, and nothing toward the weekly goal or the club's challenge. It takes back what old empty sessions had earned. One minute, one skill or a note is enough. Live since 2026-12-27 (`0097`).
 
+### The club's history, for the whole board (the owner, 2026-12-30)
+
+- Every executive board member sees the same history, not only the president. The owner asked for it, and answered the agent's list of what to keep to the president: codes for a new password, notes and homework between a coach and a student, and deleted messages don't need to be in the history at all. So nothing in it is the president's alone.
+- This changes the rule of 2026-11-30 that cue cards are kept in the club's history. The rest of how it would work is under Suggested.
+
 ### Practice hours for the team (the owner, 2026-12-30)
 
 - [ ] The club's board asked for something "to make sure people are practicing". Decided by the owner the same day; not built, and the look waits for a yes to `design/practice-leaderboard.jpg`:
@@ -774,7 +779,8 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - Today `club_history` keeps the newest 500 lines of each of four kinds, and only the president sees any: the newest 50, plus 25 each of hours, payments and jobs, as a plain list at the bottom of Club.
 - A History page inside Club for the whole board: who did what and when, newest first, a page at a time, with filters (people and jobs, practice, hours, money, calendar) and a search by name. Nobody can edit or delete a line.
 - Fill the gaps: saying no to someone who asked to join, who went on or off the competition team, and who may make locked channels aren't written down today. Practice hours adds its own: time added, changed or refused, time off answered, the goal changed.
-- Only decisions, never every tap or page opened. Never a reason for time off, a rink, or what a message said. What's between a coach and a student, and new-password codes, stay with the president.
+- Only decisions, never every tap or page opened. Never a reason for time off, a rink, or what a message said. Codes for a new password, coaches' homework and cue cards, and deleted messages aren't in it at all (the owner, 2026-12-30, Decided).
+- A code made by a president is written in Skate Lodge's own private record instead, where the owner's are already, since `ACCOUNTS.md` counts on a trace the president can't hide. The member's inbox still says so. The cue card screen stops saying "Kept in the club's history"; the card stays with the skater, who can still report it.
 - Lines go after 2 years, by themselves, in place of the 500 limit: this year's board and last year's. About 2 MB for a busy club over 5 years even if nothing were deleted (an estimate: 40 lines a week).
 - The privacy page says the president sees the history, so it changes first, and members are told.
 

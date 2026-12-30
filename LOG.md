@@ -9492,3 +9492,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Changed:** no code. A fourth drawing (`design/practice-leaderboard-4.jpg`), the 14-day note on part 3, and part 1's joining screen now the same as part 4's.
 
 **What could a stranger do with this?** Someone who asks to join gets nothing by themselves: the president sets the switches, in the same step that lets them in, and the database checks it's the president. Letting in and the jobs should be saved together or not at all, so nobody is half set up.
+
+## 2026-12-30: a history page for the whole board (plan)
+
+**Asked:** whether a record of who approved, changed or refused what is worth having, or would bloat. The owner then said the whole board should see it, without codes for a new password, coaches' homework and cue cards, or deleted messages.
+
+**Found:** a smaller history is there already, for the president alone. `ACCOUNTS.md` relies on it to show that a president made a code for a member's password.
+
+**Changed:** no code. The plan in `ROADMAP.md`. The agent suggests writing a president's codes in Skate Lodge's private record instead, so that trace isn't lost.
+
+**What could a stranger do with this?** Nobody outside the board can open it. A board member learns who was told no and whose time was refused, so members are told first, and access ends when they leave the board. Nobody can edit or delete a line.
