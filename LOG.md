@@ -9482,3 +9482,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **What could a stranger do with this?** Someone outside the club sees none of it. A skater could ask for time they didn't skate: the facts come from the server, so an empty request looks empty. A real check-in without skating still looks real; only someone who was there can tell.
 
 **Checked:** the drawing.
+
+## 2026-12-30: letting someone into a club, on one screen
+
+**Asked:** the owner agreed to keep check-ins 14 days for skaters with practice hours, with a note for the skater and the reviewer. They also asked what happened to the other switches when a skater joins, and whether it can all be one screen.
+
+**Found:** nothing was lost. "Asked to join" has only No and Let in. Fundraisers and hours, Team orders, Locked channels and Competition team are on a page of their own, "Title and jobs", reached from the member's menu afterward. The first drawing showed two switches and not the rest.
+
+**Changed:** no code. A fourth drawing (`design/practice-leaderboard-4.jpg`), the 14-day note on part 3, and part 1's joining screen now the same as part 4's.
+
+**What could a stranger do with this?** Someone who asks to join gets nothing by themselves: the president sets the switches, in the same step that lets them in, and the database checks it's the president. Letting in and the jobs should be saved together or not at all, so nobody is half set up.

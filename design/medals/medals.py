@@ -32,7 +32,7 @@ def medal(season, metal, worn=False):
     cyl(.86*k, .2, dark, (0, 0, z), b=.07, metal=True); ring(.79*k, .085*k, light, (0, -.09, z), metal=True); cyl(.66*k, .05, light, (0, -.1, z), b=.02, metal=True)
     for i in range(40): a = i*math.pi/20; ball(.026*k, shine, (.67*k*math.cos(a), -.13, z+.67*k*math.sin(a)), metal=True)
     was = set(bpy.context.collection.objects); EMBLEM[season](shine, -.15); bpy.context.view_layer.update()
-    for o in set(bpy.context.collection.objects)-was: o.matrix_world = Matrix.Translation((0, 0, z)) @ Matrix.Scale(k, 4) @ o.matrix_world
+    for o in set(bpy.context.collection.objects)-was: o.matrix_world = Matrix.Translation((0, -.13*(1-k), z)) @ Matrix.Scale(k, 4) @ o.matrix_world
     ring(.13*k, .04*k, dark, (0, -.02, z+.97*k), metal=True)
     if worn: strap(-.62, 1.25, -.03, z+.6, .2, .05, c, s); strap(.62, 1.25, .03, z+.6, .2, .0, c, s)
     else: strap(-.42, 1.22, -.02, z+.94, .4, .1, c, s); strap(.42, 1.22, .02, z+.94, .4, .02, c, s)
