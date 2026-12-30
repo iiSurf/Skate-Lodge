@@ -9502,3 +9502,29 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Changed:** no code. The plan in `ROADMAP.md`. The agent suggests writing a president's codes in Skate Lodge's private record instead, so that trace isn't lost.
 
 **What could a stranger do with this?** Nobody outside the board can open it. A board member learns who was told no and whose time was refused, so members are told first, and access ends when they leave the board. Nobody can edit or delete a line.
+
+## 2026-12-30: practice hours, joining on one screen, and the club's history (built, not live)
+
+**Asked:** the owner: "Yes, build it all". That covers practice hours, one screen for letting someone in, the history for the whole board, and the three extras: "Waiting for you", the private heads up, and the quarter summary.
+
+**Changed:** on the branch `practice-goal`, nothing live. One database script (`0102_practice_hours.sql`) and its tests (`practice_hours.sql`, `practice_review.sql`). New screens in the club: the leaderboard, one skater, a closer look, the ice check, the goal and who it's for, "Competition ready", My practice, asking to add time, time off, the medal, Waiting for you, letting someone in, and History. On Home: check in, check out, and "Count it?". Nine medals as trophies. The privacy page, `ACCOUNTS.md`, `SECURITY.md`, `CLAUDE.md` and `ROADMAP.md` follow.
+
+**What could a stranger do with this?** Nobody outside the club sees any of it, and the database checks that each time. A member who isn't on the board sees first names only, no hours. A board member can't decide their own time or time off. A skater can't type a time in as if it were checked: both ends are the server's clock, and a time filled in later is marked. A technical person could still send the name of a rink they aren't at. Someone can still sit in the lobby.
+
+**Two mistakes of the agent's, found and fixed before any commit went anywhere:** the new styles were first written over the Practice page's own (`practice.css`; now `hours.css`), and the list of clubs was first kept under the same name as the skater's own practice log, which would have erased logs. A test now checks that no two things on the device share a name.
+
+**The separate review found eight things.** Seven are fixed, each with a test but the last:
+- By putting practices on the calendar and marking a skater under 18 as there, the board could work out to the minute when they skated.
+- Once a skate's times were cleared, it blocked its skater from adding any new time in that club.
+- Skates outside a quarter kept their rink and times for 200 days, not a month.
+- A board member could give themselves gold by lowering the goal for a moment.
+- A team practice taken off the calendar left its medals.
+- Taking back a request made the next one look like the first.
+- Sharing a skate at the very moment the board marks a team practice could count it twice. Now one waits for the other. The test database has one connection, so this one was only read, not tried.
+- A very long skate at a rink whose times aren't known counts at once. It's the owner's call (`ROADMAP.md`, Suggested).
+
+**Also found while trying it:** on a new device, Home's practice card only showed on the second visit; a cross on approved time off did nothing; two clubs showed one club's hours without its name. All fixed.
+
+**Checked:** 1,865 tests pass and none fail. Of 106 database test files, 94 pass on a throwaway database. Eleven others fail the same way without this change; they need the real Postgres that GitHub's checks use, or weren't looked into. The last (`sweep_18_abuse.sql`, a speed limit) fails only while the others run beside it, passes alone, and takes the same time with and without `0102`. Tried by tapping, with made-up people: starting, checking in and out, counting for one and two clubs, taking back, asking for time and time off, the board's yes and no, a team practice, letting in and saying no, the goal, the summary's download, and the history. Looked at on a small phone, a phone, a tablet and a computer.
+
+**Not checked:** real Supabase, a real phone at a real rink, the two daily jobs, and a real alert. From memory: nothing.

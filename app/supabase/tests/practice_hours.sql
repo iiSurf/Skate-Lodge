@@ -120,11 +120,11 @@ select pg_temp.want(public.practice_out('sprinker') #>> '{open,clubs,0,ice}' = '
 -- ---------- what counts, on days that are fixed ----------
 reset role;
 insert into public.sessions (source_id, rink_id, date, start_time, end_time, kind, title) select 'kent-freestyle', 'kent', t.day + 1, v.a::time, v.b::time, v.k, 'x' from t, (values ('07:00','07:30','freestyle'),('07:30','08:00','freestyle'),('08:00','08:30','freestyle'),('12:00','13:00','stick')) v(a, b, k);
-select pg_temp.want(j.ice = 'yes' and j.minutes = 90 and j.slots is null, 'back to back is one stretch, and Google''s times aren''t kept') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '07:00'), public.la_at(day + 1, '08:30')) j;
-select pg_temp.want(j.minutes = 135, 'from 30 minutes before to 15 after') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '05:00'), public.la_at(day + 1, '11:00')) j;
-select pg_temp.want(j.ice = 'none' and j.minutes = 60, 'hockey ice isn''t skating ice') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '12:00'), public.la_at(day + 1, '13:00')) j;
+select pg_temp.want(j.ice = 'yes' and j.minutes = 90 and j.slots is null, 'back to back is one stretch, and Google''s times aren''t kept') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '07:00'), public.la_at(day + 1, '08:30'), true) j;
+select pg_temp.want(j.minutes = 135, 'from 30 minutes before to 15 after') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '05:00'), public.la_at(day + 1, '11:00'), true) j;
+select pg_temp.want(j.ice = 'none' and j.minutes = 60, 'hockey ice isn''t skating ice') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '12:00'), public.la_at(day + 1, '13:00'), true) j;
 insert into public.club_dates (club_id, kind, title, day, at, until) select club, 'practice', 'Team ice', day + 1, '12:00', '13:00' from t;
-select pg_temp.want(j.ice = 'yes' and j.minutes = 60 and j.slots -> 0 ->> 'kind' = 'team', 'a team practice on the calendar is') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '12:00'), public.la_at(day + 1, '13:00')) j;
+select pg_temp.want(j.ice = 'yes' and j.minutes = 60 and j.slots -> 0 ->> 'kind' = 'team', 'a team practice on the calendar is') from t, public.practice_judge(club, 'kent', public.la_at(day + 1, '12:00'), public.la_at(day + 1, '13:00'), true) j;
 select pg_temp.want(public.practice_goal(1200, 7, '2027-01-04', '2027-03-14') = 1080 and public.practice_goal(1200, 0, '2027-01-04', '2027-03-14') = 1200 and public.practice_goal(1200, 90, '2027-01-04', '2027-03-14') = 0, 'a week of ten is 2 hours of 20');
 select pg_temp.want(public.practice_until('kraken', public.la_at(day, '10:00')) = public.la_at(day + 1, '00:59') and public.practice_until('sprinker', public.la_at(day, '10:00')) = public.la_at(day + 1, '00:00'), 'midnight, or an hour after late ice') from t;
 -- Past ice is kept only for a rink that allows it.

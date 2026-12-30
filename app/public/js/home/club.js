@@ -347,7 +347,9 @@ export async function start(told, { fresh = false } = {}) {
   const mine = clubs.slice(0, MOST).map(({ id, name }) => ({ id, name })), asked = askCal(mine, me, fresh ? { ms: 0 } : {}).catch(() => (placed("cal"), null));
   const [lives, x, cal] = await Promise.all([Promise.all(clubs.slice(0, MOST).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {}), asked]);
   if (user() !== me) return;
-  clubs.slice(0, MOST).forEach((k, i) => lives[i]?.ok && "practice" in lives[i] && keepPractice(Boolean(lives[i].practice?.mine && lives[i].practice.started), k.id));
+  /* The first time on this device it's learned here, after the rest of Home was drawn: the practice card follows (home/skates.js). */
+  const turned = clubs.slice(0, MOST).filter((k, i) => lives[i]?.ok && "practice" in lives[i] && keepPractice(Boolean(lives[i].practice?.mine && lives[i].practice.started), k.id));
+  if (turned.length) dispatchEvent(new Event("skatelodge:practice"));
   const { c, l } = clubToShow(clubs, lives), sure = lives.every((x) => x && !x.error), found = seatOf(clubs, lives), was = kept()?.seat || null;
   /* A club that didn't answer may be the one with the title: what was kept stays until every one has said. */
   const seat = found || (sure ? null : was && clubs.some((k) => k.id === was.club) ? was : null);

@@ -14,7 +14,8 @@ alter table public.club_quarters drop constraint if exists club_quarters_practic
 alter table public.club_quarters add constraint club_quarters_practice check (practice between 60 and 30000); -- minutes each; null: no goal
 alter table public.club_members add column if not exists practice boolean not null default false, -- the board asks it of them
   add column if not exists practice_since timestamptz, add column if not exists practice_started timestamptz, -- they tapped Start: nothing is shared before
-  add column if not exists practice_told boolean not null default true; -- their own weekly heads up
+  add column if not exists practice_told boolean not null default true, -- their own weekly heads up
+  add column if not exists practice_asked date[] not null default '{}'; -- the days they asked to add time for, taken back or not
 
 -- ---------- what is kept ----------
 
@@ -191,8 +192,8 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 
 -- What a stretch at a rink is worth in a club. From 30 minutes before skating ice to 15 after it, or a team practice on the club's own
--- calendar. Sessions back to back are one stretch. Under 25 such minutes it isn't practice by itself, and someone has to look.
-create or replace function public.practice_judge(p_club bigint, p_rink text, p_came timestamptz, p_went timestamptz)
+-- calendar (p_team; never for someone under 18: a practice put on the calendar would tell the board when they skated). Sessions back to back are one stretch. Under 25 such minutes it isn't practice by itself, and someone has to look.
+create or replace function public.practice_judge(p_club bigint, p_rink text, p_came timestamptz, p_went timestamptz, p_team boolean)
 returns table (ice text, minutes integer, slots jsonb) language plpgsql stable security definer set search_path = '' as $$
 declare
   v_day date := (p_came at time zone 'America/Los_Angeles')::date;
@@ -202,7 +203,7 @@ begin
   with w as (
     select i.kind, i.starts, i.ends, i.may_keep, tstzrange(public.la_at(v_day, i.starts) - interval '30 minutes', public.la_at(v_day, i.ends) + interval '15 minutes') as r from public.ice_on(p_rink, v_day) i
     union all select 'team', d.at, d.until, true, tstzrange(public.la_at(v_day, d.at) - interval '30 minutes', public.la_at(v_day, d.until) + interval '15 minutes')
-      from public.club_dates d where d.club_id = p_club and d.kind = 'practice' and d.day = v_day and d.last_day is null and d.at is not null and d.until is not null
+      from public.club_dates d where p_team and d.club_id = p_club and d.kind = 'practice' and d.day = v_day and d.last_day is null and d.at is not null and d.until is not null
   ), near as (select * from w where w.r && tstzrange(p_came, p_went)),
   cut as (select unnest(range_agg(n.r) * tstzmultirange(tstzrange(p_came, p_went))) as r from near n)
   select (select floor(coalesce(sum(extract(epoch from upper(c.r) - lower(c.r))), 0) / 60)::integer from cut c),
@@ -230,9 +231,11 @@ returns public.practice_open language sql stable security definer set search_pat
   select o from public.practice_open o where o.user_id = p_uid and now() < greatest(public.practice_until(o.rink_id, o.came), o.went + interval '1 hour');
 $$;
 
+-- A skate whose times are gone (bare) takes its whole day: an empty range would overlap every other one.
 create or replace function public.practice_twice(p_club bigint, p_uid uuid, p_came timestamptz, p_went timestamptz)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.practice_times t where t.club_id = p_club and t.user_id = p_uid and t.state <> 'no' and tstzrange(t.came, t.went) && tstzrange(p_came, p_went));
+  select exists (select 1 from public.practice_times t where t.club_id = p_club and t.user_id = p_uid and t.state <> 'no'
+    and case when t.bare then t.day = (p_came at time zone 'America/Los_Angeles')::date else tstzrange(t.came, t.went) && tstzrange(p_came, p_went) end);
 $$;
 
 -- ---------- a quarter: the goal, the pace, what's done ----------
@@ -276,6 +279,12 @@ $$;
 
 -- Medals at half, three quarters and all of the goal, as volunteer hours finish (0068): a club of four, two hours or more. p_fix: time
 -- was taken away, so a medal it no longer reaches goes.
+create or replace function public.fix_medals(p_club bigint, p_uid uuid, q public.club_quarters)
+returns void language sql volatile security definer set search_path = '' as $$
+  delete from public.practice_medals x using (select public.practice_state(p_club, p_uid, q) as st) s
+    where x.user_id = p_uid and x.year = q.year and x.term = q.term and x.club_id = p_club and q.practice is not null
+      and (s.st ->> 'done')::integer < ceil((s.st ->> 'goal')::integer * case x.medal when 'bronze' then 0.5 when 'silver' then 0.75 else 1 end);
+$$;
 create or replace function public.settle_practice(p_club bigint, p_uid uuid, q public.club_quarters, p_fix boolean)
 returns void language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -288,7 +297,7 @@ begin
   s := public.practice_state(p_club, p_uid, q);
   g := (s ->> 'goal')::integer;
   if p_fix then
-    delete from public.practice_medals x where x.user_id = p_uid and x.year = q.year and x.term = q.term and x.club_id = p_club and (s ->> 'done')::integer < x.needed;
+    perform public.fix_medals(p_club, p_uid, q);
   end if;
   if g >= 60 and q.practice >= 120 and public.club_counts(p_club) and exists (select 1 from public.club_members m where m.club_id = p_club and m.user_id = p_uid and m.practice) then
     insert into public.practice_medals (user_id, year, term, medal, club_id, needed)
@@ -308,11 +317,12 @@ drop trigger if exists on_practice_time_new on public.practice_times;
 create trigger on_practice_time_new after insert on public.practice_times for each row when (new.state = 'yes') execute function public.on_practice_time();
 drop trigger if exists on_practice_time on public.practice_times;
 create trigger on_practice_time after update of minutes, state on public.practice_times for each row when ((old.minutes, old.state) is distinct from (new.minutes, new.state)) execute function public.on_practice_time();
--- Whoever changes the goal doesn't get a medal by changing it.
+-- Whoever changes the goal doesn't get a medal by changing it, and a goal put up again takes back what the lower one gave, theirs included.
 create or replace function public.on_practice_goal()
 returns trigger language plpgsql volatile security definer set search_path = '' as $$
 begin
-  perform public.settle_practice(new.club_id, x.user_id, new, (new.starts, new.ends) is distinct from (old.starts, old.ends)) from (
+  perform public.fix_medals(new.club_id, m.user_id, new) from public.club_members m where m.club_id = new.club_id;
+  perform public.settle_practice(new.club_id, x.user_id, new, false) from (
     select m.user_id from public.club_members m where m.club_id = new.club_id and m.practice and m.user_id is distinct from auth.uid()) x;
   return null;
 end;
@@ -352,7 +362,8 @@ $$;
 drop trigger if exists on_ice_gone on public.sessions;
 create trigger on_ice_gone after delete on public.sessions referencing old table as gone for each statement execute function public.on_ice_gone();
 
--- The board marked who was at a team practice: its length, less what they already have for the same minutes.
+-- The board marked who was at a team practice: its length, less what they already have for the same minutes. For someone under 18, less all
+-- they shared that day: the minutes in common would tell the board when they skated.
 create or replace function public.on_team_practice()
 returns trigger language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -360,24 +371,32 @@ declare
   a timestamptz;
   b timestamptz;
   n integer;
+  grown boolean;
 begin
   if tg_op = 'DELETE' then
     if old.what = 'date' then
-      select * into d from public.club_dates x where x.id = old.ref;
       delete from public.practice_times t where t.how = 'team' and t.date_id = old.ref and t.user_id = old.user_id;
-      if found and d.id is not null then
-        perform public.settle_practice(d.club_id, old.user_id, q, true) from public.club_quarters q where q.club_id = d.club_id and d.day between q.starts and q.ends;
+      -- By the visit's own club and day: the practice itself may be gone from the calendar already.
+      if found then
+        perform public.settle_practice(old.club_id, old.user_id, q, true) from public.club_quarters q where q.club_id = old.club_id and old.day between q.starts and q.ends;
       end if;
     end if;
     return null;
   end if;
   select * into d from public.club_dates x where new.what = 'date' and x.id = new.ref and x.kind = 'practice' and x.last_day is null and x.at is not null and x.until is not null;
-  if not found or not public.practice_on() or not exists (select 1 from public.club_members m where m.club_id = d.club_id and m.user_id = new.user_id and m.practice) then
+  if not found or not public.practice_on() then
     return null;
   end if;
+  -- Held, as when they share a skate, so neither misses the other's minutes.
+  perform 1 from public.club_members m where m.club_id = d.club_id and m.user_id = new.user_id and m.practice for no key update;
+  if not found then
+    return null;
+  end if;
+  grown := public.is_adult(new.user_id);
   a := public.la_at(d.day, d.at); b := public.la_at(d.day, d.until);
-  n := floor(extract(epoch from b - a) / 60) - coalesce((select sum(least(t.minutes, floor(extract(epoch from least(t.went, b) - greatest(t.came, a)) / 60)))
-    from public.practice_times t where t.club_id = d.club_id and t.user_id = new.user_id and t.state = 'yes' and tstzrange(t.came, t.went) && tstzrange(a, b)), 0);
+  n := floor(extract(epoch from b - a) / 60) - coalesce((select sum(case when t.bare or (not grown and t.how <> 'team') then t.minutes else least(t.minutes, floor(extract(epoch from least(t.went, b) - greatest(t.came, a)) / 60)) end)
+    from public.practice_times t where t.club_id = d.club_id and t.user_id = new.user_id and t.state = 'yes'
+      and case when t.bare or (not grown and t.how <> 'team') then t.day = d.day else tstzrange(t.came, t.went) && tstzrange(a, b) end), 0);
   if n > 0 then
     insert into public.practice_times (club_id, user_id, day, how, came, went, asked, minutes, state, date_id, decided_by, decided_at)
       values (d.club_id, new.user_id, d.day, 'team', a, b, n, n, 'yes', d.id, new.by_user, now()) on conflict do nothing;
@@ -468,7 +487,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     'ice', coalesce((select jsonb_agg(jsonb_build_object('kind', i.kind, 'from', left(i.starts::text, 5), 'to', left(i.ends::text, 5)) order by i.starts, i.ends) from public.ice_on(o.rink_id, (o.came at time zone 'America/Los_Angeles')::date) i), '[]'::jsonb),
     'known', public.ice_known(o.rink_id, (o.came at time zone 'America/Los_Angeles')::date),
     'clubs', case when o.went is not null then coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'ice', j.ice, 'minutes', j.minutes, 'twice', public.practice_twice(c.id, o.user_id, o.came, o.went)) order by c.name)
-      from public.club_members m join public.clubs c on c.id = m.club_id and c.status = 'approved' cross join lateral public.practice_judge(c.id, o.rink_id, o.came, o.went) j
+      from public.club_members m join public.clubs c on c.id = m.club_id and c.status = 'approved' cross join lateral public.practice_judge(c.id, o.rink_id, o.came, o.went, public.is_adult(o.user_id)) j
       where m.user_id = o.user_id and m.practice and m.practice_started is not null), '[]'::jsonb) end);
 $$;
 
@@ -567,7 +586,7 @@ begin
   for c in select distinct u from unnest(p_clubs) u order by u loop
     m := public.my_practice_place(c);
     continue when m.club_id is null or m.practice_started is null or public.practice_twice(c, me, o.came, o.went);
-    select * into j from public.practice_judge(c, o.rink_id, o.came, o.went);
+    select * into j from public.practice_judge(c, o.rink_id, o.came, o.went, public.is_adult(me));
     insert into public.practice_times (club_id, user_id, day, how, rink_id, came, went, late, filled_at, asked, minutes, ice, slots, state)
       values (c, me, v_day, 'here', o.rink_id, o.came, o.went, o.late, o.filled_at, j.minutes, j.minutes, j.ice, j.slots, case when j.ice = 'none' then 'waiting' else 'yes' end);
     out := out || jsonb_build_object('club', c, 'minutes', j.minutes, 'state', case when j.ice = 'none' then 'waiting' else 'yes' end,
@@ -635,10 +654,11 @@ begin
   if not public.safety_try('hours', 20) then
     return jsonb_build_object('ok', false, 'why', 'limit');
   end if;
-  select * into j from public.practice_judge(p_club, p_rink, a, b);
+  select * into j from public.practice_judge(p_club, p_rink, a, b, public.is_adult(me));
   insert into public.practice_times (club_id, user_id, day, how, rink_id, came, went, asked, minutes, ice, slots, seen_in, tracked, state)
     values (p_club, me, p_day, 'asked', p_rink, a, b, n, n, j.ice, j.slots,
       public.practice_seen(me, p_rink, p_day, a), public.practice_tracked(me, p_day), 'waiting');
+  update public.club_members x set practice_asked = x.practice_asked || p_day where x.club_id = p_club and x.user_id = me;
   return jsonb_build_object('ok', true);
 end;
 $$;
@@ -696,7 +716,7 @@ begin
      or p_day is null or p_day not between public.la_today() - 7 and public.la_today() or a is null or b is null then
     return jsonb_build_object('ok', false);
   end if;
-  select * into j from public.practice_judge(p_club, p_rink, a, b);
+  select * into j from public.practice_judge(p_club, p_rink, a, b, public.is_adult(me));
   return jsonb_build_object('ok', true, 'minutes', floor(extract(epoch from b - a) / 60)::integer, 'ice', j.ice,
     'slots', coalesce(j.slots, (select jsonb_agg(jsonb_build_object('kind', i.kind, 'from', left(i.starts::text, 5), 'to', left(i.ends::text, 5)) order by i.starts) from public.ice_on(p_rink, p_day) i where tstzrange(public.la_at(p_day, i.starts), public.la_at(p_day, i.ends)) && tstzrange(a, b))),
     'seen_in', public.practice_seen(me, p_rink, p_day, a), 'tracked', public.practice_tracked(me, p_day));
@@ -837,7 +857,7 @@ begin
   return jsonb_build_object('ok', true, 'username', who.username, 'colour', who.avatar_colour, 'outfit', who.outfit, 'wearing', who.wearing, 'me', who.id = auth.uid(), 'adult', who.age_band = '18+', 'started', m.practice_started is not null,
     'term', q.term, 'quarter', case when q.club_id is not null then jsonb_build_object('starts', q.starts, 'ends', q.ends, 'practice', q.practice) end,
     'state', case when q.practice is not null then public.practice_state(p_club, who.id, q) end,
-    'requests', (select count(*) from public.practice_times t where t.club_id = p_club and t.user_id = who.id and t.how = 'asked' and (q.club_id is null or t.day between q.starts and q.ends)),
+    'requests', (select count(*) from unnest(m.practice_asked) a where q.club_id is null or a between q.starts and q.ends),
     'times', coalesce((select jsonb_agg(public.practice_line(t, grown) || case when t.how = 'asked' and grown then jsonb_build_object('mates', public.practice_mates(t)) else '{}'::jsonb end order by t.day desc, t.id desc)
       from public.practice_times t where t.club_id = p_club and t.user_id = who.id and (q.club_id is null or t.day between q.starts and q.ends)), '[]'::jsonb),
     'off', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'kind', x.kind, 'from', x.from_day, 'to', x.to_day, 'state', x.state) order by x.from_day desc)
@@ -861,6 +881,7 @@ begin
   if not public.is_board(p_club) or not public.practice_on() then
     return jsonb_build_object('ok', false);
   end if;
+  perform 1 from public.club_members m where m.club_id = p_club and m.user_id = (select x.user_id from public.practice_times x where x.id = p_id and x.club_id = p_club) for no key update;
   select * into t from public.practice_times x where x.id = p_id and x.club_id = p_club for update;
   if not found or t.bare or t.how = 'team' or not exists (select 1 from public.club_members m where m.club_id = p_club and m.user_id = t.user_id)
      or p_was is distinct from (case t.state when 'yes' then t.minutes when 'no' then 0 end) then
@@ -876,8 +897,9 @@ begin
     return jsonb_build_object('ok', false, 'why', 'reason');
   end if;
   stay := floor(extract(epoch from t.went - t.came) / 60);
-  taken := coalesce((select sum(floor(extract(epoch from least(x.went, t.went) - greatest(x.came, t.came)) / 60)) from public.practice_times x
-    where x.club_id = p_club and x.user_id = t.user_id and x.id <> t.id and x.state = 'yes' and tstzrange(x.came, x.went) && tstzrange(t.came, t.went)), 0);
+  -- Someone under 18: a refusal here would tell when they skated. The page shows what else is counted that day, and the board decides.
+  taken := case when public.is_adult(t.user_id) then coalesce((select sum(case when x.bare then x.minutes else floor(extract(epoch from least(x.went, t.went) - greatest(x.came, t.came)) / 60) end) from public.practice_times x
+    where x.club_id = p_club and x.user_id = t.user_id and x.id <> t.id and x.state = 'yes' and case when x.bare then x.day = t.day else tstzrange(x.came, x.went) && tstzrange(t.came, t.went) end), 0) else 0 end;
   if taken > 0 and p_minutes > greatest(0, stay - taken) then
     return jsonb_build_object('ok', false, 'why', 'twice');
   end if;
@@ -920,7 +942,7 @@ begin
   end if;
   update public.practice_off x set state = case when p_yes then 'yes' else 'no' end, decided_by = auth.uid(), decided_at = now() where x.id = p_id;
   -- A smaller goal can be a medal reached.
-  perform public.settle_practice(p_club, o.user_id, q, false) from public.club_quarters q where q.club_id = p_club and o.from_day between q.starts and q.ends;
+  perform public.settle_practice(p_club, o.user_id, q, not p_yes) from public.club_quarters q where q.club_id = p_club and o.from_day between q.starts and q.ends;
   -- Never why they are away.
   perform public.club_log(p_club, case when p_yes then 'approved time off for ' else 'said no to time off for ' end || public.name_of(o.user_id));
   return jsonb_build_object('ok', true);
@@ -1317,7 +1339,7 @@ select pg_temp.swap('on_member_gone_life', $w$  return null;$w$, $w$  -- Practic
   perform public.forget_practice(old.user_id);
   return null;$w$);
 
-select pg_temp.swap('my_club_life', $w$    'calendar_links', coalesce($w$, $w$    'practice_hours', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'asked_of_me', m.practice, 'since', m.practice_since, 'started', m.practice_started, 'heads_up', m.practice_told) order by c.name)
+select pg_temp.swap('my_club_life', $w$    'calendar_links', coalesce($w$, $w$    'practice_hours', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'asked_of_me', m.practice, 'since', m.practice_since, 'started', m.practice_started, 'heads_up', m.practice_told, 'days_asked_for', m.practice_asked) order by c.name)
       from public.club_members m join public.clubs c on c.id = m.club_id where m.user_id = auth.uid() and m.practice), '[]'::jsonb),
     'practice', coalesce((select jsonb_agg(jsonb_build_object('club', c.name, 'day', t.day, 'how', t.how, 'rink', t.rink_id, 'from', t.came, 'to', t.went, 'finished_later_at', t.filled_at, 'minutes_sent', t.asked, 'minutes', t.minutes, 'ice', t.ice, 'state', t.state, 'reason', t.why,
         'checked_in_that_day', t.seen_in, 'session_tracked_that_day', t.tracked, 'decided_at', t.decided_at) order by t.day, t.id)
@@ -1342,15 +1364,16 @@ begin
   delete from public.ice_kept k where k.date < today - 14;
   delete from public.practice_open o where o.came < now() - interval '2 days';
   delete from public.practice_nudges n where n.at < now() - interval '30 days';
-  -- 30 days after a quarter: its totals are written down, and then every rink, time of day and reason goes.
+  -- 30 days after a quarter, or after a skate outside one: its totals are written down, and then every rink, time of day and reason goes.
   insert into public.practice_totals (club_id, user_id, year, term, ended, goal, practiced, days_off, volunteer, needed)
     select q.club_id, l.user_id, q.year, q.term, q.ends, l.goal, l.practiced, l.days_off, l.volunteer, l.needed from public.club_quarters q cross join lateral public.practice_lines(q) l
       join public.club_members m on m.club_id = q.club_id and m.user_id = l.user_id and (m.since at time zone 'America/Los_Angeles')::date <= q.ends
     where q.ends < today - 30
     on conflict (club_id, user_id, year, term) do update set ended = excluded.ended, goal = excluded.goal, practiced = excluded.practiced, days_off = excluded.days_off, volunteer = excluded.volunteer, needed = excluded.needed;
-  delete from public.practice_times t where t.state <> 'yes' and (t.day < today - 200 or exists (select 1 from public.club_quarters q where q.club_id = t.club_id and t.day between q.starts and q.ends and q.ends < today - 30));
+  delete from public.practice_times t where t.state <> 'yes' and t.day < today - 30 and not exists (select 1 from public.club_quarters q where q.club_id = t.club_id and t.day between q.starts and q.ends and q.ends >= today - 30);
   update public.practice_times t set bare = true, rink_id = null, came = null, went = null, filled_at = null, slots = null, seen_in = null, tracked = null
-    where not t.bare and (t.day < today - 200 or exists (select 1 from public.club_quarters q where q.club_id = t.club_id and t.day between q.starts and q.ends and q.ends < today - 30));
+    where not t.bare and t.day < today - 30 and not exists (select 1 from public.club_quarters q where q.club_id = t.club_id and t.day between q.starts and q.ends and q.ends >= today - 30);
+  update public.club_members m set practice_asked = array(select a from unnest(m.practice_asked) a where a > today - 200) where m.practice_asked <> '{}' and today - 200 >= any (m.practice_asked);
   update public.practice_off o set kind = null where o.kind is not null and o.to_day < today - 30 and not exists (select 1 from public.club_quarters q where q.club_id = o.club_id and o.from_day between q.starts and q.ends and q.ends >= today - 30);
   -- Like volunteer hours: the school year and two months more. The medals stay, and so do the totals, for 2 years.
   delete from public.practice_times t where public.school_year(t.day) < public.school_year(today - 60);
@@ -1366,7 +1389,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('practice_on', 'ice_on', 'ice_known', 'practice_judge', 'practice_until', 'practice_begun', 'practice_twice', 'practice_days_off', 'practice_goal',
-      'practice_state', 'settle_practice', 'on_practice_time', 'on_practice_goal', 'has_practice', 'on_practice_checkin', 'on_ice_gone', 'on_team_practice', 'my_practice_place', 'forget_practice', 'practice_card', 'practice_seen', 'practice_tracked', 'practice_mates', 'practice_line', 'practice_quarter',
+      'practice_state', 'settle_practice', 'fix_medals', 'on_practice_time', 'on_practice_goal', 'has_practice', 'on_practice_checkin', 'on_ice_gone', 'on_team_practice', 'my_practice_place', 'forget_practice', 'practice_card', 'practice_seen', 'practice_tracked', 'practice_mates', 'practice_line', 'practice_quarter',
       'give_practice', 'practice_to_look_at', 'practice_lines', 'history_group', 'club_log', 'paid_medals', 'practice_next', 'nudge_practice', 'tidy_practice') loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
   end loop;

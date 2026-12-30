@@ -826,6 +826,8 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+- [ ] A very long skate at a rink whose ice times aren't known waits for the board (the agent, 2026-12-30, from the separate review of practice hours). Today it counts at once, up to 24 hours, even when the skater typed the end later: one real check-in in the morning could count most of a day. The board can see and change it. Suggested: over 4 hours, with the ice not known, it waits for a yes.
+
 - [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
 - [ ] On a phone set to save data, show the pictures of the skater and leave the 3-D files until asked for (the agent, 2026-12-27, from the outside check). Not built.
 - [ ] Around the new alerts (the agent, 2026-12-26), none built: quieting one channel for yourself; a "Send me a test alert" button; the president seeing how many members have alerts on (a number, never who); tapping an alert to open that very chat; the alert saying which channel it is; a number on the app's icon.

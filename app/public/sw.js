@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "ef12d6a72160";
+const VERSION = "f589848b9501";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -743,7 +743,7 @@ const SUMS = {
   "/js/account/movein.js": "2b9575772d6031a3",
   "/js/account/need.js": "5a60078fd0623428",
   "/js/account/online.js": "33d6e40269cecef2",
-  "/js/account/practice.js": "7bcf964d3b7f05da",
+  "/js/account/practice.js": "31440210982c7848",
   "/js/account/pwcode.js": "a70a7a111ecfc075",
   "/js/account/records.js": "eaa1b7f70e45f137",
   "/js/account/room.js": "d214fe3847b22cdd",
@@ -842,17 +842,17 @@ const SUMS = {
   "/js/home.js": "d280e077f3ee13be",
   "/js/home/after.js": "83c2b5907b0978c7",
   "/js/home/calendar.js": "eb294ada48bc3648",
-  "/js/home/club.js": "d88422c85de5a427",
+  "/js/home/club.js": "c58ca113d4ec9845",
   "/js/home/firstday.js": "dcc4f39d415efefa",
   "/js/home/hero.js": "a6064a0bd3f80086",
   "/js/home/jump.js": "4b99b0369f786b98",
   "/js/home/lap.js": "fe98df065e36f389",
   "/js/home/logic.js": "26736d9d8ab2a8e5",
   "/js/home/pond.js": "254ff4c5d7836c4b",
-  "/js/home/practice.js": "362dd229a301f301",
+  "/js/home/practice.js": "6b42e1838f6df867",
   "/js/home/rings.js": "6c4e9b090fc3e7a6",
   "/js/home/room.js": "e05934f000c1c54b",
-  "/js/home/skates.js": "0b146a003a0f0d54",
+  "/js/home/skates.js": "8140cb1094048a19",
   "/js/home/tiles.js": "7056c226e1c2450e",
   "/js/home/welcome.js": "a0d475d6f65bf1db",
   "/js/ice.js": "dac7ff6a4e6ea6f2",
@@ -1021,9 +1021,9 @@ const SUMS = {
   "/js/team/parts.js": "0bcc7085c09a1dc8",
   "/js/team/phone.js": "1f5ff4419c7af257",
   "/js/team/photo.js": "9ddf7b680925445b",
-  "/js/team/practice/board.js": "72458f3c0375a384",
-  "/js/team/practice/goal.js": "3e57228478e53274",
-  "/js/team/practice/mine.js": "6abf1595c3242976",
+  "/js/team/practice/board.js": "4ad154a5efe56fba",
+  "/js/team/practice/goal.js": "5e9c2435f94c63f5",
+  "/js/team/practice/mine.js": "45cfe16d440ba3ce",
   "/js/team/practice/pieces.js": "f21de1cf0eb77187",
   "/js/team/practice/words.js": "e94bab45a9bb38ae",
   "/js/team/quarters.js": "24a8273f0752c621",
@@ -1093,7 +1093,7 @@ const SUMS = {
   "/passport": "1fb34e208cc4d207",
   "/pond": "81f52e65c5fa5d6f",
   "/practice": "f7d827c16737ca3d",
-  "/privacy": "66e580e6ab6b9d4b",
+  "/privacy": "8874ebd2024d8b5e",
   "/probe": "c3128cb001c339ba",
   "/profile": "09e8bc7d63033fde",
   "/programs": "85482744c7fabc88",

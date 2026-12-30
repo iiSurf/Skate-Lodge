@@ -25,7 +25,7 @@ export async function practiceGoal(t) {
     return l;
   }));
   save.type = "submit";
-  f.append(c, note("Volunteer hours use the same days. Change them here and they change there too."), part("Who needs practice hours", null, who), msg, save);
+  f.append(c, note("Volunteer hours use the same days. Change them here and they change there too. Raising the goal takes back medals that don't reach the new one yet."), part("Who needs practice hours", null, who), msg, save);
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const changes = Object.fromEntries([...boxes].filter(([, [i, was]]) => i.checked !== was).map(([u, [i]]) => [u, i.checked])), n = Object.keys(changes).length, off = Object.values(changes).filter((x) => !x).length;

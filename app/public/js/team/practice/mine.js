@@ -69,7 +69,7 @@ export function timeRow(t, x, msg) {
 const crossed = (label, run) => button("×", "tm-x", run, label); // label: its aria-label
 function offRow(t, x, msg) {
   const r = row(jelly("heart", "jumplab"), words(spanOfDays(x.from, x.to), OFF[x.kind] || "Time off"), ends(x.state === "waiting" ? "Waiting" : x.state === "yes" ? "Yes" : "Not this time", x.state === "waiting" ? "is-wait" : ""));
-  if (x.state !== "no") r.append(crossed(`Take back time off, ${spanOfDays(x.from, x.to)}`, async (e) => {
+  if (x.state === "waiting") r.append(crossed(`Take back time off, ${spanOfDays(x.from, x.to)}`, async (e) => {
     if (await t.save(e.currentTarget, msg, "take_back_time_off", { p_id: x.id })) t.redraw("Taken back.");
   }));
   return r;

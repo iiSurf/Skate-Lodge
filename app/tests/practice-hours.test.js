@@ -78,9 +78,11 @@ test("the bell and the list of what waits lead to the right screens", () => {
 test("what is kept on the device is only which clubs count practice and the medal worn, never where the practice log is kept", () => {
   store.clear();
   store.set("skatelodge.practice.v1", "the skater's own log");
-  P.keepPractice(true, 4);
-  P.keepPractice(true, 4);
-  P.keepPractice(true, 9);
+  assert.equal(P.keepPractice(true, 4), true, "the first one: Home, already drawn, shows its practice card");
+  assert.equal(P.keepPractice(true, 4), false);
+  assert.equal(P.keepPractice(true, 9), false);
+  assert.match(read("public/js/home/club.js"), /keepPractice\([\s\S]{0,160}dispatchEvent\(new Event\("skatelodge:practice"\)\)/);
+  assert.match(read("public/js/home/skates.js"), /addEventListener\("skatelodge:practice", practiceCard\)/);
   assert.equal(P.countsPractice(), true);
   assert.equal(store.get("skatelodge.clubhours.v1"), "[4,9]");
   P.keepPractice(false, 4);

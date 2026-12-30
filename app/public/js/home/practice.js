@@ -178,7 +178,18 @@ function count(d, in_, o) {
 }
 function sent(d, in_, r, o) {
   const won = r.won.at(-1), waits = r.sent.every((x) => x.state === "waiting"), s = r.sent.find((x) => x.now)?.now, left = s ? Math.max(0, s.goal - s.done) : null, club = r.sent[0].club;
-  title(in_, waits ? "Sent to the board" : won ? `${termWord(won.term)} ${MEDAL[won.medal].toLowerCase()}!` : `${hAndM(r.sent[0].minutes)} counted`, waits ? "It counts once they say yes." : left ? `${hAndM(left)} to go.` : left === 0 ? "You reached your goal." : `At ${o.rink_name}.`);
+  title(in_, waits ? "Sent to the board" : won ? `${termWord(won.term)} ${MEDAL[won.medal].toLowerCase()}!` : `${hAndM(r.sent[0].minutes)} counted`, waits ? "It counts once they say yes." : r.sent.length > 1 ? null : left ? `${hAndM(left)} to go.` : left === 0 ? "You reached your goal." : `At ${o.rink_name}.`);
+  /* Two clubs, two goals: each by its name. */
+  if (r.sent.length > 1 && !waits) {
+    const l = el("div", "lk-card");
+    for (const x of r.sent) {
+      const a = el("div", "lk-ln"), w = el("span", "lk-words"), go = x.now ? Math.max(0, x.now.goal - x.now.done) : null;
+      w.append(el("b", null, o.clubs.find((c) => c.id === x.club)?.name || "Your club"), el("small", null, x.state === "waiting" ? "Waiting for the board" : go ? `${hAndM(go)} to go` : go === 0 ? "You reached your goal" : "Counted"));
+      a.append(w);
+      l.append(a);
+    }
+    in_.append(l);
+  }
   if (won) {
     const i = el("img", "pr-medal pr-medal--big");
     i.alt = "";

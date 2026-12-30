@@ -112,10 +112,13 @@ export async function look(t) {
   const got = await find(t);
   if (!got) return;
   const { r, x } = got, who = t.who(r.username), msg = said(), top = el("section", "lk-card pr-look"), known = el("section", "lk-card pr-facts"), names = (l) => l.map((u) => t.who(u)).join(", ");
+  /* Under 18 the board isn't told whether two skates overlap, so what else counts that day is shown instead. */
+  const also = r.adult ? 0 : r.times.filter((y) => y !== x && y.id !== x.id && y.day === x.day && y.state === "yes").reduce((n, y) => n + y.minutes, 0);
   const now = x.state === "yes" ? x.minutes : x.state === "no" ? 0 : null, minutes = now || x.asked;
   top.append(row(t.head(r), words(who, x.how === "asked" ? "Asked to add this" : "Counted this skate"), null), bigTime(minutes, "pr-mid"), el("p", "note", [dayBrief(x.day), x.rink, x.came && x.went && between(x.came, x.went)].filter(Boolean).join(" · ")));
   known.append(el("b", "pr-h", "What the app knows"), ...(x.how === "here" ? [fact("good", "Checked in at the rink", x.came ? timeOf(x.came) : "Their phone was at the rink"), x.late ? fact("look", "Finished later", x.filled_at ? `Filled in at ${timeOf(x.filled_at)}` : "They filled in the time they stopped") : fact("good", "Checked out at the rink", x.went ? timeOf(x.went) : null)] : []),
     ...facts(x.how === "here" ? { ice: x.ice, slots: x.slots } : x, { who, rink: x.rink, names, requests: r.requests ? nth(r.requests) : null }).slice(x.how === "here" ? 1 : 0), ...(x.by ? [fact("look", `${t.who(x.by)} decided this`, x.at ? dayBrief(placeInTime(x.at).day) : null)] : []));
+  if (also) known.append(fact("look", `${hAndM(also)} already counted that day`, "Make sure this isn't the same skate"));
   const p = { p_club: t.club, p_id: x.id, p_was: now }, why = select([["", "Pick why"], ...Object.entries(WHY).map(([k, [say]]) => [k, say])], x.why || ""), whyLine = field("Why it's changing. They see this.", why);
   let say = null; // once the buttons are here
   const s = stepper(minutes, { step: 5, min: () => 5, max: () => 720, say: (v) => bigTime(v, "pr-mid"), label: "How long", change: () => say?.() });

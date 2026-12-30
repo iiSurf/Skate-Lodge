@@ -93,6 +93,8 @@ function showIce(saved = null) {
 }
 /* The skate button starts and cancels the clock, and asks for the end, from any page (frame/go.js). */
 addEventListener("skatelodge:clock", () => refresh());
+const practiceCard = () => practice().then((m) => (m ? m.draw($("hm-practice")) : ($("hm-practice").hidden = true)));
+addEventListener("skatelodge:practice", practiceCard);
 addEventListener("skatelodge:end", endNow);
 export function endNow() {
   const clock = readClock();
@@ -154,7 +156,7 @@ function openAlert(v) {
 export function refresh(saved = null) {
   const v = showCard();
   showIce(saved);
-  practice().then((m) => m?.draw($("hm-practice")));
+  practiceCard();
   /* A moment after Home opens, so it doesn't arrive in the middle of the page's change. */
   /* After a save it waits for the kiss and cry to close (openEnd). */
   if (v?.alert && !saved && typeof HTMLDialogElement === "function" && !scoring) setTimeout(() => !document.querySelector("dialog[open]") && openAlert(v), 700);

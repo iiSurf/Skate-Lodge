@@ -10,14 +10,16 @@ const read = () => {
   }
 };
 export const countsPractice = () => read().length > 0;
+/* True when that changed whether any club counts practice, so a page that is open can follow. */
 export function keepPractice(on, club) {
   const now = read(), next = on ? [...new Set([...now, club])] : now.filter((c) => c !== club);
-  if (now.length === next.length) return;
+  if (now.length === next.length) return false;
   try {
     next.length ? localStorage.setItem(FLAG, JSON.stringify(next)) : localStorage.removeItem(FLAG);
   } catch {
     /* asked for by the Club page again */
   }
+  return now.length > 0 !== next.length > 0;
 }
 /* Someone else is signed in here now, or no club asks any more. */
 export function noPractice() {
