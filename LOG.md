@@ -9394,3 +9394,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Changed:** `ready.sql` accepts it in either place. No database script changed, so nothing has to be run again.
 
 **Checked:** every line of the list, with 0101 and without it: only the calendar's own is false without it, none with it (besides the "Scheduled" ones, which need the real database's timer). The calendar and club database tests pass, and all page tests. From outside, with only the public key, the main project has the two new calendar functions and refuses to run them.
+
+## 2026-12-29: the club calendar goes live
+
+**Asked:** the owner ran 0101 and said "okay done", then "tell me when the calendar is live".
+
+**Changed:** `club-calendar` merged into `main` (`fc9bf8b`): the calendar on Home and on its own page, and Calendar in the menu.
+
+**Checked:** GitHub's three checks passed on the branch before the merge. The live site hands out the new files, the same as in the repository. Signed out, the calendar page asks for an account and the menu has no Calendar. From outside, with only the public key, the main project has the new calendar functions and refuses to run them.
+
+**Not checked:** the live calendar signed in, as a president or a member. The owner and a clubmate are about to try it.
