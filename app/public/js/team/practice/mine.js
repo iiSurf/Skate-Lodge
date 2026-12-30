@@ -89,7 +89,7 @@ function startPage(t, r) {
   n.append(...(r.quarter ? [bigTime(r.quarter.practice), el("span", null, `of practice this ${r.term}`)] : [el("b", "pr-big pr-big--words", "Practice hours"), el("span", null, "The goal comes soon")]));
   c.append(promise("check", "You choose what to share", "After each skate, count it or keep it to yourself."),
     promise("people", "Your board sees", young ? "The day and how long you skated. Never the rink or the time, because you're under 18." : "The day, rink and times of what you share."),
-    promise("flag", "Your club sees", "Your first name, once you're competition ready. Never your hours."),
+    promise("flag", "Your club sees", "Your name in the club, once you're competition ready. Never your hours."),
     promise("pin", "Check ins stay 14 days", "So you can ask for time you forgot to track. Your location never leaves your device, only which rink you're at."),
     promise("clock", "Totals stay 2 years", "Your board keeps each quarter's total. Rinks and times go a month after the quarter ends."));
   const yes = button("Start my practice hours", "btn sf-wide", async () => {

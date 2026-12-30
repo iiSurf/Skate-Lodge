@@ -92,3 +92,5 @@ body[data-scene="board"] :is(main, footer) :focus-visible { outline-color: #fff;
 }
 @media (min-width: 1000px) and (max-width: 1239.98px) { .bd-title { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); } .bd-left { grid-column: 1 / -1; grid-template-columns: auto auto 1fr; align-items: center; gap: 18px; } .bd-left > b { margin: 0; } .bd-left .bd-rib { margin: 0; justify-self: start; } .bd-left .bd-face.is-small > .pd-head { --hs: 92px; } }
 @media (prefers-reduced-motion: reduce) { .bd-sk, .bd-pic, .bd-done, .bd-switch input, .bd-switch input::after { transition: none; } .bd-st:is(:hover, :active) .bd-sk, .bd-tile:active { transform: none; } }
+/* Two in the club share a first name: the whole one, on two lines if it has to be. */
+.bd-ice b.is-whole { font-size: 1rem; line-height: 1.12; white-space: normal; overflow-wrap: anywhere; } .is-top > .bd-ice b.is-whole { font-size: 1.2rem; } .bd-ice b small { display: block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0; }

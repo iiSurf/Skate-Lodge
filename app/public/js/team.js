@@ -24,7 +24,7 @@ import { leaders, skater, look, iceCheck } from "./team/practice/board.js";
 import { practiceGoal } from "./team/practice/goal.js";
 import { photo } from "./team/photo.js";
 import { clubHead } from "./club/faces.js";
-import { clubNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
+import { clubNames, calledApart, beside, inFull, firstWord, shortOf, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
 /* How tall the top is, and what it is: the night rink, or the plain one (css/rink.css, css/team.css). */
@@ -47,8 +47,9 @@ function screen(at, mine, name, turned = false, same = false) {
     at, club: at.club, name, turned, same, // same: drawn again, not a new visit; turned: because the window is wide now, or narrow
     /* The club's names (0064), here once the first answer is: what to call someone, with the username small beside it. */
     held: NO_NAMES,
-    who: (username, other) => called(t.held, username, other),
-    small: (username, ...more) => [beside(t.held, username), ...more].filter(Boolean).join(" · "),
+    who: (username, other) => calledApart(t.held, username, other), // the username too, where two have the same name
+    short: (username) => shortOf(t.held, username), // { name, user }
+    small: (username, ...more) => [calledApart(t.held, username) === inFull(t.held, username) ? null : beside(t.held, username), ...more].filter(Boolean).join(" · "),
     full: (username) => inFull(t.held, username),
     first: firstWord, // all the club sees of the name of someone under 18
     head: (p, on) => clubHead(p, t.held, on), // their picture inside this club: a photo, if they put one up

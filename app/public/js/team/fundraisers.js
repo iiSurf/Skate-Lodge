@@ -196,5 +196,5 @@ export async function came(t) {
   if (!f) return;
   if (!f.can_run) return t.away();
   t.draw({ over: `Fundraiser · ${dayBrief(f.day)}`, title: "Who came?", back: ["fundraiser", f.id],
-    left: f.came.length ? approveList(t, f.came.map((p) => ({ ...p, title: t.who(p.username, p.name), sub: `${t.who(p.username, p.name) === p.username ? "" : `${p.username} · `}${span(p.from, p.until)}`, key: { f: f.id, slot: p.slot, username: p.username } })), "Didn't come") : [card(note("None of the times are over yet."))] });
+    left: f.came.length ? approveList(t, f.came.map((p) => ({ ...p, title: t.who(p.username, p.name), sub: `${t.who(p.username, p.name).includes(p.username) ? "" : `${p.username} · `}${span(p.from, p.until)}`, key: { f: f.id, slot: p.slot, username: p.username } })), "Didn't come") : [card(note("None of the times are over yet."))] });
 }

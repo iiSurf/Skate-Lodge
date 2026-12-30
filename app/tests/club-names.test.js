@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { called, beside, inFull, firstWord, NO_NAMES } from "../public/js/club/names.js";
+import { called, beside, inFull, calledApart, shortOf, shortWords, firstWord, NO_NAMES } from "../public/js/club/names.js";
 import { afterJoining, stepsDone } from "../public/js/firstday/model.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -19,6 +19,22 @@ test("the name first and the username beside it, or the username alone", () => {
   assert.equal(called(held, "glide_owl", "Gigi"), "Gigi", "a name typed for a fundraiser before");
   /* Usernames that are also words of the language. */
   for (const n of ["constructor", "tostring", "__proto__"]) assert.equal(called(NO_NAMES, n), n);
+});
+
+test("two people who share a first name, an initial or a whole name are never shown alike", () => {
+  const club = { names: new Map([["mina_c", "Mina Cruz"], ["mina_k", "Mína Chen"], ["ada_q", "Ada Quill"], ["theo_1", "Theo Park"], ["theo_2", "theo park"], ["juno_1", "Juno"], ["juno_2", "Juno Bell"], ["constructor", "Ivy"]]) };
+  const said = [...club.names.keys(), "no_name"].map((u) => shortWords(club, u));
+  assert.deepEqual(said, ["Mina Cruz", "Mína Chen", "Ada", "Theo Park (theo_1)", "theo park (theo_2)", "Juno (juno_1)", "Juno Bell", "Ivy", "no_name"]);
+  assert.equal(new Set(said.map((s) => s.toLowerCase())).size, said.length);
+  assert.deepEqual(shortOf(club, "theo_1"), { name: "Theo Park", user: "theo_1" });
+  assert.equal(calledApart(club, "mina_c"), "Mina Cruz", "a whole name nobody shares stands alone");
+  assert.equal(calledApart(club, "juno_1"), "Juno (juno_1)", "only a first name is told of someone under 18");
+  assert.equal(calledApart(club, "ada_q"), "Ada Quill");
+  assert.equal(calledApart(NO_NAMES, "ada_q", "Ada"), "Ada");
+  /* A page that shows a first name alone asks the club first. */
+  assert.match(read("public/js/team/practice/pieces.js"), /t\.short\(p\.username\)/);
+  assert.match(read("public/js/team/board.js"), /t\.short\(p\.username\)/);
+  for (const f of ["public/js/team/board.js", "public/js/team/practice/pieces.js"]) assert.doesNotMatch(read(f), /t\.first\(/, f);
 });
 
 test("the first word shown to someone under 18 is the one the database gives out", () => {

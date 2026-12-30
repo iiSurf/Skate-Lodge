@@ -58,16 +58,17 @@ export const nth = (n) => `${["First", "Second", "Third", "Fourth", "Fifth", "Si
 
 /* Whole skaters on the ice, each doing something else. A friend with no skater dressed yet stands as the usual one. */
 const SCENES = ["night-cheer", "out-2", "out-1", "out-4", "out-3", "out-0"];
-export function onIce(t, people, { name = (p) => t.first(t.who(p.username)) || p.username, sub = null, href = null, shelf = "ready" } = {}) {
+export function onIce(t, people, { sub = null, href = null, shelf = "ready" } = {}) {
   const box = el("ul", "pr-line"), pics = [];
   box.dataset.n = people.length > 6 ? "many" : people.length;
   box.append(...people.map((p, i) => {
-    const li = el("li"), a = el(href ? "a" : "div", "pr-sk"), pic = hidden("", "pr-pic"), img = el("img"), tag = el("span", "pr-tag", name(p)), outfit = dressedAs(p.outfit, p.wearing) || {};
+    const li = el("li"), a = el(href ? "a" : "div", "pr-sk"), pic = hidden("", "pr-pic"), img = el("img"), { name, user } = t.short(p.username), tag = el("span", "pr-tag", name), outfit = dressedAs(p.outfit, p.wearing) || {};
     if (href) a.href = href(p);
     if (p.me) tag.classList.add("is-me");
     img.alt = "";
     img.decoding = "async";
     pic.append(img);
+    if (user) tag.append(el("small", null, user));
     if (sub) tag.append(el("small", null, sub(p)));
     a.append(pic, tag);
     li.append(a);

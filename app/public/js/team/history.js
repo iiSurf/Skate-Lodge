@@ -21,12 +21,13 @@ export async function history(t) {
   const s = (kept ||= { club: t.club, about: null, find: "" }), ask = (before = null) => ({ p_before: before, p_about: s.about, p_find: s.find || null, p_who: whoIs(s.find, t.held.names) });
   const first = await t.call("club_happened", ask());
   if (!first) return;
+  const apart = new Map([...t.held.names.keys()].map((u) => [u, t.who(u)])); // two with the same name are told apart here too
   const box = el("div", "stack hs-days"), msg = said(), more = button("Show more", "btn btn--plain sf-wide", () => next()), find = el("input"), look = el("label", "bd-find"), picks = el("div", "hs-picks");
   let lines = [], turn = 0, last = null;
   const add = (r, fresh) => {
     if (fresh) (lines = []), (last = null), box.replaceChildren();
     for (const l of r.lines) {
-      const at = placeInTime(l.at), [name, c] = PIC[l.about] || PIC.other, what = withNames(l.action, t.held.names);
+      const at = placeInTime(l.at), [name, c] = PIC[l.about] || PIC.other, what = withNames(l.action, apart);
       if (at.day !== last) {
         const day = el("section"), h = el("div", "lk-h"), c2 = el("div", "lk-card");
         h.append(el("h2", null, dayWords(at.day, t.today())));

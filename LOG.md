@@ -9528,3 +9528,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** 1,865 tests pass and none fail. Of 106 database test files, 94 pass on a throwaway database. Eleven others fail the same way without this change; they need the real Postgres that GitHub's checks use, or weren't looked into. The last (`sweep_18_abuse.sql`, a speed limit) fails only while the others run beside it, passes alone, and takes the same time with and without `0102`. Tried by tapping, with made-up people: starting, checking in and out, counting for one and two clubs, taking back, asking for time and time off, the board's yes and no, a team practice, letting in and saying no, the goal, the summary's download, and the history. Looked at on a small phone, a phone, a tablet and a computer.
 
 **Not checked:** real Supabase, a real phone at a real rink, the two daily jobs, and a real alert. From memory: nothing.
+
+## 2026-12-30: skaters who share a name
+
+**Asked:** the owner: Competition ready shows only first names, and some skaters in the club share one, even with the same first letter of the last name.
+
+**Changed:** one rule for the whole club, in `js/club/names.js`: the first name alone only when nobody else in the club has it, else the whole name, and the username when that still isn't enough. It counts the whole club, not only who is on the page. The leaderboard, the history and Messages could also have shown two people alike, so they follow it too. No change to the database.
+
+**What could a stranger do with this?** Nothing new. The names come from `club_names()` as before, which gives an adult's whole name to the club, and only the first name of someone under 18 unless the reader is the president or on the board.
+
+**Checked:** a new test, and all 1,866 pass. Looked at with made-up people sharing a first name, an initial and a whole name, on a small phone, a phone and a computer.
