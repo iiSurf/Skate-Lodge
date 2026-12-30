@@ -9430,3 +9430,19 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** the live site hands out the new files, the same as in the repository, and its pages open. GitHub's three checks passed on the merge.
 
 **Not checked:** the fix on the live site signed in, on a tablet, or on a real phone.
+
+## 2026-12-30: practice hours for the team, planned and drawn
+
+**Asked:** the owner passed on what the club's board wants: "doing something to make sure people are practicing". The agent suggested a weekly count; the owner chose a leaderboard page for the board instead, by the quarter, with the day, the rink and the time (`ROADMAP.md`, Decided).
+
+**What's there today:** a check-in uses the phone's location, but nothing ties it to a session, whose minutes the skater can change by hand. So today's sessions prove nothing. The board can already mark who came to a team practice (`0061`), and volunteer hours already have quarters, a goal and a competition team to build on (`0060`, `0068`).
+
+**Changed:** no code. A drawing (`design/practice-leaderboard.html`, `.jpg`), with made-up names, rinks and numbers. The agent's choices are under Suggested.
+
+**What could a stranger do with this?**
+- Read who skates where and when: nobody outside the club's board can open it, and the database decides that, not the page. It holds only sessions a skater shared, after they ended.
+- Someone on the board could learn a skater's habits (the same rink every Tuesday). That's what the page is for, so the skater is shown it first and chooses each time, and someone under 18 shows no rink.
+- Make up hours: the time comes from the server, between two check-ins at the rink. What gets past it: sitting in the lobby, and someone technical enough to change what their browser says about where it is, because the phone works out which rink it's at and a web page can't prove that. The same limit is written down for the rink map. The board's own marks at team practices are the strongest proof.
+- Learn that someone is sick: a request goes to the board only, with a kind and dates and nothing typed.
+
+**Checked:** the drawing, looked at whole. **Not checked:** everything else, since nothing is built. It needs its own security review before it's called done.

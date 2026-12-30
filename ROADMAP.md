@@ -751,21 +751,32 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 - [x] A session with 0 minutes, no skill and no note earns nothing: no XP, no streak, and nothing toward the weekly goal or the club's challenge. It takes back what old empty sessions had earned. One minute, one skill or a note is enough. Live since 2026-12-27 (`0097`).
 
+### Practice hours for the team (the owner, 2026-12-30)
+
+- [ ] The club's board asked for something "to make sure people are practicing". Decided by the owner the same day; not built, and the look waits for a yes to `design/practice-leaderboard.jpg`:
+  - A page of its own inside Club, in the style of a leaderboard, that only the club's executive members see. For each skater who has to practice, by name: the day skated, the rink checked into, the hours and minutes practiced, and the hours and minutes left of the goal for that quarter. It should be "eye catching and pretty to look at".
+  - Ending a session works as it does for anyone, with a choice, each time, to share that session toward the goal or not.
+  - The board says who has to practice when someone is added to the club (or a better way, if there is one).
+  - Separate from the weekly club challenge, which is for everyone, and still fun, with a reward for the skaters who have to practice (or joined to the challenge, if there's a good way).
+  - Time off, such as for being sick, is a request the board approves or not.
+  - A skater who falls behind has an alert on that page.
+  - No recording practice from just anywhere: "there absolutely will be misuse and skaters logging in hours without ever having practiced".
+  - This is an exception, for the board alone and only for sessions a skater shares, to "only totals, never who is missing" and to session times and rinks being the skater's own.
+
 ## Suggested (waiting for a yes or no)
 
-### A team practice goal (2026-12-30)
+### Practice hours: how it would work (the agent, 2026-12-30)
 
-- [ ] The owner passed on what the club's board has been asking for: "Cause a lot of exec members have been talking about doing something to make sure people are practicing." The design below is the agent's and **waits for the owner's yes**; nothing is built or drawn.
-  - The board sets a weekly goal for the competition team, for example 2 practices a week.
-  - What counts: ice sessions the skater logs, and team practices on the club calendar that the board ticks them at (ticking who came is already built, `0061`).
-  - Each skater says yes before the board sees anything about them, and can stop at any time. The board then sees, by name, only "2 of 2 this week" and the last few weeks. Never rinks, days, times, skills or notes.
-  - Someone who hasn't said yes shows as "Not sharing", so the board can ask them in person.
-  - A skater can mark a week off (sick, sore, exams). The board sees "Week off", never why.
-  - The rest of the club sees one number, how many reached the goal, with no names.
-  - A friendly reminder to the skater alone, late in a week they're short.
-  - To start, accounts of 18 and over only.
-  - Known limit: a logged session is the skater's word. Only the ticked team practices are confirmed by someone else.
-  - This would be an exception to "only totals, never who is missing" (Decided, team goals), for the board alone, so it needs the owner's own yes.
+- [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`. **Waiting for the owner's yes**; nothing is built.
+  - What proves a session: check in at the rink by location, and check out at the same rink by location. The server keeps the time from one to the other; the skater can't type it or add to it. At most 3 hours a session. A session typed into the log never counts.
+  - Forgot to check out: it waits under "Needs a look", where the board sets the time or says it doesn't count. Nobody decides their own.
+  - Team practices on the club calendar count for the skaters the board marks as there (ticking is built, `0061`), for as long as the calendar says. Never twice for the same time.
+  - Who it's for: a "Practice hours required" switch when letting someone in, on by itself for the competition team, and a list to change it at any time. The skater is shown what the board will see, and says yes, before it starts.
+  - Falling behind: under an even pace for today. The row turns red with a bell and the time behind; the skater sees it on their own page too.
+  - Time off: a kind (sick, hurt, exams, away, something else) and dates, nothing typed. Approved time takes its share off the goal, so 1 week of 10 makes 20 hours 18.
+  - The reward: a bronze, silver and gold medal at half, three quarters and all of the goal, new each quarter, worn by the skater on Home, and 150 XP with the gold. Separate from the stuffed animals; a session still earns its usual XP toward those.
+  - Under 18: the board sees the day and the time, not the rink.
+  - The days and rinks go 30 days after the quarter ends. The totals and medals stay.
 
 - [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
 - [ ] On a phone set to save data, show the pictures of the skater and leave the 3-D files until asked for (the agent, 2026-12-27, from the outside check). Not built.
