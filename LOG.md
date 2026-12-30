@@ -9462,3 +9462,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Changed:** the plan (`ROADMAP.md`, Suggested) and the drawing (`design/practice-leaderboard.jpg`, screen 10 is new, and screens 1, 3 and 4 changed). The board now also sees when a skater checked in and out, so the skater is shown that before sharing. No code.
 
 **Checked:** the drawing. The live site reads ice times for Kraken, Kent, Bremerton and Sprinker today, and not for the other eight rinks.
+
+## 2026-12-30: practice hours, medals in Blender and two ways for the top
+
+**Asked:** the owner: draw both a podium and "competition ready"; medals as trophies with a count, made in Blender; finishing a forgotten session until 11:59 pm, which the board can look into and change; sending a session with no ice on the schedule after a warning; freestyle sessions back to back counting together.
+
+**Changed:** no code. Nine medals and a worn one (`design/medals/`), a second drawing (`design/practice-leaderboard-2.jpg`), the first one brought up to date, and the rules in `ROADMAP.md` and `SECURITY.md`. The 3-hour limit is gone.
+
+**What could a stranger do with this?** As before. New: a skater who fills in a time later could make it longer than it was. It's kept within the rink's ice where that's known, marked, and the board can change it.
+
+**Checked:** both drawings. Trophies already show how many times one was earned (`trophies.js`), so the medals can use it. **Not checked:** the medals on the real skater, which will need fitting to each outfit.
