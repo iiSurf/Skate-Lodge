@@ -123,222 +123,169 @@ test("someone not on the board has no card to fill in, and only the president ma
   assert.equal(odd.left, true, "no such place");
 });
 
-test("picking a position switches on the board's jobs and its own; the one they have changes nothing", async () => {
-  const { jobsFor, placeNow } = await fresh("js/team/title.js");
-  const m = P("al", null, { board: false, purchaser: false, can_lock: false, on_team: true });
-  const fund = SEATS.findIndex(([t]) => t === "Co-Fundraiser") + 1, tre = SEATS.findIndex(([t]) => t === "Treasurer") + 1;
-  assert.deepEqual(jobsFor(m, fund), { board: true, purchaser: true, can_lock: true, on_team: true });
-  assert.deepEqual(jobsFor(m, tre), { board: true, purchaser: false, can_lock: true, on_team: true });
-  for (const n of [OTHER, NO_TITLE, null]) assert.deepEqual(jobsFor(m, n), { board: false, purchaser: false, can_lock: false, on_team: true }, `a title alone is only words (${n})`);
-  const has = P("bo", "Co-Fundraiser", { board: true, purchaser: false, can_lock: false, on_team: false });
-  assert.equal(jobsFor(has, fund).purchaser, false, "a job the president took away stays away");
-  assert.deepEqual([placeNow(m), placeNow(has), placeNow(P("x", "Costume Lead"))], [null, fund, OTHER]);
-});
+/* ---------- one screen for letting someone in, and changing them later (js/team/member.js, 0102) ---------- */
 
-test("the title menu is the president's: anyone else, someone who left, and my own name go back", async () => {
-  const { titleMenu } = await fresh("js/team/title.js");
-  const members = [{ ...P("me", null), me: true, role: "admin" }, P("al", null, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false })];
-  for (const [role, who] of [["skater", "al"], ["coach", "al"], ["admin", "gone"], ["admin", "me"], ["admin", null]]) {
-    const t = screen({ club_roster: () => ({ ok: true, role, members }) }, { view: "title", who });
-    await titleMenu(t);
-    assert.deepEqual([t.left, t.drawn], [true, null], `${role} ${who}`);
-  }
-  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members }) }, { view: "title", who: "al" });
-  await titleMenu(t);
-  const tiles = t.drawn.left.flatMap((n) => all(n)).filter((n) => String(n.className).includes("bd-tile") && n.tagName === "BUTTON");
-  assert.equal(tiles.length, SEATS.length + 1, "each position, and a title of their own");
-});
-
-/* A made-up database with one member in it: what is saved is there the next time it's asked for. fails: calls that don't go through. */
-function club(al, fails = {}) {
-  const did = (what, run) => (a) => (fails[what] ? { ok: false } : (run(a), { ok: true }));
-  return { club_roster: () => ({ ok: true, role: "admin", members: [{ ...al }] }),
-    set_title: did("set_title", (a) => Object.assign(al, { title: a.p_title || null, can_lock: a.p_can_lock })), set_jobs: did("set_jobs", (a) => Object.assign(al, { board: a.p_board, purchaser: a.p_purchaser, on_team: a.p_team })) };
-}
-const press = (t, re) => t.drawn.left.map((n) => buttonNamed(n, re)).find(Boolean).click();
-const calls = () => globalThis.__called.map(([w]) => w).filter((w) => w !== "club_roster");
-
-test("a title that saves and jobs that don't: trying again sends only the jobs", async () => {
-  const { titleMenu } = await fresh("js/team/title.js");
-  for (const from of [null, "Treasurer"]) {
-    const fails = { set_jobs: true }, al = P("al", from, { role: "skater", board: Boolean(from), purchaser: false, on_team: false, can_lock: false }), n = SEATS.findIndex(([t]) => t === "Co-Fundraiser") + 1;
-    const t = screen(club(al, fails), { view: "title", who: "al", id: n });
-    await titleMenu(t);
-    await press(t, /^Make al Co-Fundraiser$/);
-    assert.equal(t.went, null);
-    fails.set_jobs = false;
-    await press(t, /^(Save|Make al Co-Fundraiser)$/);
-    assert.deepEqual(calls(), ["set_title", "set_jobs", "set_jobs"]);
-    assert.deepEqual([al.title, al.board, al.purchaser], ["Co-Fundraiser", true, true], `from ${from}: they have every job that was shown`);
-    assert.deepEqual(t.went.slice(0, 1), ["board"]);
-  }
-});
-
+const at = (title) => SEATS.findIndex(([t]) => t === title) + 1;
+const NONE = { board: false, purchaser: false, on_team: false, can_lock: false, practice: false };
+const member = (title, jobs = {}) => P("al", title, { role: "skater", ...NONE, ...jobs });
 const nodes = (t) => t.drawn.left.flatMap((n) => all(n));
-const tileOf = (t, title) => nodes(t).find((n) => n.tagName === "BUTTON" && n.dataset?.k == SEATS.findIndex(([x]) => x === title) + 1);
-const words = (t) => nodes(t).find((n) => n.tagName === "INPUT" && n.type === "text");
-const jobsOf = (t) => nodes(t).filter((n) => n.type === "checkbox").map((n) => Number(n.checked)).join(""); // Fundraisers, orders, locked channels, team
-const flip = (t, i) => {
-  const box = nodes(t).filter((n) => n.type === "checkbox")[i];
-  box.checked = !box.checked;
-  return box.dispatch("change");
+const press = (t, re) => t.drawn.left.map((n) => buttonNamed(n, re)).find(Boolean).click();
+const tile = (t, n) => nodes(t).find((x) => x.tagName === "BUTTON" && x.dataset?.k === `tile-${n}`);
+const boxes = (t) => Object.fromEntries(nodes(t).filter((n) => n.tagName === "LABEL" && n.children.some((c) => c.type === "checkbox")).map((l) => [l.allText.match(/^\s*(Competition team|Practice hours|Fundraisers and hours|Team orders|Locked channels|Position and jobs)/)?.[1], l.children.find((c) => c.type === "checkbox")]));
+const flip = (t, name) => {
+  const b = boxes(t)[name];
+  b.checked = !b.checked;
+  return b.dispatch("change");
 };
-/* The title menu, drawn; again: the same page once the window is wide or narrow; ways: "lost" is saved but never answered. */
-async function menu(al, ways = {}) {
-  const { titleMenu } = await fresh("js/team/title.js"), answers = club(al), set = answers.set_title, jobs = answers.set_jobs, hold = {};
-  answers.set_title = (a) => (ways.title === "lost" ? (set(a), null) : ways.title === "wait" ? new Promise((ok) => (hold.end = (lost) => ok(lost ? null : set(a)))) : set(a));
-  answers.set_jobs = (a) => (ways.jobs === "no" ? null : jobs(a));
-  const draw = async (wide, id = null, turned = false, say = () => {}) => {
-    const before = globalThis.__called, t = screen(answers, { view: "title", who: "al", id });
-    if (turned) globalThis.__called = before;
-    globalThis.history = { replaceState() {} };
+const jobsOn = (t) => ["Fundraisers and hours", "Team orders", "Locked channels", "Competition team", "Practice hours"].map((k) => Number(boxes(t)[k].checked)).join("");
+const said = (t) => nodes(t).map((n) => n.textContent).join(" | ");
+/* A made-up club with one member (or one person asking), saved the way save_member does. ways: "no", "lost" (saved, never answered) or "wait". */
+async function place(al, { asking = false, ...ways } = {}) {
+  const m = await fresh("js/team/member.js"), hold = {}, sent = [];
+  const boss = { ...P("me", null), me: true, role: "admin" }, club = { members: asking ? [boss] : [boss, al], asks: asking ? [{ username: "al", at: "2026-12-26T10:00:00Z" }] : [] };
+  const put = (a) => {
+    if (a.p_new && !club.asks.length) return { ok: false, why: "gone" };
+    if (a.p_new) (club.asks = []), club.members.push(al);
+    Object.assign(al, { title: a.p_title, on_team: a.p_team, practice: a.p_practice, board: a.p_board, purchaser: a.p_purchaser, can_lock: a.p_lock });
+    return { ok: true };
+  };
+  const answers = {
+    club_roster: () => ({ ok: true, role: ways.role || "admin", members: club.members.map((x) => ({ ...x })), asks: club.asks }),
+    practice_board: () => ({ ok: true, term: "winter", quarter: { practice: 1200 } }), decide_asks: (a) => ((club.asks = []), { ok: Boolean(a) }),
+    save_member: (a) => (sent.push(a), ways.save === "no" ? { ok: false, why: "take" } : ways.save === "lost" ? (put(a), null) : ways.save === "wait" ? new Promise((ok) => (hold.end = (lost) => ok(lost ? null : put(a)))) : put(a)),
+  };
+  const draw = async (wide = true, turned = false, who = "al") => {
+    const t = screen(answers, { view: asking ? "letin" : "title", who });
     globalThis.matchMedia = () => ({ matches: wide, addEventListener() {} });
-    t.turned = turned;
-    t.say = say;
-    await titleMenu(t);
+    Object.assign(t, { turned, went: null, leave: (href) => (t.went = [href]) });
+    await (asking ? m.letIn : m.member)(t);
     return t;
   };
-  return { draw, hold };
+  return { m, draw, hold, sent, ways, club };
 }
-const member = (title, jobs = {}) => P("al", title, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false, ...jobs });
 
-test("turning a tablet never takes a title away, and keeps one typed over their own", async () => {
-  for (const turns of [[false, true], [true, false, true]]) {
-    const al = member("Treasurer", { board: true }), { draw } = await menu(al);
-    let t = await draw(turns[0]);
-    for (const wide of turns.slice(1)) t = await draw(wide, null, true);
-    flip(t, 1);
-    await press(t, /^Save$/);
-    assert.deepEqual([al.title, al.purchaser], ["Treasurer", true], String(turns));
+test("picking a position switches on the board's jobs and its own; one tapped on the way leaves nothing behind", async () => {
+  const { jobsAt, placeNow } = await fresh("js/team/member.js"), fund = at("Co-Fundraiser"), tre = at("Treasurer"), base = { title: null, ...NONE };
+  assert.deepEqual(jobsAt(base, {}, fund), { board: true, purchaser: true, can_lock: true });
+  assert.deepEqual(jobsAt(base, {}, tre), { board: true, purchaser: false, can_lock: true });
+  for (const n of [OTHER, NO_TITLE]) assert.deepEqual(jobsAt(base, {}, n), { board: false, purchaser: false, can_lock: false }, `a title alone is only words (${n})`);
+  assert.deepEqual(jobsAt(base, { purchaser: true, board: false }, tre), { board: false, purchaser: true, can_lock: true }, "a switch changed by hand stays as it was put");
+  assert.deepEqual(jobsAt({ title: "Co-Fundraiser", ...NONE, board: true }, {}, fund), { board: true, purchaser: false, can_lock: false }, "the place they have changes nothing: a job the president took away stays away");
+  assert.deepEqual([placeNow(null), placeNow("Co-Fundraiser"), placeNow("Costume Lead")], [NO_TITLE, fund, OTHER]);
+  const al = member(null), { draw } = await place(al, { asking: true }), t = await draw();
+  tile(t, fund).click();
+  assert.equal(jobsOn(t), "11100");
+  tile(t, tre).click();
+  assert.equal(jobsOn(t), "10100", "a Co-Fundraiser's orders go with the place");
+  tile(t, NO_TITLE).click();
+  assert.equal(jobsOn(t), "00000", "and no position gives no job on the board");
+  await press(t, /^Let in$/);
+  assert.deepEqual([al.title, al.board, al.purchaser, al.can_lock], [null, false, false, false]);
+  assert.deepEqual([t.went[0], t.went[2]], ["waiting", "al is in the club now."]);
+});
+
+test("the competition team brings practice hours with it, and practice hours can be switched by itself", async () => {
+  const al = member(null), { draw } = await place(al, { asking: true }), t = await draw(false);
+  await flip(t, "Competition team");
+  assert.equal(boxes(t)["Practice hours"].checked, true);
+  await flip(t, "Practice hours");
+  assert.deepEqual([boxes(t)["Competition team"].checked, boxes(t)["Practice hours"].checked], [true, false]);
+  assert.equal(boxes(t)["Team orders"], undefined, "a phone keeps the jobs closed until they're wanted");
+  await flip(t, "Position and jobs");
+  assert.ok(boxes(t)["Team orders"]);
+  await press(t, /^Let in$/);
+  assert.deepEqual([al.on_team, al.practice, al.board], [true, false, false]);
+});
+
+test("the screen is the president's: anyone else, someone who left, and the president's own name go back", async () => {
+  for (const [role, who] of [["skater", "al"], ["coach", "al"], ["admin", "gone"], ["admin", "me"], ["admin", null]]) {
+    for (const asking of [false, true]) {
+      const { draw, sent } = await place(member(null), { role, asking }), t = await draw(true, false, who);
+      assert.deepEqual([t.left, t.drawn, sent.length], [true, null, 0], `${role} ${who}`);
+    }
   }
-  const own = await menu(member("Costume Lead")), a = await own.draw(true);
+  const { draw } = await place(member(null)), t = await draw();
+  assert.equal(nodes(t).filter((n) => n.tagName === "BUTTON" && String(n.className).includes("bd-tile")).length, SEATS.length + 2, "no position, each position, and a title of their own");
+});
+
+test("turning a tablet keeps what was picked and typed, and a new visit starts afresh", async () => {
+  const al = member("Treasurer", { board: true }), { draw } = await place(al);
+  let t = await draw(false);
+  await flip(t, "Team orders");
+  for (const wide of [true, false, true]) t = await draw(wide, true);
+  assert.equal(jobsOn(t), "11000");
+  await press(t, /^Save$/);
+  assert.deepEqual([al.title, al.board, al.purchaser], ["Treasurer", true, true]);
+  const own = await place(member("Costume Lead")), a = await own.draw(true), words = (x) => nodes(x).find((n) => n.tagName === "INPUT" && n.type === "text");
   words(a).value = "Music Lead";
   await words(a).dispatch("input");
-  assert.equal(words(await own.draw(false, null, true)).value, "Music Lead");
-  assert.equal(words(await own.draw(true, null, true)).value, "Music Lead");
+  assert.equal(words(await own.draw(false, true)).value, "Music Lead");
+  assert.equal(words(await own.draw(true)).value, "Costume Lead");
 });
 
-test("a title saved but never answered: trying again gives every job that was shown", async () => {
-  const ways = { title: "lost" }, al = member("Treasurer", { board: true, can_lock: true }), { draw } = await menu(al, ways), t = await draw(true);
-  await tileOf(t, "Co-Fundraiser").click();
-  assert.equal(jobsOf(t), "1110");
-  await press(t, /^Make al Co-Fundraiser$/);
-  assert.equal(t.went, null);
-  ways.title = null;
-  await press(t, /^(Save|Make al Co-Fundraiser)$/);
-  assert.deepEqual([al.title, al.board, al.purchaser, al.can_lock], ["Co-Fundraiser", true, true, true]);
+test("a new visit starts afresh even when the tablet turns while it loads", async () => {
+  const { draw } = await place(member("Treasurer", { board: true })), t = await draw();
+  await flip(t, "Fundraisers and hours");
+  assert.equal(jobsOn(t), "00000");
+  const visit = draw(true), turned = await draw(true, true);
+  await visit;
+  assert.equal(jobsOn(turned), "10000");
 });
 
-test("after a save that fails, another place has its own jobs, taking the title away gives none, and a newer title stays", async () => {
-  const ways = { jobs: "no" }, one = member(null), a = await menu(one, ways), t = await a.draw(true);
-  flip(t, 3);
-  await press(t, /^Save$/);
-  await tileOf(t, "Treasurer").click();
-  assert.equal(jobsOf(t), "1011", "Treasurer's two, and the switch changed by hand");
-  const two = member("Costume Lead"), b = await menu(two, ways), u = await b.draw(true);
-  await tileOf(u, "Treasurer").click();
-  await press(u, /^Make al Treasurer$/);
-  ways.jobs = null;
-  await press(u, /^Take the title away$/);
-  assert.deepEqual([two.title, two.board], [null, false]);
-  ways.jobs = "no";
-  const three = member(null), c = await menu(three, ways), v = await c.draw(true);
-  await tileOf(v, "Co-Fundraiser").click();
-  await press(v, /^Make al Co-Fundraiser$/);
-  three.title = "Activities Chair"; // on another device
-  ways.jobs = null;
-  await press(v, /^(Save|Make al .*)$/);
-  assert.deepEqual([three.title, three.purchaser], ["Activities Chair", true]);
-});
-
-test("a tablet turned while a title is on its way still hears how it ended", async () => {
+test("a tablet turned while a save is on its way still hears how it ended, and the old screen can't save again", async () => {
   for (const lost of [false, true]) {
-    const al = member(null), { draw, hold } = await menu(al, { title: "wait" }), t = await draw(true);
-    await tileOf(t, "Treasurer").click();
-    const going = press(t, /^Make al Treasurer$/);
+    const { draw, hold, sent } = await place(member(null), { save: "wait" }), t = await draw();
+    tile(t, at("Treasurer")).click();
+    const saving = press(t, /^Save$/);
     await new Promise((ok) => setTimeout(ok, 5));
-    const next = draw(false, 3, true);
+    const next = draw(false, true);
+    press(t, /^Save$/);
     await new Promise((ok) => setTimeout(ok, 5));
     hold.end(lost);
-    await going;
+    await saving;
     const u = await next;
-    if (lost) assert.ok(nodes(u).some((n) => n.textContent === "That didn't go through. Try again in a minute."));
-    else assert.deepEqual([u.went[0], u.went[2]], ["board", "al is Treasurer."]);
+    assert.equal(sent.length, 1);
+    if (lost) assert.match(said(u), /That didn't go through\. Try again in a minute\./);
+    else assert.deepEqual(u.went, ["/club#roster=1"]);
   }
 });
 
-test("a save that went through unheard is this page's own: a changed mind changes it back", async () => {
-  const ways = { title: "lost" }, al = member("Treasurer", { board: true, can_lock: true }), { draw } = await menu(al, ways), t = await draw(true);
-  await tileOf(t, "Co-Fundraiser").click();
-  await press(t, /^Make al Co-Fundraiser$/);
-  await tileOf(t, "Treasurer").click();
-  ways.title = null;
-  await press(t, /^(Save|Make al Treasurer)$/);
-  assert.equal(al.title, "Treasurer");
-  const two = member(null), b = await menu(two, ways), u = await b.draw(true);
-  ways.title = "lost";
-  await tileOf(u, "Treasurer").click();
-  await press(u, /^Make al Treasurer$/);
-  nodes(u).find((n) => n.tagName === "BUTTON" && n.dataset?.k == OTHER).click();
-  words(u).value = "Music Lead";
-  await words(u).dispatch("input");
-  const saw = jobsOf(u);
-  ways.title = null;
-  await press(u, /^Make al Music Lead$/);
-  assert.deepEqual([two.title, [two.board, two.purchaser, two.can_lock, two.on_team].map(Number).join("")], ["Music Lead", saw]);
-});
-
-test("a new visit starts afresh even when the tablet turns while it loads, and a failed take away is said on the tiles too", async () => {
-  const al = member("Treasurer", { board: true }), { draw } = await menu(al), t = await draw(true);
-  flip(t, 0);
-  assert.equal(jobsOf(t), "0000");
-  const visit = draw(true), turned = await draw(true, null, true); // the turn comes before the visit has loaded
-  await visit;
-  assert.equal(jobsOf(turned), "1000");
-  const two = member("Treasurer"), b = await menu(two, { title: "wait" }), u = await b.draw(true), said = [];
-  const going = press(u, /^Take the title away$/);
+test("everything rests while a save is on its way: a second place tapped meanwhile gives none of its jobs", async () => {
+  const al = member(null), { draw, hold } = await place(al, { save: "wait" }), t = await draw();
+  tile(t, at("Treasurer")).click();
+  const saving = press(t, /^Save$/);
+  tile(t, at("Co-Fundraiser")).click();
   await new Promise((ok) => setTimeout(ok, 5));
-  const next = b.draw(false, null, true, (x) => said.push(x));
-  await new Promise((ok) => setTimeout(ok, 5));
-  b.hold.end(true);
-  await Promise.all([going, next]);
-  assert.deepEqual(said, ["That didn't go through. Try again in a minute."]);
-});
-
-test("while the page is drawn again after a turn, the old one can't save: its end would never be said", async () => {
-  const al = member(null), { draw } = await menu(al), t = await draw(true);
-  await tileOf(t, "Treasurer").click();
-  const next = draw(false, 3, true);
-  await press(t, /^Make al Treasurer$/);
-  assert.equal(al.title, null);
-  await press(await next, /^Make al Treasurer$/);
-  assert.equal(al.title, "Treasurer");
-});
-
-test("everything rests while a save is on its way: a second tile tapped meanwhile gives none of its jobs", async () => {
-  const { titleMenu } = await fresh("js/team/title.js");
-  const al = P("al", null, { role: "skater", board: false, purchaser: false, on_team: false, can_lock: false }), t = screen(club(al), { view: "title", who: "al" });
-  globalThis.matchMedia = () => ({ matches: true, addEventListener() {} });
-  await titleMenu(t);
-  globalThis.history ||= { replaceState() {} };
-  const tile = (k) => t.drawn.left.flatMap((n) => all(n)).find((n) => n.tagName === "BUTTON" && n.dataset?.k == k);
-  const fund = SEATS.findIndex(([x]) => x === "Co-Fundraiser") + 1, tre = SEATS.findIndex(([x]) => x === "Treasurer") + 1;
-  tile(tre).click();
-  const going = press(t, /^Make al Treasurer$/);
-  tile(fund).click();
-  await going;
+  hold.end();
+  await saving;
   assert.deepEqual([al.title, al.board, al.purchaser], ["Treasurer", true, false]);
 });
 
-test("what is saved is what was changed here, over what another device saved meanwhile", async () => {
-  const { wanted } = await fresh("js/team/title.js"), none = { board: false, purchaser: false, can_lock: false, on_team: false }, tre = SEATS.findIndex(([t]) => t === "Treasurer") + 1;
-  const base = P("al", null, none), now = P("al", "Costume Lead", { board: true, purchaser: true, can_lock: false, on_team: false });
-  const one = wanted({ base, now, title: "", n: NO_TITLE, asIs: true, hand: { can_lock: true } });
-  assert.deepEqual([one.title, one.jobs], ["Costume Lead", { board: true, purchaser: true, can_lock: true, on_team: false }], "a switch changed here, over the rest of what was given there");
-  assert.equal(wanted({ base, now, title: "Treasurer", n: tre, asIs: false, hand: {} }).title, "Treasurer", "a title picked here wins");
-  assert.deepEqual(wanted({ base: now, now, title: "Costume Lead", n: OTHER, asIs: true, hand: { board: false }, away: true }), { title: null, moved: false, jobs: { board: false, purchaser: true, can_lock: false, on_team: false } }, "and so does taking it away");
-  const old = P("al", "Treasurer", none), moved = wanted({ base: old, now: P("al", "Activities Chair", none), title: "Treasurer", n: tre, asIs: false, hand: {} });
-  assert.deepEqual([moved.title, moved.moved, moved.jobs.board], ["Activities Chair", true, false], "an old title on this page gives nobody anything");
+test("someone let in without an answer coming back: trying again says they're in, not that they're gone", async () => {
+  const al = member(null), { draw, ways } = await place(al, { asking: true, save: "lost" }), t = await draw();
+  await press(t, /^Let in$/);
+  assert.match(said(t), /That didn't go through/);
+  ways.save = null;
+  await press(t, /^Let in$/);
+  assert.equal(t.went[2], "al is in the club now.");
+});
+
+test("what is saved is what was changed here, over what another device saved meanwhile; a no is said and nothing is lost", async () => {
+  const { wanted } = await fresh("js/team/member.js"), now = { title: "Costume Lead", ...NONE, board: true, practice: true }, shown = { title: null, ...NONE, can_lock: true };
+  assert.deepEqual(wanted(now, shown, new Set(["can_lock"])), { title: "Costume Lead", on_team: false, practice: true, board: true, purchaser: false, can_lock: true });
+  assert.deepEqual(wanted({}, { ...shown, title: "  Music   Lead " }, new Set(["title"])), { title: "Music Lead", on_team: false, practice: false, board: false, purchaser: false, can_lock: false });
+  const { draw, ways, sent } = await place(member(null), { save: "no" }), t = await draw();
+  tile(t, at("Treasurer")).click();
+  await press(t, /^Save$/);
+  assert.match(said(t), /They can't be given that/);
+  assert.equal(jobsOn(t), "10100");
+  ways.save = null;
+  await press(t, /^Save$/);
+  assert.deepEqual(sent.map((a) => [a.p_title, a.p_new]), [["Treasurer", false], ["Treasurer", false]]);
+  const u = await (await place(member(null))).draw();
+  tile(u, OTHER).click();
+  await press(u, /^Save$/);
+  assert.match(said(u), /Use 2 to 24 letters/, "a title of their own needs its words");
 });
 
 test("a new board: a leftover title fills an empty place and is never one more row, and whoever loses it is named", () => {
@@ -350,43 +297,13 @@ test("a new board: a leftover title fills an empty place and is never one more r
   assert.ok(sql.includes(`array[${SEATS.map(([t]) => `'${t}'`).join(", ")}]`), "the database knows the same places");
 });
 
-test("a position whose board job is off can be given it back, and only their jobs shows them as they are", async () => {
-  const { jobsFor } = await fresh("js/team/title.js"), n = SEATS.findIndex(([t]) => t === "Treasurer") + 1;
-  const off = P("al", "Treasurer", { board: false, purchaser: false, can_lock: false, on_team: false });
-  assert.equal(jobsFor(off, n).board, true);
-  assert.equal(jobsFor(off, n, true).board, false);
-  const members = [P("al", "Treasurer", { role: "skater", board: false }), P("bo", null, { role: "skater" })], b = await fresh("js/team/board.js");
+test("a board member without the board's job can still be picked for their place", async () => {
+  const n = at("Treasurer"), members = [P("al", "Treasurer", { role: "skater", board: false }), P("bo", null, { role: "skater" })], b = await fresh("js/team/board.js");
   const s = screen({ club_roster: () => ({ ok: true, role: "admin", members }) }, { view: "seat", id: n });
   s.who = (u) => u;
   await b.seatFor(s);
   assert.match(s.drawn.left.map((x) => x.allText).join(" "), /al[\s\S]*bo/, "the one with the title can be picked for its place");
   assert.equal(draftOf(BOARD.filter((p) => p.title !== "Treasurer"), members).find((r) => r.title === "Treasurer").who, "al", "and a new board starts with them in it");
-});
-
-test("only their jobs never takes away a title given since", async () => {
-  const { titleMenu } = await fresh("js/team/title.js");
-  const members = [P("al", "Activities Chair", { role: "skater", board: true, purchaser: false, on_team: false, can_lock: true })];
-  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members }), set_title: () => ({ ok: true }), set_jobs: () => ({ ok: true }) }, { view: "title", who: "al", id: NO_TITLE });
-  await titleMenu(t);
-  await t.drawn.left.map((n) => buttonNamed(n, /^Save$/)).find(Boolean).click();
-  assert.deepEqual(globalThis.__called.map(([w]) => w), ["club_roster"], "nothing was changed, so nothing is sent");
-});
-
-test("a title taken away while the jobs didn't save: Save never gives it back", async () => {
-  const { titleMenu } = await fresh("js/team/title.js");
-  let works = false;
-  const al = P("al", "Treasurer", { role: "skater", board: true, purchaser: false, on_team: false, can_lock: true });
-  const t = screen({ club_roster: () => ({ ok: true, role: "admin", members: [{ ...al }] }), set_title: ({ p_title, p_can_lock }) => ((al.title = p_title || null), (al.can_lock = p_can_lock), { ok: true }), set_jobs: () => ({ ok: works }) }, { view: "title", who: "al", id: 3 });
-  await titleMenu(t);
-  const box = t.drawn.left.flatMap((n) => all(n)).find((n) => n.tagName === "INPUT" && n.type === "checkbox");
-  box.checked = false;
-  for (const fn of box.listeners.change) fn({ target: box });
-  await t.drawn.left.map((n) => buttonNamed(n, /^Take the title away$/)).find(Boolean).click();
-  assert.equal(al.title, null);
-  works = true;
-  await t.drawn.left.map((n) => buttonNamed(n, /^Save$/)).find(Boolean).click();
-  assert.equal(al.title, null);
-  assert.deepEqual(globalThis.__called.map(([w]) => w), ["club_roster", "set_title", "set_jobs", "club_roster", "set_jobs"]);
 });
 
 test("a new board that is refused says who it was, and can't be called back once it's on its way", () => {

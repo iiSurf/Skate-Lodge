@@ -39,6 +39,8 @@ const THROUGH = {
   app_time: "my_extras_kept", double_earned: "my_extras_kept",
   /* The club challenge (0083): the stuffed animals won, and the one held. */
   toys_won: "my_toys",
+  /* Practice hours (0102). */
+  practice_open: "my_club_life", practice_checkins: "my_club_life", practice_times: "my_club_life", practice_off: "my_club_life", practice_medals: "my_club_life", practice_totals: "my_club_life", practice_nudges: "my_club_life",
   /* The finish line (0068). */
   hour_finishes: "my_club_life",
   /* My board card, and my own photo in a club (0091). */

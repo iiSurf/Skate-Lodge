@@ -11,6 +11,9 @@ import { gameCall, myProgress } from "../account/auto.js";
 import { fmtTime, kindName, toMin } from "../ice.js";
 import { placeOf, clock as clubClock, kindWord, dayBrief, placeInTime, daysTo, weekday, many } from "../team/model.js";
 import { rangeOf } from "../team/caldays.js";
+import { waitingCount, waitingWords } from "../team/asked.js";
+import { hAndM } from "../team/practice/words.js";
+import { keepPractice } from "../account/practice.js";
 import { parseISODate } from "../util.js";
 import { newestIn } from "../messages/newest.js";
 import { picOf, titleOf, yearsOf, seatOf } from "../team/seats.js";
@@ -162,7 +165,9 @@ function drawMessages({ chat, unread }, last = null) {
 function drawClub(c, life) {
   const box = $("hm-club"), rows = [];
   if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, thing("wardrobe", small), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
-  if (life?.to_approve > 0) rows.push(line(`/team${placeOf({ club: c.id, view: "approve" })}`, thing("sessions", small), words("Volunteer hours", `${life.to_approve} to approve`), el("span", "lk-pill", "Look")));
+  if (waitingCount(life)) rows.push(line(`/team${placeOf({ club: c.id, view: "waiting" })}`, thing("sessions", small), words("Waiting for you", waitingWords(life)), el("span", "lk-pill", "Look")));
+  const p = life?.practice, left = p?.state ? Math.max(0, p.state.goal - p.state.done) : 0;
+  if (p?.mine && (!p.started || p.state)) rows.push(line(`/team${placeOf({ club: life.practiceOf || c.id, view: "practice" })}`, thing("practice", small), words("Practice hours", !p.started ? "Your club asks for them" : left ? `${hAndM(left)} to go this ${p.term}` : `All done this ${p.term}`), el("span", p.started ? "lk-end" : "lk-pill", p.started ? (p.state.behind ? `${hAndM(p.state.behind)} behind` : left ? "On pace" : "Done") : "Start")));
   if (!rows.length) rows.push(line("/club", thing("club", small), words(c.name, "Calendar, fundraisers, orders")));
   box.replaceChildren(head(c.name, "Club", "/club"), list(rows));
   box.hidden = false;
@@ -218,9 +223,9 @@ async function challenge(mine, ms) {
    dates of them all; and the hours of the first that asks for any (2026-12-26: only the first club by name was looked at). */
 export function clubToShow(clubs, lives) {
   const all = clubs.slice(0, MOST).map((c, i) => ({ c, l: lives[i] })), here = all.filter((x) => x.l?.ok);
-  const pick = here.find((x) => (x.l.order && !x.l.order.sent) || x.l.to_approve > 0) || all[0], timed = pick.l?.hours ? pick : here.find((x) => x.l.hours);
+  const pick = here.find((x) => (x.l.order && !x.l.order.sent) || waitingCount(x.l) > 0) || all[0], timed = pick.l?.hours ? pick : here.find((x) => x.l.hours), skates = pick.l?.practice?.mine ? pick : here.find((x) => x.l.practice?.mine);
   if (here.length < 2) return pick;
-  return { c: pick.c, l: { ...(pick.l || {}), ok: true, coming: here.flatMap((x) => (x.l.coming || []).map((d) => ({ ...d, club: x.c.id }))), ...(timed && { hours: timed.l.hours, hoursOf: timed.c.id }) } };
+  return { c: pick.c, l: { ...(pick.l || {}), ok: true, coming: here.flatMap((x) => (x.l.coming || []).map((d) => ({ ...d, club: x.c.id }))), ...(timed && { hours: timed.l.hours, hoursOf: timed.c.id }), ...(skates && { practice: skates.l.practice, practiceOf: skates.c.id }) } };
 }
 /* The gold bar over your level: your title, and the year you were voted in for. Whether there was one is kept, so its place is
    held next time (home/room.js). */
@@ -342,6 +347,7 @@ export async function start(told, { fresh = false } = {}) {
   const mine = clubs.slice(0, MOST).map(({ id, name }) => ({ id, name })), asked = askCal(mine, me, fresh ? { ms: 0 } : {}).catch(() => (placed("cal"), null));
   const [lives, x, cal] = await Promise.all([Promise.all(clubs.slice(0, MOST).map((k) => life(k.id, fresh ? { ms: 0 } : {}))), challenge(clubs, fresh ? { ms: 0 } : {}), asked]);
   if (user() !== me) return;
+  clubs.slice(0, MOST).forEach((k, i) => lives[i]?.ok && "practice" in lives[i] && keepPractice(Boolean(lives[i].practice?.mine && lives[i].practice.started), k.id));
   const { c, l } = clubToShow(clubs, lives), sure = lives.every((x) => x && !x.error), found = seatOf(clubs, lives), was = kept()?.seat || null;
   /* A club that didn't answer may be the one with the title: what was kept stays until every one has said. */
   const seat = found || (sure ? null : was && clubs.some((k) => k.id === was.club) ? was : null);

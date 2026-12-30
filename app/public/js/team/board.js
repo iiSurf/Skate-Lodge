@@ -103,7 +103,7 @@ export async function person(t) {
     m.href = `/messages#u=${encodeURIComponent(p.username)}`;
     m.append(icon("bubble"), " Message");
     left.push(m);
-    if (r.president) left.push(t.link("Title and jobs", "title", null, "btn btn--plain sf-wide"));
+    if (r.president) left.push(t.link("Team, position and jobs", "title", null, "btn btn--plain sf-wide"));
     if (r.president) left.at(-1).href = t.href("title", null, null, p.username);
     const more = button("Report or block", "btn btn--plain sf-wide", () => openPersonMenu(p.username, more, [
       ...photo.slice(0, 1),

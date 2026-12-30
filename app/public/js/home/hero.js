@@ -11,6 +11,8 @@ import { elapsedMin, sinceWords } from "../skates/clock.js";
 import { sheet } from "../skates/ui.js";
 import { icon, thing } from "../frame/icons.js";
 import { gameCall, syncSoon } from "../account/auto.js";
+import { wornMedal } from "../account/practice.js";
+import { medalPic } from "../team/practice/words.js";
 import { stamp } from "../account/stamps.js";
 import { signedIn } from "./firstday.js";
 import { picturesFor, picturesIn } from "../skill/pictures.js";
@@ -162,7 +164,15 @@ export const TOP_KEY = "skatelodge.hometop.v1";
 export const topNow = () => (document.documentElement.dataset.top === "rink" ? "rink" : "pond");
 export const standNow = (outfit, where, skated) => (skated && !outfit?.look?.stand && !outfit?.toy ? "cheer" : standOf(outfit, where));
 let shown = "", standing = Promise.resolve(), asked = null;
+/* A practice medal they chose to wear (0102), at their chest. Only on this device, for them to see. */
+function putMedal() {
+  const i = $("hm-medal"), m = wornMedal();
+  if (!i) return;
+  i.hidden = !m;
+  i.style.backgroundImage = m ? `url("${medalPic(m.term, m.medal)}")` : "";
+}
 export async function showSkater(outfit, skated) {
+  putMedal();
   const box = $("hm-you"), top = topNow(), stand = standNow(outfit, top, skated), id = `${top}-${stand}`, key = `${id}|${JSON.stringify(outfit)}`;
   if (!box || shown === key) return;
   shown = key;

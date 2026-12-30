@@ -305,7 +305,8 @@ test("Home's buttons: Jump Lab, your pond, Start, Warm up, Sessions, End session
   const skates = SRC["js/home/skates.js"];
   assert.match(skates, /\["warm", "Warm up", "\/warmup"\], \["sessions", "Sessions", "\/sessions"\]/);
   assert.match(skates, /btn\("", "btn hm-go", \(\) => startIce\([\s\S]*?"Start"\)/);
-  assert.match(skates, /btn\("End session", "btn hm-end", \(\) => openEnd\(clock, endBtn\)\)/);
+  assert.match(skates, /btn\("End session", "btn hm-end", \(\) => endIt\(clock, endBtn\)\)/);
+  assert.match(skates, /async function endIt\(clock, opener\) \{[\s\S]{0,260}openEnd\(clock, opener\);/, "for a club that counts practice, checking out comes first");
   assert.match(skates, /openAfter\(clock,/, "End session opens the After skating sheet");
   assert.match(skates, /pair \? "\/skates" : "\/skates#setup"/);
   assert.match(skates, /link\("I got them sharpened", [^)]*"\/skates#sharpened"\)/);

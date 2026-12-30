@@ -18,6 +18,7 @@ import { pwCodeForm, spaced } from "./account/pwcode.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
 import { drawLife, clearLife } from "./team/doors.js";
+import { asked } from "./team/asked.js";
 import { placeInTime } from "./team/model.js";
 import { todayISO, onNewDay, whenClear, wholeYears } from "./util.js";
 import { clubHead, photoActs } from "./club/faces.js";
@@ -133,7 +134,7 @@ function show(mine) {
 }
 function noClub() {
   club = null;
-  $("roster").hidden = $("run").hidden = $("history").hidden = $("my-name").hidden = true;
+  $("roster").hidden = $("run").hidden = $("my-name").hidden = true;
   settled = true;
   clearLife();
   clearRooms();
@@ -186,6 +187,15 @@ function siftMembers() {
   $("roster-all").hidden = !some;
   $("roster-all").textContent = `See all ${rows.length}`;
 }
+/* Someone who asked to join: a tap opens the one screen that lets them in (js/team/member.js). */
+const AGAIN = "That didn't go through. Try again in a minute.", inNow = (n) => `${n} ${n === 1 ? "person is" : "people are"} in the club now.`;
+function askRow(p) {
+  const a = el("a", "lk-ln cw-ask"), name = club.held.asks.get(p.username), who = el("span", "lk-words"), end = el("span", "lk-pill lk-pill--soft", "Look");
+  a.href = `/team#c=${club.id}&v=letin&u=${p.username}`;
+  who.append(el("b", null, name || p.username), el("small", null, name ? asked(p.at, placeInTime(Date.now()).day) : "No name given"));
+  a.append(headOf(p), who, end);
+  return a;
+}
 const cardHead = (title, act) => {
   const d = el("div", "hw-head");
   d.append(el("h2", null, title), ...[act].filter(Boolean));
@@ -196,23 +206,17 @@ function drawShelves() {
   if (!s || !club) return;
   siftMembers();
   const { id, name } = club, asks = club.asks || [];
-  const answer = async (yes, no, from) => {
+  const all = async (from) => {
     from.disabled = true;
-    const r = await gameCall("decide_asks", { p_club: id, p_yes: yes, p_no: no });
+    const r = await gameCall("decide_asks", { p_club: id, p_yes: asks.map((p) => p.username), p_no: [] });
     from.disabled = false;
-    s.said.textContent = about({ id, name }, !r?.ok ? "That didn't go through. Try again in a minute." : yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.");
+    s.said.textContent = about({ id, name }, r?.ok ? inNow(r.n) : AGAIN);
     if (!r?.ok || current !== id) return;
     await open(id);
-    (s.asks.querySelector("button") || $("club-h")).focus({ preventScroll: true });
+    $("club-h").focus({ preventScroll: true });
   };
   s.asks.hidden = !asks.length;
-  s.asks.replaceChildren(cardHead(`Asked to join · ${asks.length}`, asks.length > 1 ? button("Let all in", "linkish", (e) => answer(asks.map((p) => p.username), [], e.currentTarget)) : null), ...asks.map((p) => {
-    const row = el("div", "cw-ask");
-    const name = club.held.asks.get(p.username), who = el("b", null, name || p.username), call = name ? `${name} (${p.username})` : p.username;
-    if (name) who.append(el("small", null, p.username));
-    row.append(headOf(p), who, button("No", "btn btn--plain btn--small", (e) => answer([], [p.username], e.currentTarget), `Say no to ${call}`), button("Let in", "btn btn--small", (e) => answer([p.username], [], e.currentTarget), `Let ${p.username} in`));
-    return row;
-  }), el("p", "note", "Only let in people you know. They aren't told if you say no."));
+  s.asks.replaceChildren(cardHead(`Asked to join · ${asks.length}`, asks.length > 1 ? button("Let all in", "linkish", (e) => all(e.currentTarget)) : null), ...asks.map(askRow), el("p", "note", "Only let in people you know. They aren't told if you say no."));
   const l = club.link;
   s.link.hidden = club.role !== "admin";
   if (!s.link.hidden && drawnLink !== `${id} ${l?.code} ${l?.used}`) {
@@ -280,8 +284,6 @@ async function open(id) {
   $("asks-n").textContent = r.asks?.length ? `${r.asks.length} ${r.asks.length === 1 ? "person" : "people"}` : "";
   $("go-sign").hidden = $("go-back").hidden = r.role !== "admin";
   inPlace($("invite-btns"), $("club-h"), () => $("invite-btns").replaceChildren(...can.map((role) => button(`As a ${role}`, "btn btn--plain btn--small", (e) => invite(id, role, r.role, e.currentTarget)))));
-  $("history").hidden = !r.history;
-  $("history-list").replaceChildren(...(r.history || []).map((h) => el("li", null, `${day(h.at)} · ${h.actor} ${h.action}`)));
   drawShelves();
   drawTop();
   const life = drawLife(id, () => current === id, r.members.length);
@@ -431,7 +433,7 @@ function member(m, myRole) {
   row.append(av, who);
   if (!m.me) {
     const extras = myRole === "admin" ? [{
-      label: "Title and jobs", sub: "A title like Treasurer, and who helps run fundraisers, hours and orders.", icon: "pen", go: `/team#c=${id}&v=title&u=${m.username}`,
+      label: "Team, position and jobs", sub: "The competition team, practice hours, a title like Treasurer, and who helps run things.", icon: "pen", go: `/team#c=${id}&v=title&u=${m.username}`,
     }, {
       label: "Help them back in", sub: "A code for when their recovery codes are lost.", icon: "key", form: () => pwCodeForm(m.username, id, called(held, m.username)),
     }, {
@@ -656,52 +658,24 @@ $("page-form").addEventListener("submit", async (e) => {
 
 /* ---------- who asked to join ---------- */
 
-let asksFor = null; // whose list it is: someone may have asked two clubs
 function drawAsks() {
-  const had = new Map(asksFor === club.id ? [...$("asks-list").querySelectorAll("input")].map((i) => [i.value, i.checked]) : []);
-  asksFor = club.id;
-  const since = (t) => {
-    const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 86400000);
-    return n <= 0 ? "asked today" : n === 1 ? "asked yesterday" : `asked ${n} days ago`;
-  };
-  $("asks-list").replaceChildren(...(club.asks || []).map((p) => {
-    const l = el("label", "cl-ask"), i = el("input"), name = club.held.asks.get(p.username), who = el("span", "sf-who", name || p.username);
-    i.type = "checkbox";
-    i.value = p.username;
-    i.checked = had.get(p.username) ?? true;
-    i.addEventListener("change", asksWords);
-    who.append(el("span", null, `${name ? p.username : "No name given"} · ${since(p.at)}`));
-    l.append(headOf(p), who, i);
-    return l;
-  }));
-  $("asks-list").hidden = !club.asks?.length;
-  if (!club.asks?.length) $("asks-msg").textContent ||= "Nobody is waiting.";
-  asksWords();
+  const asks = club.asks || [];
+  $("asks-list").replaceChildren(...asks.map(askRow));
+  $("asks-list").hidden = !asks.length;
+  $("asks-all").hidden = asks.length < 2;
+  $("asks-all-h").textContent = `Let all ${asks.length} in`;
+  if (!asks.length) $("asks-msg").textContent ||= "Nobody is waiting.";
 }
-const ticked = (on) => [...$("asks-list").querySelectorAll("input")].filter((i) => i.checked === on).map((i) => i.value);
-function asksWords() {
-  const yes = ticked(true).length, no = ticked(false).length;
-  $("asks-yes").hidden = !yes;
-  $("asks-yes").textContent = no || yes === 1 ? `Let ${yes} in` : `Let all ${yes} in`;
-  $("asks-no").hidden = !no;
-  $("asks-no").textContent = `Say no to ${no === 1 ? "the 1" : `the ${no}`} unchecked`;
-}
-async function decide(yes, no, from) {
-  const { id, name } = club;
-  from.disabled = true;
-  const r = await gameCall("decide_asks", { p_club: id, p_yes: yes, p_no: no });
-  from.disabled = false;
-  $("asks-msg").textContent = about({ id, name }, !r?.ok ? "That didn't go through. Try again in a minute." : yes.length ? `${r.n} ${r.n === 1 ? "person is" : "people are"} in the club now.` : "Done. They aren't told.");
+$("asks-yes").addEventListener("click", async () => {
+  const { id, name, asks = [] } = club, b = $("asks-yes");
+  b.disabled = true;
+  const r = await gameCall("decide_asks", { p_club: id, p_yes: asks.map((p) => p.username), p_no: [] });
+  b.disabled = false;
+  $("asks-msg").textContent = about({ id, name }, r?.ok ? inNow(r.n) : AGAIN);
   if (!r?.ok || current !== id) return;
   await open(id);
   $("club-h").focus({ preventScroll: true });
-}
-$("asks").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const yes = ticked(true);
-  if (yes.length) decide(yes, [], $("asks-yes"));
 });
-$("asks-no").addEventListener("click", () => decide([], ticked(false), $("asks-no")));
 
 /* ---------- how the club signs its posts ---------- */
 

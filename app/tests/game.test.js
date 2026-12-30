@@ -78,8 +78,9 @@ test("XP to go on the level road follows the level costs", () => {
 });
 
 test("every trophy the database has has its picture, and nothing else does", () => {
-  const ids = [...SQL80.matchAll(/^    \(\d+, '([a-z0-9-]+)', '[^']+', '/gm)].map((m) => m[1]);
-  assert.equal(ids.length, 42);
+  const SQL102 = readFileSync(new URL("../supabase/migrations/0102_practice_hours.sql", import.meta.url), "utf8"); // the nine practice medals
+  const ids = [...(SQL80 + SQL102).matchAll(/^    \(\d+, '([a-z0-9-]+)', '[^']+', '/gm)].map((m) => m[1]);
+  assert.equal(ids.length, 51);
   assert.deepEqual([...ids].sort(), [...TROPHIES].sort());
   for (const id of ids) assert.ok(existsSync(new URL(`../public/img/trophies/${id}.webp`, import.meta.url)), id);
   assert.equal(trophyPic("../../evil"), "/img/trophies/challenge-5.webp", "an address is only ever one of ours");

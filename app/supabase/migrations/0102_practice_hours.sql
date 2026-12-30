@@ -352,7 +352,7 @@ $$;
 drop trigger if exists on_ice_gone on public.sessions;
 create trigger on_ice_gone after delete on public.sessions referencing old table as gone for each statement execute function public.on_ice_gone();
 
--- The board ticked who came to a team practice: its length, less what they already have for the same minutes.
+-- The board marked who was at a team practice: its length, less what they already have for the same minutes.
 create or replace function public.on_team_practice()
 returns trigger language plpgsql volatile security definer set search_path = '' as $$
 declare

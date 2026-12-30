@@ -693,20 +693,20 @@ test("a save that ends after another club opened says whose it was, and opens no
   assert.equal(p.$("club-over").textContent, "Beta Club");
 });
 
-test("who asked to join: a no kept from Alpha isn't a no in Beta, and the answer goes to Alpha", async () => {
-  const p = await between({ decide_asks: ({ p_yes }) => ({ ok: true, n: p_yes.length }) }), box = (n) => p.all("#asks-list input").find((i) => i.value === n);
+test("who asked to join: each opens the one screen for the club above it, and letting all in goes to Alpha", async () => {
+  const p = await between({ decide_asks: ({ p_yes }) => ({ ok: true, n: p_yes.length }) }), row = (n) => p.all("#asks-list a").map((a) => a.href).find((h) => h.endsWith(`u=${n}`));
   await goTo(p, "#asks", "asks");
-  box("toe_pixel").checked = false;
+  assert.equal(row("toe_pixel"), "/team#c=1&v=letin&u=toe_pixel");
   const free = held("decide_asks");
-  p.$("asks").requestSubmit();
+  p.$("asks-yes").click();
   await until(() => names().includes("decide_asks"), "the answer");
   await (await p.beta())();
   await goTo(p, "#asks", "asks");
-  assert.equal(box("toe_pixel").checked, true);
+  assert.equal(row("toe_pixel"), "/team#c=2&v=letin&u=toe_pixel");
   free();
   await until(() => p.$("asks-msg").textContent, "the words");
   await tick(30);
-  assert.equal(p.$("asks-msg").textContent, "Alpha Club: 1 person is in the club now.");
+  assert.equal(p.$("asks-msg").textContent, "Alpha Club: 2 people are in the club now.");
   assert.equal(p.$("club-over").textContent, "Beta Club");
   assert.deepEqual(A.log.filter((x) => x.name === "decide_asks").map((x) => x.p_club), [1]);
 });
