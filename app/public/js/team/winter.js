@@ -6,16 +6,16 @@ import { el } from "../messages/el.js";
 import { dayShort, dayNear, hoursShort, many, termWord } from "./model.js";
 import { part, list, row, words, go } from "./parts.js";
 import { closes } from "./doors.js";
-import { hAndM, isOver, paceWords } from "./practice/words.js";
+import { hAndM, isOver, lateBy, paceWords } from "./practice/words.js";
 
 /* Who is keeping up with practice, and who isn't, the furthest behind first. null: there's no goal. */
-export function paceOf(practice) {
+export function paceOf(practice, over = false) {
   if (!practice?.quarter?.practice) return null;
-  const going = practice.team.filter((p) => p.started && p.state), behind = going.filter((p) => p.state.behind > 0).sort((a, b) => b.state.behind - a.state.behind);
+  const going = practice.team.filter((p) => p.started && p.state), by = (p) => lateBy(p.state, over), behind = going.filter((p) => by(p) > 0).sort((a, b) => by(b) - by(a));
   return { on: going.length - behind.length, behind, of: practice.team.length };
 }
 export function winterPart(t, d, { wide = false } = {}) {
-  const { practice, hours, life, roster } = d, president = roster?.role === "admin", pace = paceOf(practice), q = practice?.quarter || hours?.quarter, say = paceWords(isOver(practice?.quarter, t.today())), term = termWord(practice?.term || hours?.term || "autumn").toLowerCase(), out = [];
+  const { practice, hours, life, roster } = d, president = roster?.role === "admin", over = isOver(practice?.quarter, t.today()), pace = paceOf(practice, over), q = practice?.quarter || hours?.quarter, say = paceWords(over), term = termWord(practice?.term || hours?.term || "autumn").toLowerCase(), out = [];
   const goal = (pic, name, sub, view, change, share, said) => {
     const g = el("div", "rc-goal"), top = el("div", "rc-goal-top"), way = el("a", "rc-who"), edit = el("a", "rc-change", change ? "Change" : "Set it");
     way.href = t.href(view[0]);
@@ -41,7 +41,7 @@ export function winterPart(t, d, { wide = false } = {}) {
     more.setAttribute("aria-label", "Everyone's practice");
     out.push(part(say.list, more, list(...pace.behind.slice(0, 3).map((p) => {
       const w = words(t.who(p.username));
-      w.append(el("small", "rc-late", `${hAndM(p.state.behind)} ${say.late}`));
+      w.append(el("small", "rc-late", `${hAndM(lateBy(p.state, over))} ${say.late}`));
       return row(t.head(p), w, go(), { href: t.href("skater", null, null, p.username) });
     }))));
   }

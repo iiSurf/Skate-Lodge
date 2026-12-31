@@ -14,8 +14,16 @@ export function nextMedal(goal, done) {
   const m = goal > 0 && MEDALS.find((x) => done < markOf(goal, x));
   return m ? { medal: m, left: markOf(goal, m) - done } : null;
 }
+/* The quarter the board is looking at, the same on the leaderboard and on Goal and skaters: a goal saved for autumn opened winter's
+   leaderboard, which said there was no goal (seen in Safari, 2026-12-30). club: another club starts at its own. */
+const seen = { club: null, term: null };
+export const seenTerm = (club) => (seen.club === club ? seen.term : null);
+export const seeTerm = (club, term) => void Object.assign(seen, { club, term });
 /* Once a quarter is over nobody can catch up any more: "behind an even pace" and "to go" were still said then (the sweep, 2026-12-30). */
 export const isOver = (q, today) => Boolean(q) && q.ends < today;
+/* The minutes someone is late by: behind an even pace while the quarter runs, all that's missing once it's over. The leaderboard counted
+   someone 20 h short as "got there", because they had started too late to be behind a pace (seen in Safari, 2026-12-30). */
+export const lateBy = (s, over) => (!s ? 0 : over ? Math.max(0, s.goal - s.done) : s.behind || 0);
 export const paceWords = (over) => (over ? { on: "got there", behind: "fell short", list: "Fell short", late: "short" } : { on: "on pace", behind: "falling behind", list: "Falling behind", late: "behind" });
 export const spanOfDays = (a, b) => (a === b ? dayBrief(a) : a.slice(0, 7) === b.slice(0, 7) ? `${dayShort(a)} to ${+b.slice(8)}` : `${dayShort(a)} to ${dayShort(b)}`);
 /* "2 h 14 m", "45 m", "20 h": hours and minutes as the drawings write them. */

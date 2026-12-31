@@ -8,10 +8,10 @@ import { el, button, hidden, sheetOf } from "../../messages/el.js";
 import { beams } from "../board.js";
 import { TERMS, termWord, dayShort, dayBrief, many, minutesIn, placeInTime, csvOf } from "../model.js";
 import { note, said, part, list, row, words, ends, dayRow, seg, select, field, jelly, go, solid } from "../parts.js";
-import { isOver, paceWords, WHY, OFF, MEDALS, markOf, hAndM, between, spanOfDays, timeOf, iceWords, joined, weeksOf } from "./words.js";
+import { isOver, lateBy, paceWords, seenTerm, seeTerm, WHY, OFF, MEDALS, markOf, hAndM, between, spanOfDays, timeOf, iceWords, joined, weeksOf } from "./words.js";
 import { bigTime, fact, facts, nth, stepper, medalLine } from "./pieces.js";
 
-let term = null, order = "done";
+let order = "done";
 const leftOf = (s) => (s ? Math.max(0, s.goal - s.done) : 0);
 const ORDERS = [["done", "Most practiced"], ["left", "Most to go"], ["name", "Name"]];
 /* The order of the leaderboard. Skaters who haven't started come last, whichever it is. */
@@ -20,9 +20,9 @@ export function ranked(team, by, name = (u) => u) {
   return [...team].sort((a, b) => Number(b.started) - Number(a.started) || of(a) - of(b) || abc(a, b));
 }
 export async function leaders(t) {
-  const r = await t.call("practice_board", { p_term: term });
+  const r = await t.call("practice_board", { p_term: seenTerm(t.club) });
   if (!r) return;
-  const q = r.quarter, goal = q?.practice, seen = seg(TERMS, r.term, (v) => ((term = v), t.redraw()), "Quarter"), box = el("div", "lk-card pr-board"), behind = r.team.filter((p) => p.started && p.state?.behind).length, start = r.team.filter((p) => !p.started).length, on = r.team.length - behind - start, say = paceWords(isOver(q, t.today()));
+  const q = r.quarter, goal = q?.practice, seen = seg(TERMS, r.term, (v) => (seeTerm(t.club, v), t.redraw()), "Quarter"), box = el("div", "lk-card pr-board"), behind = r.team.filter((p) => p.started && lateBy(p.state, isOver(q, t.today()))).length, start = r.team.filter((p) => !p.started).length, on = r.team.length - behind - start, say = paceWords(isOver(q, t.today()));
   const draw = () => box.replaceChildren(...ranked(r.team, order, t.who).map((p, i) => lead(t, p, i + 1, goal, isOver(q, t.today()))));
   draw();
   const by = select(ORDERS, order), counts = el("div", "pr-counts"), count = (n, text, s) => {
@@ -43,7 +43,7 @@ export async function leaders(t) {
 }
 /* Their place, last skate, how far along with where an even pace would be, and what's left. */
 function lead(t, p, n, goal, over) {
-  const s = p.state, left = leftOf(s), late = p.started && s?.behind > 0, who = t.who(p.username), last = !p.started ? "Hasn't started sharing yet" : p.last ? [dayBrief(p.last.day), p.last.rink].filter(Boolean).join(", ") : "No skates yet", w = el("span", "lk-words pr-lead-in"), r = row([hidden(p.started ? String(n) : "", "pr-rank"), t.head(p)], w, null, { href: t.href("skater", null, null, p.username) });
+  const s = p.state, left = leftOf(s), late = p.started && lateBy(s, over) > 0, who = t.who(p.username), last = !p.started ? "Hasn't started sharing yet" : p.last ? [dayBrief(p.last.day), p.last.rink].filter(Boolean).join(", ") : "No skates yet", w = el("span", "lk-words pr-lead-in"), r = row([hidden(p.started ? String(n) : "", "pr-rank"), t.head(p)], w, null, { href: t.href("skater", null, null, p.username) });
   r.classList.add("pr-lead");
   if (late) r.classList.add("is-behind");
   const top = el("span", "pr-lead-top");
@@ -67,7 +67,7 @@ function lead(t, p, n, goal, over) {
 /* ---------- one skater ---------- */
 
 export async function skater(t) {
-  const r = await t.call("practice_person", { p_username: t.at.who, p_term: term });
+  const r = await t.call("practice_person", { p_username: t.at.who, p_term: seenTerm(t.club) });
   if (!r) return;
   const q = r.quarter, s = r.state, over = isOver(q, t.today()), who = t.who(r.username), left = leftOf(s), msg = said(), h = el("p", "pr-hero is-mid"), weeks = q ? weeksOf(r.times, q.starts, q.ends) : [], bars = el("section", "lk-card pr-weeks-card"), top = Math.max(60, ...weeks), row1 = el("div", "pr-weeks");
   if (s) h.append(bigTime(over ? s.done : left || s.done), el("span", null, left && !over ? "to go" : "practiced"));
@@ -164,7 +164,7 @@ export function laneOf(x) {
   return { a, b, slots: joined(x.slots).map((s) => ({ ...s, a: minutesIn(s.from), b: minutesIn(s.to) + (minutesIn(s.to) <= minutesIn(s.from) ? 1440 : 0) })) };
 }
 export async function iceCheck(t) {
-  const r = await t.call("practice_person", { p_username: t.at.who, p_term: term });
+  const r = await t.call("practice_person", { p_username: t.at.who, p_term: seenTerm(t.club) });
   if (!r) return;
   const who = t.who(r.username), days = r.times.filter((x) => x.came && x.went).slice(0, 20).map((x) => ({ x, l: laneOf(x) })), back = ["skater", null, null, r.username];
   if (!days.length) return t.draw({ title: "Ice check", back, left: [el("p", "card", "There are no skates with a rink and a time to check.")] });

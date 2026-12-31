@@ -39,6 +39,30 @@ test("nobody is behind an even pace once the quarter is over", () => {
   assert.ok(!/pace|behind/.test(Object.values(W.paceWords(true)).join(" ")));
   for (const f of ["practice/mine.js", "practice/board.js", "winter.js", "waiting.js"]) assert.match(read(`public/js/team/${f}`), /isOver\(/, f);
 });
+test("the quarter picked on the leaderboard is the one Goal and skaters opens, and the other way round, in that club", () => {
+  assert.equal(W.seenTerm(1), null);
+  W.seeTerm(1, "autumn");
+  assert.equal(W.seenTerm(1), "autumn");
+  assert.equal(W.seenTerm(2), null, "another club starts at its own");
+  W.seeTerm(1, null);
+  assert.equal(W.seenTerm(1), null);
+  for (const f of ["practice/board.js", "practice/goal.js"]) {
+    assert.match(read(`public/js/team/${f}`), /p_term: seenTerm\(t\.club\)/, f);
+    assert.doesNotMatch(read(`public/js/team/${f}`), /^let term\b/m, f);
+  }
+  assert.match(read("public/js/team/waiting.js"), /seeTerm\(t\.club, null\)/, "Run the club is about now");
+});
+test("once a quarter is over, whoever is short of the goal fell short, however late they started", () => {
+  const late = { goal: 1200, done: 0, behind: 0 }, near = { goal: 1200, done: 1190, behind: 0 }, there = { goal: 1200, done: 1260, behind: 0 }, slow = { goal: 1200, done: 300, behind: 90 };
+  assert.deepEqual([late, near, there, slow, null].map((s) => W.lateBy(s, true)), [1200, 10, 0, 900, 0]);
+  assert.deepEqual([late, near, there, slow, null].map((s) => W.lateBy(s, false)), [0, 0, 0, 90, 0], "while it runs, only behind an even pace");
+  for (const f of ["practice/board.js", "winter.js"]) assert.match(read(`public/js/team/${f}`), /lateBy\(/, f);
+});
+test("what the practice pages say in red or amber is light in the dark looks", () => {
+  const css = read("public/css/hours.css"), dark = css.slice(css.indexOf('/* The dark looks'));
+  for (const s of ["small.pr-late", ".lk-end.is-wait", '.pr-fact[data-s="bad"]']) assert.ok(dark.includes(s), s);
+  for (const theme of ["nightice", "pixel", "neon"]) assert.ok(dark.includes(`[data-theme="${theme}"]`), theme);
+});
 test("the words of every practice card come only when a picture has to be drawn or played", async () => {
   const line = /^import [^\n]*cards\.js"/m;
   for (const f of ["skill/pictures.js", "skill/moving.js", "from-coach.js"]) assert.doesNotMatch(read(`public/js/${f}`), line, f);

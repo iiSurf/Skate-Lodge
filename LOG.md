@@ -9719,3 +9719,18 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Not checked:** a real phone, Safari, the testing project, and GitHub's own run. The server's code has not changed since the last sweep, so it was not read closely again.
 
 **Left as they are, known from earlier sweeps:** no limit on guessing invites without an account, and the small ones listed there.
+
+## 2026-12-30: The sweep's fixes tried in Safari, and three more
+
+**Asked:** the owner ran `0104` on the testing project and said so, after being asked whether to try the fixes there and push the branch without putting it live.
+
+**Found in Safari and fixed, pages only (no new script):**
+1. A goal saved for autumn opened winter's leaderboard, which said there was no goal. The leaderboard, a skater's page and "Goal and skaters" now share one chosen quarter, for that club, and "Run the club" goes back to the quarter now.
+2. Once a quarter was over, the counts at the top still went by the even pace: someone who started late and was 20 h short counted as "got there". This came with the sweep's own new words. Over now means short of the goal, on the leaderboard and in "Run the club".
+3. In the three dark looks, "h behind" and "h short" were dark red on dark purple, about 2 to 1. They are light now (about 8.8 to 1), and so are the waiting times and small warning icons beside them.
+
+**Checked in Safari on a simulated iPhone, testing project, two made-up accounts:** the club page, "Run the club" (Waiting and Club), the leaderboard, a skater's page, "Goal and skaters", the summary sheet, History, Friends, the wardrobe, and a skater's own practice hours with the quarter picker and the words of an ended quarter. All three fixes were seen there, the waiting times and icons apart. 1,911 app tests: 1,896 pass, none fail. All 84 database tests in order pass.
+
+**Put back after:** the autumn goal was taken away and the skater's practice hours switched off. The testing club keeps autumn's days.
+
+**Not checked:** a stay of more than 12 hours, the count button after a skate, the no signal words and a past quarter's kept totals were not tried on the testing project, only on throwaway databases and in Chrome. A real phone, and the summary's download.

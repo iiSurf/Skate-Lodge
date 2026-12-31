@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d7567d71c5f2";
+const VERSION = "d72a7e516166";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -495,7 +495,7 @@ const SUMS = {
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
   "/css/home.css": "1637c1ac4d41e547",
-  "/css/hours.css": "79167164d3ba9ae6",
+  "/css/hours.css": "2da31b8d2d601853",
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "09ba831836ea2f64",
@@ -1036,15 +1036,15 @@ const SUMS = {
   "/js/team/people.js": "032ca29c83c13db0",
   "/js/team/phone.js": "4d498f1ba29052e1",
   "/js/team/photo.js": "9ddf7b680925445b",
-  "/js/team/practice/board.js": "eab1c62cdb874b36",
-  "/js/team/practice/goal.js": "96a620235d0bed51",
+  "/js/team/practice/board.js": "e371baac8aa02f9c",
+  "/js/team/practice/goal.js": "efc334503a8fd539",
   "/js/team/practice/mine.js": "3f992125f73e6ac8",
   "/js/team/practice/pieces.js": "5af3c4d934c221b8",
-  "/js/team/practice/words.js": "78d953f81bfea70e",
+  "/js/team/practice/words.js": "9d7d67bc796ef474",
   "/js/team/quarters.js": "24a8273f0752c621",
   "/js/team/seats.js": "488b394c38ff1802",
-  "/js/team/waiting.js": "2af643af77eae484",
-  "/js/team/winter.js": "2a95d9056278003f",
+  "/js/team/waiting.js": "2ee22310daa3bd52",
+  "/js/team/winter.js": "1701e875e0821e48",
   "/js/tour.js": "dfb44717b6e8f568",
   "/js/tour/bits.js": "18e88f3c942787a7",
   "/js/tour/plan.js": "c2deacd913dc2d88",
