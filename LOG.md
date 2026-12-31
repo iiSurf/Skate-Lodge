@@ -9678,3 +9678,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked after the fixes:** 1,901 app tests: 1,886 pass, none fail. The time off words and the sheet were seen again in Safari; the "Pick why first." fix and the first week's days were not.
 
 **Not checked there:** "Let all in" and "Approve those that add up", which need more people, or a real check in at a rink.
+
+## 2026-12-30: "Run the club" goes live
+
+**Asked:** the owner said "Push it", ran `0103` on the real project, saw all 127 rows of `ready.sql` true, and said "put it live".
+
+**Changed:** `run-the-club` merged into `main` (`6a1c190`).
+
+**Checked:** GitHub's three checks passed on the branch and again on `main`. All 685 live files are the same as in the repository. In Chrome, signed out: 10 pages and the three parts of "Run the club" open with no errors, and a club's page asks for an account. From outside, with only the public key, the real project refuses the new script's functions.
+
+**Not checked:** the live page signed in, as a president or a skater, and a real phone.
