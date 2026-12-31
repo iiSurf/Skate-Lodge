@@ -828,6 +828,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ## Suggested (waiting for a yes or no)
 
+- [ ] One page for running the club (the agent, 2026-12-30; the owner wondered about "a mission control page for the president with all of the assignments, switches, and everything", worried about "needing to go through so many menus"). "Waiting for you" already gathers what needs an answer, but practice and volunteer hours open somewhere else to be answered, and the switches and goals are spread over the Club page, the practice leaderboard, Volunteer hours and each member's own screen. Suggested: what waits at the top, answered right there; everyone's switches in one list; both goals for the quarter; then invites, orders, fundraisers, the calendar, the board and history. A board member sees only what their job allows. Near the top of Home. A drawing first.
 - [ ] A very long skate at a rink whose ice times aren't known waits for the board (the agent, 2026-12-30, from the separate review of practice hours). Today it counts at once, up to 24 hours, even when the skater typed the end later: one real check-in in the morning could count most of a day. The board can see and change it. Suggested: over 4 hours, with the ice not known, it waits for a yes.
 
 - [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.
