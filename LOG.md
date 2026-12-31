@@ -9621,3 +9621,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** 1,876 app tests pass and none fail. All 82 database tests in order pass, and 22 of the 24 on their own copies. Of the other two, `sweep_18_abuse.sql`, a speed limit, went just over its second beside everything else and passes alone, three times of three; `sweep_18_anon_invite.sql` is the known gap. With made-up people in Chrome: taking back a skate and time off, sharing stopped, no goal, and the board's question before switching someone off.
 
 **Not checked:** the joined branch in Safari or on a real phone, and GitHub's own run. Nothing is live: the real project needs `0102` first.
+
+## 2026-12-30: practice hours go live
+
+**Asked:** the owner ran `0102` on the real project, saw all 126 rows of `ready.sql` true, and said "Put it live".
+
+**Changed:** `ask-first`, with `practice-goal` in it, merged into `main` (`22d0230`): practice hours for the team, letting someone in on one screen, the club's history for its board, and every question in the app's own sheet.
+
+**Checked:** GitHub's three checks passed on the branch before the merge. All 679 live files are the same as in the repository. In Chrome, signed out: 12 pages open with no errors, the app's files are kept for use with no signal (437 files), and a club's practice page asks for an account. From outside, with only the public key, the main project has the new practice functions and refuses to run them.
+
+**Not checked:** the live pages signed in, as a president or a skater, and a real phone.

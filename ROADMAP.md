@@ -759,7 +759,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ### Practice hours for the team (the owner, 2026-12-30)
 
-- [ ] The club's board asked for something "to make sure people are practicing". Decided by the owner the same day, and built on the branch `practice-goal` after "Yes, build it all"; not live yet:
+- [ ] The club's board asked for something "to make sure people are practicing". Decided by the owner the same day, and built after "Yes, build it all"; live since 2026-12-30:
   - A page of its own inside Club, in the style of a leaderboard, that only the club's executive members see. For each skater who has to practice, by name: the day skated, the rink checked into, the hours and minutes practiced, and the hours and minutes left of the goal for that quarter. It should be "eye catching and pretty to look at".
   - Ending a session works as it does for anyone, with a choice, each time, to share that session toward the goal or not.
   - The board says who has to practice when someone is added to the club (or a better way, if there is one).
@@ -792,7 +792,7 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 ### Practice hours: how it works (the agent's details; the owner, 2026-12-30: "Yes, build it all")
 
-- [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`, `-2`, `-3` and `-4`. Built on the branch `practice-goal` (`0102`); not live.
+- [ ] The details behind the owner's decision ("Practice hours for the team", under Decided), drawn in `design/practice-leaderboard.jpg`, `-2`, `-3` and `-4`. Built (`0102`); live since 2026-12-30.
   - What proves a session: check in at the rink by location, and check out at the same rink by location. The server keeps the time from one to the other; the skater can't type it or add to it. Sessions back to back count as one stretch: 4 half-hour freestyle sessions in a row are 2 hours (the owner, the same day), and there's no limit but the ice itself. A session typed into the log never counts.
   - Going to the rink without skating (the owner raised it the same day: "someone could make a trip to the rink and log there session as practice time"). The owner's idea: at least 25 minutes from check-in to check-out, or it doesn't count toward the goal; it still stays in the skater's own log. The agent adds two:
     - Ice times, checked by the app and not by the board (the owner, the same day: "checking to see if there actually was ice time happening when the skater checks in", with a buffer, "because sometimes rinks will let skaters skate a little early"). Where the app knows the rink's schedule, time counts from 30 minutes before a freestyle or public session to 15 minutes after it (the two numbers are the agent's). With no ice at all then, the skater is warned when checking in and again at the end, and can still send it; it counts only once the board says so (the owner: "allow the opportunity to share but to warn the skater").
