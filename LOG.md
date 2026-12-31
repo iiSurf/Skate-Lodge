@@ -9631,3 +9631,50 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** GitHub's three checks passed on the branch before the merge. All 679 live files are the same as in the repository. In Chrome, signed out: 12 pages open with no errors, the app's files are kept for use with no signal (437 files), and a club's practice page asks for an account. From outside, with only the public key, the main project has the new practice functions and refuses to run them.
 
 **Not checked:** the live pages signed in, as a president or a skater, and a real phone.
+
+## 2026-12-30: a drawing of "Run the club"
+
+**Asked:** the owner wondered about "a mission control page for the president", worried about "needing to go through so many menus in order to approve and review and accept and reject things", then said "Draw it".
+
+**Drawn, nothing built:** `design/run-the-club.html` and its picture. One page in three parts: Waiting (who asked to join, practice, time off and volunteer hours, answered right there, with Undo), People (a team switch and a practice switch for each, and one button for anyone on the team without practice hours), and Club (both goals, and a way to everything else). On a computer all three are side by side. Home has it near the top while something is waiting. Also drawn: a request that doesn't add up, one person's position and jobs, nothing waiting, and what another board member sees.
+
+**What could a stranger do with this?** Nothing new if it only gathers what is already there: the database already decides who may see and answer each thing, and nobody answers their own. To settle before building: Undo, and approving several at once, are new. Undo must only take back your own answer, for a short time, and approving several must check each one as if it were alone. A practice request from someone under 18 shows only the day, the length, and yes or no to "Checked in" and "ice", as the database gives it now, never the rink or a time of day; the drawing of a request that doesn't add up is an adult's. Changes to permissions get their own separate review.
+
+**Checked:** looked at closely as a picture; no words are cut off. Every name and number is made up.
+
+## 2026-12-30: building "Run the club"
+
+**Asked:** the owner looked at the drawing and said "Build it".
+
+**Plan:** the "Waiting for you" page becomes "Run the club", at the same address, with People and Club beside it. It uses the functions the database already has for each answer, so every rule stays where it was. Tapping a name, or Look, opens the screen that was already there, in a sheet. One small script, `0103`, has the database say which practice requests add up.
+
+**What could a stranger do with this?** Nothing: all of it asks the database who you are each time, as before. What someone in the club could try:
+- **A false practice request made to look right,** so it's approved in one tap with others: a check in in the morning and a claim for the evening, or 25 minutes of ice inside a claim of 12 hours. So the check in has to be from the hour before to the end, the ice has to cover the whole time, and nothing else can be counted for it. The page only shows what the database said.
+- **Learning about someone under 18:** theirs never "add up" on their own, whatever the reason, so the page can't hint at when they skated.
+- **A tap answered twice, or after someone else did:** each answer still says what the screen showed, and the database refuses it if that has changed.
+- **Undo as a way around a rule:** it only works before an answer is sent, so there is no new power to take back what the database has already done.
+
+**Changed:**
+- `0103_run_the_club.sql`: the board's list says which practice requests add up.
+- "Run the club" (`team/waiting.js`, `people.js`, `winter.js`, `bar.js`, `holding.js`, `insheet.js`, `css/run.css`): Waiting, People and Club, three columns on a computer. Answers with Undo, "Let all in", "Approve those that add up", a team switch and a practice switch for each person, and "Switch on" for anyone on the team without practice hours.
+- Home's gold bar says "Run the club" while something waits. The Club page has a row for it.
+- The Position row in someone's place had lost its style, in the older screen too. Fixed.
+
+**Different from the drawing:** saying no to practice asks why, because the skater is told; a request from someone under 18 always needs a Look; History says "Who did what", not a count.
+
+**Checked:** all 1,900 app tests: 1,885 pass, none fail, the rest are skipped or known gaps. All 83 database tests in order pass, and 23 of the 24 on their own copies; the other is `sweep_18_anon_invite.sql`, the known gap that fails on purpose. With made-up people in Chrome: each kind of answer, "Let all in", "Approve those that add up", "Switch on", Undo, leaving and reloading a moment after an answer, two people answering the same request, no signal, the switches both ways, search, the treasurer's view, a plain member refused, nothing waiting, one dark theme, and the page before `0103` is run. Looked at on a small phone, a phone, a tablet and a computer.
+
+**Security review, apart from the building, by the agent:** nothing found. Every answer goes to a function that asks who you are, whether you're on the board, and refuses your own; the page puts names in as words only; nothing new is kept on the device.
+
+**Not checked:** a real phone, Safari, the testing project, and GitHub's own run.
+
+**Then on the simulated iPhone,** after the owner ran `0103` and `ready.sql` on the testing project (127 rows, all true but the timer's, as expected there): in Safari, a made-up president and skater. Home's gold bar with its count, the Club page's row, all three parts, "All caught up", the team switch, "Switch on", volunteer hours yes with Undo and then no, a practice request looked at and refused with a reason, and someone's place saved from the sheet. The skater has no "Run the club" row, and their bell gives the reason. The made-up club's switches were put back; the two refused requests stay in its records.
+
+**Fixed from that:**
+- Asking for time off with no goal set said "The last one can't come before the first". It now says no practice goal is set for those days, or which days to pick. Before a quarter starts, the days shown are its first week.
+- A sheet opened with a ring around its first button, as if it were picked.
+- "Pick why first." stayed after a reason was picked.
+
+**Checked after the fixes:** 1,901 app tests: 1,886 pass, none fail. The time off words and the sheet were seen again in Safari; the "Pick why first." fix and the first week's days were not.
+
+**Not checked there:** "Let all in" and "Approve those that add up", which need more people, or a real check in at a rink.

@@ -757,6 +757,16 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 - Every executive board member sees the same history, not only the president. The owner asked for it, and answered the agent's list of what to keep to the president: codes for a new password, notes and homework between a coach and a student, and deleted messages don't need to be in the history at all. So nothing in it is the president's alone.
 - This changes the rule of 2026-11-30 that cue cards are kept in the club's history. How it works is below.
 
+### Run the club: one page for the president and the board (the owner, 2026-12-30: "Build it")
+
+The owner wondered about "a mission control page for the president with all of the assignments, switches, and everything", worried about "needing to go through so many menus", and said "Build it" to `design/run-the-club.jpg`.
+
+- [x] One page in three parts, side by side on a computer: Waiting (who asked to join, practice, time off and volunteer hours, answered right there), People (a team switch and a practice switch for each, and one button for anyone on the team without practice hours), and Club (both goals, who is falling behind, and a way to everything else).
+- [x] Undo. The agent's details: an answer waits 6 seconds before it's sent, so taking it back means nothing was ever sent, and nobody is told and then untold. Giving another answer, or leaving the page, sends it at once.
+- [x] Practice requests that add up can be approved together. The database decides which do: an adult who checked in at that rink around then, with ice for the whole of it, and nothing else counted for that time. Anything else has to be looked at, and so does every request from someone under 18, so the board learns nothing new about when they skated.
+- [x] On Home, a gold "Run the club" bar while something waits, in the place of the gold bar with their title.
+- [x] Anyone else on the board sees only what their job allows, and nobody answers their own.
+
 ### Practice hours for the team (the owner, 2026-12-30)
 
 - [ ] The club's board asked for something "to make sure people are practicing". Decided by the owner the same day, and built after "Yes, build it all"; live since 2026-12-30:

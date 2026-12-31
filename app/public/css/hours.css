@@ -3,7 +3,7 @@
 
 /* ---------- letting someone in, and changing them later ---------- */
 .is-place { padding: 4px 0; } .bd-dash { display: grid; place-items: center; width: 66px; height: 66px; color: var(--mute); font-size: 2rem; }
-.bd-place { padding: 2px 0; } .mb-sure { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .mb-sure > :only-child { grid-column: 1 / -1; } .mb-sure .btn { width: 100%; }
+.bd-place { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 2px 0; border: 0; border-top: 1px solid var(--line-soft); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .bd-place > span { flex: 1; font-weight: 640; } .bd-place > b { color: var(--blue-deep); font-weight: 670; } .bd-place .ic { width: 20px; height: 20px; color: var(--mute); } .mb-sure { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .mb-sure > :only-child { grid-column: 1 / -1; } .mb-sure .btn { width: 100%; }
 .mb-who { display: grid; justify-items: center; gap: 4px; margin: 4px 0 2px; text-align: center; } .mb-who .pd-head { --hs: 104px; } .mb-who b { font-size: 1.7rem; letter-spacing: -0.04em; line-height: 1.15; overflow-wrap: anywhere; } .mb-who small { color: var(--mute); }
 
 /* ---------- a time on the night rink ---------- */

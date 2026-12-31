@@ -96,7 +96,8 @@ export async function drawLife(club, still, people, { again = false } = {}) {
     return;
   }
   const n = waitingCount(on), p = on.practice, boarded = on.to_approve != null, hours = [];
-  if (n) hours.push(row(jelly("check", "map"), words("Waiting for you", waitingWords(on)), solid(String(n)), { href: at(club, "waiting") }));
+  /* The board's own page, for anyone on it (design/run-the-club.jpg): how many wait for them, or what it's for. */
+  if (n || boarded) hours.push(row(jelly("check", "map"), words("Run the club", n ? waitingWords(on) : "People, goals and requests"), n ? solid(String(n)) : go(), { href: at(club, "waiting") }));
   hours.at(0)?.classList.add("lk-card");
   if (on.asking) $("go-asks").hidden = true; // that row has them too
   if (p) keepPractice(Boolean(p.mine && p.started), club);

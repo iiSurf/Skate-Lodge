@@ -11,7 +11,7 @@ import { gameCall, myProgress } from "../account/auto.js";
 import { fmtTime, kindName, toMin } from "../ice.js";
 import { placeOf, clock as clubClock, kindWord, dayBrief, placeInTime, daysTo, weekday, many } from "../team/model.js";
 import { rangeOf } from "../team/caldays.js";
-import { waitingCount, waitingWords } from "../team/asked.js";
+import { waitingCount, waitingShort } from "../team/asked.js";
 import { hAndM } from "../team/practice/words.js";
 import { keepPractice } from "../account/practice.js";
 import { parseISODate } from "../util.js";
@@ -165,7 +165,6 @@ function drawMessages({ chat, unread }, last = null) {
 function drawClub(c, life) {
   const box = $("hm-club"), rows = [];
   if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, thing("wardrobe", small), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
-  if (waitingCount(life)) rows.push(line(`/team${placeOf({ club: c.id, view: "waiting" })}`, thing("sessions", small), words("Waiting for you", waitingWords(life)), el("span", "lk-pill", "Look")));
   const p = life?.practice, left = p?.state ? Math.max(0, p.state.goal - p.state.done) : 0;
   if (p?.mine && (!p.started || p.state)) rows.push(line(`/team${placeOf({ club: life.practiceOf || c.id, view: "practice" })}`, thing("practice", small), words("Practice hours", !p.started ? "Your club asks for them" : left ? `${hAndM(left)} to go this ${p.term}` : `All done this ${p.term}`), el("span", p.started ? "lk-end" : "lk-pill", p.started ? (p.state.behind ? `${hAndM(p.state.behind)} behind` : left ? "On pace" : "Done") : "Start")));
   if (!rows.length) rows.push(line("/club", thing("club", small), words(c.name, "Calendar, fundraisers, orders")));
@@ -227,21 +226,33 @@ export function clubToShow(clubs, lives) {
   if (here.length < 2) return pick;
   return { c: pick.c, l: { ...(pick.l || {}), ok: true, coming: here.flatMap((x) => (x.l.coming || []).map((d) => ({ ...d, club: x.c.id }))), ...(timed && { hours: timed.l.hours, hoursOf: timed.c.id }), ...(skates && { practice: skates.l.practice, practiceOf: skates.c.id }) } };
 }
-/* The gold bar over your level: your title, and the year you were voted in for. Whether there was one is kept, so its place is
-   held next time (home/room.js). */
+/* The first club with something waiting for this person's answer: { club, words, n }, or null. */
+export function clubToRun(clubs, lives) {
+  const i = clubs.slice(0, MOST).findIndex((c, k) => lives[k]?.ok && waitingCount(lives[k]) > 0);
+  return i < 0 ? null : { club: clubs[i].id, words: waitingShort(lives[i]), n: waitingCount(lives[i]) };
+}
+/* The gold bar over your level: "Run the club" while something waits for you (design/run-the-club.jpg), else your title, and the
+   year you were voted in for. Whether there was one is kept, so its place is held next time (home/room.js). */
 const SEAT = "skatelodge.homeseat.v1";
-function drawSeat(seat, sure = true) {
+function drawSeat(seat, sure = true, run = null) {
   const a = $("hm-seat");
-  a.hidden = !seat;
+  a.hidden = !seat && !run;
   a.replaceChildren();
-  if (seat) {
+  a.classList.toggle("is-run", Boolean(run));
+  if (run) {
+    const n = el("span", "hm-run-n", run.n > 99 ? "99+" : String(run.n));
+    a.href = `/team${placeOf({ club: run.club, view: "waiting" })}`;
+    a.classList.remove("is-long");
+    n.append(el("span", "sr", " waiting"));
+    a.append(thing("star", { cls: "hm-seat-pic" }), words("Run the club", run.words), n);
+  } else if (seat) {
     const title = titleOf(seat), years = yearsOf(seat.year);
     a.href = `/team${placeOf({ club: seat.club, view: "board" })}`;
     a.classList.toggle("is-long", title.length > 17);
     a.append(thing(picOf(seat), { cls: "hm-seat-pic" }), el("b", null, title), ...(years ? [el("span", null, years)] : []));
   }
   try {
-    if (seat) localStorage.setItem(SEAT, "1");
+    if (seat || run) localStorage.setItem(SEAT, run ? "2" : "1");
     else if (sure) localStorage.removeItem(SEAT);
   } catch {
     /* no place held next time */
@@ -316,7 +327,7 @@ export async function start(told, { fresh = false } = {}) {
   if (old) {
     show(old.c, old.l);
     if (old.cal && old.on === placeInTime(Date.now()).day) showCal(old.clubs, old.cal).catch(() => {});
-    if (old.seat || old.sure) drawSeat(old.seat || null); // not known yet: the place held for it stays
+    if (old.seat || old.sure || old.run) drawSeat(old.seat || null, true, old.run || null); // not known yet: the place held for it stays
     if (old.m) drawMessages(old.m), placed("msgs");
     if (old.x?.r) drawChallenge(old.x, { me, told, now: false });
   }
@@ -350,12 +361,12 @@ export async function start(told, { fresh = false } = {}) {
   /* The first time on this device it's learned here, after the rest of Home was drawn: the practice card follows (home/skates.js). */
   const turned = clubs.slice(0, MOST).filter((k, i) => lives[i]?.ok && "practice" in lives[i] && keepPractice(Boolean(lives[i].practice?.mine && lives[i].practice.started), k.id));
   if (turned.length) dispatchEvent(new Event("skatelodge:practice"));
-  const { c, l } = clubToShow(clubs, lives), sure = lives.every((x) => x && !x.error), found = seatOf(clubs, lives), was = kept()?.seat || null;
+  const { c, l } = clubToShow(clubs, lives), run = clubToRun(clubs, lives), sure = lives.every((x) => x && !x.error), found = seatOf(clubs, lives), was = kept()?.seat || null;
   /* A club that didn't answer may be the one with the title: what was kept stays until every one has said. */
   const seat = found || (sure ? null : was && clubs.some((k) => k.id === was.club) ? was : null);
   show(c, l);
-  drawSeat(seat, sure);
+  drawSeat(seat, sure, run);
   if (!x.r?.error) drawChallenge(x, { me, told });
   else placed("chal");
-  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, sure, ...(x.r?.ok && { x }), ...(cal && { cal, clubs: mine, on: placeInTime(Date.now()).day }) });
+  keep({ user: me, at: Date.now(), c: { id: c.id, name: c.name }, l, m, seat, sure, run, ...(x.r?.ok && { x }), ...(cal && { cal, clubs: mine, on: placeInTime(Date.now()).day }) });
 }

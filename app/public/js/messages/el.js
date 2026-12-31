@@ -61,6 +61,13 @@ export function sheetOf(opener, label) {
   };
   return { fill, close: () => d.close(), open: () => d.isConnected && d.open, hold: (on) => (held = on) };
 }
+/* A sheet's title that is read first, so no button starts out with the ring around it. */
+export function titleFirst(text) {
+  const h = el("h2", "ms-more", text);
+  h.tabIndex = -1;
+  h.dataset.first = "";
+  return h;
+}
 /* In a row drawn again, the same button as the one that was in use: another one there would be tapped by mistake. */
 const what = (b) => `${b.className} ${(b.getAttribute("aria-label") || "").split(",")[0]}`;
 export const likeIt = (row, was) => {

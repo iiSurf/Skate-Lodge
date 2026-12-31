@@ -49,6 +49,8 @@ const day = (t) => new Date(t).toLocaleDateString(undefined, { month: "short", d
 const fromLink = joinFromHash(location.hash);
 const justMade = +(/^#ready=([1-9][0-9]{0,14})$/.exec(location.hash)?.[1] || 0); // from Start a club
 const itsClub = +((/^#challenge=([1-9][0-9]{0,14})$/.exec(location.hash) || /^#roster=([1-9][0-9]{0,14})$/.exec(location.hash))?.[1] || 0), toChallenge = location.hash === "#challenge" || (itsClub > 0 && location.hash.startsWith("#challenge")); // from Home and the title menu, with which club, and the Wardrobe
+/* From Run the club: one of the club's own screens, with which club. */
+const inside = [[/^#invite=([1-9][0-9]{0,14})$/, "invite"], [/^#sign=([1-9][0-9]{0,14})$/, "sign"], [/^#help=([1-9][0-9]{0,14})$/, "back"]].map(([is, screen]) => ({ screen, id: Number(is.exec(location.hash)?.[1] || 0) })).find((x) => x.id);
 if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
 if (fromLink) keepClubCode(fromLink);
 
@@ -85,6 +87,10 @@ async function start() {
   const kept = waitingClubCode();
   if (kept) return meet(kept.code, kept.here);
   if (mine.clubs?.some((c) => c.id === itsClub)) current = itsClub;
+  if (inside && mine.clubs?.some((c) => c.id === inside.id)) {
+    current = inside.id;
+    history.replaceState(null, "", `${location.pathname}#${inside.screen}`);
+  }
   if (toChallenge && mine.clubs?.length) history.replaceState(null, "", `${location.pathname}#challenge`);
   show(mine);
 }
