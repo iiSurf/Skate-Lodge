@@ -100,6 +100,25 @@ reset role;
 select pg_temp.want((select minutes from public.practice_times x, t where user_id = pg_temp.id('04') and how = 'team' and x.day = t.day - 6) = 90, 'a whole team practice on another day');
 select pg_temp.want(not exists (select 1 from public.practice_times x, t where user_id = pg_temp.id('04') and how = 'team' and x.day = t.day - 3), 'and nothing more on a day already counted for longer');
 
+-- ---------- 9. what waits for the board is always there for its skater, whatever the quarter's days ----------
+update public.club_quarters q set starts = t.day + 5, ends = t.day + 75 from t where q.club_id = t.club;
+insert into public.practice_times (club_id, user_id, day, how, asked, minutes, state) select club, pg_temp.id('03'), day - 2, 'asked', 60, 60, s from t, unnest(array['waiting', 'no']) s;
+insert into public.practice_off (club_id, user_id, kind, from_day, to_day, state) select club, pg_temp.id('03'), 'sick', day - 9 + n, day - 9 + n, s from t, (values (1, 'waiting'), (2, 'no')) v(n, s);
+select pg_temp.act_as('03');
+select pg_temp.want((select jsonb_array_length(m -> 'times') = 1 and m #>> '{times,0,state}' = 'waiting' and jsonb_array_length(m -> 'off') = 1 and m #>> '{off,0,state}' = 'waiting' and (m #>> '{state,waiting}')::integer = 0), 'only what waits from before the quarter, and none of it toward the goal') from t, lateral (select public.my_practice(club, 'winter') m) y;
+select pg_temp.want(pg_temp.ok(public.start_practice(club, false)) and jsonb_array_length(public.my_practice(club, 'winter') -> 'times') = 1, 'still there once sharing has stopped') from t;
+select pg_temp.want(pg_temp.ok(public.take_back_practice((m #>> '{times,0,id}')::bigint)) and pg_temp.ok(public.take_back_time_off((m #>> '{off,0,id}')::bigint)), 'and both can be taken back') from t, lateral (select public.my_practice(club, 'winter') m) y;
+select pg_temp.want(m -> 'times' = '[]' and m -> 'off' = '[]', 'and are gone') from t, lateral (select public.my_practice(club, 'winter') m) y;
+select pg_temp.act_as('04'); select pg_temp.want(not exists (select 1 from jsonb_array_elements(public.my_practice(club, 'winter') -> 'times') x where x ->> 'state' <> 'waiting'), 'nobody else''s, and no old answers') from t;
+reset role;
+insert into public.practice_times (club_id, user_id, day, how, asked, minutes, state) select club, pg_temp.id('03'), day - 2, 'asked', 60, 60, 'waiting' from t;
+insert into public.practice_off (club_id, user_id, kind, from_day, to_day) select club, pg_temp.id('03'), 'sick', day - 8, day - 8 from t;
+create temp table kept as select (select count(*) from public.practice_times where user_id = pg_temp.id('03') and state <> 'waiting') n, (select count(*) from public.practice_times where user_id <> pg_temp.id('03') and state = 'waiting') o;
+select pg_temp.act_as('02'); select pg_temp.want(pg_temp.ok(public.save_practice_skaters(club, '{"una_pr": false}')), 'switched off') from t;
+reset role;
+select pg_temp.want(not exists (select 1 from public.practice_times where user_id = pg_temp.id('03') and state = 'waiting') and not exists (select 1 from public.practice_off where user_id = pg_temp.id('03') and state = 'waiting')
+  and (select count(*) from public.practice_times where user_id = pg_temp.id('03') and state <> 'waiting') = n and (select count(*) from public.practice_times where user_id <> pg_temp.id('03') and state = 'waiting') = o, 'nothing of theirs waits once it''s switched off; what was counted, every no, and everyone else''s stay') from kept;
+
 delete from auth.users where id = any (select pg_temp.id(x) from unnest(array['02','03','04','05','01']) x);
 delete from public.clubs where name = 'Review Practice Club';
 select 'practice review ok';

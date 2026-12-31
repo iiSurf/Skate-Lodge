@@ -9573,3 +9573,19 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** three new tests; all 1,869 pass and none fail. Tapped through and looked at with made-up people on a small phone, a phone, a tablet and a computer. On the simulated iPhone with the testing project: the button, Save, switching off through the new question on a page opened by a link (where it failed before), taking the goal away, Competition ready and the history. The made-up club was put back.
 
 **Not checked:** a real phone, and Stop sharing and taking a skate back on the simulated iPhone.
+
+## 2026-12-30: a skater can always see and take back what waits for the board
+
+**Asked:** the owner: "Fix it", for a gap found on the simulated iPhone. A skate asked for on a day before the quarter starts was sent, and the board saw it, but its skater couldn't see it or take it back.
+
+**Changed:** on the branch `practice-goal`, in `0102` itself, which isn't on the real project yet.
+- `my_practice` lists whatever still waits, skates and time off, whatever the quarter's days. A skate outside them says "Outside this goal's days", and counts toward nothing, as before.
+- The page with no goal and the page after Stop sharing left out waiting requests too. Both have "Waiting for the board" now.
+- When the board switches off someone's practice hours, their waiting requests are removed. Before, the board still had them and the skater had no page to see them on. Skates already counted stay kept, and so does every no.
+- The question before switching off said "Their practice time this quarter is removed", which wasn't so: it's only hidden. It says what happens now.
+
+**What could a stranger do with this?** Nothing new. The list is still only the caller's own, and only the board can switch someone off, through the same functions and checks.
+
+**Checked:** 1,870 app tests pass and none fail. All 82 database tests in order pass, and 23 of the 24 on their own copies; `sweep_18_anon_invite.sql` still fails, the known gap. Looked at with made-up people on a small phone, a phone and a computer: a running goal, sharing stopped and no goal, and taking back a skate and time off.
+
+**Not checked:** the testing project, where `0102` has to be run again, the simulated iPhone, and GitHub's own run. The branch `ask-first` doesn't have this yet.

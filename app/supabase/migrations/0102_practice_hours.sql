@@ -779,10 +779,11 @@ begin
     'quarter', case when q.practice is not null then jsonb_build_object('starts', q.starts, 'ends', q.ends, 'practice', q.practice) end,
     'state', case when q.practice is not null and m.practice then public.practice_state(p_club, me, q) end,
     'medals', case when q.club_id is not null then coalesce((select jsonb_agg(x.medal) from public.practice_medals x where x.user_id = me and x.year = q.year and x.term = q.term), '[]'::jsonb) end,
+    -- What still waits for the board is there whatever the quarter, or its skater couldn't see it or take it back.
     'times', coalesce((select jsonb_agg(public.practice_line(t, true) order by t.day desc, t.id desc)
-      from public.practice_times t where t.club_id = p_club and t.user_id = me and (q.club_id is null or t.day between q.starts and q.ends)), '[]'::jsonb),
+      from public.practice_times t where t.club_id = p_club and t.user_id = me and (q.club_id is null or t.state = 'waiting' or t.day between q.starts and q.ends)), '[]'::jsonb),
     'off', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'kind', x.kind, 'from', x.from_day, 'to', x.to_day, 'state', x.state, 'by', case when x.decided_by is not null then public.name_of(x.decided_by) end) order by x.from_day desc)
-      from public.practice_off x where x.club_id = p_club and x.user_id = me and (q.club_id is null or x.from_day between q.starts and q.ends)), '[]'::jsonb));
+      from public.practice_off x where x.club_id = p_club and x.user_id = me and (q.club_id is null or x.state = 'waiting' or x.from_day between q.starts and q.ends)), '[]'::jsonb));
 end;
 $$;
 
@@ -1002,6 +1003,9 @@ begin
   update public.club_members m set practice = p_on, practice_since = case when p_on then now() end, practice_started = null, practice_told = true where m.club_id = p_club and m.user_id = p_uid;
   if not p_on then
     perform public.forget_practice(p_uid);
+    -- Nothing is asked of them any more, so nothing of theirs waits, where they couldn't see it. A no stays, and so does what was counted.
+    delete from public.practice_times t where t.club_id = p_club and t.user_id = p_uid and t.state = 'waiting';
+    delete from public.practice_off o where o.club_id = p_club and o.user_id = p_uid and o.state = 'waiting';
   end if;
   perform public.club_log(p_club, case when p_on then 'gave practice hours to ' else 'took practice hours away from ' end || public.name_of(p_uid));
   return null;

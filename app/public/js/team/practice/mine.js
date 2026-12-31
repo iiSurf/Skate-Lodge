@@ -14,13 +14,19 @@ import { OFF, WHY, MEDAL, hAndM, between, spanOfDays, nextMedal } from "./words.
 import { bigTime, medalLine, medalImg, facts, onIce, mySpot } from "./pieces.js";
 
 let term = null;
+/* What still waits for the board, for the pages that don't list everyone's skates: no goal, or sharing stopped. */
+export const waitingOf = (r) => ({ times: (r.times || []).filter((x) => x.state === "waiting"), off: (r.off || []).filter((x) => x.state === "waiting") });
+function stillWaiting(t, r, msg) {
+  const { times, off } = waitingOf(r);
+  return times.length + off.length > 0 && part("Waiting for the board", null, list(...times.map((x) => timeRow(t, x, msg)), ...off.map((x) => offRow(t, x, msg))));
+}
 export async function practice(t) {
   const r = await t.call("my_practice", { p_term: term });
   if (!r) return;
   if (!r.on) return r.board ? t.go("leaders") : t.go("ready");
   if (!r.started) return startPage(t, r);
   const q = r.quarter, s = r.state, msg = said();
-  if (!q) return t.draw({ over: "", scene: "hours", title: "My practice hours", hero: [rink(), justYou()], left: [note("The board hasn't set a goal for this quarter yet. It shows here once they do."), ...more(t, r, msg)] });
+  if (!q) return t.draw({ over: "", scene: "hours", title: "My practice hours", hero: [rink(), justYou()], left: [note("The board hasn't set a goal for this quarter yet. It shows here once they do."), ...more(t, r, msg), stillWaiting(t, r, msg), msg] });
   const left = Math.max(0, s.goal - s.done), key = `practice:${t.club}:${r.term}:${q.starts}`;
   if (!left && r.medals.includes("gold") && r.term === r.now && !seenFinish(key)) return sawFinish(key), t.go("medal");
   const n = el("p", "pr-hero"), under = el("span", null, left ? `to go this ${r.term}` : `practiced this ${r.term}`);
@@ -31,7 +37,7 @@ export async function practice(t) {
   t.draw({ over: "", scene: "hours", title: `My ${r.term} practice`, hero: [rink(), n, justYou("night-stroke")],
     left: [r.terms.length > 1 && seg(TERMS.filter(([k]) => r.terms.includes(k)), r.term, (v) => ((term = v), t.redraw()), "Quarter"), medalLine({ term: r.term, goal: s.goal, done: s.done, won: r.medals }),
       list(how, wait, row(jelly("cal", "coach"), words("Finish by"), ends(dayShort(q.ends))), s.goal !== q.practice && row(jelly("heart", "jumplab"), words("Your goal, with time off"), ends(hAndM(s.goal)))), ...more(t, r, msg)],
-    right: [part("Your skates", null, r.times.length ? list(...r.times.map((x) => timeRow(t, x, msg))) : note("Nothing yet. Check in at the rink when you start a skate, and count it when you finish.")), msg,
+    right: [part("Your skates", null, r.times.length ? list(...r.times.map((x) => timeRow(t, x, msg, q))) : note("Nothing yet. Check in at the rink when you start a skate, and count it when you finish.")), msg,
       r.off.length > 0 && part("Time off", null, list(...r.off.map((x) => offRow(t, x, msg))))] });
 }
 function more(t, r, msg) {
@@ -55,9 +61,10 @@ function more(t, r, msg) {
     row(jelly("trophy", "skill"), words("Competition ready", "Who is keeping up"), go(), { href: t.href("ready") }), told), stop];
 }
 const HOW = { here: "Checked in and out", asked: "You asked to add it", team: "The board marked you there" };
-export function timeRow(t, x, msg) {
+/* q: the quarter shown. One that waits from another day is there too, and says that it isn't for this goal. */
+export function timeRow(t, x, msg, q = null) {
   const state = x.state === "waiting" ? "Waiting for the board" : x.state === "no" ? `Not counted. ${WHY[x.why]?.[1] || ""}`.trim() : x.minutes !== x.asked && x.why ? `Changed from ${hAndM(x.asked)}. ${WHY[x.why]?.[1] || ""}`.trim() : x.late ? "Finished later" : x.how === "here" && x.ice === "unknown" ? "Ice times not known" : null;
-  const d = dayRow({ day: x.day, by: "month", kind: x.state, title: x.title || x.rink || HOW[x.how], sub: [x.came && x.went ? between(x.came, x.went) : null, x.how !== "here" && (x.title || x.rink) ? HOW[x.how] : null, state].filter(Boolean).join(" · "), end: ends(x.state === "no" ? "0 m" : hAndM(x.state === "waiting" ? x.asked : x.minutes), x.state === "waiting" ? "is-wait" : "") });
+  const d = dayRow({ day: x.day, by: "month", kind: x.state, title: x.title || x.rink || HOW[x.how], sub: [x.came && x.went ? between(x.came, x.went) : null, x.how !== "here" && (x.title || x.rink) ? HOW[x.how] : null, state, q && (x.day < q.starts || x.day > q.ends) ? "Outside this goal's days" : null].filter(Boolean).join(" · "), end: ends(x.state === "no" ? "0 m" : hAndM(x.state === "waiting" ? x.asked : x.minutes), x.state === "waiting" ? "is-wait" : "") });
   const back = `Take back ${dayBrief(x.day)}, ${hAndM(x.minutes)}`;
   if (x.how !== "team" && x.state !== "no" && !x.bare) d.append(crossed(back, async (e) => {
     const from = e.currentTarget;
@@ -97,7 +104,7 @@ function startPage(t, r) {
   });
   const later = t.link("Not yet", "calendar", null, "btn btn--plain sf-wide");
   later.href = `/club#roster=${t.club}`;
-  t.draw({ over: "", scene: "hours", title: `You're in ${t.name}`, hero: [rink(), n, justYou("night-stroke")], left: [c, msg, yes, later, note("You can stop any time.")] });
+  t.draw({ over: "", scene: "hours", title: `You're in ${t.name}`, hero: [rink(), n, justYou("night-stroke")], left: [c, msg, yes, later, note("You can stop any time."), stillWaiting(t, r, msg)] });
 }
 
 /* ---------- time that wasn't tracked ---------- */
