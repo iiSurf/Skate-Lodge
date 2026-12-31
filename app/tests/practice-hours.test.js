@@ -80,6 +80,16 @@ test("the history says a quarter's lines plainly, and leaves every other line as
   for (const x of ["gave practice hours to ada_ex", "made the fundraiser set winter quarter: 0h 00m each", "took away the winter practice goal"]) assert.equal(H.plainly(x), x);
 });
 
+test("what waits for the board can always be seen and taken back: no goal, sharing stopped, or a day outside the quarter", () => {
+  const w = { id: 1, state: "waiting" };
+  assert.deepEqual(MINE.waitingOf({ times: [w, { id: 2, state: "yes" }, { id: 3, state: "no" }], off: [{ id: 4, state: "yes" }, w] }), { times: [w], off: [w] });
+  assert.deepEqual(MINE.waitingOf({}), { times: [], off: [] });
+  assert.equal([...read("public/js/team/practice/mine.js").matchAll(/ stillWaiting\(t, r, msg\)[,\]]/g)].length, 2, "the page with no goal, and the page once sharing has stopped");
+  const sql = read("supabase/migrations/0102_practice_hours.sql"), mine = sql.slice(sql.indexOf("function public.my_practice("), sql.indexOf("function public.club_ready("));
+  assert.match(mine, /or t\.state = 'waiting' or t\.day between/);
+  assert.match(mine, /or x\.state = 'waiting' or x\.from_day between/);
+});
+
 test("every no the practice functions can give has words of its own on the page that asks", () => {
   const sql = read("supabase/migrations/0102_practice_hours.sql"), other = M.no("not a reason"), pages = ["public/js/team/practice/mine.js", "public/js/team/practice/board.js", "public/js/team/practice/goal.js", "public/js/home/practice.js", "public/js/team/member.js"].map(read).join("\n");
   const whys = new Set([...sql.matchAll(/'why', '(\w+)'/g)].map((x) => x[1]));

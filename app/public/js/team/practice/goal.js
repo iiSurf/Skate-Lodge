@@ -52,7 +52,7 @@ export async function practiceGoal(t) {
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     const changes = Object.fromEntries([...boxes].filter(([, [i, was]]) => i.checked !== was).map(([u, [i]]) => [u, i.checked])), n = Object.keys(changes).length, off = Object.values(changes).filter((x) => !x).length;
-    if (off && !(await askFirst(save, `Switch off practice hours for ${off === 1 ? "one skater" : `${off} skaters`}?`, "Their practice time this quarter is removed.", "Switch off"))) return;
+    if (off && !(await askFirst(save, `Switch off practice hours for ${off === 1 ? "one skater" : `${off} skaters`}?`, "They leave the leaderboard, and anything of theirs still waiting for the board is removed.", "Switch off"))) return;
     if (!(await t.save(save, msg, "save_practice_goal", { p_club: t.club, p_term: r.term, p_starts: from.value, p_ends: by.value, p_needed: s.get() }, { again: n > 0 }))) return;
     if (n && !(await t.save(save, msg, "save_practice_skaters", { p_club: t.club, p_changes: changes }))) return void (msg.textContent = `The goal is saved. The skaters aren't: ${no(t.why)}`);
     t.go("leaders", null, savedWords(changes));

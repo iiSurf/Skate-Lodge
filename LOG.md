@@ -9593,3 +9593,31 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked in Safari on the simulated iPhone (iOS 27.2), after the first commit:** three buttons and their four questions, with made-up people. Leaving a paused club; turning the calendar link off, asked from inside another sheet; and both "Sign out and clear" questions, with the sync's finding faked. Each opened, Cancel and yes both worked, and a no to the second "Sign out and clear" kept the skater signed in and removed nothing. A real double tap was tried on two: on the calendar link the second tap landed on the question's own "Turn it off" 77 ms after it opened, and was ignored. On the very first page after the phone started, two taps on "Leave this club" showed nothing. It worked a moment later, and at the first tap on every page opened after that. Nothing was writing the taps down yet, so why isn't known; the page was still drawing its pictures.
 
 **Not checked:** a real iPhone, the other questions in Safari, and why Safari stayed quiet with the browser's own question. Three `alert()` messages are left, two on Reports and one in Jump Lab. They only tell, but the same silence could hide them.
+
+## 2026-12-30: a skater can always see and take back what waits for the board
+
+**Asked:** the owner: "Fix it", for a gap found on the simulated iPhone. A skate asked for on a day before the quarter starts was sent, and the board saw it, but its skater couldn't see it or take it back.
+
+**Changed:** on the branch `practice-goal`, in `0102` itself, which isn't on the real project yet.
+- `my_practice` lists whatever still waits, skates and time off, whatever the quarter's days. A skate outside them says "Outside this goal's days", and counts toward nothing, as before.
+- The page with no goal and the page after Stop sharing left out waiting requests too. Both have "Waiting for the board" now.
+- When the board switches off someone's practice hours, their waiting requests are removed. Before, the board still had them and the skater had no page to see them on. Skates already counted stay kept, and so does every no.
+- The question before switching off said "Their practice time this quarter is removed", which wasn't so: it's only hidden. It says what happens now.
+
+**What could a stranger do with this?** Nothing new. The list is still only the caller's own, and only the board can switch someone off, through the same functions and checks.
+
+**Checked:** 1,870 app tests pass and none fail. All 82 database tests in order pass, and 23 of the 24 on their own copies; `sweep_18_anon_invite.sql` still fails, the known gap. Looked at with made-up people on a small phone, a phone and a computer: a running goal, sharing stopped and no goal, and taking back a skate and time off.
+
+**Then on the simulated iPhone,** after the owner ran `0102` again on the testing project: a skate from before the quarter starts shows and can be taken back; it's still listed after Stop sharing and with no goal; and when the president switched the skater off, it left the board's list. The made-up club was put back. Safari showed the old words on the switch off question until the page was reloaded, though the server was already sending the new ones.
+
+**Not checked:** a real phone, time off on the simulated iPhone, and GitHub's own run. The branch `ask-first` doesn't have this yet.
+
+## 2026-12-30: the two branches joined
+
+**Asked:** the owner: "Join the branches".
+
+**Changed:** `practice-goal` is merged into `ask-first`, so `ask-first` now holds practice hours, the waiting requests fix and the app's own questions. Only `LOG.md` and `sw.js` clashed: both log entries are kept, and `sw.js` was written again by `npm run sw`. No other change.
+
+**Checked:** 1,876 app tests pass and none fail. All 82 database tests in order pass, and 22 of the 24 on their own copies. Of the other two, `sweep_18_abuse.sql`, a speed limit, went just over its second beside everything else and passes alone, three times of three; `sweep_18_anon_invite.sql` is the known gap. With made-up people in Chrome: taking back a skate and time off, sharing stopped, no goal, and the board's question before switching someone off.
+
+**Not checked:** the joined branch in Safari or on a real phone, and GitHub's own run. Nothing is live: the real project needs `0102` first.
