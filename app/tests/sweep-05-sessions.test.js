@@ -2,6 +2,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import "./ask-answer.mjs"; // the pages' questions
 import { cleanLog, OUTCOMES, toCSV, safeCell } from "../public/js/practice/log.js";
 import * as M from "../public/js/sessions/model.js";
 
@@ -161,7 +162,6 @@ function page({ store = new Map(), lists = true, idb = null } = {}) {
     /* Each frame is far in the future, so an animation (or the making of a video) is over in one frame. */
     requestAnimationFrame: (f) => (ended ? 0 : setTimeout(() => f(performance.now() + 1e7), 4)),
     cancelAnimationFrame: (id) => clearTimeout(id),
-    confirm: () => true,
     alert: noop,
     innerWidth: 390,
     innerHeight: 844,

@@ -27,6 +27,7 @@ import { trouble } from "./account/trouble.js";
 import { waitingClubCode, keepClubCode, CODE } from "./friends/code.js";
 import { waitingStart, forgetStart } from "./start/name.js";
 import { cleaned, isCode, OWN, NOT_A_CODE, codesText, passOf, stepsOf, PASTE, pasteFor, cardFor } from "./account/codes.js";
+import { askFirst } from "./frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 /* "Loading…" stays until the first part shows: on a slow signal the page was blank in between (sweep 7, 2026-12-28). */
@@ -1282,10 +1283,10 @@ $("signout-clear").addEventListener("click", async () => {
   /* What the account wouldn't take, or that is from before a fresh start, is only here (sweep 3, 2026-12-23). */
   const onlyHere = () => (movedIn && Number(lastSync()?.only)) || 0, told = onlyHere();
   const gone = (n) => `${n === 1 ? "1 record isn't" : `${n} records aren't`} in your account, only on this device, so ${n === 1 ? "it'll" : "they'll"} be gone for good.`;
-  if (told && !confirm(`Sign out, and remove your practice log, Jump Lab results and journal from this device? ${gone(told)} The rest stays in your account. Clips kept only on this device, and your program music, are deleted too.`)) return;
-  if (!told && !confirm(movedIn
-    ? "Sign out, and remove your practice log, Jump Lab results and journal from this device? They stay in your account. Clips kept only on this device, and your program music, are deleted too."
-    : "Sign out, and remove the practice log, Jump Lab results and journal on this device? They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.")) return;
+  const what = told ? `Your practice log, Jump Lab results and journal are removed from this device. ${gone(told)} The rest stays in your account. Clips kept only on this device, and your program music, are deleted too.`
+    : movedIn ? "Your practice log, Jump Lab results and journal are removed from this device. They stay in your account. Clips kept only on this device, and your program music, are deleted too."
+      : "The practice log, Jump Lab results and journal on this device are removed. They haven't been moved into your account, so they'll be gone for good. Clips and your program music are deleted too.";
+  if (!(await askFirst($("signout-clear"), "Sign out and clear this device?", what, "Sign out and clear"))) return;
   /* It says what was left, never "cleared" when something wasn't (the separate review, 2026-12-03). Saves still on their
      way to the account go first; if they can't, nothing is removed. */
   const result = await signOutAndClear({
@@ -1295,7 +1296,7 @@ $("signout-clear").addEventListener("click", async () => {
       return !somethingWaiting();
     },
     /* That sync may have found more the account won't take, which the first question didn't say. */
-    stillClear: () => onlyHere() <= told || confirm(`${gone(onlyHere())} Sign out and clear this device anyway?`),
+    stillClear: () => onlyHere() <= told || askFirst($("signout-clear"), "Sign out and clear this device anyway?", gone(onlyHere()), "Clear it anyway"),
     signOut: async () => {
       /* A sync already running (this page starts one each time it draws) finishes first: it used to write the
          account's log and jumps back onto the phone after it said "cleared" (bug hunt, 2026-12-04). And none starts

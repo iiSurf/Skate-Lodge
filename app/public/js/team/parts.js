@@ -4,6 +4,8 @@ import { el, button, hidden } from "../messages/el.js";
 import { icon, goIcon } from "../frame/icons.js";
 import { LEADS, morningOf, no, plusDays, dayLong, dayBrief, momentOf, placeInTime, clock, many } from "./model.js";
 
+export { askFirst } from "../frame/ask.js"; // every page's question before something is taken away
+
 export const card = (...kids) => {
   const c = el("section", "card stack tm-card");
   c.append(...kids.filter(Boolean));

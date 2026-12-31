@@ -2,6 +2,7 @@
    check-in rule and the approved drawing). Location is asked only in the "Check in" tap and never leaves the phone; the
    database decides the stamp. */
 
+import { countsPractice } from "./account/practice.js";
 import { getClient } from "./account/client.js";
 import { rinkPlaces, rinkHere, whereAmI, checkIn, howFar } from "./passport/checkin.js";
 import { styleFor, stampSvg, stampDate, longDate } from "./passport/stamps.js";
@@ -440,6 +441,7 @@ $("ci-yes").addEventListener("click", async () => {
   rememberPlace(rink);
   showHere($("here"), rinkName, rink).catch(() => {});
   say(`Checked in at ${rink.name}. Your practice log and Jump Lab will use this rink.`);
+  if (countsPractice()) import("./home/practice.js").then((m) => m.alsoHere(rink.id)).then((ok) => ok && say(`Checked in at ${rink.name}. Your practice time started too. Finish it from Home.`)).catch(() => {});
   if (!(await loadStamps())) {
     const had = stamps.find((s) => s.rink_id === rink.id);
     if (!had) keep([...stamps, { rink_id: rink.id, first_visit: todayISO(new Date()), visits: 1 }]);

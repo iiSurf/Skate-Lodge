@@ -4,6 +4,7 @@
 
 import { gameCall, signedInAs } from "./auto.js";
 import { ringSweep } from "../coachclip/api.js";
+import { askFirst } from "../frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 const KINDS = [["sessions", "Sessions (date and minutes)"], ["skills", "Skills and ratings"], ["landed", "Landed counts"], ["homework", "Homework progress"], ["notes", "Notes"]];
@@ -66,7 +67,7 @@ export async function draw() {
     const un = el("button", "btn btn--plain btn--small", `Unlink ${c.username}`);
     un.type = "button";
     un.addEventListener("click", async () => {
-      if (!confirm(`Unlink ${c.username}? From then on they can't see anything, and every clip you sent them is deleted. You keep their homework, cue cards and notes.`)) return;
+      if (!(await askFirst(un, `Unlink ${c.username}?`, "From then on they can't see anything, and every clip you sent them is deleted. You keep their homework, cue cards and notes.", "Unlink"))) return;
       const r = await gameCall("unlink_coach", { p_coach: c.username });
       /* Unlinking deletes every clip sent to that coach (0044): their files go now. */
       if (r?.ok) ringSweep();

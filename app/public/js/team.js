@@ -16,16 +16,21 @@ import { quarters } from "./team/quarters.js";
 import { orders, order, yours, run, build, bought } from "./team/orders.js";
 import { attended } from "./team/came.js";
 import { board, person, boardCard, newBoard, seatFor } from "./team/board.js";
-import { titleMenu } from "./team/title.js";
+import { letIn, member } from "./team/member.js";
+import { waiting } from "./team/waiting.js";
+import { history as clubHistory } from "./team/history.js";
+import { practice, practiceAsk, timeOffPage, ready, medal } from "./team/practice/mine.js";
+import { leaders, skater, look, iceCheck } from "./team/practice/board.js";
+import { practiceGoal } from "./team/practice/goal.js";
 import { photo } from "./team/photo.js";
 import { clubHead } from "./club/faces.js";
-import { clubNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
+import { clubNames, calledApart, beside, inFull, firstWord, shortOf, NO_NAMES } from "./club/names.js";
 
 const $ = (id) => document.getElementById(id);
 /* How tall the top is, and what it is: the night rink, or the plain one (css/rink.css, css/team.css). */
 const SHOW = "top rk-top rk-band bd-band"; // the board's own spotlights (css/board.css)
-const TOPS = { board: "top bd-top", show: SHOW, rink: "top rk-top rk-std" };
-const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended, finish, board, person, "board-card": boardCard, "new-board": newBoard, seat: seatFor, title: titleMenu, photo };
+const TOPS = { board: "top bd-top", show: SHOW, ready: SHOW, rink: "top rk-top rk-std" };
+const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended, finish, board, person, "board-card": boardCard, "new-board": newBoard, seat: seatFor, title: member, letin: letIn, photo, waiting, history: clubHistory, practice, "practice-ask": practiceAsk, "time-off": timeOffPage, ready, medal, leaders, skater, look, "ice-check": iceCheck, "practice-goal": practiceGoal };
 const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
 const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
 let clubs = null, turn = 0, back = "/club", shownAt = null, held = null;
@@ -42,8 +47,9 @@ function screen(at, mine, name, turned = false, same = false) {
     at, club: at.club, name, turned, same, // same: drawn again, not a new visit; turned: because the window is wide now, or narrow
     /* The club's names (0064), here once the first answer is: what to call someone, with the username small beside it. */
     held: NO_NAMES,
-    who: (username, other) => called(t.held, username, other),
-    small: (username, ...more) => [beside(t.held, username), ...more].filter(Boolean).join(" · "),
+    who: (username, other) => calledApart(t.held, username, other), // the username too, where two have the same name
+    short: (username) => shortOf(t.held, username), // { name, user }
+    small: (username, ...more) => [calledApart(t.held, username) === inFull(t.held, username) ? null : beside(t.held, username), ...more].filter(Boolean).join(" · "),
     full: (username) => inFull(t.held, username),
     first: firstWord, // all the club sees of the name of someone under 18
     head: (p, on) => clubHead(p, t.held, on), // their picture inside this club: a photo, if they put one up
@@ -188,7 +194,7 @@ async function show(same = false, words = null, turned = false) {
   lightSide();
 }
 /* The title menu is two steps on a phone and one page on a computer. */
-matchMedia(WIDE).addEventListener?.("change", () => clubs && readPlace(location.hash).view === "title" && show(true, null, true));
+matchMedia(WIDE).addEventListener?.("change", () => clubs && readPlace(location.hash).view.match(/^(title|letin)$/) && show(true, null, true));
 window.addEventListener("hashchange", () => show());
 window.addEventListener("popstate", () => placeOf(readPlace(location.hash)) !== shownAt && show());
 /* A link to the same page's other screen: the page moves by itself, with no jump. */

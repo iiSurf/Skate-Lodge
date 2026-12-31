@@ -32,7 +32,12 @@ export function standing(t, p) {
   import("../pond/faces.js").then((m) => m.portraits([{ canvas: c, outfit }], `up-${CALM.includes(stand) ? stand : stand ? "still" : "wave"}`)).catch(() => {});
   return s;
 }
-const firstName = (t, p) => t.first(t.who(p.username)) || p.username;
+/* A first name, or the whole one where two in the club share it. */
+const nameOn = (t, p) => {
+  const { name, user } = t.short(p.username), b = el("b", /\s/.test(name) || user ? "is-whole" : null, name);
+  if (user) b.append(el("small", null, user));
+  return b;
+};
 export const get = async (t) => {
   const r = await t.call("club_board");
   return r && { ...r, mine: r.people.find((p) => p.me) || null };
@@ -51,7 +56,7 @@ function step(t, p) {
   }
   const a = el("a", `bd-st${p.president ? " is-top" : ""}`), ice = el("span", "bd-ice");
   a.href = t.href("person", null, null, p.username);
-  ice.append(el("b", null, firstName(t, p)), el("span", null, titleOf(p)), thing(picOf(p), { cls: "bd-thing" }));
+  ice.append(nameOn(t, p), el("span", null, titleOf(p)), thing(picOf(p), { cls: "bd-thing" }));
   a.append(standing(t, p), ice);
   a.setAttribute("aria-label", `${t.who(p.username)}, ${titleOf(p)}`);
   return a;
@@ -103,7 +108,7 @@ export async function person(t) {
     m.href = `/messages#u=${encodeURIComponent(p.username)}`;
     m.append(icon("bubble"), " Message");
     left.push(m);
-    if (r.president) left.push(t.link("Title and jobs", "title", null, "btn btn--plain sf-wide"));
+    if (r.president) left.push(t.link("Team, position and jobs", "title", null, "btn btn--plain sf-wide"));
     if (r.president) left.at(-1).href = t.href("title", null, null, p.username);
     const more = button("Report or block", "btn btn--plain sf-wide", () => openPersonMenu(p.username, more, [
       ...photo.slice(0, 1),
@@ -167,7 +172,7 @@ export async function boardCard(t) {
   let year = YEARS.findIndex(([k]) => k === p.year), kind = p.kind || "fact";
   if (year < 0) year = null;
   const hero = el("div", "bd-me"), who = el("div"), f = el("form", "stack"), about = el("textarea"), count = el("small"), field = el("label", "lk-card bd-box"), msg = said(), save = el("button", "btn sf-wide", "Save"), picks = el("div");
-  const called = firstName(t, p);
+  const called = t.short(p.username).name;
   who.append(el("b", called.length > 8 ? "is-long" : null, called), el("span", "bd-rib", titleOf(p)));
   hero.append(standing(t, p), who);
   about.maxLength = 120;

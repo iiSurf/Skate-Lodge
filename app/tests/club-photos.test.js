@@ -87,7 +87,7 @@ test("the Reports page opens a reported photo only when asked, and offers the la
   const js = read("public/js/review.js"), one = js.slice(js.indexOf("async function loadFaces"), js.indexOf("/* New clubs wait here"));
   assert.match(one, /open\.addEventListener\("click"[\s\S]*ask\("reported-face"/);
   assert.match(one, /lawSteps\("photo", \(\) => gameCall\("owner_keep_club_photo"/);
-  assert.match(one, /if \(!confirm\(sure\)\) return;/);
+  assert.match(one, /if \(!\(await askFirst\(b, \.\.\.sure\)\)\) return;/);
   assert.match(read("public/review.html"), /id="faces" hidden/);
 });
 

@@ -17,7 +17,7 @@ export const termWord = (t) => (TERMS.find(([id]) => id === t) || ["", ""])[1];
 
 /* ---------- where the page is: #c=club&v=view&id=thing&u=username ---------- */
 
-export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought", "finish", "board", "person", "board-card", "new-board", "seat", "title", "photo"];
+export const VIEWS = ["calendar", "date", "add-date", "fundraisers", "fundraiser", "make-fundraiser", "came", "hours", "add-hours", "approve", "quarters", "orders", "order", "yours", "run", "build", "attended", "bought", "finish", "board", "person", "board-card", "new-board", "seat", "title", "photo", "letin", "waiting", "history", "practice", "practice-ask", "time-off", "ready", "medal", "leaders", "skater", "look", "ice-check", "practice-goal"];
 export function readPlace(hash) {
   const q = new URLSearchParams(String(hash || "").replace(/^#/, "")), num = (k) => (/^[1-9][0-9]{0,14}$/.test(q.get(k) || "") ? Number(q.get(k)) : null);
   const m = q.get("m"), u = q.get("u");
@@ -161,19 +161,21 @@ export function paidSums(people) {
   const some = people.filter((p) => p.paid), short = people.filter((p) => owes(p));
   return { paid: some.length, paidCents: some.reduce((n, p) => n + p.paid, 0), unpaid: short.length, unpaidCents: short.reduce((n, p) => n + owes(p), 0) };
 }
-/* The purchaser's list as a file any spreadsheet opens. A name that starts like a formula is kept as words. */
+/* Rows as a spreadsheet. A cell that starts like a sum is kept as words, so opening it never runs anything. */
+export const csvOf = (rows) => rows.map((r) => r.map((v) => {
+  const t = String(v), s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
+  return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+}).join(",")).join("\r\n");
+/* The purchaser's list. */
 export function sheetOfOrders(list, people = [], names = new Map()) {
   const paid = new Map(people.map((p) => [p.username, paidWord(p)]));
-  const cell = (v) => {
-    const t = String(v), s = /^[=+\-@\t\r]/.test(t) ? `'${t}` : t;
-    return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-  };
-  return [["Name", "Skater", "Page", "Item", "Size", "Price", "Paid"], ...list.map((x) => [names.get(x.username) || "", x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2), paid.get(x.username) || "No"])].map((r) => r.map(cell).join(",")).join("\r\n");
+  return csvOf([["Name", "Skater", "Page", "Item", "Size", "Price", "Paid"], ...list.map((x) => [names.get(x.username) || "", x.username, x.side === "women" ? "Women's" : "Men's", x.name, x.size, (x.cents / 100).toFixed(2), paid.get(x.username) || "No"])]);
 }
 
 /* ---------- words for what the database said no to ---------- */
 
 const NO = {
+  rink: "That rink isn't on the list any more. Pick another.",
   words: "Choose different words there.", word: "Choose different words there.", long: "Use 120 letters or fewer.", year: "That year's board can't be started now. Open this page again.", kind: "Choose what kind of event it is.", day: "Check the day.", limit: "That's the most for today. Try again tomorrow.",
   past: "That time has passed. Pick a later one.", many: "That's a lot of reminders. Take some off first.", people: "Check how many people, and how long each time is.",
   times: "Those times don't divide evenly. Change when it ends, or how long each time is.", taken: "Someone has already signed up, so the day and times can't change.",

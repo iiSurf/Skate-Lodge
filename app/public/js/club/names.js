@@ -48,6 +48,32 @@ export const beside = (held, username) => (held.names.has(username) ? username :
 /* Both, for words that must not be mistaken: "Maya Ramos (mossy_axel)". */
 export const inFull = (held, username) => (held.names.has(username) ? `${held.names.get(username)} (${username})` : username);
 
+/* Two people in a club can share a first name, or all of it (the owner, 2026-12-30). Everyone in the club is counted, not only
+   who is on the page, or the one Mina there could be taken for the other. An initial wouldn't do: those can match too. */
+const plain = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+const counted = new WeakMap(); // a club's names -> how many have each first name, and each whole one
+function countsOf(names) {
+  if (counted.has(names)) return counted.get(names);
+  const c = { first: new Map(), whole: new Map() }, add = (m, k) => m.set(k, (m.get(k) || 0) + 1);
+  for (const n of names.values()) add(c.first, plain(firstWord(n))), add(c.whole, plain(n));
+  counted.set(names, c);
+  return c;
+}
+/* Someone else has the very same name. For someone under 18 only the first is told, so a shared first name is the same name. */
+const twin = (held, username) => {
+  const n = held.names.get(username), c = n && countsOf(held.names);
+  return Boolean(c && (c.whole.get(plain(n)) > 1 || (plain(firstWord(n)) === plain(n) && c.first.get(plain(n)) > 1)));
+};
+/* What to call someone where no username stands beside it: with it, when the name alone could be someone else's. */
+export const calledApart = (held, username, other = username) => (twin(held, username) ? inFull(held, username) : called(held, username, other));
+/* The first name where there's only one in the club; else the whole name this reader may know, and user when that's shared too. */
+export function shortOf(held, username) {
+  const n = held.names.get(username), first = n && firstWord(n);
+  if (!first) return { name: username, user: null };
+  return countsOf(held.names).first.get(plain(first)) > 1 ? { name: n, user: twin(held, username) ? username : null } : { name: first, user: null };
+}
+export const shortWords = (held, username) => (({ name, user }) => (user ? `${name} (${user})` : name))(shortOf(held, username));
+
 /* ---------- the box a name is typed in ---------- */
 
 export const NAME_NOTE = "Type the name the club knows you by. Only people in this club see it, beside your username. Nobody else on Skate Lodge does.";

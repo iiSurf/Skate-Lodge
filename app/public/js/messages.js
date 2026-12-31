@@ -22,7 +22,7 @@ import { toUsernames, withNames } from "./messages/atname.js";
 import { mentions } from "./messages/mention.js";
 import { drawPeople } from "./messages/person.js";
 import { besideThread } from "./messages/thread.js";
-import { clubNames, forgetNames, called, beside, inFull, firstWord, NO_NAMES } from "./club/names.js";
+import { clubNames, forgetNames, called, beside, inFull, calledApart, shortWords, NO_NAMES } from "./club/names.js";
 import { wholeYears } from "./util.js";
 import { isWide, WIDE, sayUnread, resetSide } from "./frame/side.js";
 import { storedSession } from "./frame/cloud.js";
@@ -323,7 +323,7 @@ function fillList() {
   const row = (href, name, n, picture, chatId, { said = null, on = false, club = null } = {}) => {
     const a = el("a", `lk-ln ms-row${n ? " is-new" : ""}`), l = chatId && lines.get(chatId), names = namesIn(club);
     a.href = href;
-    const who = el("span", "lk-words sf-who"), end = el("span", "ms-end"), line = l ? lineWords(l.words ? { ...l, words: withNames(l.words, names) } : l, { name: (u) => (names.names.has(u) && firstWord(called(names, u))) || u, dm: !club }) : said;
+    const who = el("span", "lk-words sf-who"), end = el("span", "ms-end"), line = l ? lineWords(l.words ? { ...l, words: withNames(l.words, names) } : l, { name: (u) => shortWords(names, u), dm: !club }) : said;
     who.append(el("b", null, name));
     if (line) {
       const words = el("small", !l && on ? "is-on" : null, line);
@@ -824,7 +824,7 @@ function roleOf(m) {
 function quote(f, label = "Forwarded") {
   const q = el("div", "ms-fwd");
   if (f.gone) q.append(el("p", "note", "The forwarded message was deleted."));
-  else q.append(el("p", "ms-fwd-from", [label, f.from && `${called(held, f.from)} in ${channelName(f.channel)}`, f.at && shortWhen(f.at)].filter(Boolean).join(" · ")), ...[f.words != null || f.broken ? wordsOf(f) : null, f.photo ? photoOf(f.photo_id || f.id, f.from || "a channel") : null].filter(Boolean));
+  else q.append(el("p", "ms-fwd-from", [label, f.from && `${calledApart(held, f.from)} in ${channelName(f.channel)}`, f.at && shortWhen(f.at)].filter(Boolean).join(" · ")), ...[f.words != null || f.broken ? wordsOf(f) : null, f.photo ? photoOf(f.photo_id || f.id, f.from || "a channel") : null].filter(Boolean));
   return q;
 }
 /* A fundraiser posted by the club's board (0060; design/club-life.jpg, screen 7), with the places open as of the last look. */
@@ -867,7 +867,7 @@ function threadLink(m, inThread = false) {
 /* What stays where a photo was: one line (the owner, 2026-12-26). Words leave nothing, unless people replied to them. */
 /* Everything in a message that shows someone's name, as it reads now: when it changes, the row is drawn again. */
 const namedIn = (m) => [withNames(m.words, held), withNames(m.forwarded?.words, held), held.names.get(m.forwarded?.from)];
-const photoGone = (m) => (m.photo_gone === "president" ? "The president deleted a photo" : `${m.mine && !m.official ? "You" : m.official || !m.from ? clubName() : called(held, m.from)} deleted a photo`);
+const photoGone = (m) => (m.photo_gone === "president" ? "The president deleted a photo" : `${m.mine && !m.official ? "You" : m.official || !m.from ? clubName() : calledApart(held, m.from)} deleted a photo`);
 /* Only the president deletes what someone else wrote. */
 const canRemove = () => chat.can_remove ?? chat.admin;
 
@@ -893,7 +893,7 @@ function row(m, next, inThread = false) {
   if (m.gone) {
     w.classList.add("ms-gone");
     if (m.photo_gone) w.classList.add("ms-gone--photo");
-    w.append(el("p", "note", m.gone === "hidden" ? "A message hidden from you" : m.photo_gone ? photoGone(m) : m.can_report && (m.from || m.official) ? `A message from ${m.from ? called(held, m.from) : clubName()} was deleted` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
+    w.append(el("p", "note", m.gone === "hidden" ? "A message hidden from you" : m.photo_gone ? photoGone(m) : m.can_report && (m.from || m.official) ? `A message from ${m.from ? calledApart(held, m.from) : clubName()} was deleted` : "This message was deleted"), ...[threadLink(m, inThread)].filter(Boolean));
     r.append(face(), w);
     /* Deleting it doesn't stop a report (0054): the same hold, straight to the quiet choices. */
     const admins = m.gone === "hidden" && canRemove();

@@ -350,6 +350,8 @@ dialog.bell-sheet { border: 0; border-radius: 26px 26px 0 0; padding: 0; margin:
 dialog.bell-sheet::backdrop { background: rgba(14, 35, 71, 0.45); }
 .bell-in { background: var(--card); border-radius: 22px 22px 0 0; padding: 10px 16px calc(18px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
 .bell-grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 4px; }
+/* A question before something is done (js/frame/ask.js). */
+dialog.ask-sheet { overflow-y: auto; } .ask-sheet .bell-in { gap: 0; } .ask-sheet h2 { margin: 8px 0 10px; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; overflow-wrap: anywhere; } .ask-sheet .note { margin: 0 0 12px; overflow-wrap: anywhere; }
 .bell-head { display: flex; justify-content: space-between; align-items: baseline; }
 .bell-head h2 { margin: 0; font-size: 1.3rem; }
 .bell-mark { border: 0; background: none; color: var(--blue-deep); font-weight: 700; cursor: pointer; padding: 8px 0; }

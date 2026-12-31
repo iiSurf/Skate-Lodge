@@ -1,6 +1,7 @@
 /* Sweep 06: the program planner's and the music room's page code, run on a small fake page. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import "./ask-answer.mjs"; // the pages' questions
 
 const noop = () => {};
 const wait = (ms = 5) => new Promise((r) => setTimeout(r, ms));
@@ -71,7 +72,6 @@ function setup({ programs, hash = "" }) {
   globalThis.addEventListener = noop;
   globalThis.scrollTo = noop;
   globalThis.matchMedia = () => ({ matches: false });
-  globalThis.confirm = () => true;
   globalThis.window = globalThis;
   globalThis.Audio = class { constructor() { this.paused = true; } addEventListener() {} pause() {} load() {} removeAttribute() {} play() { return Promise.resolve(); } set src(v) { this.duration = 90; setTimeout(() => this.onloadedmetadata?.()); } };
   globalThis.URL.createObjectURL = () => "blob:x";

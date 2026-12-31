@@ -7,9 +7,12 @@ import { el } from "../messages/el.js";
 import { placeOf, placeInTime, dayNear, dayShort, clock, hm, hoursBig, hoursShort, termWord, daysTo, weekday, many } from "./model.js";
 import { thing } from "../frame/icons.js";
 import { jelly, words, ends, solid, part, list, dayRow, row, go } from "./parts.js";
+import { waitingCount, waitingWords } from "./asked.js";
+import { hAndM } from "./practice/words.js";
+import { keepPractice } from "../account/practice.js";
 
 const $ = (id) => document.getElementById(id);
-const PARTS = ["life-hours", "doors", "coming"];
+const PARTS = ["life-hours", "doors", "coming", "for-board"];
 export function clearLife() {
   for (const id of PARTS) {
     $(id).hidden = true;
@@ -57,6 +60,20 @@ function hoursCard(club, r) {
   a.append(top, big, meter((h.served / h.needed) * 100, left ? "gold" : "done", `${hm(h.served)} of ${hm(h.needed)} approved`), el("span", "cl-hours-of", `${h.served < 60 ? hoursShort(h.served) : hoursBig(h.served)[0]} of ${hoursShort(h.needed)} done`));
   return a;
 }
+/* Practice hours, for a skater they're asked of: a tap to start, or how much is left (0102). Nobody else is shown it. */
+function practiceCard(club, p) {
+  if (!p.started || !p.state) {
+    const a = row(jelly("skate", "ice"), words(p.started ? "My practice hours" : "Start your practice hours", p.started ? "No goal yet this quarter" : "Your club asks for them"), p.started ? go() : solid("Start"), { href: at(club, "practice") });
+    a.classList.add("lk-card");
+    return a;
+  }
+  const s = p.state, left = Math.max(0, s.goal - s.done), a = el("a", "lk-card cl-hours"), top = el("span", "cl-hours-top"), big = el("b", "cl-hours-big", left ? hAndM(left) : "All done");
+  a.href = at(club, "practice");
+  big.append(el("small", null, `${left ? " left" : ""} this ${p.term}`));
+  top.append(el("b", null, "Your practice hours"), el("span", null, s.off_now ? "Time off" : s.behind ? `${hAndM(s.behind)} behind` : left ? "On pace" : termWord(p.term)));
+  a.append(top, big, meter(s.goal ? (s.done / s.goal) * 100 : 100, left ? (s.behind ? "due" : "gold") : "done", `${hAndM(s.done)} of ${hAndM(s.goal)}`), el("span", "cl-hours-of", `${hAndM(s.done)} of ${hAndM(s.goal)} done${s.waiting ? `, ${hAndM(s.waiting)} waiting` : ""}`));
+  return a;
+}
 /* The executive board's own page, for everyone in the club: gold, over the four tiles' own colors. */
 function drawBoardDoor(club) {
   const a = row(thing("star", { small: true, color: "skill" }), words("Executive board", "Who to ask"), go(), { href: at(club, "board") });
@@ -75,13 +92,24 @@ export async function drawLife(club, still, people, { again = false } = {}) {
   $("doors").replaceChildren(...tiles(on, club, people).map(tile));
   $("doors").hidden = false;
   if (!on) {
-    for (const id of ["life-hours", "coming"]) ($(id).hidden = true), $(id).replaceChildren();
+    for (const id of ["life-hours", "coming", "for-board"]) ($(id).hidden = true), $(id).replaceChildren();
     return;
   }
-  const hours = [hoursCard(club, on)];
-  if (on.to_approve) hours.push(row(jelly("check", "map"), words("Hours to approve", many(on.to_approve, "waiting", "waiting")), solid("Look"), { href: at(club, "approve") }));
-  hours.at(1)?.classList.add("lk-card");
+  const n = waitingCount(on), p = on.practice, boarded = on.to_approve != null, hours = [];
+  if (n) hours.push(row(jelly("check", "map"), words("Waiting for you", waitingWords(on)), solid(String(n)), { href: at(club, "waiting") }));
+  hours.at(0)?.classList.add("lk-card");
+  if (on.asking) $("go-asks").hidden = true; // that row has them too
+  if (p) keepPractice(Boolean(p.mine && p.started), club);
+  if (p?.mine) hours.push(practiceCard(club, p));
+  hours.push(hoursCard(club, on));
   $("life-hours").replaceChildren(...hours);
+  if (p?.term) {
+    const a = row(thing("trophies", { small: true, color: "map" }), words("Competition ready", "Who is keeping up with practice"), go(), { href: at(club, "ready") });
+    a.classList.add("lk-card");
+    $("life-hours").append(a);
+  }
+  $("for-board").replaceChildren(...(boarded ? [part("For the board", null, list(p && row(jelly("list", "practice"), words("Practice leaderboard", "Who is practicing, and the goal"), go(), { href: at(club, "leaders") }), "practice" in on && row(jelly("clock", "journal"), words("History", "What changed in the club, and who did it"), go(), { href: at(club, "history") })))] : []));
+  $("for-board").hidden = !boarded || !("practice" in on);
   $("life-hours").hidden = false;
   drawBoardDoor(club);
   const more = el("a", null, "Calendar");

@@ -9430,3 +9430,194 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** the live site hands out the new files, the same as in the repository, and its pages open. GitHub's three checks passed on the merge.
 
 **Not checked:** the fix on the live site signed in, on a tablet, or on a real phone.
+
+## 2026-12-30: practice hours for the team, planned and drawn
+
+**Asked:** the owner passed on what the club's board wants: "doing something to make sure people are practicing". The agent suggested a weekly count; the owner chose a leaderboard page for the board instead, by the quarter, with the day, the rink and the time (`ROADMAP.md`, Decided).
+
+**What's there today:** a check-in uses the phone's location, but nothing ties it to a session, whose minutes the skater can change by hand. So today's sessions prove nothing. The board can already mark who came to a team practice (`0061`), and volunteer hours already have quarters, a goal and a competition team to build on (`0060`, `0068`).
+
+**Changed:** no code. A drawing (`design/practice-leaderboard.html`, `.jpg`), with made-up names, rinks and numbers. The agent's choices are under Suggested.
+
+**What could a stranger do with this?**
+- Read who skates where and when: nobody outside the club's board can open it, and the database decides that, not the page. It holds only sessions a skater shared, after they ended.
+- Someone on the board could learn a skater's habits (the same rink every Tuesday). That's what the page is for, so the skater is shown it first and chooses each time, and someone under 18 shows no rink.
+- Make up hours: the time comes from the server, between two check-ins at the rink. What gets past it: sitting in the lobby, and someone technical enough to change what their browser says about where it is, because the phone works out which rink it's at and a web page can't prove that. The same limit is written down for the rink map. The board's own marks at team practices are the strongest proof.
+- Learn that someone is sick: a request goes to the board only, with a kind and dates and nothing typed.
+
+**Checked:** the drawing, looked at whole. **Not checked:** everything else, since nothing is built. It needs its own security review before it's called done.
+
+## 2026-12-30: practice hours, someone at the rink who isn't skating
+
+**Asked:** the owner: someone could go to the rink and log it as practice without skating. Their ideas: at least 25 minutes, and maybe a QR code at the front desk.
+
+**Planned:** the 25 minutes, plus counting only while the rink had ice to skate on, where its schedule is known, and letting the board take a session off. No QR code for now. The reasons are in `ROADMAP.md`, Suggested. Nothing is built.
+
+**Not proof:** nothing here shows that someone skated. Only a person who saw them can.
+
+## 2026-12-30: practice hours, ice times checked by the app
+
+**Asked:** the owner: check for real ice time, with a buffer for rinks that let skaters on early; the board looks closer only if it wants to, under more options; rinks without a schedule yet are fine for now.
+
+**Changed:** the plan (`ROADMAP.md`, Suggested) and the drawing (`design/practice-leaderboard.jpg`, screen 10 is new, and screens 1, 3 and 4 changed). The board now also sees when a skater checked in and out, so the skater is shown that before sharing. No code.
+
+**Checked:** the drawing. The live site reads ice times for Kraken, Kent, Bremerton and Sprinker today, and not for the other eight rinks.
+
+## 2026-12-30: practice hours, medals in Blender and two ways for the top
+
+**Asked:** the owner: draw both a podium and "competition ready"; medals as trophies with a count, made in Blender; finishing a forgotten session until 11:59 pm, which the board can look into and change; sending a session with no ice on the schedule after a warning; freestyle sessions back to back counting together.
+
+**Changed:** no code. Nine medals and a worn one (`design/medals/`), a second drawing (`design/practice-leaderboard-2.jpg`), the first one brought up to date, and the rules in `ROADMAP.md` and `SECURITY.md`. The 3-hour limit is gone.
+
+**What could a stranger do with this?** As before. New: a skater who fills in a time later could make it longer than it was. It's kept within the rink's ice where that's known, marked, and the board can change it.
+
+**Checked:** both drawings. Trophies already show how many times one was earned (`trophies.js`), so the medals can use it. **Not checked:** the medals on the real skater, which will need fitting to each outfit.
+
+## 2026-12-30: practice hours, "Competition ready" for the whole club, and asking for missed time
+
+**Asked:** the owner chose B, seen by everyone, and wants a skater who forgot to track to be able to ask the board for the time, with proof beside it.
+
+**Changed:** no code. A third drawing (`design/practice-leaderboard-3.jpg`) and the plan. Check-ins are cleared after a few hours today (0005), so this needs them kept longer for these skaters, which changes a rule the owner set on 2026-11-29. The agent suggests 14 days, and waits for a yes.
+
+**What could a stranger do with this?** Someone outside the club sees none of it. A skater could ask for time they didn't skate: the facts come from the server, so an empty request looks empty. A real check-in without skating still looks real; only someone who was there can tell.
+
+**Checked:** the drawing.
+
+## 2026-12-30: letting someone into a club, on one screen
+
+**Asked:** the owner agreed to keep check-ins 14 days for skaters with practice hours, with a note for the skater and the reviewer. They also asked what happened to the other switches when a skater joins, and whether it can all be one screen.
+
+**Found:** nothing was lost. "Asked to join" has only No and Let in. Fundraisers and hours, Team orders, Locked channels and Competition team are on a page of their own, "Title and jobs", reached from the member's menu afterward. The first drawing showed two switches and not the rest.
+
+**Changed:** no code. A fourth drawing (`design/practice-leaderboard-4.jpg`), the 14-day note on part 3, and part 1's joining screen now the same as part 4's.
+
+**What could a stranger do with this?** Someone who asks to join gets nothing by themselves: the president sets the switches, in the same step that lets them in, and the database checks it's the president. Letting in and the jobs should be saved together or not at all, so nobody is half set up.
+
+## 2026-12-30: a history page for the whole board (plan)
+
+**Asked:** whether a record of who approved, changed or refused what is worth having, or would bloat. The owner then said the whole board should see it, without codes for a new password, coaches' homework and cue cards, or deleted messages.
+
+**Found:** a smaller history is there already, for the president alone. `ACCOUNTS.md` relies on it to show that a president made a code for a member's password.
+
+**Changed:** no code. The plan in `ROADMAP.md`. The agent suggests writing a president's codes in Skate Lodge's private record instead, so that trace isn't lost.
+
+**What could a stranger do with this?** Nobody outside the board can open it. A board member learns who was told no and whose time was refused, so members are told first, and access ends when they leave the board. Nobody can edit or delete a line.
+
+## 2026-12-30: practice hours, joining on one screen, and the club's history (built, not live)
+
+**Asked:** the owner: "Yes, build it all". That covers practice hours, one screen for letting someone in, the history for the whole board, and the three extras: "Waiting for you", the private heads up, and the quarter summary.
+
+**Changed:** on the branch `practice-goal`, nothing live. One database script (`0102_practice_hours.sql`) and its tests (`practice_hours.sql`, `practice_review.sql`). New screens in the club: the leaderboard, one skater, a closer look, the ice check, the goal and who it's for, "Competition ready", My practice, asking to add time, time off, the medal, Waiting for you, letting someone in, and History. On Home: check in, check out, and "Count it?". Nine medals as trophies. The privacy page, `ACCOUNTS.md`, `SECURITY.md`, `CLAUDE.md` and `ROADMAP.md` follow.
+
+**What could a stranger do with this?** Nobody outside the club sees any of it, and the database checks that each time. A member who isn't on the board sees first names only, no hours. A board member can't decide their own time or time off. A skater can't type a time in as if it were checked: both ends are the server's clock, and a time filled in later is marked. A technical person could still send the name of a rink they aren't at. Someone can still sit in the lobby.
+
+**Two mistakes of the agent's, found and fixed before any commit went anywhere:** the new styles were first written over the Practice page's own (`practice.css`; now `hours.css`), and the list of clubs was first kept under the same name as the skater's own practice log, which would have erased logs. A test now checks that no two things on the device share a name.
+
+**The separate review found eight things.** Seven are fixed, each with a test but the last:
+- By putting practices on the calendar and marking a skater under 18 as there, the board could work out to the minute when they skated.
+- Once a skate's times were cleared, it blocked its skater from adding any new time in that club.
+- Skates outside a quarter kept their rink and times for 200 days, not a month.
+- A board member could give themselves gold by lowering the goal for a moment.
+- A team practice taken off the calendar left its medals.
+- Taking back a request made the next one look like the first.
+- Sharing a skate at the very moment the board marks a team practice could count it twice. Now one waits for the other. The test database has one connection, so this one was only read, not tried.
+- A very long skate at a rink whose times aren't known counts at once. It's the owner's call (`ROADMAP.md`, Suggested).
+
+**Also found while trying it:** on a new device, Home's practice card only showed on the second visit; a cross on approved time off did nothing; two clubs showed one club's hours without its name. All fixed.
+
+**Checked:** 1,865 tests pass and none fail. Of 106 database test files, 94 pass on a throwaway database. Eleven others fail the same way without this change; they need the real Postgres that GitHub's checks use, or weren't looked into. The last (`sweep_18_abuse.sql`, a speed limit) fails only while the others run beside it, passes alone, and takes the same time with and without `0102`. Tried by tapping, with made-up people: starting, checking in and out, counting for one and two clubs, taking back, asking for time and time off, the board's yes and no, a team practice, letting in and saying no, the goal, the summary's download, and the history. Looked at on a small phone, a phone, a tablet and a computer.
+
+**Not checked:** real Supabase, a real phone at a real rink, the two daily jobs, and a real alert. From memory: nothing.
+
+## 2026-12-30: skaters who share a name
+
+**Asked:** the owner: Competition ready shows only first names, and some skaters in the club share one, even with the same first letter of the last name.
+
+**Changed:** one rule for the whole club, in `js/club/names.js`: the first name alone only when nobody else in the club has it, else the whole name, and the username when that still isn't enough. It counts the whole club, not only who is on the page. The leaderboard, the history and Messages could also have shown two people alike, so they follow it too. No change to the database.
+
+**What could a stranger do with this?** Nothing new. The names come from `club_names()` as before, which gives an adult's whole name to the club, and only the first name of someone under 18 unless the reader is the president or on the board.
+
+**Checked:** a new test, and all 1,866 pass. Looked at with made-up people sharing a first name, an initial and a whole name, on a small phone, a phone and a computer.
+
+## 2026-12-30: GitHub's database check stopped practice hours, over two tests
+
+**What happened:** `test` and `access` passed on the branch `practice-goal`, and `sql` failed. Two tests were wrong. `0102` was not, and didn't change.
+- `plain_words.sql` runs `0075` a second time, and `0075` wants each of its sentences to still be in a function. `0102` keeps password codes out of the club's history, so one sentence is gone on purpose. The test now puts it back for a moment, as it already did for a trophy's old name.
+- `practice_review.sql` expects a rink with no ice times kept, but `practice_hours.sql`, which runs before it in the same database, leaves some. It now clears them first. GitHub stops at the first failure, so it hadn't got this far.
+
+**Why it wasn't seen before the push:** the throwaway runner skipped every line that starts with a backslash, which is how a test runs a script again, and gave each test its own database. GitHub runs 82 of them one after another in one. A new runner reads GitHub's own list and does the same. So the entry above that says eleven tests need the real Postgres was wrong: they pass once they are run the way GitHub runs them.
+
+**Also:** the owner ran `0102` and `ready.sql` on the testing project. Every row was true but "Sign-ups closed", which is false there on purpose. The real project has neither yet.
+
+**Checked:** all 82 tests in order; 22 of the 23 sweeps, and the last (`sweep_18_abuse.sql`, a speed limit) three times alone, since it went just over its second beside everything else; the paste as one piece, and that it keeps nothing if it fails. `sweep_18_anon_invite.sql` still fails, the known gap. 1,866 app tests pass and none fail.
+
+**Not checked:** GitHub's own run of this, and eight check-ins at the same moment, since the throwaway database has one connection.
+
+## 2026-12-30: the project's new folder
+
+**Decided:** the owner moved the project out of Documents to `~/claude_sandbox`. The agent works only there and no longer has access to the Documents folder. `CLAUDE.md` says so now. A few drawing scripts in `design/` still name the old folder and won't run until that's changed.
+
+## 2026-12-30: practice hours for the whole competition team in one tap, and four fixes
+
+**Asked:** the owner: could the board see at a glance who gets practice hours, and give them to the competition team with one button? Then "Build and fix", for the button and the four things found while trying the pages on the simulated iPhone.
+
+**Changed:** pages only, on the branch `practice-goal`. No change to the database.
+- Goal and skaters says how many on the competition team are without practice hours, with their pictures and names, and one button flips their switches in the list. Nothing is saved until Save.
+- Saving after switching someone off once did nothing on the simulated iPhone: Safari never showed its own "are you sure?". The practice pages now ask in the app's own sheet (`askFirst` in `js/team/parts.js`), in all four places. Why Safari stayed quiet isn't known. Older pages still use the browser's question.
+- The history said "set winter quarter: 0h 00m each" when a practice goal only chose the days. It says "chose the days of the winter quarter", and other lengths read "20 h". Only what's shown changed, not what's kept.
+- Competition ready said there was no goal when one was set but hadn't started. It says none is running right now.
+- Switching someone off no longer says "Anyone new taps Start".
+
+**What could a stranger do with this?** Nothing new. The button uses the list the board already sees, and saves through the same function, which checks again who is on the board.
+
+**Checked:** three new tests; all 1,869 pass and none fail. Tapped through and looked at with made-up people on a small phone, a phone, a tablet and a computer. On the simulated iPhone with the testing project: the button, Save, switching off through the new question on a page opened by a link (where it failed before), taking the goal away, Competition ready and the history. The made-up club was put back.
+
+**Not checked:** a real phone, and Stop sharing and taking a skate back on the simulated iPhone.
+
+## 2026-12-30: every question is asked in the app's own sheet
+
+**Why:** twice on the simulated iPhone, Safari showed nothing for the browser's own "are you sure?" (`confirm()`), so the button did nothing and said nothing. The practice pages stopped using it earlier today. The other pages still did.
+
+**Changed:** pages only, on the branch `ask-first`, which starts from `practice-goal`. No change to the database.
+- All 38 uses in 19 files now ask with `askFirst`: Club, Reports, Jump Lab, Practice, punch cards, Sessions, Warm up, Programs, the Music room, the journal, your account, coaches, clips, team orders, fundraisers and the calendar link. Each keeps its meaning, as a short question, what happens, and a button that says what it does.
+- `askFirst` moved to a small file of its own, `js/frame/ask.js`, so pages outside the club don't load the club's code. `js/team/parts.js` still hands it on.
+- The sheet asks once on a double tap, and for its first third of a second taps don't count, since the second tap can land right on yes. Going Back while it's up is a no. A screen reader says the whole question.
+- The answer no longer waits for the browser to say the sheet has closed. Chrome says that only with its next picture of the page.
+- "Sign out and clear this device" can ask a second time, and `js/account/clear.js` now waits for that answer. Without the wait, a no would have counted as a yes.
+- Two questions have another word than Cancel: "Keep it" beside "Call it off", and "Not now" when a club's outfits are offered.
+
+**What could a stranger do with this?** Nothing new. The same buttons call the same functions, and the database still decides.
+
+**Checked:** a new test finds any `confirm()` in the pages, and one that every question is waited for. Older tests that answered the browser's question now answer this one. 1,875 tests pass and none fail. All but two questions were opened with made-up people in Chrome, at a phone's and a computer's size ("Remove all music" at a phone's only); Cancel closed each one and left any sheet under it open, and yes was tried on about half. Real double taps, Escape, a tap outside and the page moving on were tried on one page. The longest question was looked at on the smallest phone in the three dark looks.
+
+**Checked in Safari on the simulated iPhone (iOS 27.2), after the first commit:** three buttons and their four questions, with made-up people. Leaving a paused club; turning the calendar link off, asked from inside another sheet; and both "Sign out and clear" questions, with the sync's finding faked. Each opened, Cancel and yes both worked, and a no to the second "Sign out and clear" kept the skater signed in and removed nothing. A real double tap was tried on two: on the calendar link the second tap landed on the question's own "Turn it off" 77 ms after it opened, and was ignored. On the very first page after the phone started, two taps on "Leave this club" showed nothing. It worked a moment later, and at the first tap on every page opened after that. Nothing was writing the taps down yet, so why isn't known; the page was still drawing its pictures.
+
+**Not checked:** a real iPhone, the other questions in Safari, and why Safari stayed quiet with the browser's own question. Three `alert()` messages are left, two on Reports and one in Jump Lab. They only tell, but the same silence could hide them.
+
+## 2026-12-30: a skater can always see and take back what waits for the board
+
+**Asked:** the owner: "Fix it", for a gap found on the simulated iPhone. A skate asked for on a day before the quarter starts was sent, and the board saw it, but its skater couldn't see it or take it back.
+
+**Changed:** on the branch `practice-goal`, in `0102` itself, which isn't on the real project yet.
+- `my_practice` lists whatever still waits, skates and time off, whatever the quarter's days. A skate outside them says "Outside this goal's days", and counts toward nothing, as before.
+- The page with no goal and the page after Stop sharing left out waiting requests too. Both have "Waiting for the board" now.
+- When the board switches off someone's practice hours, their waiting requests are removed. Before, the board still had them and the skater had no page to see them on. Skates already counted stay kept, and so does every no.
+- The question before switching off said "Their practice time this quarter is removed", which wasn't so: it's only hidden. It says what happens now.
+
+**What could a stranger do with this?** Nothing new. The list is still only the caller's own, and only the board can switch someone off, through the same functions and checks.
+
+**Checked:** 1,870 app tests pass and none fail. All 82 database tests in order pass, and 23 of the 24 on their own copies; `sweep_18_anon_invite.sql` still fails, the known gap. Looked at with made-up people on a small phone, a phone and a computer: a running goal, sharing stopped and no goal, and taking back a skate and time off.
+
+**Then on the simulated iPhone,** after the owner ran `0102` again on the testing project: a skate from before the quarter starts shows and can be taken back; it's still listed after Stop sharing and with no goal; and when the president switched the skater off, it left the board's list. The made-up club was put back. Safari showed the old words on the switch off question until the page was reloaded, though the server was already sending the new ones.
+
+**Not checked:** a real phone, time off on the simulated iPhone, and GitHub's own run. The branch `ask-first` doesn't have this yet.
+
+## 2026-12-30: the two branches joined
+
+**Asked:** the owner: "Join the branches".
+
+**Changed:** `practice-goal` is merged into `ask-first`, so `ask-first` now holds practice hours, the waiting requests fix and the app's own questions. Only `LOG.md` and `sw.js` clashed: both log entries are kept, and `sw.js` was written again by `npm run sw`. No other change.
+
+**Checked:** 1,876 app tests pass and none fail. All 82 database tests in order pass, and 22 of the 24 on their own copies. Of the other two, `sweep_18_abuse.sql`, a speed limit, went just over its second beside everything else and passes alone, three times of three; `sweep_18_anon_invite.sql` is the known gap. With made-up people in Chrome: taking back a skate and time off, sharing stopped, no goal, and the board's question before switching someone off.
+
+**Not checked:** the joined branch in Safari or on a real phone, and GitHub's own run. Nothing is live: the real project needs `0102` first.

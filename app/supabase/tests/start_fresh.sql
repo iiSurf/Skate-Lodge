@@ -27,6 +27,8 @@ declare
     'club_visits',
     -- Hours finished (0068): the same. paid_finishes stops counting them, and the club's record stays.
     'hour_finishes',
+    -- Practice hours (0102): the same. paid_medals stops counting the medals, and what was shared with the club stays with it.
+    'practice_open', 'practice_checkins', 'practice_times', 'practice_off', 'practice_medals', 'practice_totals', 'practice_nudges',
     'chats', 'messages', 'message_reactions', 'chat_reads', 'thread_reads', 'message_alerts', 'message_reports',
     -- Channels (0056).
     'club_asks', 'chat_people', 'message_mentions', 'message_photos', 'password_codes', 'password_notices', 'recovery_sets', 'code_passwords', 'club_code_accounts', 'club_waits', 'start_tickets'];

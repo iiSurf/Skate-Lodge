@@ -14,6 +14,10 @@ import { openAfter, showScoreboard } from "./after.js";
 import { icon } from "../frame/icons.js";
 import { startIce, askCancel } from "../frame/go.js";
 import { drawHero } from "./hero.js";
+import { countsPractice } from "../account/practice.js";
+
+/* For a skater whose club asks for practice hours only (home/practice.js): nobody else fetches it. */
+const practice = () => (countsPractice() ? import("./practice.js").catch(() => null) : Promise.resolve(null));
 
 const $ = (id) => document.getElementById(id);
 
@@ -62,7 +66,7 @@ function showCard() {
 function showIce(saved = null) {
   const box = $("hm-ice"), clock = readClock(), row = el("div", "hm-acts");
   if (clock) {
-    const endBtn = btn("End session", "btn hm-end", () => openEnd(clock, endBtn));
+    const endBtn = btn("End session", "btn hm-end", () => endIt(clock, endBtn));
     const cancel = btn("Cancel it", "btn btn--plain", () => askCancel(cancel));
     row.append(endBtn, cancel);
     box.replaceChildren(row);
@@ -89,14 +93,22 @@ function showIce(saved = null) {
 }
 /* The skate button starts and cancels the clock, and asks for the end, from any page (frame/go.js). */
 addEventListener("skatelodge:clock", () => refresh());
+const practiceCard = () => practice().then((m) => (m ? m.draw($("hm-practice")) : ($("hm-practice").hidden = true)));
+addEventListener("skatelodge:practice", practiceCard);
 addEventListener("skatelodge:end", endNow);
 export function endNow() {
   const clock = readClock();
-  if (clock) openEnd(clock, $("hm-ice").querySelector(".hm-end"));
+  if (clock) endIt(clock, $("hm-ice").querySelector(".hm-end"));
 }
 
 /* From Save until the kiss and cry closes, the full-blade alert waits: on a slow phone it opened first (the sweep, 2026-12-25). */
 let scoring = false;
+/* A skate begun for a club is checked out of first, while you're still at the rink, and then comes After skating. */
+async function endIt(clock, opener) {
+  const m = await practice();
+  if (m) await m.beforeEnd(opener).catch(() => {});
+  if (readClock()?.startedAt === clock.startedAt) openEnd(clock, opener);
+}
 /* End session opens the After skating sheet (home/after.js, the owner, 2026-12-13). Once it's saved, the card and the
    button are drawn again with a line saying so; the sheet asked the sore spot and the punch, so they aren't offered
    again here. The focus comes back to the button that opened it, or to the line saying it's saved. */
@@ -144,6 +156,7 @@ function openAlert(v) {
 export function refresh(saved = null) {
   const v = showCard();
   showIce(saved);
+  practiceCard();
   /* A moment after Home opens, so it doesn't arrive in the middle of the page's change. */
   /* After a save it waits for the kiss and cry to close (openEnd). */
   if (v?.alert && !saved && typeof HTMLDialogElement === "function" && !scoring) setTimeout(() => !document.querySelector("dialog[open]") && openAlert(v), 700);

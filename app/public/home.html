@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="/css/game.css">
   <link rel="stylesheet" href="/css/team.css">
   <link rel="stylesheet" href="/css/calendar.css">
+  <link rel="stylesheet" href="/css/hours.css">
   <link rel="modulepreload" href="/js/frame/pages.js">
   <link rel="modulepreload" href="/js/frame/bar.js">
   <link rel="modulepreload" href="/js/frame/icons.js">
@@ -68,6 +69,7 @@
   <link rel="modulepreload" href="/js/skates/ui.js">
   <link rel="modulepreload" href="/js/home/after.js">
   <link rel="modulepreload" href="/js/frame/go.js">
+  <link rel="modulepreload" href="/js/account/practice.js">
   <link rel="modulepreload" href="/js/account/icon.js">
   <link rel="modulepreload" href="/js/addhome/model.js">
   <link rel="modulepreload" href="/js/firstday/model.js">
@@ -76,6 +78,7 @@
   <link rel="modulepreload" href="/js/home/tiles.js">
   <link rel="modulepreload" href="/js/crowd.js">
   <link rel="modulepreload" href="/js/skates/clock.js">
+  <link rel="modulepreload" href="/js/team/practice/words.js">
   <link rel="modulepreload" href="/js/skill/lookbook.js">
   <link rel="modulepreload" href="/js/buddy/list.js">
   <link rel="modulepreload" href="/js/frame/ring.js">
@@ -103,12 +106,14 @@
   <link rel="modulepreload" href="/js/shops/stars.js">
   <link rel="modulepreload" href="/js/report/picks.js">
   <link rel="modulepreload" href="/js/formmsg.js">
+  <link rel="modulepreload" href="/js/frame/ask.js">
   <link rel="modulepreload" href="/js/skill/cards-more.js">
   <link rel="modulepreload" href="/js/skill/cards-free.js">
   <link rel="modulepreload" href="/js/skill/cards-programs.js">
   <link rel="modulepreload" href="/js/skill/cards-together.js">
   <link rel="modulepreload" href="/js/skill/cards-same.js">
   <link rel="modulepreload" href="/js/celebrate/stamps.js">
+  <link rel="modulepreload" href="/js/messages/el.js">
   <link rel="modulepreload" href="/js/jump/best.js">
   <link rel="stylesheet" href="/css/desktop.css" media="(min-width: 1000px)">
   <script src="/vendor/supabase-js-2.119.0/supabase.js" defer></script>
@@ -129,7 +134,7 @@
         <span class="pd-ice" id="hm-stickers" aria-hidden="true"></span>
         <span class="pn-sk pn-pal" id="hm-pal" aria-hidden="true"><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"></span>
         <span class="pn-bud" id="hm-bud" aria-hidden="true" hidden><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"></span>
-        <span class="pn-sk" id="hm-you" aria-hidden="true"><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"></span>
+        <span class="pn-sk" id="hm-you" aria-hidden="true"><img alt="" decoding="async"><img class="hm-under" alt="" decoding="async"><i class="hm-medal" id="hm-medal" hidden></i></span>
       </span>
       <span class="hm-tag" id="hm-tag">Your pond</span>
     </a>
@@ -150,6 +155,8 @@
   <main id="main" class="home">
     <!-- A board member's title in their club, in gold (design/title-spots.jpg, 2: the owner, 2026-12-26). -->
     <a class="hm-seat" id="hm-seat" href="/club" hidden></a>
+    <!-- Checking in and out for a club's practice hours (js/home/practice.js). -->
+    <div class="hm-practice" id="hm-practice" hidden></div>
     <!-- Your level and your blades, right under the top (the owner, 2026-12-24). -->
     <div class="hm-two">
       <a class="hm-half hm-card" id="hm-level" href="/trophies" hidden></a>

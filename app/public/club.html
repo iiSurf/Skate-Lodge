@@ -47,12 +47,14 @@
   <link rel="modulepreload" href="/js/push.js">
   <link rel="modulepreload" href="/js/friends/same.js">
   <link rel="modulepreload" href="/js/team/doors.js">
+  <link rel="modulepreload" href="/js/team/asked.js">
   <link rel="modulepreload" href="/js/team/model.js">
   <link rel="modulepreload" href="/js/util.js">
   <link rel="modulepreload" href="/js/club/faces.js">
   <link rel="modulepreload" href="/js/club/rooms.js">
   <link rel="modulepreload" href="/js/challenge/club.js">
   <link rel="modulepreload" href="/js/club/names.js">
+  <link rel="modulepreload" href="/js/frame/ask.js">
   <link rel="modulepreload" href="/js/account/client.js">
   <link rel="modulepreload" href="/js/account/sync.js">
   <link rel="modulepreload" href="/js/account/waiting.js">
@@ -63,6 +65,8 @@
   <link rel="modulepreload" href="/js/frame/meter.js">
   <link rel="modulepreload" href="/js/messages/el.js">
   <link rel="modulepreload" href="/js/team/parts.js">
+  <link rel="modulepreload" href="/js/team/practice/words.js">
+  <link rel="modulepreload" href="/js/account/practice.js">
   <link rel="modulepreload" href="/js/messages/newest.js">
   <link rel="modulepreload" href="/js/challenge/card.js">
   <link rel="modulepreload" href="/js/challenge/page.js">
@@ -170,6 +174,8 @@
       </div>
       <div id="rooms" hidden data-col="right"></div>
       <div id="coming" hidden></div>
+      <!-- The board's own pages (js/team/doors.js). -->
+      <div id="for-board" hidden data-col="right"></div>
 
       <nav id="run" aria-label="Running the club" hidden data-col="right">
         <div class="lk-h"><h2>Running the club</h2></div>
@@ -196,11 +202,6 @@
         <div class="fr-inrow"><input type="text" id="join-code" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" required><button type="submit" class="btn btn--small">Join</button></div>
         <p class="note" id="join-msg" aria-live="polite"></p>
       </form>
-
-      <section class="card stack" id="history" hidden>
-        <h2>What happened in the club</h2>
-        <ul class="note" id="history-list"></ul>
-      </section>
 
       <section class="card stack" id="ask" data-col="right">
         <h2>Start a club</h2>
@@ -255,14 +256,17 @@
       </form>
     </div>
 
-    <form class="stack" id="asks" hidden>
-      <button type="submit" class="btn sf-wide" id="asks-yes">Let them in</button>
-      <p class="note">Only let in people you know. Anyone who has the club's code can ask, and can type any name. Not sure? Ask in your group chat.</p>
-      <section class="card cl-people" id="asks-list"></section>
-      <button type="button" class="btn btn--plain sf-wide" id="asks-no" hidden>Say no</button>
+    <!-- design/practice-leaderboard-4.jpg, screen 2: tap a name to set them up, or let everyone in at once. -->
+    <div class="stack" id="asks" hidden>
+      <section class="lk-card" id="asks-list"></section>
+      <section class="card stack" id="asks-all">
+        <h2 id="asks-all-h"></h2>
+        <p class="note">As members, with nothing switched on. You can change anyone later.</p>
+        <button type="button" class="btn btn--plain sf-wide" id="asks-yes">Let all in</button>
+      </section>
       <p class="note" id="asks-msg" role="status"></p>
-      <p class="note">Uncheck anyone you don't know. They aren't told why.</p>
-    </form>
+      <p class="note">Only let in people you know. Anyone who has the club's code can ask, and can type any name. They aren't told if you say no.</p>
+    </div>
 
     <form class="stack" id="sign" hidden>
       <section class="card stack">

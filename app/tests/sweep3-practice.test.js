@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { register } from "node:module";
+import "./ask-answer.mjs"; // the pages' questions
 import * as S from "../public/js/skates/model.js";
 import * as W from "../public/js/warmup/model.js";
 import { cleanAches, addAche, ACHES_KEY } from "../public/js/practice/aches.js";
@@ -219,7 +220,6 @@ async function open(name, { store = new Map(), hash = "" } = {}) {
     cancelAnimationFrame: noop,
     setInterval: (f) => (everyMinute.push(f), 0),
     clearInterval: noop,
-    confirm: () => true,
     alert: noop,
     scrollTo: noop,
     innerWidth: 390,

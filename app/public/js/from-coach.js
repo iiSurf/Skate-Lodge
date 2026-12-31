@@ -9,6 +9,7 @@ import { loadSkills } from "./practice/skills.js";
 import { CARDS } from "./skill/cards.js";
 import { shownToMe, shownFailed, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
 import { cardHref } from "./skill/link.js";
+import { askFirst } from "./frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -60,7 +61,7 @@ async function start() {
       const b = el("button", "btn btn--plain btn--small", "Report this cue card");
       b.type = "button";
       b.addEventListener("click", async () => {
-        if (!confirm("Send this cue card to Skate Lodge to look at? Your coach isn't told.")) return;
+        if (!(await askFirst(b, "Send this cue card to Skate Lodge to look at?", "Your coach isn't told.", "Send it"))) return;
         const r = await gameCall("report_cue", { p_id: c.id });
         /* At the day's report limit it said "Try again in a minute" (bug hunt, 2026-12-04). */
         $("fc-msg").textContent = r?.ok ? "Thanks for telling us. Your coach isn't told." : r?.why === "limit" ? "That's the most reports for today. Try again tomorrow." : "That didn't go through. Try again in a minute.";

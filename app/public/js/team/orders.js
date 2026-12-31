@@ -13,7 +13,7 @@ import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { duo } from "../club/duo.js";
 import { garment } from "./garment.js";
 import { closesWords, closesBrief, closesShort, clock, daysTo, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, owes, paidSums, many, no, SMALL_CLUB } from "./model.js";
-import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard, part, list, row, words, soft, solid, jelly, go, bigOn } from "./parts.js";
+import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard, part, list, row, words, soft, solid, jelly, go, bigOn, askFirst } from "./parts.js";
 import { goIcon } from "../frame/icons.js";
 
 const SIDES = [["women", "Women's"], ["men", "Men's"]];
@@ -66,7 +66,7 @@ async function cleared(t, o) {
   const rows = left.map((p) => {
     const [row, box] = check(t.who(p.username), false, t.small(p.username, `${money(p.total)} · not paid yet`));
     box.addEventListener("change", async () => {
-      if (!confirm(`Mark ${t.full(p.username)} as paid? Their name and amount are removed from this list for good.`)) return (box.checked = false);
+      if (!(await askFirst(box, `Mark ${t.full(p.username)} as paid?`, "Their name and amount are removed from this list for good.", "Mark as paid"))) return (box.checked = false);
       if (await t.save(box, msg, "set_paid", { p_id: o.id, p_username: p.username, p_paid: true, p_total: p.total })) t.redraw(`${t.who(p.username)} is marked as paid.`);
       else if (t.why === "gone") t.redraw(no("gone"));
       else box.checked = false;
@@ -93,7 +93,7 @@ async function load(t) {
 const chosen = (o) => o.items.filter((i) => (o.open ? picks.sizes : o.mine)[i.id]).map((i) => ({ ...i, size: (o.open ? picks.sizes : o.mine)[i.id] }));
 const total = (list) => list.reduce((n, i) => n + i.cents, 0);
 const reportIt = (t, o) => button("Report this order", "linkish tm-report", async (e) => {
-  if (!confirm("Tell Skate Lodge something is wrong with this order's words or pictures? Nobody in the club is told.")) return;
+  if (!(await askFirst(e.currentTarget, "Report this order?", "This tells Skate Lodge something is wrong with its words or pictures. Nobody in the club is told.", "Report it"))) return;
   const r = await gameCall("report_order", { p_id: o.id }).catch(() => null);
   t.say(r?.ok ? "Thanks for telling us." : no(r?.why));
 });
@@ -238,8 +238,9 @@ export async function run(t) {
   const counts = o.items.map((i) => row2(`${i.name}${o.items.some((x) => x.id !== i.id && x.name === i.name) ? ` · ${sideWord(i.side)}` : ""}`, i.sizes.filter((s) => o.counts[i.id]?.[s]).map((s) => `${s} ${o.counts[i.id][s]}`).join(" · ") || "None yet"));
   const foot = el("div", "sf-btns");
   if (o.open) foot.append(button("Close now", "btn btn--plain", async (e) => {
-    if (!confirm(`Close ${o.name} now? Nobody can order or change theirs after that, until you give it more time.`)) return;
-    if (await t.save(e.currentTarget, msg, "move_order", { p_id: o.id, p_closes: null })) t.redraw();
+    const b = e.currentTarget;
+    if (!(await askFirst(b, `Close ${o.name} now?`, "Nobody can order or change theirs after that, until you give it more time.", "Close it"))) return;
+    if (await t.save(b, msg, "move_order", { p_id: o.id, p_closes: null })) t.redraw();
   }));
   foot.append(listButton(t, o, msg));
   const closes = card(small(o.open ? "Closes" : "Closed"), el("h3", null, closesWords(o.closes)), btns, pick, quiet ? note(SMALL_CLUB) : tell);
@@ -292,8 +293,9 @@ export async function bought(t) {
     });
     /* Someone who has left can't change their own (0090). Never offered for a member's. */
     const off = p.left && own.length > 0 && button("Take this order off", "btn btn--plain sf-wide", async (e) => {
-      if (!confirm(`Take ${t.full(p.username)}'s order off ${o.name}? This can't be undone.${p.paid ? ` They're marked as paid ${money(p.paid)}, so give that back before this order clears, 14 days after it closes.` : ""}`)) return;
-      if (await t.save(e.currentTarget, msg, "take_off_order", { p_id: o.id, p_username: p.username })) t.redraw(`${t.who(p.username)}'s order is off.`);
+      const b = e.currentTarget;
+      if (!(await askFirst(b, `Take ${t.full(p.username)}'s order off ${o.name}?`, `This can't be undone.${p.paid ? ` They're marked as paid ${money(p.paid)}, so give that back before this order clears, 14 days after it closes.` : ""}`, "Take it off"))) return;
+      if (await t.save(b, msg, "take_off_order", { p_id: o.id, p_username: p.username })) t.redraw(`${t.who(p.username)}'s order is off.`);
       else if (t.why === "gone") t.redraw(no("gone"));
     });
     return card(nameOver(t, p.username), p.left && note("Has left the club."), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note(p.left ? "Their order is off. Uncheck Paid once you've given the money back." : "Canceled their order.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."), off);
@@ -357,8 +359,9 @@ export async function build(t) {
     if (await save(go, true)) t.go("order", id);
   });
   if (id) f.append(button("Delete this order", "btn btn--plain sf-wide", async (e) => {
-    if (!confirm(`Delete ${o.name}? Everyone's choices are deleted too. This can't be undone.`)) return;
-    if (await t.save(e.currentTarget, msg, "remove_order", { p_id: id })) t.go("orders");
+    const b = e.currentTarget;
+    if (!(await askFirst(b, `Delete ${o.name}?`, "Everyone's choices are deleted too. This can't be undone.", "Delete"))) return;
+    if (await t.save(b, msg, "remove_order", { p_id: id })) t.go("orders");
   }));
   t.draw({ over: "Team orders", title: id ? o.name : "New order", back: id && !o.draft ? ["run", id] : "orders", left: [f] });
 }

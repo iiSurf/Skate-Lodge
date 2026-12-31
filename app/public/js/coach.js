@@ -316,7 +316,7 @@ function fillCues() {
     b.disabled = !picked.includes(p) && picked.length + own >= 3;
     return b;
   }));
-  $("cue-count").textContent = `${picked.length + own} of 3${own ? ` · your words ${$("cue-own").value.length} / 80` : ""}. Kept in the club's history.`;
+  $("cue-count").textContent = `${picked.length + own} of 3${own ? ` · your words ${$("cue-own").value.length} / 80` : ""}. Your student keeps it.`;
 }
 $("cue-own").addEventListener("input", fillCues);
 once($("cue"), async () => {

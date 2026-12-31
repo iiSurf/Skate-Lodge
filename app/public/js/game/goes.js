@@ -7,6 +7,7 @@ export function goesTo({ kind, key } = {}) {
   if (kind === "badge") return badge ? `/trophies#badge-${badge}` : "/trophies#room";
   if (kind === "egg") return egg ? `/trophies#egg-${egg}` : "/trophies#buddies";
   if (k.startsWith("finish:")) return "/team#v=hours";
+  if (/^(practice|timeoff|nudge):/.test(k)) return "/team#v=practice";
   return Object.hasOwn(AT, kind) ? AT[kind] : null;
 }
 /* What Trophies was asked to open: { level }, { badge }, { egg } (a buddy that hasn't hatched yet), or null. */

@@ -6,6 +6,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import "./ask-answer.mjs"; // the pages' questions
 import { localClips, act, Refused } from "../server/clips.js";
 
 export const PUBLIC = new URL("../public/", import.meta.url);
@@ -181,7 +182,6 @@ export function makeWindow({ search = "", pathname = "/jumplab" } = {}) {
   globalThis.addEventListener = globalThis.removeEventListener = () => {};
   globalThis.matchMedia = () => ({ matches: false });
   globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 1);
-  globalThis.confirm = () => true;
   globalThis.alert = () => {};
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };

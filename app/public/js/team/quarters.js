@@ -8,7 +8,7 @@ import { TERMS, dayShort, hm, hoursBig, hoursShort, typedMinutes, many, no } fro
 import { note, input, seg, said, check, lengthBoxes, part, list, row, words, jelly, ends, solid } from "./parts.js";
 
 /* A day that looks like words, and opens the phone's own day picker. */
-const dayLine = (text, i) => {
+export const dayLine = (text, i) => {
   const l = el("label", "lk-ln tm-dayline"), end = ends("");
   const say = () => (end.textContent = i.value ? dayShort(i.value) : "Pick a day");
   i.addEventListener("input", say);
@@ -25,6 +25,7 @@ const dayLine = (text, i) => {
   l.append(words(text), end, i);
   return l;
 };
+export const usualDays = (year, term) => ({ autumn: [`${year}-09-24`, `${year}-12-11`], winter: [`${year + 1}-01-04`, `${year + 1}-03-19`], spring: [`${year + 1}-03-29`, `${year + 1}-06-11`] })[term];
 let term = null, byName = false;
 /* A quarter half set stays when the same screen is drawn again: approving someone's hours put back the old hours and days
    without a word (2026-12-26). */
@@ -35,7 +36,7 @@ export async function quarters(t) {
   if (!r) return;
   const q = r.quarter, msg = said(), year = r.year, pick = seg(TERMS, r.term, (v) => ((term = v), t.redraw()), "Quarter");
   /* Usual days for a quarter that isn't set yet, for whoever sets it to change. */
-  const usual = { autumn: [`${year}-09-24`, `${year}-12-11`], winter: [`${year + 1}-01-04`, `${year + 1}-03-19`], spring: [`${year + 1}-03-29`, `${year + 1}-06-11`] }[r.term];
+  const usual = usualDays(year, r.term);
   const mine = `${t.club}|${year}|${r.term}`, was = half?.of === mine ? half : null;
   let needed = was ? was.needed : q ? q.needed : 600;
   const setter = () => {

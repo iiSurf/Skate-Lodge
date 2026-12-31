@@ -5,6 +5,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import "./ask-answer.mjs"; // the pages' questions
 import { cleanLog, skillStats, STAR_NAMES, OUTCOMES, MAX_SESSIONS, FIRST_DAY } from "../public/js/practice/log.js";
 import { sessionNumbers } from "../public/js/game/xp.js";
 
@@ -172,7 +173,6 @@ function page({ store = new Map(), lists = true, idb = null } = {}) {
     /* Each frame is far in the future, so an animation (or the making of a video) is over in one frame. */
     requestAnimationFrame: (f) => (ended ? 0 : setTimeout(() => f(performance.now() + 1e7), 4)),
     cancelAnimationFrame: (id) => clearTimeout(id),
-    confirm: () => true,
     alert: noop,
     innerWidth: 390,
     innerHeight: 844,
@@ -541,7 +541,7 @@ test("PR-14: every session can be seen and deleted on its own, on the Sessions p
   assert.ok(!IDS.has("sessions") && !IDS.has("h-sessions"), "no list on Practice");
   const js = readFileSync(new URL("js/sessions.js", PUB), "utf8");
   assert.match(js, /btn\("Show older sessions", "ss-older"/);
-  assert.match(js, /btn\("Delete", "btn btn--plain ss-btn", \(\) => removeSession\(s\)\)/);
+  assert.match(js, /btn\("Delete", "btn btn--plain ss-btn", \(e\) => removeSession\(s, e\.currentTarget\)\)/);
   /* Practice still opens with a log of 61 sessions and counts them all. */
   const many = [];
   for (let i = 0; i < 61; i++) {
