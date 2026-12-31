@@ -152,9 +152,9 @@ begin
 end;
 $$;
 -- history has the actions
-select pg_temp.act_as('00000000-0000-0000-0000-00000000a104');
+reset role;
 do $$
-declare h text := public.club_roster((select v::bigint from kept where k = 'A'))::text;
+declare h text := (select string_agg(k.action, '; ') from public.club_history k where k.club_id = (select v::bigint from kept where k = 'A'));
 begin
   if h !~ 'made an invite' or h !~ 'left the club' or h !~ 'joined as' then raise exception 'TEST FAILED: history missing actions: %', h; end if;
 end;

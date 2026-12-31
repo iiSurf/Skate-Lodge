@@ -762,13 +762,18 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'badges_for' and p.prosrc like '%medal-winter-gold%') or (p.proname = 'xp_items' and p.prosrc like '%paid_medals%') or (p.proname = 'inbox_items' and p.prosrc like '%practice_nudges%')
       or (p.proname = 'on_member_gone_life' and p.prosrc like '%practice_times%') or (p.proname = 'my_club_life' and p.prosrc like '%practice_checkins%') or (p.proname in ('push_due_reminders', 'ring_reminders') and p.prosrc like '%practice_nudges%'))$q$) = 7),
   (127, 'Letting someone in on one screen, and the club''s history for its board, without password codes, a coach''s notes or deleted messages (0102)',
-    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'save_member' and p.prosrc like '%is distinct from ''admin''%') or (p.proname = 'club_log' and p.prosrc like '%history_group%') or (p.proname = 'club_roster' and p.prosrc like '%history_group%')
-      or (p.proname = 'make_password_code' and p.prosrc like '%by_name%' and p.prosrc not like '%club_log%') or (p.proname = 'decide_asks' and p.prosrc like '%who asked to join%') or (p.proname = 'set_team' and p.prosrc like '%off the competition team%'))$q$) = 6),
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'save_member' and p.prosrc like '%is distinct from ''admin''%') or (p.proname = 'club_log' and p.prosrc like '%history_group%')
+      or (p.proname = 'make_password_code' and p.prosrc like '%by_name%' and p.prosrc not like '%club_log%') or (p.proname = 'decide_asks' and p.prosrc like '%who asked to join%') or (p.proname = 'set_team' and p.prosrc like '%off the competition team%'))$q$) = 5),
   (128, 'Scheduled: the practice heads up and its nightly tidying (0102)',
     pg_temp.n($q$select count(*) from cron.job where jobname in ('nudge-practice', 'tidy-practice') and active$q$) = 2),
   (129, 'Run the club: the database says which practice requests add up, and only the board can ask (0103)',
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace
       and ((p.proname = 'club_waiting' and p.prosrc like '%public.practice_adds(t)%' and p.prosrc like '%public.is_board(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute'))
-        or (p.proname = 'practice_adds' and p.prosrc like '%public.is_adult(t.user_id)%' and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 2)
+        or (p.proname = 'practice_adds' and p.prosrc like '%public.is_adult(t.user_id)%' and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 2),
+  (130, 'The sweep: a quarter that is over keeps who it was asked of, long stays can be answered, and the club''s page is lighter (0104)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('practice_lines', 'tidy_practice') and p.prosrc like '%closed%') or (p.proname = 'decide_practice' and p.prosrc like '%between 0 and 1440%')
+      or (p.proname in ('practice_board', 'team_hours') and p.prosrc like '%usual_term%') or (p.proname = 'club_roster' and p.prosrc not like '%club_history%') or (p.proname = 'club_life' and p.prosrc like '%''ends'', case when q.practice%'))$q$) = 7
+    and pg_temp.n($q$select count(*) from information_schema.columns where table_schema = 'public' and (table_name, column_name) in (('club_quarters', 'closed'), ('practice_totals', 'asked'), ('practice_totals', 'on_team'))$q$) = 3
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('usual_term', 'practice_lines', 'tidy_practice') and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))$q$) = 0)
 ) as t(n, what, ok)
 order by n;

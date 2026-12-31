@@ -1,5 +1,7 @@
 -- Tries to break club presidents (0055) in a real Postgres. Made-up emails and names.
 \set ON_ERROR_STOP 1
+-- What the club's history holds, newest first.
+create function pg_temp.hist(p_club bigint) returns jsonb language sql security definer as $$ select coalesce(jsonb_agg(jsonb_build_object('actor', h.actor, 'action', h.action) order by h.at desc, h.id desc), '[]'::jsonb) from public.club_history h where h.club_id = p_club $$;
 create function pg_temp.act_as(uid uuid) returns void language plpgsql as $$
 begin
   perform set_config('role', 'authenticated', false);
@@ -31,7 +33,7 @@ select public.decide_club(pg_temp.c('club'), true);
 reset role;
 insert into k select 'news', id from public.chats where club_id = pg_temp.c('club');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000055a1');
-select pg_temp.want(public.club_roster(pg_temp.c('club')) ->> 'role' = 'admin' and public.club_roster(pg_temp.c('club'))::text like '%as its president%', 'the asker is the president');
+select pg_temp.want(public.club_roster(pg_temp.c('club')) ->> 'role' = 'admin' and pg_temp.hist(pg_temp.c('club'))::text like '%as its president%', 'the asker is the president');
 select pg_temp.want(not (public.make_club_invite(pg_temp.c('club'), 'admin') ->> 'ok')::boolean, 'nobody is invited as president');
 -- Running a club gives nothing outside it.
 do $$ declare q text; begin
@@ -73,10 +75,10 @@ update public.profiles set closed_at = null where username = 'ben_pres';
 insert into public.coach_links (coach, student, club_id) values ('00000000-0000-0000-0000-0000000055a1', '00000000-0000-0000-0000-0000000055c1', pg_temp.c('club'));
 select pg_temp.act_as('00000000-0000-0000-0000-0000000055a1');
 select pg_temp.want(public.hand_over_club(pg_temp.c('club'), 'ben_pres') = '{"ok": true}', 'handed over');
-select pg_temp.want(public.club_roster(pg_temp.c('club')) ->> 'role' = 'coach' and not public.club_roster(pg_temp.c('club')) ? 'x' and public.club_roster(pg_temp.c('club')) -> 'history' = 'null', 'a coach still coaches, and no longer runs it');
+select pg_temp.want(public.club_roster(pg_temp.c('club')) ->> 'role' = 'coach' and not public.club_roster(pg_temp.c('club')) ? 'x' and not public.club_roster(pg_temp.c('club')) ? 'history', 'a coach still coaches, and no longer runs it');
 select pg_temp.want(public.hand_over_club(pg_temp.c('club'), 'pia_pres') = '{"ok": false}' and public.make_channel(pg_temp.c('club'), 'mine', true) = '{"ok": false}' and public.remove_member(pg_temp.c('club'), 'ben_pres') = '{"ok": false}', 'nothing left to take it back with');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000055b1');
-select pg_temp.want((public.make_channel(pg_temp.c('club'), 'rides') ->> 'ok')::boolean and public.club_roster(pg_temp.c('club'))::text like '%made ben_pres the president%', 'the new one runs it, and it is written down');
+select pg_temp.want((public.make_channel(pg_temp.c('club'), 'rides') ->> 'ok')::boolean and pg_temp.hist(pg_temp.c('club'))::text like '%made ben_pres the president%', 'the new one runs it, and it is written down');
 select pg_temp.want(public.hand_over_club(pg_temp.c('club'), 'cam_pres') = '{"ok": true}', 'and can hand it on');
 reset role;
 select pg_temp.want((select role from public.club_members where club_id = pg_temp.c('club') and user_id = '00000000-0000-0000-0000-0000000055b1') = 'skater' and (select count(*) from public.club_members where club_id = pg_temp.c('club') and role = 'admin') = 1, 'one president, always');
