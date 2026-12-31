@@ -8,7 +8,6 @@ import { el, button, hidden, sheetOf } from "../../messages/el.js";
 import { beams } from "../board.js";
 import { TERMS, termWord, dayShort, dayBrief, many, minutesIn, placeInTime, csvOf } from "../model.js";
 import { note, said, part, list, row, words, ends, dayRow, seg, select, field, jelly, go, solid } from "../parts.js";
-import { timeOff } from "../waiting.js";
 import { WHY, OFF, MEDALS, markOf, hAndM, between, spanOfDays, timeOf, iceWords, joined, weeksOf } from "./words.js";
 import { bigTime, fact, facts, nth, stepper, medalLine } from "./pieces.js";
 
@@ -36,7 +35,7 @@ export async function leaders(t) {
   by.setAttribute("aria-label", "Order");
   by.addEventListener("change", () => ((order = by.value), draw()));
   if (goal) counts.append(count(on, "on pace", "good"), count(behind, "falling behind", "bad"), ...(start ? [count(start, "not started", "wait")] : []));
-  const none = !goal && el("section", "card stack"), waits = r.waiting > 0 && row(jelly("clock", "ice"), words("Waiting for you", many(r.waiting, "thing to look at", "things to look at")), solid("Look"), { href: t.href("waiting") });
+  const none = !goal && el("section", "card stack"), waits = r.waiting > 0 && row(jelly("clock", "ice"), words("Run the club", many(r.waiting, "thing to look at", "things to look at")), solid("Look"), { href: t.href("waiting") });
   if (none) none.append(el("h2", null, `No ${termWord(r.term).toLowerCase()} goal yet`), note("Set how much everyone should practice, and who it's for."), t.link("Set a goal", "practice-goal"));
   t.draw({ title: "Practice leaderboard", scene: "show", hero: [beams(), goal ? counts : null], left: [seen, none, goal && !r.team.length && el("p", "card", "Nobody has practice hours yet. Choose who needs them in Goal and skaters."), goal && r.team.length > 0 && part(termWord(r.term), by, box)],
     right: [list(waits, goal && row(jelly("flag", "practice"), words("The goal", `${dayShort(q.starts)} to ${dayShort(q.ends)}`), ends(`${hAndM(goal)} each`)), row(jelly("people", "coach"), words("Goal and skaters", "Change it any time"), go(), { href: t.href("practice-goal") }),
@@ -86,6 +85,20 @@ export async function skater(t) {
     s && medalLine({ term: r.term, goal: s.goal, done: s.done, won: MEDALS.filter((m) => s.goal && s.done >= markOf(s.goal, m)) }), part("Skates", null, r.times.length ? list(...r.times.map((x) => timeOfTheirs(t, r, x))) : note("Nothing counted this quarter yet."))],
     right: [weeks.length > 0 && bars, msg, ...waits.map((x) => timeOff(t, { ...r, ...x }, msg)), rest.length > 0 && part("Time off", null, list(...rest.map((x) => row(jelly("heart", "jumplab"), words(spanOfDays(x.from, x.to), OFF[x.kind] || "Time off"), ends(x.state === "yes" ? "Yes" : "No"))))),
       r.adult || r.me ? part("More options", null, list(row(jelly("find", "ice"), words("Check against ice times", "Their skates beside the rink's schedule"), go(), { href: t.href("ice-check", null, null, r.username) }))) : note("Under 18, so you see the day and how long. Never the rink or the time of day.")] });
+}
+/* One person's days off, with what a yes does to their goal (Run the club answers it in one tap: ../waiting.js). */
+function timeOff(t, x, msg) {
+  const c = el("section", "lk-card pr-off"), acts = el("div", "mb-sure");
+  c.append(row(t.head(x), words(t.who(x.username), `${OFF[x.kind] || "Time off"}, ${spanOfDays(x.from, x.to)}`), x.me ? el("span", "tm-pill", "Yours") : null));
+  if (x.goal != null && x.then != null) c.append(el("p", "note", `Saying yes makes the goal ${hAndM(x.then)}, down from ${hAndM(x.goal)}.`));
+  if (x.me) return c;
+  const say = async (yes, from) => {
+    if (await t.save(from, msg, "decide_time_off", { p_club: t.club, p_id: x.id, p_yes: yes })) t.redraw(yes ? `Approved. ${t.who(x.username)} has ${dayShort(x.from)}${x.to === x.from ? "" : ` to ${dayShort(x.to)}`} off.` : "Done. They're told it was a no.");
+  };
+  const n = button("Say no", "btn btn--plain", () => say(false, n)), y = button("Approve", "btn", () => say(true, y));
+  acts.append(n, y);
+  c.append(acts);
+  return c;
 }
 const stateWords = (x) => (x.state === "waiting" ? (x.how === "asked" ? "Asked to add it" : "No ice then") : x.state === "no" ? "Not counted" : x.why ? `Changed from ${hAndM(x.asked)}` : x.late ? "Finished later" : x.how === "asked" ? "Added by the board" : x.how === "team" ? "Marked there" : x.ice === "unknown" ? "Ice times not known" : null);
 function timeOfTheirs(t, r, x) {

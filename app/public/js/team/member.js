@@ -53,7 +53,7 @@ async function screen(t, fresh) {
   if (!r) return;
   const m = (fresh ? r.asks : r.members)?.find((x) => x.username === t.at.who);
   if (r.role !== "admin" || !m || m.me) return t.away();
-  const wide = isWide(), key = `${t.club}:${fresh}:${m.username}`, full = t.who(m.username, t.held.asks?.get(m.username) || m.username), name = t.first(full) || m.username, life = fresh || "board" in m, hours = p?.ok ? p : null;
+  const wide = isWide() && !t.sheet, key = `${t.club}:${fresh}:${m.username}`, full = t.who(m.username, t.held.asks?.get(m.username) || m.username), name = t.first(full) || m.username, life = fresh || "board" in m, hours = p?.ok ? p : null;
   const v0 = Object.fromEntries(KEYS.map((k) => [k, m[k] ?? (k === "title" ? null : false)]));
   if (draft?.key !== key) draft = { key, base: { ...v0 }, v: v0, touched: new Set(), hand: {}, n: placeNow(v0.title), open: Boolean(v0.title || JOBS.some(([k]) => v0[k])) };
   const d = draft, msg = said();
@@ -135,7 +135,7 @@ async function screen(t, fresh) {
         set({ title: null, ...d.hand });
       }), ...(d.open ? [at, ...(d.n === OTHER ? [ownTitle()] : []), ...jobs] : []));
     }
-    if (focus) (document.querySelector(`#view [data-k="${focus}"]`) || [...lists.skating.querySelectorAll("label"), ...lists.jobs.querySelectorAll("label")].find((l) => l.textContent.startsWith(focus))?.querySelector("input"))?.focus({ preventScroll: true });
+    if (focus) (document.querySelector(`${t.sheet ? "dialog" : "#view"} [data-k="${focus}"]`) || [...lists.skating.querySelectorAll("label"), ...lists.jobs.querySelectorAll("label")].find((l) => l.textContent.startsWith(focus))?.querySelector("input"))?.focus({ preventScroll: true });
   }
   const rest = (on) => {
     busy = on;
