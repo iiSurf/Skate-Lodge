@@ -9734,3 +9734,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Put back after:** the autumn goal was taken away and the skater's practice hours switched off. The testing club keeps autumn's days.
 
 **Not checked:** a stay of more than 12 hours, the count button after a skate, the no signal words and a past quarter's kept totals were not tried on the testing project, only on throwaway databases and in Chrome. A real phone, and the summary's download.
+
+## 2026-12-30: The nineteenth sweep goes live
+
+**Asked:** the owner ran `0104` on the real project, saw all 128 rows of `ready.sql` true, and said "put it live".
+
+**Changed:** `sweep-19` merged into `main` (`1926f7d`).
+
+**Checked:** GitHub's three checks passed on the branch and again on `main`. All 686 live files are the same as in the repository. In Chrome, signed out: 12 addresses open with no errors, on phone and computer sizes, and the site keeps its 444 files for use without a signal. From outside, with only the public key, the real project refuses the new script's helper and the club functions.
+
+**Not checked:** the live pages signed in, and a real phone.
