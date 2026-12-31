@@ -9641,3 +9641,15 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **What could a stranger do with this?** Nothing new if it only gathers what is already there: the database already decides who may see and answer each thing, and nobody answers their own. To settle before building: Undo, and approving several at once, are new. Undo must only take back your own answer, for a short time, and approving several must check each one as if it were alone. A practice request from someone under 18 shows only the day, the length, and yes or no to "Checked in" and "ice", as the database gives it now, never the rink or a time of day; the drawing of a request that doesn't add up is an adult's. Changes to permissions get their own separate review.
 
 **Checked:** looked at closely as a picture; no words are cut off. Every name and number is made up.
+
+## 2026-12-30: building "Run the club"
+
+**Asked:** the owner looked at the drawing and said "Build it".
+
+**Plan:** the "Waiting for you" page becomes "Run the club", at the same address, with People and Club beside it. It uses the functions the database already has for each answer, so every rule stays where it was. Tapping a name, or Look, opens the screen that was already there, in a sheet. One small script, `0103`, has the database say which practice requests add up.
+
+**What could a stranger do with this?** Nothing: all of it asks the database who you are each time, as before. What someone in the club could try:
+- **A false practice request made to look right,** so it's approved in one tap with others: a check in in the morning and a claim for the evening, or 25 minutes of ice inside a claim of 12 hours. So the check in has to be from the hour before to the end, the ice has to cover the whole time, and nothing else can be counted for it. The page only shows what the database said.
+- **Learning about someone under 18:** theirs never "add up" on their own, whatever the reason, so the page can't hint at when they skated.
+- **A tap answered twice, or after someone else did:** each answer still says what the screen showed, and the database refuses it if that has changed.
+- **Undo as a way around a rule:** it only works before an answer is sent, so there is no new power to take back what the database has already done.

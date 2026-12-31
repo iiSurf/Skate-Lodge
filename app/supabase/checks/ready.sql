@@ -765,6 +765,10 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname = 'save_member' and p.prosrc like '%is distinct from ''admin''%') or (p.proname = 'club_log' and p.prosrc like '%history_group%') or (p.proname = 'club_roster' and p.prosrc like '%history_group%')
       or (p.proname = 'make_password_code' and p.prosrc like '%by_name%' and p.prosrc not like '%club_log%') or (p.proname = 'decide_asks' and p.prosrc like '%who asked to join%') or (p.proname = 'set_team' and p.prosrc like '%off the competition team%'))$q$) = 6),
   (128, 'Scheduled: the practice heads up and its nightly tidying (0102)',
-    pg_temp.n($q$select count(*) from cron.job where jobname in ('nudge-practice', 'tidy-practice') and active$q$) = 2)
+    pg_temp.n($q$select count(*) from cron.job where jobname in ('nudge-practice', 'tidy-practice') and active$q$) = 2),
+  (129, 'Run the club: the database says which practice requests add up, and only the board can ask (0103)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace
+      and ((p.proname = 'club_waiting' and p.prosrc like '%public.practice_adds(t)%' and p.prosrc like '%public.is_board(p_club)%' and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute'))
+        or (p.proname = 'practice_adds' and p.prosrc like '%public.is_adult(t.user_id)%' and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')))$q$) = 2)
 ) as t(n, what, ok)
 order by n;
