@@ -58,6 +58,10 @@ body[data-scene="ready"] .top { --rk: auto; } .pr-line { position: relative; z-i
 .pr-look { padding: 6px 0 16px; } .pr-look .pr-mid, .pr-look .note { display: block; margin: 0 18px; } .pr-look .note { margin-top: 6px; } .pr-change { display: grid; gap: 13px; padding: 16px 18px; } .pr-change .field[hidden] { display: none; }
 .pr-off { padding-bottom: 14px; } .pr-off .note { margin: 0 16px 12px; } .pr-off .mb-sure { margin: 0 16px; } .pr-goal { text-align: center; } .pr-goal .pr-step { padding: 18px 20px 4px; } .pr-goal .pr-mid { font-size: 3.7rem; } .pr-goal .lk-ln { text-align: left; } .pr-goal .note { margin: 0 0 14px; }
 
+/* The whole competition team in one tap, over the list on Goal and skaters. */
+.pr-team { display: grid; justify-items: center; gap: 7px; margin-bottom: 14px; padding: 18px; text-align: center; } .pr-team[hidden] { display: none; } .pr-team .note { margin: 0; overflow-wrap: anywhere; text-wrap: balance; } .pr-team .btn { margin-top: 7px; }
+.pr-team .pd-head { --hs: 46px; } .pr-team-h { margin: 4px 0 0; font-size: 1.14rem; font-weight: 710; letter-spacing: -0.03em; line-height: 1.25; }
+
 /* ---------- their skates beside the ice ---------- */
 .pr-lanes { padding: 4px 18px; } .pr-lane { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 14px 0; color: inherit; text-decoration: none; } .pr-lane + .pr-lane { border-top: 1px solid var(--line-soft); } .pr-lane.is-axis { padding: 12px 0 2px; } .pr-lane.is-axis > span { display: none; }
 .pr-scale { position: relative; height: 16px; color: var(--mute); font-size: 0.78rem; font-weight: 640; } .pr-scale span { position: absolute; left: var(--a); translate: -50% 0; white-space: nowrap; } .pr-scale span:first-child { translate: 0 0; } .pr-scale span:last-child { translate: -100% 0; }

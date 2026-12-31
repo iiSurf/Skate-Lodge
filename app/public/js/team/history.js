@@ -6,11 +6,15 @@ import { gameCall } from "../account/auto.js";
 import { icon } from "../frame/icons.js";
 import { placeInTime, dayLong, dayMonth, clock, daysTo, no } from "./model.js";
 import { note, said, jelly, words, row } from "./parts.js";
+import { hAndM } from "./practice/words.js";
 
 const ABOUT = [[null, "Everything"], ["people", "People and jobs"], ["practice", "Practice"], ["hours", "Volunteer hours"], ["money", "Money"], ["calendar", "Calendar"], ["other", "The club"]];
 const PIC = { people: ["people", "music"], practice: ["skate", "warmup"], hours: ["heart", "jumplab"], money: ["shirt", "map"], calendar: ["cal", "ice"], other: ["flag", "club"] };
 /* Usernames in a line, as the names the club knows them by. Only whole words that are someone's username. */
 export const withNames = (text, names) => String(text).replace(/[a-z0-9_]{3,20}/g, (u, i, s) => (names.has(u) && !/[a-z0-9_#]/i.test(s[i - 1] || "") && !/[a-z0-9_]/i.test(s[i + u.length] || "") ? names.get(u) : u));
+/* A quarter's lines, said plainly: "21 h each", and no "0h 00m each" when only its days were chosen, as a practice goal does. */
+export const plainly = (text) => String(text).replace(/^set (autumn|winter|spring) quarter: 0h 00m each$/, "chose the days of the $1 quarter")
+  .replace(/^(set (?:the )?(?:autumn|winter|spring) (?:quarter|practice goal): )(\d+)h (\d\d)m each$/, (_, said, h, m) => `${said}${hAndM(h * 60 + Number(m))} each`);
 /* Whoever's name has the typed words in it, as usernames: a line can only be searched by those. */
 export const whoIs = (typed, names) => (typed ? [...names].filter(([, n]) => n.toLowerCase().includes(typed.toLowerCase())).map(([u]) => u).slice(0, 50) : []);
 const dayWords = (day, today) => (day === today ? "Today" : daysTo(day, today) === 1 ? "Yesterday" : day.slice(0, 4) === today.slice(0, 4) ? dayLong(day) : `${dayMonth(day)}, ${day.slice(0, 4)}`);
@@ -27,7 +31,7 @@ export async function history(t) {
   const add = (r, fresh) => {
     if (fresh) (lines = []), (last = null), box.replaceChildren();
     for (const l of r.lines) {
-      const at = placeInTime(l.at), [name, c] = PIC[l.about] || PIC.other, what = withNames(l.action, apart);
+      const at = placeInTime(l.at), [name, c] = PIC[l.about] || PIC.other, what = withNames(plainly(l.action), apart);
       if (at.day !== last) {
         const day = el("section"), h = el("div", "lk-h"), c2 = el("div", "lk-card");
         h.append(el("h2", null, dayWords(at.day, t.today())));

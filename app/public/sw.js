@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "1de6ad90e127";
+const VERSION = "4b0df0eaeeff";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -487,7 +487,7 @@ const SUMS = {
   "/css/game.css": "d6b0f456023b86c2",
   "/css/hatch.css": "cda980ff61449680",
   "/css/home.css": "6ac69c1f49d460d9",
-  "/css/hours.css": "34975747647544bd",
+  "/css/hours.css": "f465faef2f8d5127",
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "09ba831836ea2f64",
@@ -1010,7 +1010,7 @@ const SUMS = {
   "/js/team/fundraisers.js": "b1d218e22fa626cd",
   "/js/team/garment.js": "1251463758cbb180",
   "/js/team/grid.js": "183e1d345ebb2b84",
-  "/js/team/history.js": "86ccba1044869a8e",
+  "/js/team/history.js": "6ea1c3b566989577",
   "/js/team/hours.js": "80320cf6ec1b197a",
   "/js/team/ics.js": "a29885e16a23b173",
   "/js/team/likes.js": "877b67d7cc3aab98",
@@ -1018,12 +1018,12 @@ const SUMS = {
   "/js/team/mine.js": "20070389a3f68127",
   "/js/team/model.js": "99f775a1d162af73",
   "/js/team/orders.js": "7e50afc4c0afa424",
-  "/js/team/parts.js": "0bcc7085c09a1dc8",
+  "/js/team/parts.js": "ccf5ff9e1ad3560d",
   "/js/team/phone.js": "1f5ff4419c7af257",
   "/js/team/photo.js": "9ddf7b680925445b",
   "/js/team/practice/board.js": "4ad154a5efe56fba",
-  "/js/team/practice/goal.js": "5e9c2435f94c63f5",
-  "/js/team/practice/mine.js": "6a1890de802bcb1c",
+  "/js/team/practice/goal.js": "f0b12976b214a91c",
+  "/js/team/practice/mine.js": "5955a2760baeb102",
   "/js/team/practice/pieces.js": "3a33c3266ebba92b",
   "/js/team/practice/words.js": "e94bab45a9bb38ae",
   "/js/team/quarters.js": "24a8273f0752c621",

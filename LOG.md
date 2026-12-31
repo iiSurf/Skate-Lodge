@@ -9556,3 +9556,20 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 ## 2026-12-30: the project's new folder
 
 **Decided:** the owner moved the project out of Documents to `~/claude_sandbox`. The agent works only there and no longer has access to the Documents folder. `CLAUDE.md` says so now. A few drawing scripts in `design/` still name the old folder and won't run until that's changed.
+
+## 2026-12-30: practice hours for the whole competition team in one tap, and four fixes
+
+**Asked:** the owner: could the board see at a glance who gets practice hours, and give them to the competition team with one button? Then "Build and fix", for the button and the four things found while trying the pages on the simulated iPhone.
+
+**Changed:** pages only, on the branch `practice-goal`. No change to the database.
+- Goal and skaters says how many on the competition team are without practice hours, with their pictures and names, and one button flips their switches in the list. Nothing is saved until Save.
+- Saving after switching someone off once did nothing on the simulated iPhone: Safari never showed its own "are you sure?". The practice pages now ask in the app's own sheet (`askFirst` in `js/team/parts.js`), in all four places. Why Safari stayed quiet isn't known. Older pages still use the browser's question.
+- The history said "set winter quarter: 0h 00m each" when a practice goal only chose the days. It says "chose the days of the winter quarter", and other lengths read "20 h". Only what's shown changed, not what's kept.
+- Competition ready said there was no goal when one was set but hadn't started. It says none is running right now.
+- Switching someone off no longer says "Anyone new taps Start".
+
+**What could a stranger do with this?** Nothing new. The button uses the list the board already sees, and saves through the same function, which checks again who is on the board.
+
+**Checked:** three new tests; all 1,869 pass and none fail. Tapped through and looked at with made-up people on a small phone, a phone, a tablet and a computer. On the simulated iPhone with the testing project: the button, Save, switching off through the new question on a page opened by a link (where it failed before), taking the goal away, Competition ready and the history. The made-up club was put back.
+
+**Not checked:** a real phone, and Stop sharing and taking a skate back on the simulated iPhone.

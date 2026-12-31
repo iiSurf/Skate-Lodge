@@ -9,7 +9,7 @@ import { rink, justYou, finishScene, seenFinish, sawFinish } from "../../club/ri
 import { lastPlace } from "../../place.js";
 import { beams } from "../board.js";
 import { TERMS, termWord, dayShort, dayBrief, plusDays, hoursShort, no, many, minutesIn } from "../model.js";
-import { note, said, part, list, row, words, ends, dayRow, seg, input, select, jelly, go, solid } from "../parts.js";
+import { note, said, part, list, row, words, ends, dayRow, seg, input, select, jelly, go, solid, askFirst } from "../parts.js";
 import { OFF, WHY, MEDAL, hAndM, between, spanOfDays, nextMedal } from "./words.js";
 import { bigTime, medalLine, medalImg, facts, onIce, mySpot } from "./pieces.js";
 
@@ -48,7 +48,7 @@ function more(t, r, msg) {
   });
   told.append(jelly("bell", "coach"), words("Heads up", "A private note before you fall behind, once a week at most"), i);
   const stop = button("Stop sharing practice", "btn btn--plain sf-wide", async () => {
-    if (!confirm("Stop sharing? Nothing new goes to your club, and skates you counted before stay counted.")) return;
+    if (!(await askFirst(stop, "Stop sharing practice?", "Nothing new goes to your club, and skates you counted before stay counted.", "Stop sharing"))) return;
     if (await t.save(stop, msg, "start_practice", { p_club: t.club, p_on: false })) keepPractice(false, t.club), t.redraw("Stopped. Start again any time.");
   });
   return [list(row(jelly("clock", "ice"), words("Forgot to track a skate?", "Ask the board to add it"), go(), { href: t.href("practice-ask") }), row(jelly("heart", "jumplab"), words("Ask for time off", "Sick, hurt, exams or away"), go(), { href: t.href("time-off") }),
@@ -61,7 +61,7 @@ export function timeRow(t, x, msg) {
   const back = `Take back ${dayBrief(x.day)}, ${hAndM(x.minutes)}`;
   if (x.how !== "team" && x.state !== "no" && !x.bare) d.append(crossed(back, async (e) => {
     const from = e.currentTarget;
-    if (!confirm(x.state === "waiting" ? "Take this back? The board won't see it." : `Take back ${hAndM(x.minutes)}? It stops counting, and a medal it earned goes too.`)) return;
+    if (!(await askFirst(from, x.state === "waiting" ? "Take this back?" : `Take back ${hAndM(x.minutes)}?`, x.state === "waiting" ? "The board won't see it." : "It stops counting, and a medal it earned goes too.", "Take it back"))) return;
     if (await t.save(from, msg, "take_back_practice", { p_id: x.id })) t.redraw("Taken back.");
   }));
   return d;
@@ -193,7 +193,7 @@ export async function ready(t) {
   const r = await t.call("club_ready");
   if (!r) return;
   const acts = [r.mine && t.link("My hours", "practice"), r.board && t.link("Practice leaderboard", "leaders", null, "btn btn--plain sf-wide")].filter(Boolean);
-  if (!r.on) return t.draw({ title: "Competition ready", scene: "show", hero: [beams()], left: [el("p", "card", "There's no practice goal right now. Once the board sets one, everyone keeping up is here."), ...acts] });
+  if (!r.on) return t.draw({ title: "Competition ready", scene: "show", hero: [beams()], left: [el("p", "card", "No practice goal is running right now. Once one starts, everyone keeping up is here."), ...acts] });
   const line = onIce(t, [...r.ready].sort((a, b) => Number(b.me) - Number(a.me)));
   if (r.mine && !r.mine.ready) line.append(mySpot(r.mine.to_go));
   const mine = r.mine && !r.mine.ready && list(row(null, words(r.mine.to_go ? `${hAndM(r.mine.to_go)} to your spot` : "Your spot is waiting", "Only you see this"), solid("My hours"), { href: t.href("practice") }));

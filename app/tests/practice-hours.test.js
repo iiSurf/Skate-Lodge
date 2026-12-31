@@ -13,6 +13,7 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
 globalThis.matchMedia ||= () => ({ matches: false, addEventListener() {} });
 const B = await import("../public/js/team/practice/board.js"), MINE = await import("../public/js/team/practice/mine.js"), W = await import("../public/js/team/practice/words.js");
 const M = await import("../public/js/team/model.js"), A = await import("../public/js/team/asked.js"), P = await import("../public/js/account/practice.js"), C = await import("../public/js/account/clear.js");
+const G = await import("../public/js/team/practice/goal.js"), H = await import("../public/js/team/history.js");
 const { goesTo } = await import("../public/js/game/goes.js");
 
 test("the leaderboard: most practiced first, or most to go, or by name, and whoever hasn't started comes last", () => {
@@ -58,6 +59,30 @@ test("medals at half, three quarters and all of a goal, the weeks of a quarter, 
   assert.deepEqual([0, 45, 60, 134].map(W.hAndM), ["0 h", "45 m", "1 h", "2 h 14 m"]);
   const weeks = W.weeksOf([{ state: "yes", day: "2026-12-07", minutes: 60 }, { state: "yes", day: "2026-12-14", minutes: 30 }, { state: "waiting", day: "2026-12-14", minutes: 99 }, { state: "yes", day: "2027-02-26", minutes: 25 }], "2026-12-07", "2027-02-26");
   assert.deepEqual([weeks.length, weeks[0], weeks[1], weeks.at(-1)], [12, 60, 30, 25]);
+});
+
+test("the competition team in one tap: who is named, and what is said once it's saved", () => {
+  assert.equal(G.namesOf(["Ada"]), "Ada");
+  assert.equal(G.namesOf(["Ada", "Bo"]), "Ada and Bo");
+  assert.equal(G.namesOf(["Ada", "Bo", "Cy", "Di"]), "Ada, Bo, Cy and Di");
+  assert.equal(G.namesOf(["Ada", "Bo", "Cy", "Di", "Ed"]), "Ada, Bo, Cy and 2 more");
+  assert.equal(G.savedWords({ ada_ex: true, bo_ex: false }), "Saved. Anyone new taps Start before anything is shared.");
+  assert.equal(G.savedWords({ bo_ex: false }), "Saved.", "nobody new has anything to start");
+  const js = read("public/js/team/practice/goal.js");
+  assert.match(js, /others\.filter\(\(p\) => p\.on_team\)/, "only people the board may choose");
+  assert.doesNotMatch(js, /mates[^;]*checked = false/, "it never switches anyone off");
+});
+
+test("the practice pages ask in the app's own sheet: the browser's question can stay away, and then a button does nothing", () => {
+  for (const f of ["goal", "mine", "board", "pieces"]) assert.doesNotMatch(read(`public/js/team/practice/${f}.js`), /\bconfirm\(/, f);
+  assert.match(read("public/js/team/parts.js"), /export function askFirst[\s\S]{0,600}addEventListener\("close", \(\) => done\(false\)\)/, "closing it is a no");
+});
+
+test("the history says a quarter's lines plainly, and leaves every other line as it was written", () => {
+  assert.equal(H.plainly("set winter quarter: 0h 00m each"), "chose the days of the winter quarter");
+  assert.equal(H.plainly("set winter quarter: 10h 30m each"), "set winter quarter: 10 h 30 m each");
+  assert.equal(H.plainly("set the winter practice goal: 21h 00m each"), "set the winter practice goal: 21 h each");
+  for (const x of ["gave practice hours to ada_ex", "made the fundraiser set winter quarter: 0h 00m each", "took away the winter practice goal"]) assert.equal(H.plainly(x), x);
 });
 
 test("every no the practice functions can give has words of its own on the page that asks", () => {
