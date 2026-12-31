@@ -32,7 +32,7 @@ The owner said "start building" on 2026-11-22. Build in the order of `BUILD.md`,
 
 - MySkate (Artifact 2) is in `../MySkate`. Live at https://iisurf.github.io/MySkate/. It stays as it was submitted: read it, reuse its ideas and code here, and never write into that folder.
 - MySkate Coach (Artifact 3) is in `../MySkate-Coach`. Same rule. Its pattern is worth keeping: the model answers in a fixed shape and plain code checks the answer.
-- The owner lets the agent work only inside `~/Documents/claude-workspace`.
+- The owner lets the agent work only inside `~/claude_sandbox`, where this project now lives (`~/claude_sandbox/claude-workspace/Skate-Lodge`). The agent no longer has access to the Documents folder: never read, search or write there, or anywhere else on the Mac.
 
 ## Decisions that shape everything
 

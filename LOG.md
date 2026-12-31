@@ -9552,3 +9552,7 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** all 82 tests in order; 22 of the 23 sweeps, and the last (`sweep_18_abuse.sql`, a speed limit) three times alone, since it went just over its second beside everything else; the paste as one piece, and that it keeps nothing if it fails. `sweep_18_anon_invite.sql` still fails, the known gap. 1,866 app tests pass and none fail.
 
 **Not checked:** GitHub's own run of this, and eight check-ins at the same moment, since the throwaway database has one connection.
+
+## 2026-12-30: the project's new folder
+
+**Decided:** the owner moved the project out of Documents to `~/claude_sandbox`. The agent works only there and no longer has access to the Documents folder. `CLAUDE.md` says so now. A few drawing scripts in `design/` still name the old folder and won't run until that's changed.
