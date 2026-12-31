@@ -9631,3 +9631,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** GitHub's three checks passed on the branch before the merge. All 679 live files are the same as in the repository. In Chrome, signed out: 12 pages open with no errors, the app's files are kept for use with no signal (437 files), and a club's practice page asks for an account. From outside, with only the public key, the main project has the new practice functions and refuses to run them.
 
 **Not checked:** the live pages signed in, as a president or a skater, and a real phone.
+
+## 2026-12-30: a drawing of "Run the club"
+
+**Asked:** the owner wondered about "a mission control page for the president", worried about "needing to go through so many menus in order to approve and review and accept and reject things", then said "Draw it".
+
+**Drawn, nothing built:** `design/run-the-club.html` and its picture. One page in three parts: Waiting (who asked to join, practice, time off and volunteer hours, answered right there, with Undo), People (a team switch and a practice switch for each, and one button for anyone on the team without practice hours), and Club (both goals, and a way to everything else). On a computer all three are side by side. Home has it near the top while something is waiting. Also drawn: a request that doesn't add up, one person's position and jobs, nothing waiting, and what another board member sees.
+
+**What could a stranger do with this?** Nothing new if it only gathers what is already there: the database already decides who may see and answer each thing, and nobody answers their own. To settle before building: Undo, and approving several at once, are new. Undo must only take back your own answer, for a short time, and approving several must check each one as if it were alone. A practice request from someone under 18 shows only the day and the length, so "Checked in, ice" is left off theirs. Changes to permissions get their own separate review.
+
+**Checked:** looked at closely as a picture; no words are cut off. Every name and number is made up.
