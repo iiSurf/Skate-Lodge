@@ -9588,4 +9588,6 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 
 **Checked:** 1,870 app tests pass and none fail. All 82 database tests in order pass, and 23 of the 24 on their own copies; `sweep_18_anon_invite.sql` still fails, the known gap. Looked at with made-up people on a small phone, a phone and a computer: a running goal, sharing stopped and no goal, and taking back a skate and time off.
 
-**Not checked:** the testing project, where `0102` has to be run again, the simulated iPhone, and GitHub's own run. The branch `ask-first` doesn't have this yet.
+**Then on the simulated iPhone,** after the owner ran `0102` again on the testing project: a skate from before the quarter starts shows and can be taken back; it's still listed after Stop sharing and with no goal; and when the president switched the skater off, it left the board's list. The made-up club was put back. Safari showed the old words on the switch off question until the page was reloaded, though the server was already sending the new ones.
+
+**Not checked:** a real phone, time off on the simulated iPhone, and GitHub's own run. The branch `ask-first` doesn't have this yet.
