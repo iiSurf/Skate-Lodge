@@ -25,7 +25,7 @@ insert into t (club, day) select id, public.la_today() from public.clubs where n
 insert into public.club_members (club_id, user_id, role, board, on_team, practice, practice_since, practice_started, since) select t.club, pg_temp.id(x), r, b, true, true, now() - interval '30 days', now() - interval '30 days', now() - interval '40 days'
   from t, (values ('01','admin',false),('02','skater',true),('03','skater',false),('04','skater',false),('05','skater',false)) v(x, r, b);
 insert into public.club_quarters (club_id, year, term, starts, ends, needed, practice) select club, public.school_year(day), 'winter', greatest(day - 25, make_date(public.school_year(day), 7, 1)), greatest(day - 25, make_date(public.school_year(day), 7, 1)) + 69, 0, 1200 from t;
-delete from public.sessions; delete from public.source_checks;
+delete from public.sessions; delete from public.source_checks; delete from public.ice_kept;
 
 -- ---------- 1. when someone under 18 skated can't be measured ----------
 insert into public.practice_times (club_id, user_id, day, how, rink_id, came, went, asked, minutes, ice, state) select club, pg_temp.id(x), day - 1, 'here', 'kraken', public.la_at(day - 1, '16:10'), public.la_at(day - 1, '17:25'), 75, 75, 'unknown', 'yes' from t, unnest(array['03','05']) x;

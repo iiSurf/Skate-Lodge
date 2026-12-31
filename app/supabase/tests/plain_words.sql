@@ -25,8 +25,8 @@ begin
   select count(*) into n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'make_password_code' and p.prosrc like '%''made a new-password code for''%';
   if n <> 1 then raise exception 'TEST FAILED: the owner''s list would refuse a password code'; end if;
 end $$;
--- Run again, it changes nothing and still says yes. (0080 counts the sessions in the trophy's own name instead, so its old words are put back for a moment.)
-create function public.old_words() returns text language sql as $$ select 'Finding your rhythm' $$;
+-- Run again, it changes nothing and still says yes. (0080 counts the sessions in the trophy's own name instead, and 0102 keeps password codes out of the club's history, so their old words are put back for a moment.)
+create function public.old_words() returns text language sql as $$ select 'Finding your rhythm' || 'made a password code for ' $$;
 \ir ../migrations/0075_plain_words.sql
 rollback;
 \o

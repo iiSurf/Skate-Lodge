@@ -9538,3 +9538,17 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **What could a stranger do with this?** Nothing new. The names come from `club_names()` as before, which gives an adult's whole name to the club, and only the first name of someone under 18 unless the reader is the president or on the board.
 
 **Checked:** a new test, and all 1,866 pass. Looked at with made-up people sharing a first name, an initial and a whole name, on a small phone, a phone and a computer.
+
+## 2026-12-30: GitHub's database check stopped practice hours, over two tests
+
+**What happened:** `test` and `access` passed on the branch `practice-goal`, and `sql` failed. Two tests were wrong. `0102` was not, and didn't change.
+- `plain_words.sql` runs `0075` a second time, and `0075` wants each of its sentences to still be in a function. `0102` keeps password codes out of the club's history, so one sentence is gone on purpose. The test now puts it back for a moment, as it already did for a trophy's old name.
+- `practice_review.sql` expects a rink with no ice times kept, but `practice_hours.sql`, which runs before it in the same database, leaves some. It now clears them first. GitHub stops at the first failure, so it hadn't got this far.
+
+**Why it wasn't seen before the push:** the throwaway runner skipped every line that starts with a backslash, which is how a test runs a script again, and gave each test its own database. GitHub runs 82 of them one after another in one. A new runner reads GitHub's own list and does the same. So the entry above that says eleven tests need the real Postgres was wrong: they pass once they are run the way GitHub runs them.
+
+**Also:** the owner ran `0102` and `ready.sql` on the testing project. Every row was true but "Sign-ups closed", which is false there on purpose. The real project has neither yet.
+
+**Checked:** all 82 tests in order; 22 of the 23 sweeps, and the last (`sweep_18_abuse.sql`, a speed limit) three times alone, since it went just over its second beside everything else; the paste as one piece, and that it keeps nothing if it fails. `sweep_18_anon_invite.sql` still fails, the known gap. 1,866 app tests pass and none fail.
+
+**Not checked:** GitHub's own run of this, and eight check-ins at the same moment, since the throwaway database has one connection.
