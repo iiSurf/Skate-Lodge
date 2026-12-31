@@ -761,11 +761,11 @@ The second bot's sweep tests and the fixes for them (LOG.md, 2026-12-13) left qu
 
 The owner wondered about "a mission control page for the president with all of the assignments, switches, and everything", worried about "needing to go through so many menus", and said "Build it" to `design/run-the-club.jpg`.
 
-- [ ] One page in three parts, side by side on a computer: Waiting (who asked to join, practice, time off and volunteer hours, answered right there), People (a team switch and a practice switch for each, and one button for anyone on the team without practice hours), and Club (both goals, who is falling behind, and a way to everything else).
-- [ ] Undo. The agent's details: an answer waits 6 seconds before it's sent, so taking it back means nothing was ever sent, and nobody is told and then untold. Giving another answer, or leaving the page, sends it at once.
-- [ ] Practice requests that add up can be approved together. The database decides which do: an adult who checked in at that rink around then, with ice for the whole of it, and nothing else counted for that time. Anything else has to be looked at, and so does every request from someone under 18, so the board learns nothing new about when they skated.
-- [ ] On Home, a gold "Run the club" bar while something waits, in the place of the gold bar with their title.
-- [ ] Anyone else on the board sees only what their job allows, and nobody answers their own.
+- [x] One page in three parts, side by side on a computer: Waiting (who asked to join, practice, time off and volunteer hours, answered right there), People (a team switch and a practice switch for each, and one button for anyone on the team without practice hours), and Club (both goals, who is falling behind, and a way to everything else).
+- [x] Undo. The agent's details: an answer waits 6 seconds before it's sent, so taking it back means nothing was ever sent, and nobody is told and then untold. Giving another answer, or leaving the page, sends it at once.
+- [x] Practice requests that add up can be approved together. The database decides which do: an adult who checked in at that rink around then, with ice for the whole of it, and nothing else counted for that time. Anything else has to be looked at, and so does every request from someone under 18, so the board learns nothing new about when they skated.
+- [x] On Home, a gold "Run the club" bar while something waits, in the place of the gold bar with their title.
+- [x] Anyone else on the board sees only what their job allows, and nobody answers their own.
 
 ### Practice hours for the team (the owner, 2026-12-30)
 
