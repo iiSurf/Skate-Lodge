@@ -73,11 +73,6 @@ test("the competition team in one tap: who is named, and what is said once it's 
   assert.doesNotMatch(js, /mates[^;]*checked = false/, "it never switches anyone off");
 });
 
-test("the practice pages ask in the app's own sheet: the browser's question can stay away, and then a button does nothing", () => {
-  for (const f of ["goal", "mine", "board", "pieces"]) assert.doesNotMatch(read(`public/js/team/practice/${f}.js`), /\bconfirm\(/, f);
-  assert.match(read("public/js/team/parts.js"), /export function askFirst[\s\S]{0,600}addEventListener\("close", \(\) => done\(false\)\)/, "closing it is a no");
-});
-
 test("the history says a quarter's lines plainly, and leaves every other line as it was written", () => {
   assert.equal(H.plainly("set winter quarter: 0h 00m each"), "chose the days of the winter quarter");
   assert.equal(H.plainly("set winter quarter: 10h 30m each"), "set winter quarter: 10 h 30 m each");

@@ -22,6 +22,7 @@ import * as J from "./journal/model.js";
 import { playIcon } from "./frame/icons.js";
 import { journalStore } from "./journal/store.js";
 import { noteCard, pageCard, ic } from "./journal/look.js";
+import { askFirst } from "./frame/ask.js";
 
 const KEY = "skatelodge.programs.v1", PRACTICE = "skatelodge.practice.v1";
 const $ = (id) => document.getElementById(id);
@@ -936,6 +937,19 @@ const showErr = (id, words) => { const n = $(id); if (n) (n.textContent = words,
 
 /* ---------- taps ---------- */
 
+async function remove(p, opener) {
+  if (!(await askFirst(opener, `Delete ${p.name}?`, "This can't be undone.", "Delete"))) return;
+  state.list = state.list.filter((x) => x.id !== p.id);
+  save();
+  forgetProgram(p.id);
+  dropMusic(p.id).catch(() => {});
+  /* Its journal goes with it, here and (when the deletion reaches it) in the account. */
+  journalStore.removeProgram(p.id).catch(() => {});
+  state.pages = state.pages.filter((x) => x.program !== p.id);
+  $("pg-det").close();
+  go(null);
+}
+
 /* The taps that need no program open. */
 const NO_PROGRAM = new Set(["open", "home", "view", "new", "kind", "create", "close"]);
 
@@ -1022,18 +1036,7 @@ function onClick(ev) {
       $("pg-det").close();
       return render();
     }
-    case "dt-del": {
-      if (!confirm(`Delete ${p.name}? This can't be undone.`)) return;
-      state.list = state.list.filter((x) => x.id !== p.id);
-      save();
-      forgetProgram(p.id);
-      dropMusic(p.id).catch(() => {});
-      /* Its journal goes with it, here and (when the deletion reaches it) in the account. */
-      journalStore.removeProgram(p.id).catch(() => {});
-      state.pages = state.pages.filter((x) => x.program !== p.id);
-      $("pg-det").close();
-      return go(null);
-    }
+    case "dt-del": return remove(p, b);
     case "fix": change(P.updateElement(p, id, { at: Number(b.dataset.at) })); return render();
     case "moment": {
       const at = P.parseTime($("mom-at").value), words = $("mom-text").value.trim();

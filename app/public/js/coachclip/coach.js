@@ -13,6 +13,7 @@ import { skillPic } from "../home/tiles.js";
 import { picturesIn } from "../skill/pictures.js";
 import { wornBy } from "./dressed.js";
 import { openPersonMenu } from "../safety/menu.js";
+import { askFirst } from "../frame/ask.js";
 
 const AS = { as: "rowan_edges" };
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
@@ -168,7 +169,7 @@ function repliesOf(c) {
   for (const r of c.replies) {
     const row = el("div", "cc-said-row");
     const rep = button("Report", "btn btn--plain btn--small", async () => {
-      if (!confirm(`Send this reply to Skate Lodge to look at? ${c.student} isn't told.`)) return;
+      if (!(await askFirst(rep, "Send this reply to Skate Lodge to look at?", `${c.student} isn't told.`, "Send it"))) return;
       const x = await clipCall("report-reply", { reply: r.id }, AS);
       rep.textContent = x?.ok ? "Reported" : "Try again";
       rep.disabled = Boolean(x?.ok);

@@ -32,7 +32,7 @@ test("each position fits the box and the database's rule for a title, and only f
 test("an order is taken off only for someone who has left, by whoever runs orders, and asks first", () => {
   const js = read("public/js/team/orders.js"), sql = read("supabase/migrations/0090_take_off_order.sql");
   assert.match(js, /p\.left && own\.length > 0 && button\("Take this order off"/);
-  assert.match(js, /if \(!confirm\(`Take /);
+  assert.match(js, /if \(!\(await askFirst\(b, `Take /);
   assert.match(sql, /o := public\.hold_order\(p_id\);/);
   assert.match(sql, /not exists \(select 1 from public\.club_members m where m\.club_id = o\.club_id and m\.user_id = p\.id\)/);
   assert.match(js, /r\.can_run && t\.link\("New order", "build"\)/, "members never see New order");

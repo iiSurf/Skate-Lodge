@@ -19,6 +19,7 @@ import { skillForJump } from "../celebrate/stamps.js";
 import { syncSoon } from "../account/auto.js";
 import { stamp } from "../account/stamps.js";
 import { thing, goIcon } from "../frame/icons.js";
+import { askFirst } from "../frame/ask.js";
 
 const JUMPS = { waltz: "Waltz jump", "toe-loop": "Toe loop", salchow: "Salchow", loop: "Loop", flip: "Flip", lutz: "Lutz", axel: "Axel", other: "Another jump" };
 const LEVELS = { 1: "single", 2: "double", 3: "triple", 4: "quad" };
@@ -382,7 +383,7 @@ export async function openClip(id) {
     const words = r?.why ? say(r.why) : kept ? `${kept.coach} can't watch your clips right now, and you can't replay this one either. It's deleted on ${shortDay(kept.deletes_at)}, or you can delete it now.` : "This clip has been deleted.";
     const acts = el("div", "cc-acts");
     acts.append(button("Close", "btn btn--plain", () => dialog.close()));
-    if (kept) acts.append(button(`Delete from ${kept.coach}`, "btn btn--plain cc-del", () => removeClip(kept, msg, dialog)));
+    if (kept) acts.append(button(`Delete from ${kept.coach}`, "btn btn--plain cc-del", (e) => removeClip(kept, msg, dialog, e.currentTarget)));
     inn.replaceChildren(el("div", "bell-grab"), el("p", null, words), msg, acts);
     return;
   }
@@ -439,7 +440,7 @@ export async function openClip(id) {
       holder.replaceChildren(stage.el, controls(stage));
       stage.fit();
     });
-    const del = button(`Delete from ${c.coach}`, "btn btn--plain cc-del", () => removeClip(c, msg, dialog));
+    const del = button(`Delete from ${c.coach}`, "btn btn--plain cc-del", (e) => removeClip(c, msg, dialog, e.currentTarget));
     const acts = el("div", "cc-acts");
     acts.append(watch, del);
     card.append(acts, holder, el("p", "note", `Unlinking ${c.coach} deletes every clip you've sent them.`));
@@ -508,8 +509,8 @@ async function noteMenu(c, opener, msg, dialog) {
   ], { onDone: (what) => what === "block" && (ringSweep(), loadSent().then(() => onChange?.()), dialog.close()) });
 }
 
-async function removeClip(c, msg, dialog) {
-  if (!confirm(`Delete this clip from ${c.coach}? It's deleted right away, with your replies. This can't be undone.`)) return;
+async function removeClip(c, msg, dialog, opener) {
+  if (!(await askFirst(opener, `Delete this clip from ${c.coach}?`, "It's deleted right away, with your replies. This can't be undone.", "Delete"))) return;
   const r = await clipCall("delete", { id: c.id });
   if (!r?.ok) return (msg.textContent = say(r?.why));
   await loadSent();

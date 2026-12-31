@@ -2,7 +2,7 @@
 import { gameCall } from "../account/auto.js";
 import { el, button, sheetOf } from "../messages/el.js";
 import { no } from "./model.js";
-import { note, said } from "./parts.js";
+import { note, said, askFirst } from "./parts.js";
 import { clubIcs } from "./ics.js";
 
 export async function phoneSheet(t, opener) {
@@ -37,8 +37,8 @@ export async function phoneSheet(t, opener) {
     google.target = "_blank";
     google.rel = "noopener noreferrer";
     const change = (what, args, ask, then) => async (e) => {
-      if (!confirm(ask)) return;
       const b = e.currentTarget;
+      if (!(await askFirst(b, ...ask))) return;
       b.disabled = true;
       const x = await gameCall(what, args).catch(() => null);
       b.disabled = false;
@@ -46,8 +46,8 @@ export async function phoneSheet(t, opener) {
       else msg.textContent = no(x?.why);
     };
     const pair = el("div", "sf-btns");
-    pair.append(button("Make a new link", "btn btn--plain", change("calendar_link", { p_club: t.club, p_new: true }, "Make a new link? The old one stops, so these events leave any calendar using it. Then add the new one.", (x) => (draw(x.key), (msg.textContent = "Here's your new link. The old one has stopped.")))),
-      button("Turn it off", "btn btn--plain", change("stop_calendar_link", { p_club: t.club }, "Turn your link off? These events leave any calendar using it.", () => (s.close(), t.say("Your calendar link is off.")))));
+    pair.append(button("Make a new link", "btn btn--plain", change("calendar_link", { p_club: t.club, p_new: true }, ["Make a new link?", "The old one stops, so these events leave any calendar using it. Then add the new one.", "Make a new link"], (x) => (draw(x.key), (msg.textContent = "Here's your new link. The old one has stopped.")))),
+      button("Turn it off", "btn btn--plain", change("stop_calendar_link", { p_club: t.club }, ["Turn your link off?", "These events leave any calendar using it.", "Turn it off"], () => (s.close(), t.say("Your calendar link is off.")))));
     const box = el("div", "stack");
     s.fill(heading, box);
     box.append(

@@ -28,6 +28,7 @@ import { isWide, WIDE } from "./frame/side.js";
 import { readFirstDay, writeFirstDay } from "./firstday/model.js";
 import { onNewDay, weekKey } from "./util.js";
 import { ACHES_KEY, SPOTS, SIDES, cleanAches, addAche, removeAche, toggleRest, repeated, repeatWords, acheWords, weekLine, restChoices, achesCSV, addDays } from "./practice/aches.js";
+import { askFirst } from "./frame/ask.js";
 
 const KEY = "skatelodge.practice.v1", DRAFT = "skatelodge.practice.v1.draft";
 const $ = (id) => document.getElementById(id);
@@ -468,8 +469,8 @@ function renderAdder() {
   if (view === "skills") pictures(lines);
 }
 
-$("plan-clear").addEventListener("click", () => {
-  if (!log.plan.items.length || !confirm("Clear tonight's plan?")) return;
+$("plan-clear").addEventListener("click", async () => {
+  if (!log.plan.items.length || !(await askFirst($("plan-clear"), "Clear tonight's plan?", null, "Clear it"))) return;
   log.plan.items = [];
   changed();
   stamp("plan");
@@ -1031,8 +1032,8 @@ $("aches-csv").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   $("aches-msg").textContent = "Downloaded.";
 });
-$("aches-wipe").addEventListener("click", () => {
-  if (!confirm("Delete every sore spot and rest day, here and in your account? This can't be undone.")) return;
+$("aches-wipe").addEventListener("click", async () => {
+  if (!(await askFirst($("aches-wipe"), "Delete every sore spot and rest day?", "They're deleted here and in your account. This can't be undone.", "Delete them all"))) return;
   /* An empty record, noted as the latest change, so the account's copy is emptied at the next sync too. */
   saveAches(cleanAches(null));
   $("aches-msg").textContent = "Deleted.";
@@ -1060,9 +1061,9 @@ $("csv").addEventListener("click", () => {
 
 $("wipe").addEventListener("click", async () => {
   const account = await inAccount();
-  if (!confirm(account
-    ? "Delete tonight's plan and every session in the practice log, on this device and in your account? This can't be undone."
-    : "Delete tonight's plan and every session in the practice log on this device? This can't be undone.")) return;
+  if (!(await askFirst($("wipe"), "Delete your whole practice log?", account
+    ? "Tonight's plan and every session are deleted, on this device and in your account. This can't be undone."
+    : "Tonight's plan and every session on this device are deleted. This can't be undone.", "Delete it all"))) return;
   /* The phone's log goes inside the same step as the account's, so a sync can't start in between and send it back up
      (bug hunt, 2026-12-04). */
   const cleared = await deleteRemoteAll("practice", () => {

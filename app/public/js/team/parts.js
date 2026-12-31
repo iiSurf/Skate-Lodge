@@ -1,8 +1,10 @@
 /* Small pieces Club life's screens share (design/club-life.jpg). Words only ever go on the page as text. */
 import { gameCall } from "../account/auto.js";
-import { el, button, hidden, sheetOf } from "../messages/el.js";
+import { el, button, hidden } from "../messages/el.js";
 import { icon, goIcon } from "../frame/icons.js";
 import { LEADS, morningOf, no, plusDays, dayLong, dayBrief, momentOf, placeInTime, clock, many } from "./model.js";
+
+export { askFirst } from "../frame/ask.js"; // every page's question before something is taken away
 
 export const card = (...kids) => {
   const c = el("section", "card stack tm-card");
@@ -88,16 +90,6 @@ export function bigOn(n, text, one = false) {
   const p = el("p", `tm-big${beside ? " is-beside" : ""}`), b = el("b", null, n), s = el("span", null, text);
   p.append(b, " ", s);
   return [p, b, s];
-}
-/* Asks before something is taken away, in the app's own sheet: true for yes, false for Cancel or closing it. The browser's own
-   question can stay away without a word, and then the button does nothing (seen on the simulated iPhone, 2026-12-30). */
-export function askFirst(opener, title, text, yes) {
-  return new Promise((done) => {
-    const w = sheetOf(opener, title), box = el("div", "stack"), answer = (v) => () => (done(v), w.close());
-    box.append(button(yes, "btn sf-wide", answer(true)), button("Cancel", "btn btn--plain sf-wide", answer(false)));
-    w.fill(el("h2", "ms-more", title), note(text), box);
-    box.closest("dialog").addEventListener("close", () => done(false)); // after an answer, this one changes nothing
-  });
 }
 /* Things to do, as jelly icons in a row: [icon, colour, name, where to go or what to do]. */
 export function tools(label, items) {

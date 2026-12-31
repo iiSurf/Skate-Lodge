@@ -48,7 +48,7 @@ function prefixed(storage) {
 
 /* signOut() signs this phone out; signedIn() says whether it still is; storage is localStorage; deleteJumps() removes
    Jump Lab's jumps and clips; sendFirst() sends anything not yet in the account and says whether all of it got there.
-   stillClear(), asked after that, may say no: then nothing is removed.
+   stillClear(), asked after that, may say no, at once or as a promise: then nothing is removed.
    Resolves to { signedOut, left, waiting, kept }, where left lists what couldn't be removed, so may still be on the phone:
    any of "log", "jumps", "music" and "journal", or nothing. deleteMusic() removes the music room's files, and
    deleteJournal() the journal's pages. If something couldn't be sent (waiting), or the phone is still signed in, nothing is
@@ -62,7 +62,7 @@ export async function signOutAndClear({ signOut, signedIn, storage, tab = null, 
   }
   if (!sent) return { signedOut: false, left: [], waiting: true };
   /* That sync found records the account won't take, and the skater, asked again, chose to keep them (account.js). */
-  if (stillClear && !stillClear()) return { signedOut: false, left: [], kept: true };
+  if (stillClear && !(await stillClear())) return { signedOut: false, left: [], kept: true };
   try {
     await signOut();
   } catch {

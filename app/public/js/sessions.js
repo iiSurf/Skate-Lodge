@@ -36,6 +36,7 @@ import { WEEK_PICKS_KEY } from "./report/picks.js";
 import { icon } from "./frame/icons.js";
 import { GOAL } from "./home/rings.js";
 import { onNewDay, once } from "./util.js";
+import { askFirst } from "./frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 const main = $("main");
@@ -369,7 +370,7 @@ function drawOne(s) {
   out.push(two);
 
   const acts = el("div", "ss-two");
-  acts.append(btn("Delete", "btn btn--plain ss-btn", () => removeSession(s)), btn("Edit", "btn ss-btn", () => openEdit(s)));
+  acts.append(btn("Delete", "btn btn--plain ss-btn", (e) => removeSession(s, e.currentTarget)), btn("Edit", "btn ss-btn", () => openEdit(s)));
   out.push(acts);
   const msg = el("p", "note");
   msg.id = "ss-msg";
@@ -432,8 +433,8 @@ function skillLine(e) {
 }
 
 /* Delete: from this phone and, when signed in, from the account (as Practice does). */
-async function removeSession(s) {
-  if (!confirm("Delete this session? Its skills, minutes and times go too. Journal pages and sore spots stay.")) return;
+async function removeSession(s, opener) {
+  if (!(await askFirst(opener, "Delete this session?", "Its skills, minutes and times go too. Journal pages and sore spots stay.", "Delete"))) return;
   const next = cleanLog({ ...readLog(), sessions: readLog().sessions.filter((x) => x.id !== s.id) });
   if (!writeLog(next)) return ($("ss-msg").textContent = "This browser isn't saving the change. Are you in a private window?");
   /* Log today carries on with a timed session, so its half-written copy goes too, or saving there brought the session

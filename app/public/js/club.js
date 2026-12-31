@@ -25,6 +25,7 @@ import { clubHead, photoActs } from "./club/faces.js";
 import { drawRooms, clearRooms } from "./club/rooms.js";
 import { drawChallenge, clearChallenge } from "./challenge/club.js";
 import { clubNames, called, beside, inFull, NAME_NOTE, YOUNG_NOTE, NAME_NO, firstWord } from "./club/names.js";
+import { askFirst } from "./frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 /* The database's word for the president is still "admin" (0055). One to a club (the owner, 2026-12-22). */
@@ -116,8 +117,8 @@ function show(mine) {
   $("paused").replaceChildren(...paused.map((c) => {
     const row = el("div", "stack"), msg = el("p", "note");
     msg.setAttribute("role", "status");
-    row.append(el("p", null, `${c.name} is paused while Skate Lodge looks into something.`), button("Leave this club", "btn btn--plain btn--small", async () => {
-      if (!confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
+    row.append(el("p", null, `${c.name} is paused while Skate Lodge looks into something.`), button("Leave this club", "btn btn--plain btn--small", async (e) => {
+      if (!(await askFirst(e.currentTarget, `Leave ${c.name}?`, "Any coaching there ends too.", "Leave"))) return;
       const r = await gameCall("leave_club", { p_club: c.id });
       if (!r?.ok) return (msg.textContent = r?.why ? "A president can't leave while others are in the club." : "That didn't go through. Try again in a minute.");
       ringSweep();
@@ -968,7 +969,7 @@ let leaving = false;
 $("leave").addEventListener("click", async () => {
   if (leaving) return;
   const c = clubs.find((x) => x.id === (club?.id ?? current)); // the one on the screen
-  if (!c || !confirm(`Leave ${c.name}? Any coaching there ends too.`)) return;
+  if (!c || !(await askFirst($("leave"), `Leave ${c.name}?`, "Any coaching there ends too.", "Leave"))) return;
   /* Refused (the president, while others are still in the club: second look, 2026-12-05): say why, and stay. */
   leaving = true;
   let r = null;

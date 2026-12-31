@@ -4,6 +4,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import "./ask-answer.mjs"; // the pages' questions
 
 /* ---------- a pretend browser ---------- */
 
@@ -125,7 +126,7 @@ globalThis.dispatchEvent = () => true;
 globalThis.alert = () => {};
 const asked = [];
 let yes = () => true;
-globalThis.confirm = (words) => (asked.push(words), yes(words));
+globalThis.__answer = (words) => (asked.push(words), yes(words));
 globalThis.fetch = async (url) => {
   if (!net.online) throw new TypeError("Failed to fetch");
   if (url === "/api/messages") return { ok: true, json: async () => ({ ok: true, messages: [] }) };
@@ -475,10 +476,12 @@ test("A14: Sign out and clear says when records are only on this device, and kee
 });
 
 test("A14: when the sync before clearing is what finds them, it asks again, and no removes nothing", async () => {
-  let removed = 0;
-  const r = await signOutAndClear({ sendFirst: async () => true, stillClear: () => false, signOut: async () => removed++, signedIn: async () => false, storage: { removeItem: () => removed++, getItem: () => null }, deleteJumps: async () => removed++ });
-  assert.equal(removed, 0);
-  assert.equal(clearWords(r), "You're still signed in, and nothing was removed from this device.");
+  for (const stillClear of [() => false, async () => false]) { // the app's own sheet answers with a promise
+    let removed = 0;
+    const r = await signOutAndClear({ sendFirst: async () => true, stillClear, signOut: async () => removed++, signedIn: async () => false, storage: { removeItem: () => removed++, getItem: () => null }, deleteJumps: async () => removed++ });
+    assert.equal(removed, 0);
+    assert.equal(clearWords(r), "You're still signed in, and nothing was removed from this device.");
+  }
 });
 
 test("C3: what a sync reads is asked for together, at most six at once, and a first move-in goes in batches", async () => {

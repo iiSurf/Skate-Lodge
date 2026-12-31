@@ -15,6 +15,7 @@ import { WORDS } from "./words.js";
 import { autoSync, syncSoon, forgetPage } from "./account/auto.js";
 import { later } from "./account/stamps.js";
 import { cleanLog } from "./practice/log.js";
+import { askFirst } from "./frame/ask.js";
 
 const KEY = "skatelodge.programs.v1";
 /* The practice log's sessions, to tie a page to the session it was written for (0039). */
@@ -432,7 +433,7 @@ async function onClick(ev) {
       return showSaved(p);
     }
     case "delete": {
-      if (!confirm(`Delete your page for ${J.longDay(state.day)}? This can't be undone.`)) return;
+      if (!(await askFirst(b, `Delete your page for ${J.longDay(state.day)}?`, "This can't be undone.", "Delete"))) return;
       state.page = J.cleanPage({ program: p.id, day: state.day, updated: new Date().toISOString() });
       await save({ gone: true });
       return (location.href = journalOf(p));

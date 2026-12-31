@@ -202,8 +202,8 @@ test("signing out and clearing removes the music too, and says so when it couldn
   assert.match(clearWords(bad), /open the Music room and tap "Remove all music from this device"/);
   assert.match(read("public/js/music.js"), /data-act="drop-all">Remove all music from this device</);
   /* Asking first says the music goes too. */
-  const ask = read("public/js/account.js").match(/confirm\(movedIn[\s\S]*?\)\) return;/)[0];
-  assert.equal((ask.match(/program music/g) || []).length, 2);
+  const ask = read("public/js/account.js").match(/const what = told[\s\S]*?\)\)\) return;/)[0];
+  assert.equal((ask.match(/program music/g) || []).length, 3);
   assert.match(read("public/js/account.js"), /deleteMusic: async \(\) => \(await import\("\.\/music\/store\.js"\)\)\.dropAllMusic\(\)/);
 });
 

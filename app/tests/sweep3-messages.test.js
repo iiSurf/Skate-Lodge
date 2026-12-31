@@ -215,7 +215,6 @@ async function openPage(file, module, { hash = "", wide = false, account }) {
   put("scrollY", 0);
   put("CSS", { escape: (s) => s });
   put("Option", function (t, v) { const o = new El("option"); o.textContent = t; o.value = v ?? t; return o; });
-  put("confirm", () => true);
   put("setInterval", (f, ms) => { const t = real.setInterval(f, ms === 1000 ? 20 : ms); t.unref?.(); timers.push(t); return t; });
   put("supabase", { createClient: () => ({
     auth: { mfa: { getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: localStorage.getItem(KEY) ? "aal2" : null } }) }, getSession: async () => ({ data: { session: JSON.parse(localStorage.getItem(KEY)) } }), getUser: async () => ({ data: { user: A.profile ? { id: "me" } : null } }) },
@@ -731,9 +730,15 @@ test("turning Alpha's link off doesn't open anything over Beta, and a half-made 
 
 test("Leave asks about, and leaves, the club on the screen", async () => {
   const p = await between({ leave_club: () => ({ ok: true }) }), arrive = await p.beta();
-  let asked = "";
-  globalThis.confirm = (t) => ((asked = t), true);
   p.$("leave").click();
+  p.$("leave").click();
+  assert.equal(p.all("dialog").length, 1, "a double tap asks once");
+  const asked = p.one("dialog").textContent;
+  p.button("Cancel", p.one("dialog")).click();
+  await tick(5);
+  assert.deepEqual([p.one("dialog"), names().includes("leave_club")], [null, false], "Cancel leaves everything as it was");
+  p.$("leave").click();
+  p.button("Leave", p.one("dialog")).click();
   await until(() => names().includes("leave_club"), "leaving");
   assert.match(asked, /^Leave Alpha Club\?/);
   assert.equal(A.log.find((x) => x.name === "leave_club").p_club, 1);

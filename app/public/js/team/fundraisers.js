@@ -9,7 +9,7 @@ import { uid } from "../util.js";
 import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { dayBrief, clock, span, slotsOf, many, no, hoursBig, hoursShort, SMALL_CLUB } from "./model.js";
 import { duo } from "../club/duo.js";
-import { card, small, note, field, input, select, pair, said, check, remindCard, part, list, row, words, ends, soft, solid, tools, jelly, go, bigOn } from "./parts.js";
+import { card, small, note, field, input, select, pair, said, check, remindCard, part, list, row, words, ends, soft, solid, tools, jelly, go, bigOn, askFirst } from "./parts.js";
 import { saleRow } from "./hours.js";
 import { approveList } from "./approve.js";
 import { oneDate } from "./phone.js";
@@ -107,7 +107,7 @@ export async function fundraiser(t) {
   });
   const run = f.can_run && tools("Running it", [f.came.length > 0 && ["check", "map", "Who came?", t.href("came", f.id)], !f.over && ["horn", "music", "Post it", (b) => postSheet(t, f, b)], !f.over && ["page", "ice", "Change it", t.href("make-fundraiser", f.id)],
     !f.over && ["close", "jumplab", "Call it off", async (b) => {
-      if (!confirm(`Call off ${f.name}? Everyone's sign ups are removed. Tell them in a channel too.`)) return;
+      if (!(await askFirst(b, `Call off ${f.name}?`, "Everyone's sign ups are removed. Tell them in a channel too.", "Call it off", "Keep it"))) return;
       if (await t.save(b, msg, "end_fundraiser", { p_id: f.id })) t.go("fundraisers");
     }]].filter(Boolean));
   /* What one time gives: the quarter it falls in, when there is one. */

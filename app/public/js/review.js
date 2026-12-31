@@ -9,6 +9,7 @@ import { showNeed, needWhy } from "./account/need.js";
 import { ask } from "./messages/api.js";
 import { pictureUrl } from "./messages/pictures.js";
 import { loadSkills } from "./practice/skills.js";
+import { askFirst } from "./frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 const REASON = { "under-13": "Seems under 13", unkind: "Unkind or bullying", pretending: "Pretending to be someone", name: "A bad skater name", other: "Something else" };
@@ -73,11 +74,11 @@ function card(a) {
   const acts = el("div", "cluster");
   const msg = el("p", "note");
   msg.setAttribute("aria-live", "polite");
-  const act = (label, cls, fn, ask) => {
+  const act = (label, cls, fn, sure) => {
     const b = el("button", `btn btn--small ${cls}`, label);
     b.type = "button";
     b.addEventListener("click", async () => {
-      if (ask && !confirm(ask)) return;
+      if (!(await askFirst(b, ...sure))) return;
       b.disabled = true;
       const r = await gameCall(fn, { p_username: a.username });
       if (!r?.ok) {
@@ -90,15 +91,15 @@ function card(a) {
   };
   /* "Seems under 13" deletes at once, paused or not: a paused card offered only Reopen, which clears the reports, so the
      account waited 30 days (bug hunt, 2026-12-04). delete_under_13 works on a paused account too. */
-  const under13 = () => act("Delete now (under 13)", "btn--warn", "delete_under_13", `Delete ${a.username} and everything in it now? This can't be undone.`);
-  if (a.skater_name) acts.append(act("Take the name down", "", "take_down_skater_name", `Take down the skater name ${a.skater_name}? ${a.username} can choose another. The reports stay until you dismiss them.`));
+  const under13 = () => act("Delete now (under 13)", "btn--warn", "delete_under_13", [`Delete ${a.username} and everything in it now?`, "This can't be undone.", "Delete now"]);
+  if (a.skater_name) acts.append(act("Take the name down", "", "take_down_skater_name", [`Take down the skater name ${a.skater_name}?`, `${a.username} can choose another. The reports stay until you dismiss them.`, "Take it down"]));
   if (a.paused) {
     if (a.reasons?.["under-13"]) acts.append(under13());
-    acts.append(act("Reopen", "btn--plain", "reopen_account", `Reopen ${a.username}? Their reports are cleared.`));
+    acts.append(act("Reopen", "btn--plain", "reopen_account", [`Reopen ${a.username}?`, "Their reports are cleared.", "Reopen"]));
   } else {
     if (a.reasons?.["under-13"]) acts.append(under13());
-    acts.append(act("Pause account", "", "close_account", `Pause ${a.username}? Nothing in it works until you reopen it, and it's deleted in 30 days.`));
-    acts.append(act("Dismiss", "btn--plain", "dismiss_reports", `Dismiss the reports about ${a.username}? Their notes are deleted.`));
+    acts.append(act("Pause account", "", "close_account", [`Pause ${a.username}?`, "Nothing in it works until you reopen it, and it's deleted in 30 days.", "Pause"]));
+    acts.append(act("Dismiss", "btn--plain", "dismiss_reports", [`Dismiss the reports about ${a.username}?`, "Their notes are deleted.", "Dismiss"]));
   }
   c.append(acts, msg);
   return c;
@@ -165,7 +166,7 @@ function lawSteps(what, keepIt, note) {
   p.append(go, " (or 1-800-843-5678). The law asks for the report as soon as possible, and for the copy to be kept for a year. After that, pause the account.");
   steps.append(el("summary", null, "If it shows a child being abused or exploited"), p, keep);
   keep.addEventListener("click", async () => {
-    if (!confirm(`Keep a locked copy of this ${what} for a year? Do this only for a report to NCMEC.`)) return;
+    if (!(await askFirst(keep, `Keep a locked copy of this ${what} for a year?`, "Do this only for a report to NCMEC.", "Keep a locked copy"))) return;
     keep.disabled = true;
     const r = await keepIt();
     keep.disabled = Boolean(r?.ok);
@@ -219,15 +220,15 @@ async function loadShows() {
       const b = el("button", "btn btn--plain btn--small", label);
       b.type = "button";
       b.addEventListener("click", async () => {
-        if (!confirm(sure)) return;
+        if (!(await askFirst(b, ...sure))) return;
         const r = await gameCall("owner_show_done", { p_id: s.id, p_delete: del });
         if (r?.ok) return loadShows();
         note.textContent = "That didn't go through. Try again in a minute.";
       });
       return b;
     };
-    if (!s.gone) acts.append(act("Nothing wrong with it", `Close the reports on this video? ${s.coach}'s other students keep it.`, false));
-    if (!s.kept) acts.append(act("Delete it", s.gone ? "Delete this video for good now?" : `Take this video from every student's card? ${s.coach} isn't told why.`, true));
+    if (!s.gone) acts.append(act("Nothing wrong with it", ["Close the reports on this video?", `${s.coach}'s other students keep it.`, "Close them"], false));
+    if (!s.kept) acts.append(act("Delete it", s.gone ? ["Delete this video for good now?", null, "Delete it"] : ["Take this video from every student's card?", `${s.coach} isn't told why.`, "Take it away"], true));
     box.append(who, open, acts, lawSteps("video", () => gameCall("owner_keep_show", { p_id: s.id }).then((r) => (r?.ok && acts.remove(), r)), note), note);
     return box;
   }));
@@ -261,7 +262,7 @@ async function loadFaces() {
       const b = el("button", "btn btn--plain btn--small", label);
       b.type = "button";
       b.addEventListener("click", async () => {
-        if (!confirm(sure)) return;
+        if (!(await askFirst(b, ...sure))) return;
         b.disabled = true;
         const r = await gameCall("owner_club_photo_done", { p_id: f.id, p_down: down }).catch(() => null);
         if (r?.ok) return loadFaces();
@@ -270,7 +271,7 @@ async function loadFaces() {
       });
       return b;
     };
-    acts.append(act("Nothing wrong with it", `Show this photo to ${f.club} again?`, false), act("Take it down", `Take this photo down? ${f.username} can put up another.`, true));
+    acts.append(act("Nothing wrong with it", [`Show this photo to ${f.club} again?`, null, "Show it"], false), act("Take it down", ["Take this photo down?", `${f.username} can put up another.`, "Take it down"], true));
     box.append(who, open, acts, lawSteps("photo", () => gameCall("owner_keep_club_photo", { p_id: f.id }), note), note);
     return box;
   }));
@@ -289,10 +290,10 @@ async function loadClubs() {
       const b = el("button", `btn btn--small ${cls}`, label);
       b.type = "button";
       b.addEventListener("click", async () => {
-        if (!confirm(yes ? `Approve ${c.name}, with ${c.by} as its president?` : `Decline ${c.name}?`)) return;
+        if (!(await askFirst(b, ...(yes ? [`Approve ${c.name}?`, `${c.by} becomes its president.`, "Approve"] : [`Decline ${c.name}?`, null, "Decline"])))) return;
         const r = await gameCall("decide_club", { p_id: c.id, p_yes: yes });
         if (r?.why === "taken") alert(TAKEN);
-        if (yes && r?.ok) await askSets(c);
+        if (yes && r?.ok) await askSets(b, c);
         loadClubs();
         loadPresidents();
       });
@@ -320,7 +321,7 @@ async function loadPresidents() {
       on.checked = Boolean(now);
       line.append(on, el("span", null, words));
       on.addEventListener("change", async () => {
-        if (on.checked && sure && !confirm(sure)) return (on.checked = false);
+        if (on.checked && sure && !(await askFirst(on, ...sure))) return (on.checked = false);
         on.disabled = true;
         const r = await gameCall(what, { p_club: c.id, p_on: on.checked }).catch(() => null);
         on.disabled = false;
@@ -329,7 +330,7 @@ async function loadPresidents() {
       });
       return line;
     };
-    const line = toggle("Skaters under 18 can join and chat before it has four members", c.open_small, "owner_small_club", `Open ${c.name} to skaters under 18 before it has four members? An adult and someone under 18 could then be the only two in them.`);
+    const line = toggle("Skaters under 18 can join and chat before it has four members", c.open_small, "owner_small_club", [`Open ${c.name} to skaters under 18 before it has four members?`, "An adult and someone under 18 could then be the only two in it.", "Open it"]);
     const sets = toggle("Its members can wear all ten UW Figure Skating outfits at any level", c.all_sets, "owner_club_sets");
     name.type = "text";
     name.maxLength = 20;
@@ -344,7 +345,7 @@ async function loadPresidents() {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const n = name.value.trim();
-      if (!n || !confirm(`Make ${n} the president of ${c.name}?${c.president ? ` ${c.president} stops being president.` : ""}`)) return;
+      if (!n || !(await askFirst(go, `Make ${n} the president of ${c.name}?`, c.president ? `${c.president} stops being president.` : null, "Make president"))) return;
       go.disabled = true;
       const r = await gameCall("owner_name_president", { p_club: c.id, p_username: n }).catch(() => null);
       go.disabled = false;
@@ -360,8 +361,8 @@ async function loadPresidents() {
 
 /* Asked the moment a club is checked or approved, so its outfits aren't forgotten: the app never goes by a club's name,
    since anyone could type one (0061). */
-async function askSets(c) {
-  if (!confirm(`Let everyone in ${c.name} wear all ten UW Figure Skating outfits at any level, now and later? You can change this any time under Clubs.`)) return;
+async function askSets(opener, c) {
+  if (!(await askFirst(opener, `Unlock the outfits for ${c.name}?`, "Everyone in it can then wear all ten UW Figure Skating outfits at any level, now and later. You can change this any time under Clubs.", "Unlock them", "Not now"))) return;
   const r = await gameCall("owner_club_sets", { p_club: c.id, p_on: true }).catch(() => null);
   if (!r?.ok) alert("The outfits didn't unlock. Tick the box under Clubs to try again.");
 }
@@ -373,12 +374,12 @@ function clubButton(c, call, on, text, cls, msg) {
   b.type = "button";
   b.setAttribute("aria-label", `${text}: ${c.name}`);
   b.addEventListener("click", async () => {
-    if (call === "owner_check_club" && !confirm(on ? `Mark ${c.name} as checked? People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.` : `Take the checked mark off ${c.name}? If anyone under 18 is in it, it's paused too. To open it again, check it, then tap Undo pause.`)) return;
+    if (call === "owner_check_club" && !(await askFirst(b, ...(on ? [`Mark ${c.name} as checked?`, "People under 18 can then ask to join, and its president and coaches can change rink schedules without a second person.", "Mark as checked"] : [`Take the checked mark off ${c.name}?`, "If anyone under 18 is in it, it's paused too. To open it again, check it, then tap Undo pause.", "Take it off"])))) return;
     b.disabled = true;
     const r = await gameCall(call, { p_club: c.id, p_on: on }).catch(() => null);
     b.disabled = false;
     if (r?.ok) {
-      if (call === "owner_check_club" && on && !c.all_sets) await askSets(c);
+      if (call === "owner_check_club" && on && !c.all_sets) await askSets(b, c);
       return loadPresidents();
     }
     msg.textContent = r?.why === "taken" ? TAKEN : r?.why === "young" ? "Someone under 18 is in this club, so check it first." : "That didn't go through. Try again in a minute.";

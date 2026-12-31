@@ -8,6 +8,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import "./ask-answer.mjs"; // the pages' questions
 
 /* ---------- a pretend browser ---------- */
 
@@ -124,7 +125,6 @@ globalThis.scrollTo ??= () => {};
 globalThis.scrollY ??= 0;
 globalThis.dispatchEvent = () => true;
 globalThis.alert = () => {};
-globalThis.confirm = () => true;
 globalThis.fetch = async (url) => {
   if (!net.online) throw new TypeError("Failed to fetch");
   if (url === "/api/messages") return { ok: true, json: async () => ({ ok: true, messages: [{ id: "m1", seq: 4, at: "2026-12-22T12:00:00Z", words: "See you there", in: "#general in Rink Club" }] }) };
@@ -817,14 +817,14 @@ test("AC-8: a paused account that deletes itself clears this phone too, and is d
   synced("P");
   putLog([session("s1")]);
   const asked = [];
-  globalThis.confirm = (m) => (asked.push(m), false);
+  globalThis.__answer = (m) => (asked.push(m), false);
   const paused = account({ user: "P", tables: { profiles: [profileRow("P", { closed_at: "2026-12-03T00:00:00Z" })] }, rpc: { delete_my_account: null } });
   const els = await openYouPage(paused);
   assert.deepEqual(shown(els), ["paused", "leave"]);
   /* (c) "Sign out and clear this phone" from the paused screen knows the log was moved in. */
   await els["signout-clear"].fire("click");
   assert.match(asked[0], /They stay in your account/);
-  globalThis.confirm = () => true;
+  globalThis.__answer = null;
   await wipeWith(els, "everything");
   assert.equal(logIds(), null, "the phone is clear (the owner, 2026-12-22)");
   assert.equal(paused.state.session, null, "and signed out");

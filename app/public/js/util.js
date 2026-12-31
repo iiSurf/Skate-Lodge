@@ -95,20 +95,21 @@ export function fmtDate(iso, opts = { weekday: "short", month: "short", day: "nu
    heading does, so a screen reader reads where the tap led. A control the page focused itself, or a sheet that opened,
    is left alone. */
 export function keepFocus(root, heading) {
-  const same = (a, b) => ["act", "id", "key"].every((k) => a.dataset[k] === b.dataset[k]);
   root.addEventListener("click", (ev) => {
     const b = ev.target.closest?.("[data-act]");
     if (!b || (typeof root.contains === "function" && !root.contains(b))) return;
-    setTimeout(() => {
-      const now = document.activeElement;
-      if (now && now !== document.body && now.isConnected) return;
-      const again = [...document.querySelectorAll("[data-act]")].find((x) => same(x, b) && !x.disabled && !x.closest("[hidden], [inert]"));
-      if (again) return again.focus({ preventScroll: true });
-      if (!heading) return;
-      heading.tabIndex = -1;
-      heading.focus({ preventScroll: true });
-    }, 60);
+    setTimeout(() => focusAgain(b, heading), 60);
   }, true);
+}
+/* The same by itself, for what is drawn again later than that: after a question was answered (frame/ask.js). */
+export function focusAgain(b, heading) {
+  const same = (a, b) => ["act", "id", "key"].every((k) => a.dataset[k] === b.dataset[k]), now = document.activeElement;
+  if (now && now !== document.body && now.isConnected) return;
+  const again = [...document.querySelectorAll("[data-act]")].find((x) => same(x, b) && !x.disabled && !x.closest("[hidden], [inert]"));
+  if (again) return again.focus({ preventScroll: true });
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 /* Nothing else is on top: waits for each open dialog to close, so a sheet that opens by itself never covers one. */

@@ -5,7 +5,7 @@
    repeated, and run-throughs counted by day. The file stays on this phone (music/store.js); the program, with its
    music settings and run-throughs, is kept like every program (localStorage, and the account when signed in). */
 
-import { html, uid, todayISO, keepFocus, onNewDay } from "./util.js";
+import { html, uid, todayISO, keepFocus, focusAgain, onNewDay } from "./util.js";
 import { PLAY, coverOf, thumb, kindLine, line, playedTo, weekCard, stepper, picks, fileInput, geometry } from "./music/parts.js";
 import { yourPictures } from "./skill/pictures.js";
 import { WIDE, isWide } from "./frame/side.js";
@@ -19,6 +19,7 @@ import { autoSync, syncSoon } from "./account/auto.js";
 import { later } from "./account/stamps.js";
 import { lastNotes } from "./journal/model.js";
 import { noteCard } from "./journal/look.js";
+import { askFirst } from "./frame/ask.js";
 
 const KEY = "skatelodge.programs.v1";
 const $ = (id) => document.getElementById(id);
@@ -854,23 +855,27 @@ function onClick(ev) {
     case "fresh-no": state.fresh = null, state.msg = ""; return render();
     case "after-no": $("mr-after")?.close(); return;
     case "drop-music":
-      if (!p || !confirm(`Remove ${state.file?.name || "this music"} from this device? ${p.name}, its marks, sections and runs stay. You can choose the file again any time.`)) return;
-      return dropMusic(p.id).then(async () => {
+      return p && removeMusic(b, [`Remove ${state.file?.name || "this music"} from this device?`, `${p.name}, its marks, sections and runs stay. You can choose the file again any time.`, "Remove"], () => dropMusic(p.id), async () => {
         state.has = await musicIds();
         state.removed = p.id;
         await openFile(p.id);
-        state.msg = "";
-        render();
-      }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
+        return "";
+      });
     case "drop-all":
-      if (!confirm("Remove the music of every program from this device? Your programs, their marks, sections and runs stay.")) return;
-      return dropAllMusic().then(async () => {
+      return removeMusic(b, ["Remove the music of every program from this device?", "Your programs, their marks, sections and runs stay.", "Remove it all"], () => dropAllMusic(), async () => {
         state.has = await musicIds();
         await openFile(state.cur);
-        state.msg = state.has.size ? "Some music couldn't be removed. Try again in a minute." : "All program music is removed from this device.";
-        render();
-      }, () => ((state.msg = "That couldn't be removed right now. Try again in a minute."), render()));
+        return state.has.size ? "Some music couldn't be removed. Try again in a minute." : "All program music is removed from this device.";
+      });
   }
+}
+/* Asks, removes, and says how it went. The focus stays on the same button, or goes to the heading when it's gone. */
+async function removeMusic(b, question, drop, after) {
+  if (!(await askFirst(b, ...question))) return;
+  const gone = await drop().then(() => true, () => false);
+  state.msg = gone ? await after() : "That couldn't be removed right now. Try again in a minute.";
+  render();
+  focusAgain(b, $("mr-title"));
 }
 
 /* The other − or +, and the same choice, stay under the finger when a page is drawn again. */

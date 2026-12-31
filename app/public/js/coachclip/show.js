@@ -14,6 +14,7 @@ import { secondsOf, thumb } from "./shown.js";
 import { levelPicker } from "../practice/picker.js";
 import { readFirstDay, DEFAULT_LEVEL } from "../firstday/model.js";
 import { icon } from "../frame/icons.js";
+import { askFirst } from "../frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -316,7 +317,7 @@ async function openShow(show) {
   });
   save.disabled = true;
   const del = button("Delete this video", "btn btn--plain cc-del", async () => {
-    if (!confirm("Delete this video? It's gone from every student's card at once, and it can't be brought back.")) return;
+    if (!(await askFirst(del, "Delete this video?", "It's gone from every student's card at once, and it can't be brought back.", "Delete"))) return;
     del.disabled = true;
     const x = await clipCall("show-delete", { id: show.id });
     if (!x?.ok) return (del.disabled = false), (msg.textContent = sayShow(x?.why));

@@ -7,6 +7,7 @@ import { PUNCH_KEY, KINDS, MAX_CARDS, MAX_PUNCHES, cleanPunch, addCard, removeCa
 import { rinkList } from "../place.js";
 import { stamp } from "../account/stamps.js";
 import { clearOnChange } from "../formmsg.js";
+import { askFirst } from "../frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -156,8 +157,8 @@ export function mountPunch() {
       const acts = el("div", "cluster");
       if (c.kind === "punch" && !s.done) acts.append(keyed(c, "use", button("Used one punch", "btn btn--small", () => save(punch(readPunch(), c.id, 1)), `Used one punch at ${rinkName(c.rink)}`)));
       if (c.kind === "punch" && c.used > 0 && !s.expired) acts.append(keyed(c, "undo", button("Undo a punch", "btn btn--plain btn--small", () => save(punch(readPunch(), c.id, -1)), `Undo a punch at ${rinkName(c.rink)}`)));
-      acts.append(keyed(c, "remove", button("Remove", "btn btn--plain btn--small", () => {
-        if (!confirm(`Remove this ${c.kind === "pass" ? "pass" : "punch card"} at ${rinkName(c.rink)}, here and in your account?`)) return;
+      acts.append(keyed(c, "remove", button("Remove", "btn btn--plain btn--small", async (e) => {
+        if (!(await askFirst(e.currentTarget, `Remove this ${c.kind === "pass" ? "pass" : "punch card"} at ${rinkName(c.rink)}?`, "It's removed here and from your account.", "Remove"))) return;
         save(removeCard(readPunch(), c.id));
         $("punch-msg").textContent = "Removed.";
       }, `Remove the card at ${rinkName(c.rink)}`)));

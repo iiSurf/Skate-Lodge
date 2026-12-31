@@ -11,6 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { register } from "node:module";
 import { readFileSync } from "node:fs";
+import "./ask-answer.mjs"; // the pages' questions
 
 const PUBLIC = new URL("../public/", import.meta.url);
 const read = (f) => readFileSync(new URL(f, PUBLIC), "utf8");
@@ -184,7 +185,6 @@ globalThis.addEventListener = (t, fn) => (winOn[t] = fn);
 globalThis.removeEventListener = () => {};
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 1);
-globalThis.confirm = () => true;
 globalThis.alert = () => {};
 let urls = 0;
 URL.createObjectURL = () => `blob:clip-${++urls}`;

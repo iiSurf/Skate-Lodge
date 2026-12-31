@@ -23,6 +23,7 @@ import { loadSent, historyBits, keptNotes, coachLines, sentWords, whenChanged, o
 import { icon } from "./frame/icons.js";
 import { skillPic } from "./home/tiles.js";
 import { yourPictures } from "./skill/pictures.js";
+import { askFirst } from "./frame/ask.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video");
@@ -971,7 +972,7 @@ function fillSaved() {
   const del = el("button", "jl-clear", "Delete");
   del.type = "button";
   del.addEventListener("click", async () => {
-    if (!confirm(`Delete this ${shortName(j).toLowerCase()}? This can't be undone.`)) return;
+    if (!(await askFirst(del, `Delete this ${shortName(j).toLowerCase()}?`, "This can't be undone.", "Delete"))) return;
     closeSaved();
     go("list");
     await removeJump(j);
@@ -1010,9 +1011,9 @@ async function removeJump(listed) {
 
 $("history-clear").addEventListener("click", async () => {
   const account = await inAccount();
-  if (!confirm(account
-    ? "Delete every Jump Lab result from this device and from your account, and every clip on this device? This can't be undone."
-    : "Delete every jump and clip Jump Lab keeps on this device? This can't be undone.")) return;
+  if (!(await askFirst($("history-clear"), ...(account
+    ? ["Delete every Jump Lab result?", "They're deleted from this device and from your account, and so is every clip on this device. This can't be undone."]
+    : ["Delete every jump and clip?", "Everything Jump Lab keeps on this device is deleted. This can't be undone."]), "Delete it all"))) return;
   /* The phone's jumps and clips go inside the same step as the account's, so a sync can't start in between and send them
      back up (bug hunt, 2026-12-04). */
   if (!(await deleteRemoteAll("jumps", deleteAll))) return alert("Your account couldn't be reached, so nothing was deleted. Try again in a minute.");

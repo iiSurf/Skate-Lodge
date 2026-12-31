@@ -11,6 +11,7 @@ import { clearOnChange } from "./formmsg.js";
 import { icon, thing } from "./frame/icons.js";
 import { yourPictures } from "./skill/pictures.js";
 import { onNewDay } from "./util.js";
+import { askFirst } from "./frame/ask.js";
 
 const RUN_KEY = "skatelodge.warmup.run.v1";
 const $ = (id) => document.getElementById(id);
@@ -110,8 +111,8 @@ function drawPick() {
     $("wu-own").hidden = !own;
     $("wu-own").replaceChildren(...(own ? [
       button("Change", "btn btn--card", () => edit(current()), `Change ${W.routineName(r)}`),
-      button("Delete", "btn btn--card", () => {
-        if (!confirm(`Delete "${W.routineName(r)}", here and in your account?`)) return;
+      button("Delete", "btn btn--card", async (e) => {
+        if (!(await askFirst(e.currentTarget, `Delete "${W.routineName(r)}"?`, "It's deleted here and in your account.", "Delete"))) return;
         save(W.removeRoutine(latest(), r.id));
         pick(W.BUILT_IN[0].id);
       }, `Delete ${W.routineName(r)}`),

@@ -9573,3 +9573,21 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** three new tests; all 1,869 pass and none fail. Tapped through and looked at with made-up people on a small phone, a phone, a tablet and a computer. On the simulated iPhone with the testing project: the button, Save, switching off through the new question on a page opened by a link (where it failed before), taking the goal away, Competition ready and the history. The made-up club was put back.
 
 **Not checked:** a real phone, and Stop sharing and taking a skate back on the simulated iPhone.
+
+## 2026-12-30: every question is asked in the app's own sheet
+
+**Why:** twice on the simulated iPhone, Safari showed nothing for the browser's own "are you sure?" (`confirm()`), so the button did nothing and said nothing. The practice pages stopped using it earlier today. The other pages still did.
+
+**Changed:** pages only, on the branch `ask-first`, which starts from `practice-goal`. No change to the database.
+- All 38 uses in 19 files now ask with `askFirst`: Club, Reports, Jump Lab, Practice, punch cards, Sessions, Warm up, Programs, the Music room, the journal, your account, coaches, clips, team orders, fundraisers and the calendar link. Each keeps its meaning, as a short question, what happens, and a button that says what it does.
+- `askFirst` moved to a small file of its own, `js/frame/ask.js`, so pages outside the club don't load the club's code. `js/team/parts.js` still hands it on.
+- The sheet asks once on a double tap, and for its first third of a second taps don't count, since the second tap can land right on yes. Going Back while it's up is a no. A screen reader says the whole question.
+- The answer no longer waits for the browser to say the sheet has closed. Chrome says that only with its next picture of the page.
+- "Sign out and clear this device" can ask a second time, and `js/account/clear.js` now waits for that answer. Without the wait, a no would have counted as a yes.
+- Two questions have another word than Cancel: "Keep it" beside "Call it off", and "Not now" when a club's outfits are offered.
+
+**What could a stranger do with this?** Nothing new. The same buttons call the same functions, and the database still decides.
+
+**Checked:** a new test finds any `confirm()` in the pages, and one that every question is waited for. Older tests that answered the browser's question now answer this one. 1,875 tests pass and none fail. All but two questions were opened with made-up people in Chrome, at a phone's and a computer's size ("Remove all music" at a phone's only); Cancel closed each one and left any sheet under it open, and yes was tried on about half. Real double taps, Escape, a tap outside and the page moving on were tried on one page. The longest question was looked at on the smallest phone in the three dark looks.
+
+**Not checked:** on a page, leaving a paused club and the second "Sign out and clear" question (its wait has a test). Safari, on the simulated iPhone or a real one, and why it stayed quiet. Three `alert()` messages are left, two on Reports and one in Jump Lab. They only tell, but the same silence could hide them.
