@@ -8,7 +8,7 @@ import { makeWindow, makeDocument, makeServer, tick, until, buttonNamed, buttons
 
 const auto = `export const gameCall = async (n, a) => globalThis.__game(n, a || {}); export const signedInAs = () => "u1";
  export const syncSoon = async () => false; export const accountBlock = async () => null; export const myProfile = async () => ({ username: "me" });`;
-const client = `export const getClient = async () => globalThis.__sb || null; export const clientTrouble = () => null;`;
+const client = `export const getClient = async () => globalThis.__sb || null; export const clientTrouble = () => null; export const siteConfig = async () => (await fetch("/api/config")).json();`;
 register("data:text/javascript," + encodeURIComponent(`
  let S; const as = (s) => ({ url: "data:text/javascript," + encodeURIComponent(s), shortCircuit: true });
  export async function initialize(d) { S = d; }

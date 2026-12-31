@@ -10,6 +10,14 @@ let trouble = null;
    site with no accounts (bug hunt, 2026-12-03). */
 export const clientTrouble = () => trouble;
 
+/* The site's settings, asked for once a page: signing in, alerts and messages each asked again (the sweep, 2026-12-30). With no signal
+   it's asked for anew next time. */
+let settings = null;
+export const siteConfig = () => (settings ??= fetch("/api/config").then((r) => r.json()).catch((e) => {
+  settings = null;
+  throw e;
+}));
+
 export function getClient() {
   if (!made) {
     /* Asked before the library ran: not an answer to keep for as long as the page is open (2026-12-26). */
@@ -20,7 +28,7 @@ export function getClient() {
     made = (async () => {
       let config;
       try {
-        config = await (await fetch("/api/config")).json();
+        config = await siteConfig();
       } catch {
         /* No signal: ask again next time, so a save can still go out on this page when the signal comes back. */
         made = null;

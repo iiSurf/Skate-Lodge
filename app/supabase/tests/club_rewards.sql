@@ -1,6 +1,8 @@
 -- Club rewards (0061): who came, trophies and XP, who paid, clearing an order, and a club that wears every set. Made-up people only.
 \set ON_ERROR_STOP 1
 
+-- What the club's history holds, newest first.
+create function pg_temp.hist(p_club bigint) returns jsonb language sql security definer as $$ select coalesce(jsonb_agg(jsonb_build_object('at', h.at, 'actor', h.actor, 'action', h.action) order by h.at desc, h.id desc), '[]'::jsonb) from public.club_history h where h.club_id = p_club $$;
 create function pg_temp.id(who text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000061' || who)::uuid $$;
 create function pg_temp.act_as(who text) returns void language plpgsql as $$
 begin
@@ -66,7 +68,7 @@ select pg_temp.act_as('a1');
 select pg_temp.want(pg_temp.ok(public.save_came(t.d1, '{"ari_cr": false}')), 'taken back') from t;
 select pg_temp.want(pg_temp.no(public.save_club_date(t.club, t.d1, 'bonding', 'Team dinner', pg_temp.today() - 5, null, '18:30', null, null), 'ticked') and pg_temp.no(public.save_club_date(t.club, t.d1, 'competition', 'Team dinner', pg_temp.today() - 1, null, null, null, null), 'ticked')
   and pg_temp.ok(public.save_club_date(t.club, t.d1, 'bonding', 'Team supper', pg_temp.today() - 1, null, '19:00', null, null)), 'once ticked, its day and kind stay') from t;
-select pg_temp.want(exists (select 1 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'action' like 'marked who came to Team dinner: ada_cr, ari_cr' and h ->> 'actor' = 'bea_cr'), 'the history keeps who ticked') from t;
+select pg_temp.want(exists (select 1 from jsonb_array_elements(pg_temp.hist(t.club)) h where h ->> 'action' like 'marked who came to Team dinner: ada_cr, ari_cr' and h ->> 'actor' = 'bea_cr'), 'the history keeps who ticked') from t;
 select pg_temp.act_as('a5');
 select pg_temp.want((public.my_progress() ->> 'total')::integer = 0, 'and the XP goes back');
 -- Someone either side of a block isn't named, and can't be ticked by them.
@@ -136,7 +138,7 @@ select pg_temp.want(public.club_order(t.o) #>> '{paid,cents}' = '4200' and pg_te
 select pg_temp.act_as('a5');
 select pg_temp.want(public.club_order(t.o) -> 'paid' = 'null'::jsonb and not (public.club_order(t.o) ? 'counts'), 'nobody sees another''s payment') from t;
 select pg_temp.act_as('a1');
-select pg_temp.want(exists (select 1 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'action' = 'marked ada_cr as paid for Team jackets'), 'the history says who marked it') from t;
+select pg_temp.want(exists (select 1 from jsonb_array_elements(pg_temp.hist(t.club)) h where h ->> 'action' = 'marked ada_cr as paid for Team jackets'), 'the history says who marked it') from t;
 
 -- ---------- clearing, 14 days after it closes ----------
 reset role;

@@ -3,18 +3,9 @@
    settings, the server has made-up accounts instead (glidepenguin, rowan_edges, sam_stranger): the page signs in as one
    of them, chosen with ?as= in the address, and never anywhere else. */
 
-import { getClient } from "../account/client.js";
+import { getClient, siteConfig as asked } from "../account/client.js";
 
-let config = null;
-async function siteConfig() {
-  if (!config) {
-    config = fetch("/api/config").then((r) => r.json()).catch(() => {
-      config = null;
-      return {};
-    });
-  }
-  return config;
-}
+const siteConfig = () => asked().catch(() => ({}));
 
 /* The local made-up account this page plays, on this computer only. */
 const LOCAL = new Set(["glidepenguin", "rowan_edges", "sam_stranger"]);

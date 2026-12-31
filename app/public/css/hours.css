@@ -98,3 +98,5 @@ body[data-scene="ready"] .top { --rk: auto; } .pr-line { position: relative; z-i
 @media (prefers-reduced-motion: reduce) { .pr-pic img { transition: none; } }
 /* The narrowest phones: the picture beside a time box goes, so the box fits, and a rink's name isn't cut in two. */
 @media (max-width: 374.98px) { .pr-line-in > .jelly { display: none; } .pr-line-in :is(input, select) { max-width: 62%; } .tm-side .lk-ln:has(> .tm-x) { gap: 8px; padding-inline: 12px; } .lk-ln:has(> .tm-x) b { font-size: 0.94rem; } .lk-ln:has(> .tm-x) > .tm-x { width: 34px; margin-right: -8px; } .pr-count span { font-size: 0.8rem; } }
+/* The dark looks: these reds, ambers and greens were picked for white cards, and read at 2 to 1 on the dark ones (seen in Safari, 2026-12-30). */
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { & .lk-words small.pr-late, & .pr-fact[data-s="bad"] .ic { color: #ffb3a3; } & .lk-end.is-wait, & .pr-warn .ic, & .pr-fact[data-s="look"] .ic { color: #ffd98a; } & .pr-fact[data-s="good"] .ic { color: #7ff0cd; } }

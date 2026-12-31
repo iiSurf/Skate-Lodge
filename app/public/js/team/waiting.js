@@ -17,7 +17,7 @@ import { openIn } from "./insheet.js";
 import { letIn } from "./member.js";
 import { peoplePart, forgetPeople } from "./people.js";
 import { winterPart, paceOf } from "./winter.js";
-import { OFF, WHY, spanOfDays, hAndM } from "./practice/words.js";
+import { OFF, WHY, spanOfDays, hAndM, isOver, paceWords, seeTerm } from "./practice/words.js";
 import { look } from "./practice/board.js";
 
 const $ = (id) => document.getElementById(id);
@@ -35,6 +35,7 @@ onlyFor("Club", () => {
 const showing = () => Boolean($("view").querySelector("[data-run]"));
 const FRESH = 60000;
 export async function runTheClub(t) {
+  seeTerm(t.club, null); // "This winter" and its links are about the quarter now
   let d = !t.same && kept?.t.club === t.club && showing() && Date.now() - kept.at < FRESH ? kept.d : null;
   const at = d ? kept.at : Date.now();
   if (d) t.held = kept.t.held;
@@ -68,7 +69,7 @@ function draw() {
     return s;
   };
   const make = { waiting: () => box("waiting", ...waits(t, left)), people: () => box("people", ...peoplePart(t, d, { again, after, wide })), club: () => box("club", ...winterPart(t, d, { wide })) };
-  const pace = paceOf(d.practice), hero = [beams()];
+  const over = isOver(d.practice?.quarter, t.today()), pace = paceOf(d.practice, over), hero = [beams()], say = paceWords(over);
   if (wide) {
     const p = el("p", "rc-counts"), count = (n, text, s) => {
       const c = el("span", null);
@@ -76,7 +77,7 @@ function draw() {
       c.append(el("b", null, String(n)), ` ${text}`);
       return c;
     };
-    p.append(count(n, "waiting for you", "wait"), ...(pace ? [count(pace.on, "on pace", "good"), count(pace.behind.length, "falling behind", "bad")] : []));
+    p.append(count(n, "waiting for you", "wait"), ...(pace ? [count(pace.on, say.on, "good"), count(pace.behind.length, say.behind, "bad")] : []));
     hero.push(p, skater("night-stand"));
   } else if (clear) {
     const h = el("div", "rc-clear"), big = el("p", "rc-clear-h");

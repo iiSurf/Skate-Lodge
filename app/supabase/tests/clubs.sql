@@ -207,7 +207,7 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-0000000007d1');
 do $$
 begin
-  if public.club_roster((select v::bigint from kept where k = 'club')) -> 'history' <> 'null'::jsonb then raise exception 'TEST FAILED: a skater saw the history'; end if;
+  if public.club_roster((select v::bigint from kept where k = 'club')) ? 'history' then raise exception 'TEST FAILED: a skater saw the history'; end if;
   perform public.ask_friend('stu_student');
 end;
 $$;

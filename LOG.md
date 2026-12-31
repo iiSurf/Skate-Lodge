@@ -9688,3 +9688,49 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** GitHub's three checks passed on the branch and again on `main`. All 685 live files are the same as in the repository. In Chrome, signed out: 10 pages and the three parts of "Run the club" open with no errors, and a club's page asks for an account. From outside, with only the public key, the real project refuses the new script's functions.
 
 **Not checked:** the live page signed in, as a president or a skater, and a real phone.
+
+## 2026-12-30: A complete sweep, the nineteenth
+
+**Asked:** the owner asked for a complete sweep for bugs, logic errors and speed, counting only what is truly wrong.
+
+**Plan:** read what changed since the last sweep line by line, prove each fault on a throwaway database or in Chrome before counting it, fix it with a test, and measure speed before and after. Branch `sweep-19`.
+
+**What could a stranger do with this?** Nothing new. `0104` adds one helper nobody outside can call, changes who can see nothing, and sends less with a club's page. The board can now say yes to a stay of up to 24 hours, which is as long as one could already be sent.
+
+**Found and fixed, 7 bugs and logic errors:**
+1. A past quarter's totals followed today's switches: taking someone's practice hours away in winter took them out of autumn's summary, and the nightly tidying wrote over their kept line. Who it was asked of is now written down the night after a quarter ends.
+2. A stay of more than 12 hours could never be approved, so it waited for good.
+3. A club with no quarter yet was offered autumn in the middle of winter, with days that had passed.
+4. A skater couldn't get back to last quarter's skates and medals once a quarter without a goal began.
+5. "Count 4 h" was offered when only 1 h 45 m was near skating ice, and then less was counted. The button now says what counts, and why.
+6. With no signal, asking to add a skate said "Pick a day in the last week" of a day that was fine.
+7. A quarter that was over still said "behind an even pace", "to go" and "Bronze in 5 h", on the skater's page, the board's pages and Home.
+
+**Found and fixed, 4 slow spots:**
+1. The president's club page read and sorted the club's whole history at every visit, for a list no page shows any more. With 300 members and 20,000 lines of history, 320 ms before and about 5 ms after.
+2. 17 pages fetched the words of every practice card only to draw a skater: about 70 KB less each, a fifth to a quarter of their code. They come only when a picture has to be drawn.
+3. The club's pages fetched every screen at once: 361 KB before, 291 KB after. The bigger screens come when they're opened.
+4. The site's settings were asked for two or three times on Profile and Messages, and "I'm on" twice on Friends. Each is asked once.
+
+**Changed:** `0104_sweep_19.sql`, its tests (`sweep_19.sql`, `sweep-20-practice.test.js`) and a row in `ready.sql`; `skill/scenes.js` is new, moved out of `pictures.js`. Eight older tests read the history where it used to be, or expected the 12 hours, and were changed to match.
+
+**Checked:** 1,908 app tests: 1,893 pass, none fail, the rest are skipped or known gaps. All 84 database tests in order pass, and 23 of the 24 on their own copies; the other is `sweep_18_anon_invite.sql`, the known gap that fails on purpose. `0104` runs twice without harm. Bugs 4 to 7 and the long stay were tried in Chrome with made-up people. About 1,500 random taps as nine made-up people on four sizes, some with the signal coming and going, found no broken page. Every reading function was timed with the big club: none over 45 ms.
+
+**Not checked:** a real phone, Safari, the testing project, and GitHub's own run. The server's code has not changed since the last sweep, so it was not read closely again.
+
+**Left as they are, known from earlier sweeps:** no limit on guessing invites without an account, and the small ones listed there.
+
+## 2026-12-30: The sweep's fixes tried in Safari, and three more
+
+**Asked:** the owner ran `0104` on the testing project and said so, after being asked whether to try the fixes there and push the branch without putting it live.
+
+**Found in Safari and fixed, pages only (no new script):**
+1. A goal saved for autumn opened winter's leaderboard, which said there was no goal. The leaderboard, a skater's page and "Goal and skaters" now share one chosen quarter, for that club, and "Run the club" goes back to the quarter now.
+2. Once a quarter was over, the counts at the top still went by the even pace: someone who started late and was 20 h short counted as "got there". This came with the sweep's own new words. Over now means short of the goal, on the leaderboard and in "Run the club".
+3. In the three dark looks, "h behind" and "h short" were dark red on dark purple, about 2 to 1. They are light now (about 8.8 to 1), and so are the waiting times and small warning icons beside them.
+
+**Checked in Safari on a simulated iPhone, testing project, two made-up accounts:** the club page, "Run the club" (Waiting and Club), the leaderboard, a skater's page, "Goal and skaters", the summary sheet, History, Friends, the wardrobe, and a skater's own practice hours with the quarter picker and the words of an ended quarter. All three fixes were seen there, the waiting times and icons apart. 1,911 app tests: 1,896 pass, none fail. All 84 database tests in order pass.
+
+**Put back after:** the autumn goal was taken away and the skater's practice hours switched off. The testing club keeps autumn's days.
+
+**Not checked:** a stay of more than 12 hours, the count button after a skate, the no signal words and a past quarter's kept totals were not tried on the testing project, only on throwaway databases and in Chrome. A real phone, and the summary's download.

@@ -8,10 +8,10 @@ import { el, button, hidden, sheetOf } from "../../messages/el.js";
 import { beams } from "../board.js";
 import { TERMS, termWord, dayShort, dayBrief, many, minutesIn, placeInTime, csvOf } from "../model.js";
 import { note, said, part, list, row, words, ends, dayRow, seg, select, field, jelly, go, solid } from "../parts.js";
-import { WHY, OFF, MEDALS, markOf, hAndM, between, spanOfDays, timeOf, iceWords, joined, weeksOf } from "./words.js";
+import { isOver, lateBy, paceWords, seenTerm, seeTerm, WHY, OFF, MEDALS, markOf, hAndM, between, spanOfDays, timeOf, iceWords, joined, weeksOf } from "./words.js";
 import { bigTime, fact, facts, nth, stepper, medalLine } from "./pieces.js";
 
-let term = null, order = "done";
+let order = "done";
 const leftOf = (s) => (s ? Math.max(0, s.goal - s.done) : 0);
 const ORDERS = [["done", "Most practiced"], ["left", "Most to go"], ["name", "Name"]];
 /* The order of the leaderboard. Skaters who haven't started come last, whichever it is. */
@@ -20,10 +20,10 @@ export function ranked(team, by, name = (u) => u) {
   return [...team].sort((a, b) => Number(b.started) - Number(a.started) || of(a) - of(b) || abc(a, b));
 }
 export async function leaders(t) {
-  const r = await t.call("practice_board", { p_term: term });
+  const r = await t.call("practice_board", { p_term: seenTerm(t.club) });
   if (!r) return;
-  const q = r.quarter, goal = q?.practice, seen = seg(TERMS, r.term, (v) => ((term = v), t.redraw()), "Quarter"), box = el("div", "lk-card pr-board"), behind = r.team.filter((p) => p.started && p.state?.behind).length, start = r.team.filter((p) => !p.started).length, on = r.team.length - behind - start;
-  const draw = () => box.replaceChildren(...ranked(r.team, order, t.who).map((p, i) => lead(t, p, i + 1, goal)));
+  const q = r.quarter, goal = q?.practice, seen = seg(TERMS, r.term, (v) => (seeTerm(t.club, v), t.redraw()), "Quarter"), box = el("div", "lk-card pr-board"), behind = r.team.filter((p) => p.started && lateBy(p.state, isOver(q, t.today()))).length, start = r.team.filter((p) => !p.started).length, on = r.team.length - behind - start, say = paceWords(isOver(q, t.today()));
+  const draw = () => box.replaceChildren(...ranked(r.team, order, t.who).map((p, i) => lead(t, p, i + 1, goal, isOver(q, t.today()))));
   draw();
   const by = select(ORDERS, order), counts = el("div", "pr-counts"), count = (n, text, s) => {
     const c = el("p", "pr-count");
@@ -34,7 +34,7 @@ export async function leaders(t) {
   by.className = "pr-sort";
   by.setAttribute("aria-label", "Order");
   by.addEventListener("change", () => ((order = by.value), draw()));
-  if (goal) counts.append(count(on, "on pace", "good"), count(behind, "falling behind", "bad"), ...(start ? [count(start, "not started", "wait")] : []));
+  if (goal) counts.append(count(on, say.on, "good"), count(behind, say.behind, "bad"), ...(start ? [count(start, "not started", "wait")] : []));
   const none = !goal && el("section", "card stack"), waits = r.waiting > 0 && row(jelly("clock", "ice"), words("Run the club", many(r.waiting, "thing to look at", "things to look at")), solid("Look"), { href: t.href("waiting") });
   if (none) none.append(el("h2", null, `No ${termWord(r.term).toLowerCase()} goal yet`), note("Set how much everyone should practice, and who it's for."), t.link("Set a goal", "practice-goal"));
   t.draw({ title: "Practice leaderboard", scene: "show", hero: [beams(), goal ? counts : null], left: [seen, none, goal && !r.team.length && el("p", "card", "Nobody has practice hours yet. Choose who needs them in Goal and skaters."), goal && r.team.length > 0 && part(termWord(r.term), by, box)],
@@ -42,8 +42,8 @@ export async function leaders(t) {
       row(jelly("trophy", "skill"), words("Competition ready", "What the whole club sees"), go(), { href: t.href("ready") }), row(jelly("down", "journal"), words("Quarter summary", "A spreadsheet to keep"), go(), { run: (e) => summary(t, e.currentTarget) })), note("Only the board sees this page.")] });
 }
 /* Their place, last skate, how far along with where an even pace would be, and what's left. */
-function lead(t, p, n, goal) {
-  const s = p.state, left = leftOf(s), late = p.started && s?.behind > 0, who = t.who(p.username), last = !p.started ? "Hasn't started sharing yet" : p.last ? [dayBrief(p.last.day), p.last.rink].filter(Boolean).join(", ") : "No skates yet", w = el("span", "lk-words pr-lead-in"), r = row([hidden(p.started ? String(n) : "", "pr-rank"), t.head(p)], w, null, { href: t.href("skater", null, null, p.username) });
+function lead(t, p, n, goal, over) {
+  const s = p.state, left = leftOf(s), late = p.started && lateBy(s, over) > 0, who = t.who(p.username), last = !p.started ? "Hasn't started sharing yet" : p.last ? [dayBrief(p.last.day), p.last.rink].filter(Boolean).join(", ") : "No skates yet", w = el("span", "lk-words pr-lead-in"), r = row([hidden(p.started ? String(n) : "", "pr-rank"), t.head(p)], w, null, { href: t.href("skater", null, null, p.username) });
   r.classList.add("pr-lead");
   if (late) r.classList.add("is-behind");
   const top = el("span", "pr-lead-top");
@@ -51,14 +51,14 @@ function lead(t, p, n, goal) {
   w.append(top, el("small", null, last));
   if (!goal || !s || !p.started) return r;
   const m = meter(s.goal ? (s.done / s.goal) * 100 : 100, left ? (late ? "due" : "gold") : "done", `${hAndM(s.done)} of ${hAndM(s.goal)}`);
-  if (left && s.goal && s.pace) {
+  if (left && s.goal && s.pace && !over) {
     const at = hidden("", "pr-pace");
     at.style.setProperty("--at", `${Math.min(100, (s.pace / s.goal) * 100)}%`);
     m.append(at);
   }
   top.append(el("b", "pr-end", hAndM(s.done)));
   top.after(m);
-  const say = el("small", late ? "pr-late" : "pr-togo", [left ? `${hAndM(left)} to go` : "Done", late ? `${hAndM(s.behind)} behind` : s.off_now && "time off right now"].filter(Boolean).join(", "));
+  const say = el("small", late ? "pr-late" : "pr-togo", over ? [left ? `${hAndM(left)} short` : "Done"] : [left ? `${hAndM(left)} to go` : "Done", late ? `${hAndM(s.behind)} behind` : s.off_now && "time off right now"].filter(Boolean).join(", "));
   if (late) say.prepend(icon("bell"));
   m.after(say);
   return r;
@@ -67,10 +67,10 @@ function lead(t, p, n, goal) {
 /* ---------- one skater ---------- */
 
 export async function skater(t) {
-  const r = await t.call("practice_person", { p_username: t.at.who, p_term: term });
+  const r = await t.call("practice_person", { p_username: t.at.who, p_term: seenTerm(t.club) });
   if (!r) return;
-  const q = r.quarter, s = r.state, who = t.who(r.username), left = leftOf(s), msg = said(), h = el("p", "pr-hero is-mid"), weeks = q ? weeksOf(r.times, q.starts, q.ends) : [], bars = el("section", "lk-card pr-weeks-card"), top = Math.max(60, ...weeks), row1 = el("div", "pr-weeks");
-  if (s) h.append(bigTime(left || s.done), el("span", null, left ? "to go" : "practiced"));
+  const q = r.quarter, s = r.state, over = isOver(q, t.today()), who = t.who(r.username), left = leftOf(s), msg = said(), h = el("p", "pr-hero is-mid"), weeks = q ? weeksOf(r.times, q.starts, q.ends) : [], bars = el("section", "lk-card pr-weeks-card"), top = Math.max(60, ...weeks), row1 = el("div", "pr-weeks");
+  if (s) h.append(bigTime(over ? s.done : left || s.done), el("span", null, left && !over ? "to go" : "practiced"));
   row1.append(...weeks.map((min) => {
     const i = el("i");
     i.style.setProperty("--h", `${(min / top) * 100}%`);
@@ -81,8 +81,8 @@ export async function skater(t) {
   row1.setAttribute("aria-label", `Practice each week: ${weeks.map((m, i) => `week ${i + 1}, ${hAndM(m)}`).join("; ")}`);
   bars.append(el("b", "pr-h", "Week by week"), row1);
   const waits = r.off.filter((x) => x.state === "waiting"), rest = r.off.filter((x) => x.state !== "waiting");
-  t.draw({ title: who, back: "leaders", scene: "show", hero: [beams(), s && h], left: [!r.started && el("p", "card", "They haven't tapped Start yet, so nothing is shared with the board."), s?.behind > 0 && list(row(jelly("bell", "coral"), words(`${hAndM(s.behind)} behind an even pace`, `${hAndM(s.done)} of ${hAndM(s.goal)} practiced`))),
-    s && medalLine({ term: r.term, goal: s.goal, done: s.done, won: MEDALS.filter((m) => s.goal && s.done >= markOf(s.goal, m)) }), part("Skates", null, r.times.length ? list(...r.times.map((x) => timeOfTheirs(t, r, x))) : note("Nothing counted this quarter yet."))],
+  t.draw({ title: who, back: "leaders", scene: "show", hero: [beams(), s && h], left: [!r.started && el("p", "card", "They haven't tapped Start yet, so nothing is shared with the board."), (over ? left : s?.behind) > 0 && list(row(jelly("bell", "coral"), words(over ? `${hAndM(left)} short of the goal` : `${hAndM(s.behind)} behind an even pace`, `${hAndM(s.done)} of ${hAndM(s.goal)} practiced`))),
+    s && medalLine({ term: r.term, goal: s.goal, done: s.done, won: MEDALS.filter((m) => s.goal && s.done >= markOf(s.goal, m)), over }), part("Skates", null, r.times.length ? list(...r.times.map((x) => timeOfTheirs(t, r, x))) : note("Nothing counted this quarter yet."))],
     right: [weeks.length > 0 && bars, msg, ...waits.map((x) => timeOff(t, { ...r, ...x }, msg)), rest.length > 0 && part("Time off", null, list(...rest.map((x) => row(jelly("heart", "jumplab"), words(spanOfDays(x.from, x.to), OFF[x.kind] || "Time off"), ends(x.state === "yes" ? "Yes" : "No"))))),
       r.adult || r.me ? part("More options", null, list(row(jelly("find", "ice"), words("Check against ice times", "Their skates beside the rink's schedule"), go(), { href: t.href("ice-check", null, null, r.username) }))) : note("Under 18, so you see the day and how long. Never the rink or the time of day.")] });
 }
@@ -135,7 +135,7 @@ export async function look(t) {
   const p = { p_club: t.club, p_id: x.id, p_was: now }, why = select([["", "Pick why"], ...Object.entries(WHY).map(([k, [say]]) => [k, say])], x.why || ""), whyLine = field("Why it's changing. They see this.", why);
   why.addEventListener("change", () => (msg.textContent = ""));
   let say = null; // once the buttons are here
-  const s = stepper(minutes, { step: 5, min: () => 5, max: () => 720, say: (v) => bigTime(v, "pr-mid"), label: "How long", change: () => say?.() });
+  const s = stepper(minutes, { step: 5, min: () => 5, max: () => Math.max(720, x.asked), say: (v) => bigTime(v, "pr-mid"), label: "How long", change: () => say?.() });
   const send = async (from, min) => {
     if (min !== x.asked && !why.value) return void ((whyLine.hidden = false), (msg.textContent = "Pick why first."), why.focus());
     if (await t.save(from, msg, "decide_practice", { ...p, p_minutes: min, p_why: min === x.asked ? null : why.value })) t.go(x.state === "waiting" ? "waiting" : "skater", null, min ? `${hAndM(min)} counted for ${who}.` : `Not counted. ${who} sees why.`, null, x.state === "waiting" ? null : r.username);
@@ -164,7 +164,7 @@ export function laneOf(x) {
   return { a, b, slots: joined(x.slots).map((s) => ({ ...s, a: minutesIn(s.from), b: minutesIn(s.to) + (minutesIn(s.to) <= minutesIn(s.from) ? 1440 : 0) })) };
 }
 export async function iceCheck(t) {
-  const r = await t.call("practice_person", { p_username: t.at.who, p_term: term });
+  const r = await t.call("practice_person", { p_username: t.at.who, p_term: seenTerm(t.club) });
   if (!r) return;
   const who = t.who(r.username), days = r.times.filter((x) => x.came && x.went).slice(0, 20).map((x) => ({ x, l: laneOf(x) })), back = ["skater", null, null, r.username];
   if (!days.length) return t.draw({ title: "Ice check", back, left: [el("p", "card", "There are no skates with a rink and a time to check.")] });

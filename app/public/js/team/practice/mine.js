@@ -10,7 +10,7 @@ import { lastPlace } from "../../place.js";
 import { beams } from "../board.js";
 import { TERMS, termWord, dayShort, dayBrief, plusDays, hoursShort, no, many, minutesIn } from "../model.js";
 import { note, said, part, list, row, words, ends, dayRow, seg, input, select, jelly, go, solid, askFirst } from "../parts.js";
-import { OFF, WHY, MEDAL, hAndM, between, spanOfDays, nextMedal } from "./words.js";
+import { isOver, OFF, WHY, MEDAL, hAndM, between, spanOfDays, nextMedal } from "./words.js";
 import { bigTime, medalLine, medalImg, facts, onIce, mySpot } from "./pieces.js";
 
 let term = null;
@@ -20,23 +20,27 @@ function stillWaiting(t, r, msg) {
   const { times, off } = waitingOf(r);
   return times.length + off.length > 0 && part("Waiting for the board", null, list(...times.map((x) => timeRow(t, x, msg)), ...off.map((x) => offRow(t, x, msg))));
 }
+/* The quarters to pick from: each with a goal, and this one, goal or not. Last quarter's skates and medals went out of reach as soon as a
+   quarter without a goal began (the sweep, 2026-12-30). */
+export const quartersOf = (r) => TERMS.filter(([k]) => r.terms.includes(k) || k === r.term || k === r.now);
 export async function practice(t) {
   const r = await t.call("my_practice", { p_term: term });
   if (!r) return;
   if (!r.on) return r.board ? t.go("leaders") : t.go("ready");
   if (!r.started) return startPage(t, r);
   const q = r.quarter, s = r.state, msg = said();
-  if (!q) return t.draw({ over: "", scene: "hours", title: "My practice hours", hero: [rink(), justYou()], left: [note("The board hasn't set a goal for this quarter yet. It shows here once they do."), ...more(t, r, msg), stillWaiting(t, r, msg), msg] });
-  const left = Math.max(0, s.goal - s.done), key = `practice:${t.club}:${r.term}:${q.starts}`;
+  const open = quartersOf(r), quarters = open.length > 1 && seg(open, r.term, (v) => ((term = v), t.redraw()), "Quarter");
+  if (!q) return t.draw({ over: "", scene: "hours", title: "My practice hours", hero: [rink(), justYou()], left: [quarters, note("The board hasn't set a goal for this quarter yet. It shows here once they do."), ...more(t, r, msg), stillWaiting(t, r, msg), msg] });
+  const left = Math.max(0, s.goal - s.done), key = `practice:${t.club}:${r.term}:${q.starts}`, over = isOver(q, t.today());
   if (!left && r.medals.includes("gold") && r.term === r.now && !seenFinish(key)) return sawFinish(key), t.go("medal");
-  const n = el("p", "pr-hero"), under = el("span", null, left ? `to go this ${r.term}` : `practiced this ${r.term}`);
-  n.append(bigTime(left || s.done), under);
+  const n = el("p", "pr-hero"), under = el("span", null, left && !over ? `to go this ${r.term}` : `practiced this ${r.term}`);
+  n.append(bigTime(over ? s.done : left || s.done), under);
   const wait = s.waiting ? row(jelly("clock", "ice"), words("Waiting for the board", null), ends(hAndM(s.waiting))) : null;
-  const how = s.off_now ? row(jelly("heart", "jumplab"), words("Time off right now", "Your goal is smaller for it"), null) : s.behind ? row(jelly("bell", "coral"), words(`${hAndM(s.behind)} behind an even pace`, "Only you and the board see this"), null)
+  const how = over ? row(jelly(left ? "clock" : "check", "ice"), words(left ? "This quarter is over" : "You reached your goal", left ? `${hAndM(left)} short of your goal` : null), ends(`${hAndM(s.done)} done`)) : s.off_now ? row(jelly("heart", "jumplab"), words("Time off right now", "Your goal is smaller for it"), null) : s.behind ? row(jelly("bell", "coral"), words(`${hAndM(s.behind)} behind an even pace`, "Only you and the board see this"), null)
     : row(jelly("check", "ice"), words(left ? "On pace" : "All done", null), ends(`${hAndM(s.done)} done`));
   t.draw({ over: "", scene: "hours", title: `My ${r.term} practice`, hero: [rink(), n, justYou("night-stroke")],
-    left: [r.terms.length > 1 && seg(TERMS.filter(([k]) => r.terms.includes(k)), r.term, (v) => ((term = v), t.redraw()), "Quarter"), medalLine({ term: r.term, goal: s.goal, done: s.done, won: r.medals }),
-      list(how, wait, row(jelly("cal", "coach"), words("Finish by"), ends(dayShort(q.ends))), s.goal !== q.practice && row(jelly("heart", "jumplab"), words("Your goal, with time off"), ends(hAndM(s.goal)))), ...more(t, r, msg)],
+    left: [quarters, medalLine({ term: r.term, goal: s.goal, done: s.done, won: r.medals, over }),
+      list(how, wait, row(jelly("cal", "coach"), words(over ? "It ended" : "Finish by"), ends(dayShort(q.ends))), s.goal !== q.practice && row(jelly("heart", "jumplab"), words("Your goal, with time off"), ends(hAndM(s.goal)))), ...more(t, r, msg)],
     right: [part("Your skates", null, r.times.length ? list(...r.times.map((x) => timeRow(t, x, msg, q))) : note("Nothing yet. Check in at the rink when you start a skate, and count it when you finish.")), msg,
       r.off.length > 0 && part("Time off", null, list(...r.off.map((x) => offRow(t, x, msg))))] });
 }
@@ -128,7 +132,7 @@ export async function practiceAsk(t) {
     send.textContent = long ? `Send ${hAndM(long)} to the board` : "Send to the board";
     const a = day.value && from.value && until.value && where.value ? await gameCall("see_practice", { p_club: t.club, p_rink: where.value, p_day: day.value, p_from: from.value, p_until: until.value }).catch(() => null) : null;
     if (mine !== turn) return;
-    see.replaceChildren(el("b", "pr-h", "Your board will also see"), ...(a?.ok ? facts(a, { you: true, rink: r.adult ? rinks.find((k) => k.id === where.value)?.name : "" }) : [el("p", "note", day.value ? "Pick a day in the last week." : "Pick the day first.")]),
+    see.replaceChildren(el("b", "pr-h", "Your board will also see"), ...(a?.ok ? facts(a, { you: true, rink: r.adult ? rinks.find((k) => k.id === where.value)?.name : "" }) : [el("p", "note", seeNo({ day: day.value, today, times: from.value && until.value, answered: a && !a.error }))]),
       el("p", "note", r.adult ? "The app fills these in, and they can't be changed. It keeps your check ins for 14 days." : "The app fills these in, and they can't be changed. It keeps your check ins for 14 days. You're under 18, so your board isn't told the rink or the times."));
   };
   for (const i of [where, day, from, until]) i.addEventListener("input", () => (clearTimeout(wait), (wait = setTimeout(look, 250))));
@@ -142,6 +146,8 @@ export async function practiceAsk(t) {
   look();
   t.draw({ title: "Ask to add time", back: "practice", left: [rinks.length ? f : el("p", "card", "The rink list isn't available right now. Try again in a minute.")] });
 }
+/* Why there's nothing to show under "Your board will also see". With no signal it asked for another day (the sweep, 2026-12-30). */
+export const seeNo = ({ day, today, times, answered }) => (!day ? "Pick the day first." : day < plusDays(today, -7) || day > today ? "Pick a day in the last week." : !times ? "Fill in when you started and stopped." : answered ? "Check the times." : "This couldn't load just now. You can still send it.");
 const ASK_NO = { week: "You can ask for a skate from the last 7 days.", time: "Check the times. It has to be over, and stop after it started.", short: "A skate counts from 25 minutes.", twice: "You already have time for part of that.", waiting: "You have a few waiting already. Let the board look at those first.", limit: "That's the most for today. Try again tomorrow." };
 
 /* ---------- time off ---------- */

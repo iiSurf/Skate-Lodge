@@ -1,6 +1,8 @@
 -- Club life: the calendar, reminders, fundraisers, hours and team orders (0060). Made-up people only.
 \set ON_ERROR_STOP 1
 
+-- What the club's history holds, newest first.
+create function pg_temp.hist(p_club bigint) returns jsonb language sql security definer as $$ select coalesce(jsonb_agg(jsonb_build_object('at', h.at, 'actor', h.actor, 'action', h.action) order by h.at desc, h.id desc), '[]'::jsonb) from public.club_history h where h.club_id = p_club $$;
 create function pg_temp.id(who text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000060' || who)::uuid $$;
 create function pg_temp.act_as(who text, aal text default 'aal2') returns void language plpgsql as $$
 begin
@@ -140,7 +142,7 @@ update t set sent = (public.hours_waiting(t.club) #>> '{sent,0,id}')::bigint;
 select pg_temp.want(pg_temp.ok(public.decide_hours(t.club, jsonb_build_array(jsonb_build_object('id', t.sent, 'minutes', 90)))), 'and hours sent in') from t;
 select pg_temp.act_as('a1');
 select pg_temp.want(pg_temp.no(public.decide_hours(t.club, jsonb_build_array(jsonb_build_object('f', t.past, 'slot', 0, 'username', 'pia_cl', 'minutes', 60))), 'own'), 'the president can''t either') from t;
-select pg_temp.want((select h ->> 'action' like '%ada_cl 1h 15m (more than 1h 00m: Stayed to clean up)%' from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'action' like '%Car wash%'), 'the history says who and why') from t;
+select pg_temp.want((select h ->> 'action' like '%ada_cl 1h 15m (more than 1h 00m: Stayed to clean up)%' from jsonb_array_elements(pg_temp.hist(t.club)) h where h ->> 'action' like '%Car wash%'), 'the history says who and why') from t;
 select pg_temp.want((select (m ->> 'served')::int = 165 from jsonb_array_elements(public.team_hours(t.club, null) -> 'team') m where m ->> 'username' = 'ada_cl'), 'and the team''s list adds up') from t;
 select pg_temp.act_as('a5');
 select pg_temp.want(r #>> '{quarters,0,served}' = '165' and r #>> '{quarters,0,waiting}' = '0' and not pg_temp.ok(public.take_back_hours((select sent from t))), 'only approved minutes count, and they stay') from (select public.my_hours(club) r from t) x;
@@ -188,7 +190,7 @@ select pg_temp.want(pg_temp.ok(public.save_order(t.club, t.o, 'Team jackets', no
 select pg_temp.act_as('a5');
 select pg_temp.want(pg_temp.no(public.send_order(t.o, '{}'), 'closed'), 'closed is closed') from t;
 select pg_temp.act_as('a1');
-select pg_temp.want((select count(*) = 1 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'action' = 'changed how to pay for Team jackets'), 'new words about paying are in the history') from t;
+select pg_temp.want((select count(*) = 1 from jsonb_array_elements(pg_temp.hist(t.club)) h where h ->> 'action' = 'changed how to pay for Team jackets'), 'new words about paying are in the history') from t;
 
 -- ---------- what the separate review found (2026-12-23) ----------
 -- Closed now, then open again: the reminder is still there, and didn't ring in between.
@@ -228,7 +230,7 @@ select pg_temp.want((select count(*) from public.club_history h, t where h.club_
 insert into public.club_history (club_id, at, actor, action) select t.club, now() + interval '1 second', 'bea_cl', 'decided hours for x' from t, generate_series(1, 600);
 select pg_temp.act_as('a1');
 select pg_temp.want(pg_temp.ok(public.save_club_date(t.club, null, 'other', 'Meeting', pg_temp.today() + 3, null, null, null, null)), 'something else happens') from t;
-select pg_temp.want((select bool_or(h ->> 'action' = 'changed how to pay for Team jackets') and count(*) filter (where h ->> 'action' = 'decided hours for x') = 25 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h), 'a rush of hours hides nothing') from t;
+select pg_temp.want((select bool_or(h ->> 'action' = 'changed how to pay for Team jackets') from jsonb_array_elements(pg_temp.hist(t.club)) h), 'a rush of hours hides nothing') from t;
 select pg_temp.want(pg_temp.no(public.set_quarter(t.club, 'spring', make_date(pg_temp.year_of(pg_temp.today()) + 1, 5, 1), make_date(pg_temp.year_of(pg_temp.today()) + 1, 7, 20), 60), 'day'), 'a quarter ends inside its school year') from t;
 -- Blocking the president keeps nobody a job.
 select pg_temp.act_as('a4');

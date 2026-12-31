@@ -138,8 +138,11 @@ async function drop(d, from) {
   now = null;
   d.close();
 }
+/* How much of a stay counts, for the clubs it can go to: only the part near skating ice does (practice_judge, 0102). null: not the same
+   for each. The button said the whole stay, and then less was counted (the sweep, 2026-12-30). */
+export const counted = (clubs) => (clubs.every((c) => c.minutes === clubs[0]?.minutes) ? clubs[0]?.minutes ?? null : null);
 function count(d, in_, o) {
-  const min = minutes(o, Date.parse(o.went)), free = o.clubs.filter((c) => !c.twice), none = free.some((c) => c.ice === "none"), picks = new Map(), msg = el("p", "note");
+  const min = minutes(o, Date.parse(o.went)), free = o.clubs.filter((c) => !c.twice), worth = counted(free), none = free.some((c) => c.ice === "none"), picks = new Map(), msg = el("p", "note");
   msg.setAttribute("role", "status");
   title(in_, "Count this as practice?");
   const n = el("div", "pr-count-top");
@@ -151,6 +154,7 @@ function count(d, in_, o) {
     w.append(icon("cal"), el("p", null, `There was no ice on the schedule then.${o.ice.length ? ` That day had ${iceWords(o.ice)}.` : ""} You can still send it, and the board decides.`));
     in_.append(w);
   }
+  if (free.some((c) => c.minutes < min)) in_.append(el("p", "note", worth === null ? "Only the time near skating ice counts, so it can be less than this." : `Only the time near skating ice counts, so that's ${hAndM(worth)} of it.`));
   if (free.length > 1) {
     const l = el("div", "lk-card");
     for (const c of free) {
@@ -164,7 +168,7 @@ function count(d, in_, o) {
     }
     in_.append(l);
   }
-  const yes = btn(none ? "Send it to the board" : `Count ${hAndM(min)}`, "btn sf-wide", async () => {
+  const yes = btn(none ? "Send it to the board" : worth === null ? "Count it" : `Count ${hAndM(worth)}`, "btn sf-wide", async () => {
     const clubs = free.map((c) => c.id).filter((id) => !picks.size || picks.get(id).checked);
     if (!clubs.length) return void (msg.textContent = "Pick a club, or keep it to yourself.");
     yes.disabled = true;

@@ -2,7 +2,7 @@
    tap, saves or forgets this phone's own push address through the database, and rings /api/push after a change goes live.
    What is sent, to whom, and the words are decided on the server. */
 
-import { getClient } from "./account/client.js";
+import { getClient, siteConfig } from "./account/client.js";
 import { storedSession } from "./frame/cloud.js";
 
 /* "yes", "home-screen" (an iPhone in the browser: add it to the Home Screen first) or "no". */
@@ -16,7 +16,7 @@ export function pushSupport() {
 
 async function pushKey() {
   try {
-    const c = await (await fetch("/api/config")).json();
+    const c = await siteConfig();
     return typeof c.pushKey === "string" && /^[A-Za-z0-9_-]{87}$/.test(c.pushKey) ? c.pushKey : null;
   } catch {
     return null;

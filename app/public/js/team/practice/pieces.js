@@ -21,9 +21,9 @@ export function medalImg(term, medal, alt = "") {
   return i;
 }
 /* Bronze, silver and gold on the way to the goal. */
-export function medalLine({ term, goal, done, won = [] }) {
+export function medalLine({ term, goal, done, won = [], over = false }) {
   const c = el("section", "lk-card pr-track-card"), next = nextMedal(goal, done), t = el("div", "pr-track"), fill = el("i", "pr-fill");
-  const first = next ? `${MEDAL[next.medal]} in ${hAndM(next.left)}` : "All three medals";
+  const first = !next ? "All three medals" : over ? (won.length ? `You won ${MEDAL[won.at(-1)].toLowerCase()}` : "No medal this time") : `${MEDAL[next.medal]} in ${hAndM(next.left)}`;
   fill.style.setProperty("--p", `${Math.min(100, goal ? (done / goal) * 100 : 0)}%`);
   t.append(fill, ...MEDALS.map((m) => {
     const at = el("span", `pr-at${won.includes(m) ? " is-won" : ""}`);

@@ -6,6 +6,15 @@ import { gameCall } from "./auto.js";
 const KEY = "skatelodge.on.v1"; // when this phone last said so, so ten pages in a minute ask once
 const EVERY = 4 * 60 * 1000;
 
+/* Home and Friends ask the same thing for the note, in the same second as the page itself: one question, both answered (the sweep, 2026-12-30). */
+let asking = null;
+function sayOn(anew = false) {
+  if (asking && !anew) return asking;
+  const mine = (asking = gameCall("i_am_on").catch(() => null)), done = () => asking === mine && (asking = null);
+  mine.then((r) => (r && !r.error ? setTimeout(done, 5000) : done()));
+  return mine;
+}
+
 export async function imOn({ force = false } = {}) {
   if (document.visibilityState !== "visible") return null;
   try {
@@ -14,7 +23,7 @@ export async function imOn({ force = false } = {}) {
   } catch {
     /* No storage: ask anyway. */
   }
-  const r = await gameCall("i_am_on").catch(() => null);
+  const r = await sayOn(force);
   /* Noted only once it got through, so a lost call is tried again a minute later. */
   if (r && !r.error) {
     try {
@@ -53,7 +62,7 @@ export const onRank = (on) => ({ now: 0, hour: 1, hours: 2 + (+on?.n || 0), days
 /* The note, once, for a skater who starts out shown. Only once it has really been on the screen (or OK is tapped) does the
    server start keeping a time (the separate review, 2026-12-22). */
 export async function tellOnce(box) {
-  const r = await gameCall("i_am_on").catch(() => null);
+  const r = await sayOn();
   if (!r || r.error || !r.tell || !box) return;
   const p = document.createElement("p"), row = document.createElement("div"), said = document.createElement("p");
   const h = document.createElement("h2");

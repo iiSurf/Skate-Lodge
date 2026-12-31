@@ -1,6 +1,8 @@
 -- Names inside a club, and counting visits (0064). Made-up people only.
 \set ON_ERROR_STOP 1
 
+-- What the club's history holds, newest first.
+create function pg_temp.hist(p_club bigint) returns jsonb language sql security definer as $$ select coalesce(jsonb_agg(jsonb_build_object('at', h.at, 'actor', h.actor, 'action', h.action) order by h.at desc, h.id desc), '[]'::jsonb) from public.club_history h where h.club_id = p_club $$;
 create function pg_temp.id(who text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000064' || who)::uuid $$;
 create function pg_temp.act_as(who text) returns void language plpgsql as $$
 begin
@@ -114,7 +116,7 @@ update public.profiles set age_band = '13-17' where id = pg_temp.id('a6');
 select pg_temp.act_as('a5');
 select pg_temp.want(pg_temp.ok(public.set_club_name(t.club, 'Ada Obi-Lee')), 'changed') from t;
 select pg_temp.act_as('a1');
-select pg_temp.want((select count(*) = 1 from jsonb_array_elements(public.club_roster(t.club) -> 'history') h where h ->> 'actor' = 'ada_cn' and h ->> 'action' = 'changed their name in this club')
+select pg_temp.want((select count(*) = 1 from jsonb_array_elements(pg_temp.hist(t.club)) h where h ->> 'actor' = 'ada_cn' and h ->> 'action' = 'changed their name in this club')
   and public.club_roster(t.club)::text !~ 'Obi', 'the history says so once, without either name') from t;
 select pg_temp.act_as('a5');
 do $$

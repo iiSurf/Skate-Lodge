@@ -1,6 +1,8 @@
 -- The finish line (0068): who sets the hours, and the trophy and XP for reaching them, once a quarter. Made-up people only.
 \set ON_ERROR_STOP 1
 
+-- What the club's history holds, newest first.
+create function pg_temp.hist(p_club bigint) returns jsonb language sql security definer as $$ select coalesce(jsonb_agg(jsonb_build_object('at', h.at, 'actor', h.actor, 'action', h.action) order by h.at desc, h.id desc), '[]'::jsonb) from public.club_history h where h.club_id = p_club $$;
 create function pg_temp.id(who text) returns uuid language sql as $$ select ('00000000-0000-0000-0000-0000000068' || who)::uuid $$;
 create function pg_temp.act_as(who text) returns void language plpgsql as $$
 begin
@@ -49,7 +51,7 @@ select pg_temp.want(pg_temp.ok(pg_temp.set_hours(t.club, 300)), 'the board does'
 select pg_temp.want((r ->> 'can_edit')::boolean and not (r ->> 'can_team')::boolean, 'and only the president picks the team') from (select public.team_hours(club, 'winter') r from t) x;
 select pg_temp.want(not pg_temp.ok(public.set_team(t.club, array['ada_fl'])), 'which the database holds to') from t;
 select pg_temp.act_as('a1');
-select pg_temp.want((public.team_hours(t.club, 'winter') ->> 'can_team')::boolean and public.club_roster(t.club) #>> '{history,0,action}' like 'set winter quarter%' and public.club_roster(t.club) #>> '{history,0,actor}' = 'bea_fl', 'the history says who set it') from t;
+select pg_temp.want((public.team_hours(t.club, 'winter') ->> 'can_team')::boolean and pg_temp.hist(t.club) #>> '{0,action}' like 'set winter quarter%' and pg_temp.hist(t.club) #>> '{0,actor}' = 'bea_fl', 'the history says who set it') from t;
 
 -- ---------- what the Club page's tiles show ----------
 select pg_temp.want(public.club_life(t.club) -> 'next' = 'null'::jsonb and (public.club_life(t.club) ->> 'on_board')::integer = 2, 'the president and Bea') from t;

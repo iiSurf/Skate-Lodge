@@ -5,14 +5,14 @@ import { TERMS, dayShort, no } from "../model.js";
 import { note, said, part, words, seg, input, askFirst } from "../parts.js";
 import { dayLine, usualDays } from "../quarters.js";
 import { bigTime, stepper } from "./pieces.js";
+import { seenTerm, seeTerm } from "./words.js";
 
-let term = null;
 /* Who on the competition team is still without practice hours, in a line: three names, then how many more. */
 export const namesOf = (names) => (names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] || "");
 /* What's said once it's saved: only someone new has anything to start. */
 export const savedWords = (changes) => (Object.values(changes).some(Boolean) ? "Saved. Anyone new taps Start before anything is shared." : "Saved.");
 export async function practiceGoal(t) {
-  const r = await t.call("practice_board", { p_term: term });
+  const r = await t.call("practice_board", { p_term: seenTerm(t.club) });
   if (!r) return;
   const q = r.quarter, usual = usualDays(r.year, r.term), from = input("date", q?.starts || usual[0], { need: true }), by = input("date", q?.ends || usual[1], { need: true }), msg = said(), f = el("form", "stack"), c = el("section", "lk-card tm-set pr-goal"), save = el("button", "btn sf-wide", "Save");
   const all = [...r.team.map((p) => ({ ...p, on: true, on_team: p.on_team })), ...r.others.map((p) => ({ ...p, on: false }))].sort((a, b) => Number(b.on) - Number(a.on) || Number(Boolean(b.on_team)) - Number(Boolean(a.on_team)) || t.who(a.username).localeCompare(t.who(b.username))), boxes = new Map(), who = el("div", "lk-card");
@@ -61,5 +61,5 @@ export async function practiceGoal(t) {
     if (!(await askFirst(none, "Take away this goal?", "Skates already counted are kept, and nobody is behind.", "Take it away"))) return;
     if (await t.save(none, msg, "save_practice_goal", { p_club: t.club, p_term: r.term, p_starts: q.starts, p_ends: q.ends, p_needed: null })) t.go("leaders", null, "The goal is gone.");
   });
-  t.draw({ title: "Goal and skaters", back: "leaders", left: [seg(TERMS, r.term, (v) => ((term = v), t.redraw()), "Quarter"), f, none, q && note(`This quarter: ${dayShort(q.starts)} to ${dayShort(q.ends)}.`)] });
+  t.draw({ title: "Goal and skaters", back: "leaders", left: [seg(TERMS, r.term, (v) => (seeTerm(t.club, v), t.redraw()), "Quarter"), f, none, q && note(`This quarter: ${dayShort(q.starts)} to ${dayShort(q.ends)}.`)] });
 }

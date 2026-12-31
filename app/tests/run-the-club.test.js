@@ -106,7 +106,7 @@ test("the count is the same one Home has, without your own, and an answered one 
 
 test("the three parts each have an address, and the old one still opens", () => {
   for (const v of ["waiting", "people", "club"]) assert.equal(M.readPlace(`#c=4&v=${v}`).view, v);
-  assert.match(read("public/js/team.js"), /waiting: runTheClub, people: runTheClub, club: runTheClub/);
+  assert.match(read("public/js/team.js"), /running = later\(\(\) => import\("\.\/team\/waiting\.js"\), "runTheClub"\)[\s\S]*waiting: running, people: running, club: running/);
   for (const x of ["invite", "sign", "help"]) assert.ok(read("public/js/club.js").includes(`/^#${x}=([1-9]`), x);
 });
 
@@ -127,6 +127,8 @@ test("everyone: the president, then titles, the team and the rest, and who still
 });
 test("how the practice goal is going: on pace, and who is behind, the furthest first", () => {
   assert.equal(W.paceOf(null), null);
+  const ended = W.paceOf({ quarter: { practice: 1200 }, team: [{ username: "a", started: true, state: { goal: 1200, done: 0, behind: 0 } }, { username: "b", started: true, state: { goal: 1200, done: 1200, behind: 0 } }] }, true);
+  assert.deepEqual([ended.on, ended.behind.map((p) => p.username)], [1, ["a"]], "an ended quarter: short of the goal is short");
   assert.equal(W.paceOf({ quarter: { practice: null }, team: [] }), null);
   const p = W.paceOf({ quarter: { practice: 1200 }, team: [{ username: "a", started: true, state: { behind: 30 } }, { username: "b", started: true, state: { behind: 90 } }, { username: "c", started: true, state: { behind: 0 } }, { username: "d", started: false, state: { behind: 0 } }] });
   assert.equal(p.on, 1);
