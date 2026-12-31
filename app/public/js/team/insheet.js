@@ -1,7 +1,7 @@
 /* One of the club's screens in a sheet over "Run the club", so an answer never leaves the page. The screen is the one its own
    address opens; only where it's drawn, and where it goes when it's done, are different. */
 import { gameCall } from "../account/auto.js";
-import { el, sheetOf } from "../messages/el.js";
+import { el, sheetOf, titleFirst } from "../messages/el.js";
 import { note } from "./parts.js";
 import { no } from "./model.js";
 
@@ -25,13 +25,13 @@ export function openIn(t, opener, label, at, screen, done) {
       if (!s.open()) return;
       const box = el("div", "stack rc-in");
       box.append(...left.filter(Boolean), ...right.filter(Boolean));
-      s.fill(el("h2", "ms-more", title), box);
+      s.fill(titleFirst(title), box);
     },
     go: (view, id, words) => end(words || null),
     leave: () => end("Saved."),
     away: () => end(no("gone")),
     redraw: () => screen(u),
   });
-  s.fill(el("h2", "ms-more", label), note("Loading…"));
+  s.fill(titleFirst(label), note("Loading…"));
   screen(u);
 }

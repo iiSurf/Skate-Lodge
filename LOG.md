@@ -9667,3 +9667,14 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Security review, apart from the building, by the agent:** nothing found. Every answer goes to a function that asks who you are, whether you're on the board, and refuses your own; the page puts names in as words only; nothing new is kept on the device.
 
 **Not checked:** a real phone, Safari, the testing project, and GitHub's own run.
+
+**Then on the simulated iPhone,** after the owner ran `0103` and `ready.sql` on the testing project (127 rows, all true but the timer's, as expected there): in Safari, a made-up president and skater. Home's gold bar with its count, the Club page's row, all three parts, "All caught up", the team switch, "Switch on", volunteer hours yes with Undo and then no, a practice request looked at and refused with a reason, and someone's place saved from the sheet. The skater has no "Run the club" row, and their bell gives the reason. The made-up club's switches were put back; the two refused requests stay in its records.
+
+**Fixed from that:**
+- Asking for time off with no goal set said "The last one can't come before the first". It now says no practice goal is set for those days, or which days to pick. Before a quarter starts, the days shown are its first week.
+- A sheet opened with a ring around its first button, as if it were picked.
+- "Pick why first." stayed after a reason was picked.
+
+**Checked after the fixes:** 1,901 app tests: 1,886 pass, none fail. The time off words and the sheet were seen again in Safari; the "Pick why first." fix and the first week's days were not.
+
+**Not checked there:** "Let all in" and "Approve those that add up", which need more people, or a real check in at a rink.

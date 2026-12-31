@@ -133,6 +133,7 @@ export async function look(t) {
     ...facts(x.how === "here" ? { ice: x.ice, slots: x.slots } : x, { who, rink: x.rink, names, requests: r.requests ? nth(r.requests) : null }).slice(x.how === "here" ? 1 : 0), ...(x.by ? [fact("look", `${t.who(x.by)} decided this`, x.at ? dayBrief(placeInTime(x.at).day) : null)] : []));
   if (also) known.append(fact("look", `${hAndM(also)} already counted that day`, "Make sure this isn't the same skate"));
   const p = { p_club: t.club, p_id: x.id, p_was: now }, why = select([["", "Pick why"], ...Object.entries(WHY).map(([k, [say]]) => [k, say])], x.why || ""), whyLine = field("Why it's changing. They see this.", why);
+  why.addEventListener("change", () => (msg.textContent = ""));
   let say = null; // once the buttons are here
   const s = stepper(minutes, { step: 5, min: () => 5, max: () => 720, say: (v) => bigTime(v, "pr-mid"), label: "How long", change: () => say?.() });
   const send = async (from, min) => {

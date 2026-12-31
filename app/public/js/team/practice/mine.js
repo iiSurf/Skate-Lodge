@@ -150,7 +150,7 @@ export async function timeOffPage(t) {
   const r = await t.call("my_practice");
   if (!r) return;
   if (!r.on || !r.started) return t.go("practice");
-  const today = t.today(), q = r.quarter, s = r.state, from = input("date", today, { need: true }), to = input("date", plusDays(today, 6), { need: true }), msg = said(), chips = el("div", "pr-chips"), then = el("section", "lk-card pr-then"), send = el("button", "btn sf-wide", "Send to the board"), f = el("form", "stack"), dates = el("section", "lk-card pr-form");
+  const today = t.today(), q = r.quarter, s = r.state, [first, last] = offDays(today, q), from = input("date", first, { need: true }), to = input("date", last, { need: true }), msg = said(), chips = el("div", "pr-chips"), then = el("section", "lk-card pr-then"), send = el("button", "btn sf-wide", "Send to the board"), f = el("form", "stack"), dates = el("section", "lk-card pr-form");
   let kind = null;
   chips.setAttribute("role", "group");
   chips.setAttribute("aria-label", "Why");
@@ -184,11 +184,22 @@ export async function timeOffPage(t) {
     e.preventDefault();
     if (!kind) return void (msg.textContent = "Pick why first.");
     if (await t.save(send, msg, "ask_time_off", { p_club: t.club, p_kind: kind, p_from: from.value, p_to: to.value })) return t.go("practice", null, "Sent. The board will answer.");
-    msg.textContent = OFF_NO[t.why] || msg.textContent;
+    msg.textContent = t.why === "day" ? offNo(from.value, to.value, today, q) : OFF_NO[t.why] || msg.textContent;
   });
   t.draw({ title: "Ask for time off", back: "practice", left: [f] });
 }
-const OFF_NO = { day: "Check the days. The last one can't come before the first.", offtwice: "You already asked for some of those days.", waiting: "You have a few waiting already. Let the board look at those first.", limit: "That's the most for today. Try again tomorrow." };
+/* A week from today, inside the goal's own days when there is one: before a quarter starts, its first week. */
+export function offDays(today, q) {
+  const a = q && today < q.starts ? q.starts : today, b = plusDays(a, 6);
+  return [a, q && a <= q.ends && b > q.ends ? q.ends : b];
+}
+/* Why those days can't be asked for: the database takes days inside a quarter with a goal, and not over for more than 30 days. */
+export function offNo(from, to, today, q) {
+  if (to < from) return "Check the days. The last one can't come before the first.";
+  if (from < plusDays(today, -30)) return "Those days are too long ago.";
+  return q ? `Pick days from ${dayShort(q.starts)} to ${dayShort(q.ends)}, while this goal runs.` : "No practice goal is set for those days yet, so there's no time off to ask for.";
+}
+const OFF_NO = { offtwice: "You already asked for some of those days.", waiting: "You have a few waiting already. Let the board look at those first.", limit: "That's the most for today. Try again tomorrow." };
 export function goalAfter(goal, off, starts, ends) {
   const whole = Math.round((Date.parse(ends) - Date.parse(starts)) / 86400000) + 1;
   return Math.max(0, Math.round((goal * Math.max(0, whole - off)) / whole / 15) * 15);

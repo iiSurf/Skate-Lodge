@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "77c8878aa156";
+const VERSION = "5b0c3b412737";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -498,7 +498,7 @@ const SUMS = {
   "/css/journal.css": "a4aeeeaa5d5995f5",
   "/css/jumplab.css": "2814f22d86ca1b0d",
   "/css/map.css": "09ba831836ea2f64",
-  "/css/messages.css": "744e4c9a5c6a6882",
+  "/css/messages.css": "8fc03f532e6bf91c",
   "/css/music.css": "c0a13bda2dc79fb7",
   "/css/passport.css": "f91dbec6c88b0f52",
   "/css/pond.css": "15d3379581b10e52",
@@ -901,7 +901,7 @@ const SUMS = {
   "/js/messages/api.js": "e041b18619882ab2",
   "/js/messages/atname.js": "06fda8b9608c28c5",
   "/js/messages/channel.js": "dbfc831b4adc463d",
-  "/js/messages/el.js": "99fb55be285207da",
+  "/js/messages/el.js": "57ac00329aadfd86",
   "/js/messages/emoji.js": "84bafd68120aafe1",
   "/js/messages/mention.js": "6ed3d5201e2a5826",
   "/js/messages/model.js": "017c8b2280a0c766",
@@ -1024,7 +1024,7 @@ const SUMS = {
   "/js/team/holding.js": "0c40a5dc73f63450",
   "/js/team/hours.js": "80320cf6ec1b197a",
   "/js/team/ics.js": "a29885e16a23b173",
-  "/js/team/insheet.js": "b7355e54a4517524",
+  "/js/team/insheet.js": "6f867a9d68a1dec4",
   "/js/team/likes.js": "877b67d7cc3aab98",
   "/js/team/member.js": "4ad8fc32227d2dc1",
   "/js/team/mine.js": "20070389a3f68127",
@@ -1034,14 +1034,14 @@ const SUMS = {
   "/js/team/people.js": "032ca29c83c13db0",
   "/js/team/phone.js": "4d498f1ba29052e1",
   "/js/team/photo.js": "9ddf7b680925445b",
-  "/js/team/practice/board.js": "352875fbe5f29951",
+  "/js/team/practice/board.js": "30eecbf76e1f1823",
   "/js/team/practice/goal.js": "96a620235d0bed51",
-  "/js/team/practice/mine.js": "5ef72b8d24399b9d",
+  "/js/team/practice/mine.js": "479b164515302f25",
   "/js/team/practice/pieces.js": "3a33c3266ebba92b",
   "/js/team/practice/words.js": "e94bab45a9bb38ae",
   "/js/team/quarters.js": "24a8273f0752c621",
   "/js/team/seats.js": "488b394c38ff1802",
-  "/js/team/waiting.js": "96626b4558bd2482",
+  "/js/team/waiting.js": "2ea6002a852838ee",
   "/js/team/winter.js": "6c5a64e89071fcb5",
   "/js/tour.js": "dfb44717b6e8f568",
   "/js/tour/bits.js": "18e88f3c942787a7",

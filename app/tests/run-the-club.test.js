@@ -133,3 +133,14 @@ test("how the practice goal is going: on pace, and who is behind, the furthest f
   assert.deepEqual(p.behind.map((x) => x.username), ["b", "a"]);
   assert.equal(p.of, 4);
 });
+
+test("time off: the days it starts with, and what it says when the days can't be asked for", async () => {
+  const { offDays, offNo } = await import("../public/js/team/practice/mine.js"), q = { starts: "2027-01-04", ends: "2027-03-19" };
+  assert.deepEqual(offDays("2026-12-30", null), ["2026-12-30", "2027-01-05"]);
+  assert.deepEqual(offDays("2026-12-30", q), ["2027-01-04", "2027-01-10"], "before the quarter: its first week");
+  assert.deepEqual(offDays("2027-03-17", q), ["2027-03-17", "2027-03-19"], "never past its end");
+  assert.match(offNo("2027-01-05", "2027-01-04", "2027-01-04", q), /can't come before/);
+  assert.match(offNo("2026-11-01", "2026-11-02", "2026-12-30", q), /too long ago/);
+  assert.equal(offNo("2026-12-30", "2027-01-05", "2026-12-30", q), "Pick days from Jan 4 to Mar 19, while this goal runs.");
+  assert.match(offNo("2026-12-30", "2027-01-05", "2026-12-30", null), /^No practice goal is set/);
+});

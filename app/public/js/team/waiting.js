@@ -6,7 +6,7 @@ import { icon } from "../frame/icons.js";
 import { isWide } from "../frame/side.js";
 import { clubNames } from "../club/names.js";
 import { onlyFor } from "../friends/same.js";
-import { el, button, sheetOf } from "../messages/el.js";
+import { el, button, sheetOf, titleFirst } from "../messages/el.js";
 import { beams } from "./board.js";
 import { dayBrief, dayShort, hoursShort, many, no } from "./model.js";
 import { note, part, list, row, words, solid, jelly } from "./parts.js";
@@ -222,5 +222,5 @@ function whyNot(t, from, x, name) {
     s.close();
     setTimeout(() => answer(from, [`time:${x.id}`], `${name}'s ${hAndM(x.asked)} won't count`, async () => why(await send(t, "decide_practice", { p_id: x.id, p_minutes: 0, p_why: k, p_was: null }), name)), 0); // once the sheet has given the focus back
   })));
-  s.fill(el("h2", "ms-more", "Why not?"), note(`${name} sees this.`), box);
+  s.fill(titleFirst("Why not?"), note(`${name} sees this.`), box);
 }

@@ -238,7 +238,7 @@ a.ms-unseen { display: flex; align-items: center; justify-content: center; gap: 
 .ms-act { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 4px; border: 0; background: none; color: inherit; font: 670 1.05rem/1.25 var(--font); letter-spacing: -0.012em; text-align: left; cursor: pointer; }
 .ms-act + .ms-wide { margin-top: 12px; }
 .ms-act + .ms-act { border-top: 1px solid var(--line-soft); }
-.ms-more { margin: 8px 40px 10px 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
+.ms-more[data-first] { outline: none; } .ms-more { margin: 8px 40px 10px 0; font-size: 1.32rem; font-weight: 720; letter-spacing: -0.03em; }
 .ms-sheet .sf-btns { margin-top: 12px; } .ms-sheet .note { margin: 0 0 12px; }
 
 /* Forward and report. */
