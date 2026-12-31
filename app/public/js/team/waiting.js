@@ -17,7 +17,7 @@ import { openIn } from "./insheet.js";
 import { letIn } from "./member.js";
 import { peoplePart, forgetPeople } from "./people.js";
 import { winterPart, paceOf } from "./winter.js";
-import { OFF, WHY, spanOfDays, hAndM } from "./practice/words.js";
+import { OFF, WHY, spanOfDays, hAndM, isOver, paceWords } from "./practice/words.js";
 import { look } from "./practice/board.js";
 
 const $ = (id) => document.getElementById(id);
@@ -68,7 +68,7 @@ function draw() {
     return s;
   };
   const make = { waiting: () => box("waiting", ...waits(t, left)), people: () => box("people", ...peoplePart(t, d, { again, after, wide })), club: () => box("club", ...winterPart(t, d, { wide })) };
-  const pace = paceOf(d.practice), hero = [beams()];
+  const pace = paceOf(d.practice), hero = [beams()], say = paceWords(isOver(d.practice?.quarter, t.today()));
   if (wide) {
     const p = el("p", "rc-counts"), count = (n, text, s) => {
       const c = el("span", null);
@@ -76,7 +76,7 @@ function draw() {
       c.append(el("b", null, String(n)), ` ${text}`);
       return c;
     };
-    p.append(count(n, "waiting for you", "wait"), ...(pace ? [count(pace.on, "on pace", "good"), count(pace.behind.length, "falling behind", "bad")] : []));
+    p.append(count(n, "waiting for you", "wait"), ...(pace ? [count(pace.on, say.on, "good"), count(pace.behind.length, say.behind, "bad")] : []));
     hero.push(p, skater("night-stand"));
   } else if (clear) {
     const h = el("div", "rc-clear"), big = el("p", "rc-clear-h");

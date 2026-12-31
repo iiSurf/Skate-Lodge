@@ -4,7 +4,6 @@
    never fetches the 3-D library again. It moves only while it's on screen, and with Reduce Motion it's one still picture,
    up in the air. Nothing is sent anywhere. */
 
-import { CARDS } from "./cards.js";
 import { openStore, inLine, wornName, MOVING } from "./pictures.js";
 
 const N = 48, ACROSS = 8, SECONDS = 2.5, REST = 0.14; // the last part of the loop rests on the landing
@@ -54,7 +53,7 @@ async function dropOthers(store, at, mine) {
 export async function moving(canvas, { card, outfit, light = "night", bones = true, off = 0, sharp = 1.6, shelf = null }) {
   const w = Math.round(canvas.clientWidth * sharp), h = Math.round(canvas.clientHeight * sharp);
   if (!w || !h) return null;
-  const sheet = await sheetFor({ card, size: [w, h], light, bones, outfit, shelf }), g = canvas.getContext("2d");
+  const [sheet, { CARDS }] = await Promise.all([sheetFor({ card, size: [w, h], light, bones, outfit, shelf }), import("./cards.js")]), g = canvas.getContext("2d"); // the cards: only once one is played
   Object.assign(canvas, { width: w, height: h });
   const draw = (i, alpha = 1) => {
     g.clearRect(0, 0, w, h);

@@ -6,7 +6,7 @@ import { el } from "../messages/el.js";
 import { dayShort, dayNear, hoursShort, many, termWord } from "./model.js";
 import { part, list, row, words, go } from "./parts.js";
 import { closes } from "./doors.js";
-import { hAndM } from "./practice/words.js";
+import { hAndM, isOver, paceWords } from "./practice/words.js";
 
 /* Who is keeping up with practice, and who isn't, the furthest behind first. null: there's no goal. */
 export function paceOf(practice) {
@@ -15,7 +15,7 @@ export function paceOf(practice) {
   return { on: going.length - behind.length, behind, of: practice.team.length };
 }
 export function winterPart(t, d, { wide = false } = {}) {
-  const { practice, hours, life, roster } = d, president = roster?.role === "admin", pace = paceOf(practice), q = practice?.quarter || hours?.quarter, term = termWord(practice?.term || hours?.term || "autumn").toLowerCase(), out = [];
+  const { practice, hours, life, roster } = d, president = roster?.role === "admin", pace = paceOf(practice), q = practice?.quarter || hours?.quarter, say = paceWords(isOver(practice?.quarter, t.today())), term = termWord(practice?.term || hours?.term || "autumn").toLowerCase(), out = [];
   const goal = (pic, name, sub, view, change, share, said) => {
     const g = el("div", "rc-goal"), top = el("div", "rc-goal-top"), way = el("a", "rc-who"), edit = el("a", "rc-change", change ? "Change" : "Set it");
     way.href = t.href(view[0]);
@@ -27,21 +27,21 @@ export function winterPart(t, d, { wide = false } = {}) {
     return g;
   };
   const goals = [];
-  if (practice) goals.push(pace ? goal("warmup", `${hAndM(practice.quarter.practice)} of practice`, `${pace.on} on pace`, ["leaders", "practice-goal", "practice"], true, pace.of ? (pace.on / pace.of) * 100 : 0, `${pace.on} of ${pace.of} on pace`)
+  if (practice) goals.push(pace ? goal("warmup", `${hAndM(practice.quarter.practice)} of practice`, `${pace.on} ${say.on}`, ["leaders", "practice-goal", "practice"], true, pace.of ? (pace.on / pace.of) * 100 : 0, `${pace.on} of ${pace.of} ${say.on}`)
     : goal("warmup", "Practice", "No goal yet", ["leaders", "practice-goal", "practice"], false));
   if (hours) {
     const needed = hours.quarter?.needed, done = needed ? hours.team.filter((p) => p.served >= needed).length : 0;
     goals.push(needed ? goal("heart", `${hoursShort(needed)} of volunteering`, `${done} of ${hours.team.length} done`, ["quarters", "quarters", "volunteer"], true, hours.team.length ? (done / hours.team.length) * 100 : 0, `${done} of ${hours.team.length} done`)
       : goal("heart", "Volunteer hours", "None asked for yet", ["quarters", "quarters", "volunteer"], false));
   }
-  if (goals.length) out.push(part(`This ${term}`, q && el("span", "rc-aside", `until ${dayShort(q.ends)}`), list(...goals)));
+  if (goals.length) out.push(part(`This ${term}`, q && el("span", "rc-aside", `${isOver(q, t.today()) ? "ended" : "until"} ${dayShort(q.ends)}`), list(...goals)));
   if (wide && pace?.behind.length) {
     const more = el("a", null, "All");
     more.href = t.href("leaders");
     more.setAttribute("aria-label", "Everyone's practice");
-    out.push(part("Falling behind", more, list(...pace.behind.slice(0, 3).map((p) => {
+    out.push(part(say.list, more, list(...pace.behind.slice(0, 3).map((p) => {
       const w = words(t.who(p.username));
-      w.append(el("small", "rc-late", `${hAndM(p.state.behind)} behind`));
+      w.append(el("small", "rc-late", `${hAndM(p.state.behind)} ${say.late}`));
       return row(t.head(p), w, go(), { href: t.href("skater", null, null, p.username) });
     }))));
   }

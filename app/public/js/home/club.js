@@ -165,8 +165,8 @@ function drawMessages({ chat, unread }, last = null) {
 function drawClub(c, life) {
   const box = $("hm-club"), rows = [];
   if (life?.order) rows.push(line(`/team${placeOf({ club: c.id, view: "orders" })}`, thing("wardrobe", small), words(life.order.name, closesIn(life.order.closes)), el("span", `lk-pill${life.order.sent ? " lk-pill--soft" : ""}`, life.order.sent ? "Sent" : "Order")));
-  const p = life?.practice, left = p?.state ? Math.max(0, p.state.goal - p.state.done) : 0;
-  if (p?.mine && (!p.started || p.state)) rows.push(line(`/team${placeOf({ club: life.practiceOf || c.id, view: "practice" })}`, thing("practice", small), words("Practice hours", !p.started ? "Your club asks for them" : left ? `${hAndM(left)} to go this ${p.term}` : `All done this ${p.term}`), el("span", p.started ? "lk-end" : "lk-pill", p.started ? (p.state.behind ? `${hAndM(p.state.behind)} behind` : left ? "On pace" : "Done") : "Start")));
+  const p = life?.practice, left = p?.state ? Math.max(0, p.state.goal - p.state.done) : 0, over = Boolean(p?.ends) && p.ends < placeInTime(Date.now()).day;
+  if (p?.mine && (!p.started || p.state)) rows.push(line(`/team${placeOf({ club: life.practiceOf || c.id, view: "practice" })}`, thing("practice", small), words("Practice hours", !p.started ? "Your club asks for them" : left ? (over ? `This ${p.term} is over` : `${hAndM(left)} to go this ${p.term}`) : `All done this ${p.term}`), el("span", p.started ? "lk-end" : "lk-pill", p.started ? (over && left ? `${hAndM(left)} short` : p.state.behind ? `${hAndM(p.state.behind)} behind` : left ? "On pace" : "Done") : "Start")));
   if (!rows.length) rows.push(line("/club", thing("club", small), words(c.name, "Calendar, fundraisers, orders")));
   box.replaceChildren(head(c.name, "Club", "/club"), list(rows));
   box.hidden = false;

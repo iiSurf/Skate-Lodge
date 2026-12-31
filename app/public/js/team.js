@@ -13,16 +13,8 @@ import { calendar, date, addDate } from "./team/calendar.js";
 import { fundraisers, fundraiser, makeFundraiser, came } from "./team/fundraisers.js";
 import { hours, addHours, approve, finish } from "./team/hours.js";
 import { quarters } from "./team/quarters.js";
-import { orders, order, yours, run, build, bought } from "./team/orders.js";
 import { attended } from "./team/came.js";
 import { board, person, boardCard, newBoard, seatFor } from "./team/board.js";
-import { letIn, member } from "./team/member.js";
-import { runTheClub } from "./team/waiting.js";
-import { history as clubHistory } from "./team/history.js";
-import { practice, practiceAsk, timeOffPage, ready, medal } from "./team/practice/mine.js";
-import { leaders, skater, look, iceCheck } from "./team/practice/board.js";
-import { practiceGoal } from "./team/practice/goal.js";
-import { photo } from "./team/photo.js";
 import { clubHead } from "./club/faces.js";
 import { clubNames, calledApart, beside, inFull, firstWord, shortOf, NO_NAMES } from "./club/names.js";
 
@@ -30,7 +22,16 @@ const $ = (id) => document.getElementById(id);
 /* How tall the top is, and what it is: the night rink, or the plain one (css/rink.css, css/team.css). */
 const SHOW = "top rk-top rk-band bd-band"; // the board's own spotlights (css/board.css)
 const TOPS = { board: "top bd-top", show: SHOW, ready: SHOW, run: SHOW, clear: SHOW, rink: "top rk-top rk-std" };
-const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, orders, order, yours, run, build, bought, attended, finish, board, person, "board-card": boardCard, "new-board": newBoard, seat: seatFor, title: member, letin: letIn, photo, waiting: runTheClub, people: runTheClub, club: runTheClub, history: clubHistory, practice, "practice-ask": practiceAsk, "time-off": timeOffPage, ready, medal, leaders, skater, look, "ice-check": iceCheck, "practice-goal": practiceGoal };
+/* The bigger screens, fetched when one is opened: someone who only looks at the calendar was sent all of the board's too (2026-12-30). */
+const later = (get, name) => Object.assign(async (t) => {
+  const m = await get().catch(() => null);
+  return m ? t.here() && m[name](t) : t.trouble();
+}, { get });
+const orders = (name) => later(() => import("./team/orders.js"), name), mine = (name) => later(() => import("./team/practice/mine.js"), name), boards = (name) => later(() => import("./team/practice/board.js"), name), place = (name) => later(() => import("./team/member.js"), name), running = later(() => import("./team/waiting.js"), "runTheClub");
+const SCREENS = { calendar, date, "add-date": addDate, fundraisers, fundraiser, "make-fundraiser": makeFundraiser, came, hours, "add-hours": addHours, approve, quarters, attended, finish, board, person, "board-card": boardCard, "new-board": newBoard, seat: seatFor,
+  orders: orders("orders"), order: orders("order"), yours: orders("yours"), run: orders("run"), build: orders("build"), bought: orders("bought"), title: place("member"), letin: place("letIn"), photo: later(() => import("./team/photo.js"), "photo"),
+  waiting: running, people: running, club: running, history: later(() => import("./team/history.js"), "history"), practice: mine("practice"), "practice-ask": mine("practiceAsk"), "time-off": mine("timeOffPage"), ready: mine("ready"), medal: mine("medal"),
+  leaders: boards("leaders"), skater: boards("skater"), look: boards("look"), "ice-check": boards("iceCheck"), "practice-goal": later(() => import("./team/practice/goal.js"), "practiceGoal") };
 const quiet = (e) => `${e.tagName}|${e.getAttribute("aria-label") || e.textContent.trim() || e.type}`; // a control, by its words
 const TROUBLE = "Can't reach your account. Check your signal and try again.", GONE = "This isn't here any more, it isn't open to you, or it's switched off for now.";
 let clubs = null, turn = 0, back = "/club", shownAt = null, held = null;
@@ -216,4 +217,5 @@ onNewDay(async () => {
   const r = await gameCall("my_clubs").catch(() => null);
   return r && !r.error && free() ? show(true) : false;
 }, () => placeInTime(Date.now()).day);
+SCREENS[readPlace(location.hash).view].get?.().catch(() => {}); // beside the first question, not after it
 show().then(() => clubs?.length && needWhy() !== "away" && ringPush()); // any reminder that is due goes out now

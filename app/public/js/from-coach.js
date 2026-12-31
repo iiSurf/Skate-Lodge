@@ -6,7 +6,6 @@ import { gameCall } from "./account/auto.js";
 import { onNewDay } from "./util.js";
 import { goIcon, playIcon } from "./frame/icons.js";
 import { loadSkills } from "./practice/skills.js";
-import { CARDS } from "./skill/cards.js";
 import { shownToMe, shownFailed, shownWords, secondsOf, thumb } from "./coachclip/shown.js";
 import { cardHref } from "./skill/link.js";
 import { askFirst } from "./frame/ask.js";
@@ -41,6 +40,8 @@ async function start() {
   /* The two newest from the last three weeks. The rest are on their skill cards. */
   const videos = shown.filter((s) => Date.now() - new Date(s.at) < 21 * 864e5).slice(0, 2);
   if (!v.homework?.length && !v.cues?.length && !videos.length) return ($("from-coach").hidden = true), !cut; // signed out, or none left
+  /* Only homework links to the cards, so only then are they fetched: every card's words came with the Practice page (2026-12-30). */
+  const { CARDS } = v.homework?.length ? await import("./skill/cards.js").catch(() => ({ CARDS: {} })) : { CARDS: {} };
   $("from-coach").hidden = false;
   $("fc-shows").replaceChildren(...videos.flatMap((s) => {
     const row = el("div", "cs-row"), words = el("span"), go = el("a", "btn cc-wide");

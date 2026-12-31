@@ -106,7 +106,7 @@ test("the count is the same one Home has, without your own, and an answered one 
 
 test("the three parts each have an address, and the old one still opens", () => {
   for (const v of ["waiting", "people", "club"]) assert.equal(M.readPlace(`#c=4&v=${v}`).view, v);
-  assert.match(read("public/js/team.js"), /waiting: runTheClub, people: runTheClub, club: runTheClub/);
+  assert.match(read("public/js/team.js"), /running = later\(\(\) => import\("\.\/team\/waiting\.js"\), "runTheClub"\)[\s\S]*waiting: running, people: running, club: running/);
   for (const x of ["invite", "sign", "help"]) assert.ok(read("public/js/club.js").includes(`/^#${x}=([1-9]`), x);
 });
 

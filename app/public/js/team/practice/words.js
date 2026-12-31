@@ -14,6 +14,9 @@ export function nextMedal(goal, done) {
   const m = goal > 0 && MEDALS.find((x) => done < markOf(goal, x));
   return m ? { medal: m, left: markOf(goal, m) - done } : null;
 }
+/* Once a quarter is over nobody can catch up any more: "behind an even pace" and "to go" were still said then (the sweep, 2026-12-30). */
+export const isOver = (q, today) => Boolean(q) && q.ends < today;
+export const paceWords = (over) => (over ? { on: "got there", behind: "fell short", list: "Fell short", late: "short" } : { on: "on pace", behind: "falling behind", list: "Falling behind", late: "behind" });
 export const spanOfDays = (a, b) => (a === b ? dayBrief(a) : a.slice(0, 7) === b.slice(0, 7) ? `${dayShort(a)} to ${+b.slice(8)}` : `${dayShort(a)} to ${dayShort(b)}`);
 /* "2 h 14 m", "45 m", "20 h": hours and minutes as the drawings write them. */
 export const hAndM = (min) => {
