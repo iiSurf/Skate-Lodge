@@ -495,6 +495,10 @@ input[type="radio"]:not(.sr)::after { width: 44%; height: 44%; border-radius: 50
 .lk-ln { display: flex; align-items: center; gap: 13px; min-height: 62px; padding: 11px 16px; position: relative; color: inherit; text-decoration: none; text-align: left; width: 100%; border: 0; background: none; font: inherit; }
 .lk-ln + .lk-ln::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--line-soft); }
 .lk-words { flex: 1; min-width: 0; display: block; }
+/* The ⋯ at the end of someone's row, and a row that can't hold it itself (safety/menu.js). */
+.sf-dots { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -10px 0 -4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--mute); cursor: pointer; touch-action: manipulation; } .sf-dots .ic { width: 22px; height: 22px; stroke-width: 3; }
+@media (max-width: 400px) { .lk-ln:has(> .sf-dots) { gap: 9px; padding-inline: 13px; } .lk-ln:has(> .sf-dots) > .pd-head { --hs: 44px; } .lk-ln > .sf-dots { margin-left: -8px; } }
+.sf-with { display: flex; align-items: center; } .sf-with > :first-child { flex: 1; min-width: 0; } .sf-with + .sf-with { border-top: 1px solid var(--line-soft); }
 .lk-words b { display: block; font-size: 1.05rem; font-weight: 670; letter-spacing: -0.015em; line-height: 1.22; overflow-wrap: anywhere; }
 .lk-words small { display: block; margin-top: 1px; font-size: 0.91rem; line-height: 1.32; color: var(--mute); overflow-wrap: anywhere; }
 /* The narrowest phones: a button at the end leaves room for the words, so "Showcase" isn't cut in two. */

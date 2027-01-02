@@ -39,7 +39,7 @@ It serves three audiences: the skater, the coach, and the club.
 
 Chosen from a list of what's left. The numbers are an order the agent suggests, not one the owner set.
 
-1. Block and Report on the club lists that lack them.
+1. Block and Report on the club lists that lack them. *(Built 2027-01-01 on `safety-lists`; not live.)*
 2. Celebrations with your own 3-D skater: the week's sheet, and the scoreboard, new level and "first landed" card (`design/week-sheet-new.jpg`, `design/celebrations-new.jpg`).
 3. Your patterns (`design/four-ideas.jpg`).
 4. Buddy visits (`design/four-ideas.jpg`).
@@ -70,7 +70,6 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 
 - "Your ice moved" for the rinks' own calendars: live since 2027-01-01 (`0105`). Still to be seen for real: a lock screen alert, and a rink changing its calendar.
 - Skill cards: 113 of 132 have no common mistakes; none has a picture on its front; a card can't add its skill to tonight's plan; no coach has checked one yet; a coach can't draw on the rink from above.
-- Block and report are missing from "In this channel", "Asked to join", and the lists of who came, hours and orders.
 - The last day of "This week" sticks out of its card on Home at 1280 wide.
 
 **Decided, and not built:**
@@ -412,7 +411,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [x] The rules in `SECURITY.md` are the project's security rules, set before any building (adopted 2026-11-16; the owner left the decision to the agent, who adopted them). Every feature is planned and built to them.
 - [x] Before any code for a feature, its plan answers one question: "What could a stranger do with this?"
 - [x] Block and report, the details (the owner, 2026-11-30, chosen from options). A report is one of four reasons (seems under 13, unkind or bullying, pretending to be someone, something else) plus an optional short note only the owner reads. On the owner's review page, every report shows from the first one, with accounts reported by 3 or more different skaters at the top; the owner sees how many different skaters reported and why, never who. Closing an account pauses it at once (nothing in it works, and the owner can reopen it); unless reopened, it is deleted after 30 days. "Seems under 13" deletes at once.
-- [ ] The look of block and report (the owner approved the drawing, 2026-11-30, `design/block-report.html`): a ⋯ button on every avatar opening a sheet with Block and Report; the report sheet with the four reasons, the note and "Block them too" ticked; one "Thanks for telling us" answer every time; Blocked accounts with Unblock on the account page; the paused-account screen with Delete my account; the owner's review page with 3 or more skaters at the top, Pause, Dismiss, Delete now for under 13, Reopen, and "What you did". *(Checked 2026-12-23: partly built. The sheets are built (js/safety/menu.js). The button is missing on some club lists (SECURITY.md line 34).)*
+- [x] The look of block and report (the owner approved the drawing, 2026-11-30, `design/block-report.html`): a ⋯ button on every avatar opening a sheet with Block and Report; the report sheet with the four reasons, the note and "Block them too" ticked; one "Thanks for telling us" answer every time; Blocked accounts with Unblock on the account page; the paused-account screen with Delete my account; the owner's review page with 3 or more skaters at the top, Pause, Dismiss, Delete now for under 13, Reopen, and "What you did". *(Checked 2027-01-01: the button is on the club lists that lacked it, on `safety-lists`.)*
 - [x] Ages (the owner, 2026-11-30: "We also should be okay with allowing users 14 and under to use the application", then chose from options): accounts from 13, in place of 14. Under 13, no account, because COPPA needs a parent's provable consent before collecting anything personal from a child under 13 (read on the FTC's COPPA FAQ, 2026-11-30); anyone may use the parts that need no account (rinks, Jump Lab, the practice log), which keep everything on the phone. The age is asked neutrally, as the FTC's FAQ asks: month and year of birth typed freely, before the email, with nothing saying beforehand who it's for. Only the band (13 to 17, or 18 and over) and the month the skater turns 18 are kept. *(Replaced. The same ages, asked as three choices with no birth month, since 2026-12-23.)*
 - [x] No birth month or year, asked or kept (the owner, 2026-12-23: "you mentioned that we should remove having the skater add their birth month and year? I like that actually, we do not need to have this information at all so we can remove that part."). It replaces the birth date, and the month a skater turns 18, in the line above. Only the age group is kept: 13 to 17, or 18 and over (`0063`, live 2026-12-23). It is asked as "How old are you?" with three answers, Under 13, 13 to 17, and 18 or older (the agent's pick, with the owner's yes to it, 2026-12-23: "Yes, merge here").
 
@@ -852,6 +851,7 @@ The owner wondered about "a mission control page for the president with all of t
 
 ## Suggested (waiting for a yes or no)
 
+- [ ] Blocking someone in an invite only channel you look after also takes them out of it, or at least you can still remove them. Today they stay, they can go on reading it, you no longer see them there, and Remove is refused (`leave_channel`, `0056`; tried on a made up club, 2027-01-01). It needs a database script. Until then the menu says to remove them first.
 - [ ] A very long skate at a rink whose ice times aren't known waits for the board (the agent, 2026-12-30, from the separate review of practice hours). Today it counts at once, up to 24 hours, even when the skater typed the end later: one real check-in in the morning could count most of a day. The board can see and change it. Suggested: over 4 hours, with the ice not known, it waits for a yes.
 
 - [ ] On a phone about 385 to 435 px wide, with a rink's night picture, the words "Find your ice" can touch the skater's hat (the agent, 2026-12-27, from the outside check). Moving the skater or the words changes an approved look, so it waits for a drawing.

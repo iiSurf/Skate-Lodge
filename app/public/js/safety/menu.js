@@ -177,3 +177,17 @@ export function openPersonMenu(username, opener, extras = [], { onDone = null, o
   if (open === "block") blockIt();
   return dialog;
 }
+
+/* The ⋯ at the end of someone's row. name: what the list calls them. given(): the menu's extras and the rest, as it is when it's tapped. */
+export function personDots(username, name, given = () => []) {
+  const b = button("", "sf-dots", () => openPersonMenu(username, b, ...given()));
+  b.setAttribute("aria-label", `More for ${name}: block or report`);
+  b.append(drawn("dots"));
+  return b;
+}
+/* A row that can't hold a button itself (a label, a link), with the ⋯ beside it. */
+export function withDots(row, dots) {
+  const d = el("div", "sf-with");
+  d.append(row, ...(dots ? [dots] : []));
+  return d;
+}

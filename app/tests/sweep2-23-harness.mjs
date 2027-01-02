@@ -236,6 +236,7 @@ export const STUBS = {
     export const deleteRemoteAll = async (kind, local) => { if (local) await local(); return true; };
     export const inAccount = async () => false;
     export const gameCall = async () => ({ ok: true });
+    export const myName = async () => ({ username: "me_ex", colour: null });
     export const myProfile = async () => globalThis.__profile ?? null;
     export const forgetPlan = () => {};`,
   tracker: `

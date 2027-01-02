@@ -9,6 +9,7 @@ import { beams } from "../board.js";
 import { TERMS, termWord, dayShort, dayBrief, many, minutesIn, placeInTime, csvOf } from "../model.js";
 import { note, said, part, list, row, words, ends, dayRow, seg, select, field, jelly, go, solid } from "../parts.js";
 import { isOver, lateBy, paceWords, seenTerm, seeTerm, WHY, OFF, MEDALS, markOf, hAndM, between, spanOfDays, timeOf, iceWords, joined, weeksOf } from "./words.js";
+import { moreFor, reportOrBlock } from "../more.js";
 import { bigTime, fact, facts, nth, stepper, medalLine } from "./pieces.js";
 
 let order = "done";
@@ -84,12 +85,13 @@ export async function skater(t) {
   t.draw({ title: who, back: "leaders", scene: "show", hero: [beams(), s && h], left: [!r.started && el("p", "card", "They haven't tapped Start yet, so nothing is shared with the board."), (over ? left : s?.behind) > 0 && list(row(jelly("bell", "coral"), words(over ? `${hAndM(left)} short of the goal` : `${hAndM(s.behind)} behind an even pace`, `${hAndM(s.done)} of ${hAndM(s.goal)} practiced`))),
     s && medalLine({ term: r.term, goal: s.goal, done: s.done, won: MEDALS.filter((m) => s.goal && s.done >= markOf(s.goal, m)), over }), part("Skates", null, r.times.length ? list(...r.times.map((x) => timeOfTheirs(t, r, x))) : note("Nothing counted this quarter yet."))],
     right: [weeks.length > 0 && bars, msg, ...waits.map((x) => timeOff(t, { ...r, ...x }, msg)), rest.length > 0 && part("Time off", null, list(...rest.map((x) => row(jelly("heart", "jumplab"), words(spanOfDays(x.from, x.to), OFF[x.kind] || "Time off"), ends(x.state === "yes" ? "Yes" : "No"))))),
-      r.adult || r.me ? part("More options", null, list(row(jelly("find", "ice"), words("Check against ice times", "Their skates beside the rink's schedule"), go(), { href: t.href("ice-check", null, null, r.username) }))) : note("Under 18, so you see the day and how long. Never the rink or the time of day.")] });
+      r.adult || r.me ? part("More options", null, list(row(jelly("find", "ice"), words("Check against ice times", "Their skates beside the rink's schedule"), go(), { href: t.href("ice-check", null, null, r.username) }))) : note("Under 18, so you see the day and how long. Never the rink or the time of day."),
+      reportOrBlock(t, r, { done: (what) => (what === "block" ? t.go("leaders") : null) })] });
 }
 /* One person's days off, with what a yes does to their goal (Run the club answers it in one tap: ../waiting.js). */
 function timeOff(t, x, msg) {
   const c = el("section", "lk-card pr-off"), acts = el("div", "mb-sure");
-  c.append(row(t.head(x), words(t.who(x.username), `${OFF[x.kind] || "Time off"}, ${spanOfDays(x.from, x.to)}`), x.me ? el("span", "tm-pill", "Yours") : null));
+  c.append(row(t.head(x), words(t.who(x.username), `${OFF[x.kind] || "Time off"}, ${spanOfDays(x.from, x.to)}`), x.me ? el("span", "tm-pill", "Yours") : moreFor(t, x)));
   if (x.goal != null && x.then != null) c.append(el("p", "note", `Saying yes makes the goal ${hAndM(x.then)}, down from ${hAndM(x.goal)}.`));
   if (x.me) return c;
   const say = async (yes, from) => {
@@ -128,7 +130,7 @@ export async function look(t) {
   /* Under 18 the board isn't told whether two skates overlap, so what else counts that day is shown instead. */
   const also = r.adult ? 0 : r.times.filter((y) => y !== x && y.id !== x.id && y.day === x.day && y.state === "yes").reduce((n, y) => n + y.minutes, 0);
   const now = x.state === "yes" ? x.minutes : x.state === "no" ? 0 : null, minutes = now || x.asked;
-  top.append(row(t.head(r), words(who, x.how === "asked" ? "Asked to add this" : "Counted this skate"), null), bigTime(minutes, "pr-mid"), el("p", "note", [dayBrief(x.day), x.rink, x.came && x.went && between(x.came, x.went)].filter(Boolean).join(" · ")));
+  top.append(row(t.head(r), words(who, x.how === "asked" ? "Asked to add this" : "Counted this skate"), moreFor(t, r, { done: (what) => (what !== "block" ? null : t.go(t.sheet ? "waiting" : "leaders")), down: () => top.querySelector(".pd-photo")?.remove() })), bigTime(minutes, "pr-mid"), el("p", "note", [dayBrief(x.day), x.rink, x.came && x.went && between(x.came, x.went)].filter(Boolean).join(" · ")));
   known.append(el("b", "pr-h", "What the app knows"), ...(x.how === "here" ? [fact("good", "Checked in at the rink", x.came ? timeOf(x.came) : "Their phone was at the rink"), x.late ? fact("look", "Finished later", x.filled_at ? `Filled in at ${timeOf(x.filled_at)}` : "They filled in the time they stopped") : fact("good", "Checked out at the rink", x.went ? timeOf(x.went) : null)] : []),
     ...facts(x.how === "here" ? { ice: x.ice, slots: x.slots } : x, { who, rink: x.rink, names, requests: r.requests ? nth(r.requests) : null }).slice(x.how === "here" ? 1 : 0), ...(x.by ? [fact("look", `${t.who(x.by)} decided this`, x.at ? dayBrief(placeInTime(x.at).day) : null)] : []));
   if (also) known.append(fact("look", `${hAndM(also)} already counted that day`, "Make sure this isn't the same skate"));

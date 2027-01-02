@@ -8,7 +8,7 @@ import { isWide, WIDE, keepClub } from "./frame/side.js";
 import { icon } from "./frame/icons.js";
 import { gameCall, myProfile, autoSync } from "./account/auto.js";
 import { ringSweep } from "./coachclip/api.js";
-import { openPersonMenu } from "./safety/menu.js";
+import { openPersonMenu, personDots, withDots } from "./safety/menu.js";
 import { joinFromHash, clubLink, keepClubCode, waitingClubCode, forgetClubCode, CODE } from "./friends/code.js";
 import { headOf } from "./pond/heads.js";
 import { ask as askServer } from "./messages/api.js";
@@ -201,7 +201,7 @@ function askRow(p) {
   a.href = `/team#c=${club.id}&v=letin&u=${p.username}`;
   who.append(el("b", null, name || p.username), el("small", null, name ? asked(p.at, placeInTime(Date.now()).day) : "No name given"));
   a.append(headOf(p), who, end);
-  return a;
+  return withDots(a, personDots(p.username, name || p.username, () => [[], { onDone: () => open(current) }]));
 }
 const cardHead = (title, act) => {
   const d = el("div", "hw-head");

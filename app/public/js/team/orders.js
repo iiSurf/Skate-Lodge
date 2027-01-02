@@ -15,6 +15,8 @@ import { garment } from "./garment.js";
 import { closesWords, closesBrief, closesShort, clock, daysTo, placeInTime, momentOf, plusDays, dayMonth, money, typedCents, typedSizes, sheetOfOrders, owes, paidSums, many, no, SMALL_CLUB } from "./model.js";
 import { card, small, note, pill, row2, line, field, input, pair, seg, said, check, remindCard, part, list, row, words, soft, solid, jelly, go, bigOn, askFirst } from "./parts.js";
 import { goIcon } from "../frame/icons.js";
+import { withDots } from "../safety/menu.js";
+import { moreFor, myself } from "./more.js";
 
 const SIDES = [["women", "Women's"], ["men", "Men's"]];
 const sideWord = (s) => (s === "women" ? "women's" : "men's");
@@ -60,7 +62,7 @@ const dayOf = (at) => dayMonth(placeInTime(at).day);
 
 /* An order cleared after its 14 days: that it happened, the skater's own part, and for whoever runs orders, who still owes. */
 async function cleared(t, o) {
-  const r = o.can_run ? await t.call("order_list", { p_id: o.id }, false) : null;
+  const [r, me] = o.can_run ? await Promise.all([t.call("order_list", { p_id: o.id }, false), myself()]) : [null, null];
   if (o.can_run && !r) return;
   const msg = said(), left = r?.people || [];
   const rows = left.map((p) => {
@@ -71,7 +73,7 @@ async function cleared(t, o) {
       else if (t.why === "gone") t.redraw(no("gone"));
       else box.checked = false;
     });
-    return row;
+    return withDots(row, moreFor(t, { ...p, me: p.username === me }));
   });
   t.draw({ over: `Closed ${dayOf(o.closes)}`, title: o.name, back: "orders",
     left: [card(small(`Cleared on ${dayOf(o.cleared)}`), note(`The pictures, items, prices, sizes and payment instructions are gone. ${many(o.all, "person", "people")} ordered ${many(o.count, "item")}.`)),
@@ -276,7 +278,7 @@ const nameOver = (t, username) => {
 /* Who ordered what, in which size, and who has paid: by person, with the tick, or by thing (design/order-payments.jpg). */
 let shown = "person";
 export async function bought(t) {
-  const [o, r] = await Promise.all([t.call("club_order", { p_id: t.at.id }, false), t.call("order_list", { p_id: t.at.id }, false)]);
+  const [o, r, me] = await Promise.all([t.call("club_order", { p_id: t.at.id }, false), t.call("order_list", { p_id: t.at.id }, false), myself()]);
   if (!o || !r) return;
   if (!o.can_run) return t.away();
   if (o.cleared) return cleared(t, o);
@@ -298,13 +300,15 @@ export async function bought(t) {
       if (await t.save(b, msg, "take_off_order", { p_id: o.id, p_username: p.username })) t.redraw(`${t.who(p.username)}'s order is off.`);
       else if (t.why === "gone") t.redraw(no("gone"));
     });
-    return card(nameOver(t, p.username), p.left && note("Has left the club."), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note(p.left ? "Their order is off. Uncheck Paid once you've given the money back." : "Canceled their order.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."), off);
+    return card(withDots(nameOver(t, p.username), moreFor(t, { ...p, me: p.username === me })), p.left && note("Has left the club."), ...(own.length ? own.map((x) => thing(item.get(x.item) || x, `${Side(x.side)} ${x.size} · ${money(x.cents)}`)) : [note(p.left ? "Their order is off. Uncheck Paid once you've given the money back." : "Canceled their order.")]), row2("Total", money(p.total), true), p.total || p.paid ? row : note("Nothing to pay."), off);
   };
   const each = (i) => {
     const rows = r.list.filter((x) => x.item === i.id), sizes = i.sizes.filter((s) => o.counts[i.id]?.[s]).map((s) => `${s} ${o.counts[i.id][s]}`).join(" · ");
     return card(thing(i, [Side(i.side), sizes || "none yet"].join(" · ")), ...rows.map((x) => {
       const p = by.get(x.username), short = owes(p);
-      return line({ title: t.who(x.username), sub: t.small(x.username, x.size), end: pill(!short ? "Paid" : p.paid ? "Part paid" : "Not paid", short ? "" : "is-good") });
+      const l = line({ title: t.who(x.username), sub: t.small(x.username, x.size), end: pill(!short ? "Paid" : p.paid ? "Part paid" : "Not paid", short ? "" : "is-good") }), dots = moreFor(t, { ...x, me: x.username === me });
+      if (dots) l.append(dots);
+      return l;
     }));
   };
   const list = !r.people.length ? [card(note("Nobody has ordered yet."))] : shown === "person" ? r.people.map(person) : o.items.map(each);
