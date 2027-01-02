@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "9219a1da28ef";
+const VERSION = "997796afd0df";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -841,7 +841,7 @@ const SUMS = {
   "/js/game/cases.js": "f8c22e1972ddff2c",
   "/js/game/double.js": "ac22acfc0c7c20db",
   "/js/game/gifts.js": "c7f3be9c3ad64cee",
-  "/js/game/goes.js": "41d8432eaaa12ebe",
+  "/js/game/goes.js": "1a1f8c6c6ff7118b",
   "/js/game/inboxcache.js": "b5353638e0383fcd",
   "/js/game/jumpshelf.js": "9e0b1b2ba29bc983",
   "/js/game/kisscry.js": "df25dd807b4a8f46",
@@ -1063,7 +1063,7 @@ const SUMS = {
   "/js/wardrobe.js": "b6a76939bc589cc8",
   "/js/warmup.js": "6eefef8ba6290f7e",
   "/js/warmup/model.js": "5c4efce428b13eea",
-  "/js/week.js": "fa7816537430ed23",
+  "/js/week.js": "b8fd6e2611db8c98",
   "/js/words.js": "1f7ba0da9b42f6cd",
   "/jumplab": "79ae4aba17c685de",
   "/learn": "da702085e7bf6b36",

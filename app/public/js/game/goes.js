@@ -1,8 +1,11 @@
 /* Where a tap on something in the inbox goes (the owner, 2026-12-24: "Level 2" went nowhere, and should open the level road
    on what it unlocked). Only pages from this list: what the item says is never an address. */
 const AT = { stamp: "/passport", ring: "/home", challenge: "/practice", ice: "/", kept: "/", password: "/account", club: "/club", came: "/club", remind: "/team", double: "/trophies" };
-export function goesTo({ kind, key } = {}) {
+export function goesTo({ kind, key, ice } = {}) {
   const k = String(key || ""), level = /^level:(\d{1,3})$/.exec(k)?.[1], badge = /^badge:([a-z0-9_-]{1,40})$/i.exec(k)?.[1], egg = /^egg:([a-z]{2,20})$/.exec(k)?.[1];
+  /* Ice that changed opens My Ice on its day: it opened on today (tried on a phone, 2027-01-01). */
+  const day = kind === "ice" && /^20\d\d-\d\d-\d\d$/.exec(String((ice?.now || ice?.was)?.day || ""))?.[0];
+  if (day) return `/#day=${day}`;
   if (kind === "level") return level ? `/trophies#level-${level}` : "/trophies";
   if (kind === "badge") return badge ? `/trophies#badge-${badge}` : "/trophies#room";
   if (kind === "egg") return egg ? `/trophies#egg-${egg}` : "/trophies#buddies";

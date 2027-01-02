@@ -9811,3 +9811,17 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **The fault was the check's, not the app's:** it wanted `inbox_items` to run with the database's own rights, and it never has (only `my_inbox` and `mark_inbox_read`, which call it, do). The agent had said the row would be true without seeing it: the throwaway test of `ready.sql` showed only older rows. Both are fixed. `0105` itself is unchanged and needn't be run again.
 
 **Verified:** on a fresh database, and on one that had the first `0105` and then today's, every row is true but the timers that only a real project has. **Not verified:** the corrected row on the testing project.
+
+## 2027-01-01: "Your ice moved" tried on the testing project, and an alert now opens its own day (on `ice-moved`, not live)
+
+**Done:** the owner ran the corrected `ready.sql` on the testing project: every row true but row 3, as usual there. On the simulated iPhone, as the made up skater, four made up sessions for the next day on the testing project's empty Sprinker calendar were starred, then the calendar was saved with one moved 15 minutes, one moved to the afternoon, one gone and one the same.
+
+**Seen:** nothing in the bell after the first look. After the second, 11 minutes later: exactly three alerts with the right times, and none for the session that stayed. The Ice page showed the same bars. Looked at in neon and night ice.
+
+**Found and changed:** tapping an alert opened Ice on today, not on the day it was about. Now it opens that day (`/#day=`, `js/game/goes.js` and `js/week.js`): My Ice on a phone, and the week on a computer, where My Ice leaves out a session that was only starred. The first fix worked from the Ice page but not from any other page, since the page put today over it as it started; found on the phone, fixed, and a test now looks for it. Pages only: the database script is unchanged.
+
+**What could a stranger do with this?** Send someone a link that opens the Ice page on a day within the next two weeks. Nothing else in the address is read: it has to be a date, and it's never shown or sent anywhere.
+
+**Verified:** app tests 1,919, none failing. In Chrome, from the Ice page and from Home, phone and computer; on the simulated iPhone, from Ice, Home and Profile. The stars were taken off, the calendar emptied and the look set back; three alerts stay in that account's inbox.
+
+**Not verified:** a real lock screen alert (a tap on one opens Ice on today: it says nothing about which session, on purpose); the timer that asks for the second look (the second save was made by hand); a real rink's calendar changing; the real project.

@@ -329,6 +329,25 @@ function takeRink() {
   asked = id;
 }
 takeRink();
+/* The day of an ice alert, from the inbox (/#day=2027-01-02), with nothing filtered out: My Ice on a phone, the week on a
+   computer, where My Ice leaves out a session that was only starred. */
+function takeDay() {
+  const day = /^#day=(20\d\d-\d\d-\d\d)$/.exec(globalThis.location?.hash || "")?.[1];
+  if (!day) return false;
+  history.replaceState(history.state, "", location.pathname + location.search);
+  const today = rinkToday();
+  if (day < today || day > addDays(monday(0), 13)) return false;
+  forNow = true;
+  state.view = isWide() ? "all" : "mine";
+  state.week = day > addDays(monday(0), 6) ? 1 : 0;
+  state.day = day;
+  state.kinds.clear();
+  state.rinks.clear();
+  state.picksOnly = false;
+  showRange();
+  return true;
+}
+takeDay();
 function openRink() {
   const r = asked && state.data?.rinks.find((x) => x.id === asked);
   if (state.data) asked = null;
@@ -810,8 +829,8 @@ function renderPhone(d, today, nowMin) {
   drawOpen([...all, ...pendingAdds], ctx);
 }
 if (!isWide()) {
-  state.day = todayIn(ZONE);
-  drawDays(daysAhead(state.day, () => 0));
+  state.day ||= todayIn(ZONE); // a link's day stays (takeDay)
+  drawDays(daysAhead(todayIn(ZONE), () => 0));
 }
 
 
@@ -1107,7 +1126,12 @@ const reread = () => {
   if (state.data && !document.querySelector("dialog[open]")) render();
 };
 addEventListener("pageshow", (e) => e.persisted && (reread(), load()));
-addEventListener("hashchange", () => (takeRink(), asked && state.data && render()));
+addEventListener("hashchange", () => {
+  takeRink();
+  const day = takeDay();
+  if (state.data && (asked || day)) render();
+  if (day) scrollTo(0, 0);
+});
 addEventListener("storage", (e) => (e.key === null || e.key === PICKS || e.key === "skatelodge.myice.v1") && reread());
 /* Picks, choices and the view changed on another phone come down, and the page is drawn again with them. */
 autoSync({

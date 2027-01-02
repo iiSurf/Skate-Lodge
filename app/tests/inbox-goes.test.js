@@ -27,3 +27,24 @@ test("nothing written in an item can send the skater anywhere else", () => {
   assert.equal(goesTo({ kind: "level", key: "level:2#x" }), "/trophies");
   for (const it of [{ kind: "constructor", key: "x" }, { kind: "https://evil.example", key: "" }, {}, undefined]) assert.equal(goesTo(it), null);
 });
+test("ice that changed opens My Ice on its day, and only a real day is passed on", async () => {
+  const at = (day) => ({ day, start: "06:30", end: "07:30" });
+  assert.equal(goesTo({ kind: "ice", key: "icecal:1:2", ice: { was: at("2027-01-02"), now: at("2027-01-03") } }), "/#day=2027-01-03");
+  assert.equal(goesTo({ kind: "ice", key: "icecal:1:2", ice: { was: at("2027-01-02"), now: null } }), "/#day=2027-01-02");
+  for (const ice of [undefined, null, {}, { now: { day: "//evil.example" } }, { now: { day: "2027-01-02#x" } }]) assert.equal(goesTo({ kind: "ice", key: "ice:live:1", ice }), "/");
+  const w = read("public/js/week.js"), f = w.slice(w.indexOf("function takeDay()"), w.indexOf("takeDay();\nfunction openRink"));
+  /* As the page starts, nothing puts today over the link's day (it did, from any other page: 2027-01-01). */
+  assert.doesNotMatch(w, /^  state\.day = todayIn/m);
+  const { addDays } = await import("../public/js/util.js");
+  const run = (hash, wide = false) => {
+    const state = { view: "all", week: 0, day: null, kinds: new Set(["public"]), rinks: new Set(["kent"]), picksOnly: true };
+    const took = new Function("state", "globalThis", "history", "location", "rinkToday", "addDays", "monday", "showRange", "isWide", "forNow", `${f}\nreturn takeDay();`)(
+      state, { location: { hash } }, { replaceState() {} }, {}, () => "2027-01-01", addDays, () => "2026-12-28", () => {}, () => wide, false);
+    return [took, state.view, state.week, state.day, state.kinds.size + state.rinks.size];
+  };
+  assert.deepEqual(run("#day=2027-01-02"), [true, "mine", 0, "2027-01-02", 0]);
+  assert.deepEqual(run("#day=2027-01-05"), [true, "mine", 1, "2027-01-05", 0]);
+  assert.deepEqual(run("#day=2027-01-09"), [true, "mine", 1, "2027-01-09", 0]);
+  for (const [d, week] of [["2027-01-02", 0], ["2027-01-09", 1]]) assert.deepEqual(run(`#day=${d}`, true), [true, "all", week, d, 0]);
+  for (const h of ["", "#day=2026-12-31", "#day=2027-01-11", "#day=x", "#rink=kent"]) assert.deepEqual(run(h), [false, "all", 0, null, 2]);
+});
