@@ -371,6 +371,8 @@ dialog.ask-sheet { overflow-y: auto; } .ask-sheet .bell-in { gap: 0; } .ask-shee
 .mvd > .mvd-was { padding-right: 20px; color: var(--mute); } .mvd > .mvd-now { background: var(--blue); color: var(--card); } .mvd > .mvd-now.is-off { background: var(--coral); }
 .mvd-was + .mvd-now { padding-left: 24px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 13px 50%); }
 @media (max-width: 360px) { .mvd > span { padding: 10px 6px 11px 11px; } .mvd > .mvd-was { padding-right: 8px; } .mvd-was + .mvd-now { padding-left: 20px; } .mvd b { font-size: 0.98rem; } }
+/* In the dark looks the old time's side was the same dark as its card (the owner, 2027-01-01): a lighter fill, and brighter words. */
+:root:is([data-theme="nightice"], [data-theme="pixel"], [data-theme="neon"]) { & .mvd { background: color-mix(in srgb, var(--navy) 30%, var(--card)); } & .mvd > .mvd-was { color: var(--navy); } }
 .ir-ln.has-bar { flex-wrap: wrap; } .ir-ln.has-bar .ir-open { padding-bottom: 10px; } .ir-bar { flex: 0 0 calc(100% - 32px); margin: 0 16px 16px; cursor: pointer; } .sess-bar { grid-column: 1 / -1; }
 .bell-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .bell-btn.ring svg { animation: none !important; } }

@@ -9795,3 +9795,11 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** app tests 1,917, none failing; database tests 85 of 85 in order and 23 of 24 on their own copies (`sweep_18_anon_invite.sql` fails on purpose). In Chrome on a made up site at 440, 320 and 1440 wide, in the usual look and the night one: three alerts from the calendar's save to the bell and the Ice page, every time inside its part, a tap on a bar opens the session, no errors.
 
 **Not verified:** on the testing project or the real one; a real lock screen alert; a real rink's calendar changing; the other looks' bars by eye.
+
+## 2027-01-01: The old time stands out in the dark looks (on `ice-moved`, not live)
+
+**Asked:** the owner: "night look is hard to read at first glance as left side of the menu bar matches the background of the page".
+
+**Changed:** in the three dark looks (night ice, pixel and neon) the old time's side of the bar has a lighter fill and brighter words (`css/app.css`). Against its card it was 1.1 to 1.2 to 1, and is now 2.3 to 2.5; its words are at least 4.6 to 1. The light looks are unchanged. The database script is unchanged.
+
+**Verified:** the bar measured in all 15 looks, and the three dark ones looked at in Chrome, in the bell and on the Ice page for night ice and on the Ice page for the others. App tests 1,918, none failing. **Not verified:** on a real phone's screen.

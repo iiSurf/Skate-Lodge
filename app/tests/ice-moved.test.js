@@ -64,3 +64,8 @@ test("the bar says back on and new with one part, canceled in red, and nothing f
   assert.match(String(iceBar({ how: "moved", was: T("11:30", "12:30"), now: T("15:00", "16:30") })), /<i>11:30 AM to<\/i>\s*<i>12:30 PM<\/i>/);
   for (const bad of [null, undefined, "x", {}, { how: "constructor", now: T("18:00", "19:00") }, { how: "moved", was: T("18:00", "19:00"), now: null }, { how: "gone", was: null }, { how: "moved", was: { day: "<b>", start: "1", end: "2" }, now: T("18:00", "19:00") }]) assert.equal(String(iceBar(bad)), "");
 });
+
+test("in the dark looks the old time's side is lighter than its card", () => {
+  const css = readFileSync(new URL("../public/css/app.css", import.meta.url), "utf8");
+  assert.match(css, /:is\(\[data-theme="nightice"\], \[data-theme="pixel"\], \[data-theme="neon"\]\) \{ & \.mvd \{ background: color-mix\(in srgb, var\(--navy\) 30%, var\(--card\)\)/);
+});
