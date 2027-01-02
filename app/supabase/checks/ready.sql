@@ -774,6 +774,22 @@ select what, coalesce(ok, false) as ok from (values
     pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and ((p.proname in ('practice_lines', 'tidy_practice') and p.prosrc like '%closed%') or (p.proname = 'decide_practice' and p.prosrc like '%between 0 and 1440%')
       or (p.proname in ('practice_board', 'team_hours') and p.prosrc like '%usual_term%') or (p.proname = 'club_roster' and p.prosrc not like '%club_history%') or (p.proname = 'club_life' and p.prosrc like '%''ends'', case when q.practice%'))$q$) = 7
     and pg_temp.n($q$select count(*) from information_schema.columns where table_schema = 'public' and (table_name, column_name) in (('club_quarters', 'closed'), ('practice_totals', 'asked'), ('practice_totals', 'on_team'))$q$) = 3
-    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('usual_term', 'practice_lines', 'tidy_practice') and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))$q$) = 0)
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('usual_term', 'practice_lines', 'tidy_practice') and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))$q$) = 0),
+  (131, '"Your ice moved" for the rinks'' own calendars: watched as each is saved, closed to everyone, and in the bell and the alerts (0105)',
+    pg_temp.n($q$select count(*) from public.kill_switches k where k.name = 'ice_watch'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_class c where c.relnamespace = 'public'::regnamespace and c.relname = 'ice_moves' and c.relrowsecurity
+      and not has_table_privilege('authenticated', c.oid, 'select, insert, update, delete') and not has_table_privilege('anon', c.oid, 'select, insert, update, delete')$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef and p.proconfig @> array['search_path=""'] and not has_function_privilege('anon', p.oid, 'execute')
+      and ((p.proname in ('ice_watch', 'ice_stars', 'ice_spans', 'ring_ice', 'ice_second_look', 'ice_bars') and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('service_role', p.oid, 'execute'))
+        or (p.proname = 'replace_source_sessions' and p.prosrc like '%public.ice_watch(%' and has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
+        or (p.proname = 'forget_source' and p.prosrc like '%public.ice_moves%' and has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
+        or (p.proname = 'push_due' and p.prosrc like '%public.ice_moves%' and not has_function_privilege('authenticated', p.oid, 'execute'))
+        or (p.proname = 'my_inbox' and p.prosrc like '%public.ice_bars(uid)%' and has_function_privilege('authenticated', p.oid, 'execute'))
+        or (p.proname in ('start_fresh', 'my_ice_moves') and p.prosrc like '%public.ice_moves%' and has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 12
+    -- Runs with its caller's rights, which only my_inbox and mark_inbox_read are.
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'inbox_items' and p.prosrc like '%icecal:%'
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
+  (132, 'Scheduled: the second look at a calendar that changed (0105)',
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'ice-second-look' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1)
 ) as t(n, what, ok)
 order by n;

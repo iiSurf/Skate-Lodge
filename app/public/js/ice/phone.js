@@ -3,6 +3,7 @@
    star. A tap on a line opens the whole card (week.js), with everything that can be done to a session. Only words and
    choices come in here; the html tag escapes every one of them. */
 
+import { iceBar } from "./bar.js";
 import { html, raw, addDays, fmtDate } from "../util.js";
 import { kindName, fmtTime, fmtRange, toMin } from "../ice.js";
 import { BANDS, nowAt, pastFor, isOnNow } from "../crowd.js";
@@ -44,14 +45,15 @@ export function nextCard(s, key, ctx) {
 }
 
 /* One line. what: { key, pick, rink, note, ask, over } is worked out by week.js. */
-export function line(s, { key, pick, rink, note = "", ask = "", over = false }) {
+export function line(s, { key, pick, rink, note = "", ask = "", over = false, change = s.change }) {
   const [at, half] = clock(s.start), how = lasts(s), name = kindName(s.kind), said = `${name} at ${rink}, ${fmtDate(s.date, { weekday: "long" })} ${fmtRange(s.start, s.end)}`;
-  return html`<li class="ir-ln ${over ? "is-over" : ""} ${s.cancelled ? "is-off" : ""}">
-    <button class="ir-open" type="button" data-act="open" data-key="${key}" aria-label="${s.cancelled ? "Canceled: " : ""}${said}${note ? `. ${note}` : ""}${ask ? `. ${ask}` : ""}">
+  return html`<li class="ir-ln ${change ? "has-bar" : ""} ${over ? "is-over" : ""} ${s.cancelled ? "is-off" : ""}">
+    <button class="ir-open" type="button" data-act="open" data-key="${key}" aria-label="${s.offCalendar ? "Off the calendar: " : s.cancelled ? "Canceled: " : ""}${said}${note ? `. ${note}` : ""}${ask ? `. ${ask}` : ""}">
       <span class="ir-t">${at}<small>${half}</small></span><i class="lk-bar" data-k="${s.kind}"></i>
-      <span class="lk-words"><b>${name}</b><small>${rink}${how ? `, ${how}` : ""}</small>${s.cancelled ? html`<small class="ir-ask">Canceled</small>` : ask ? html`<small class="ir-ask">${ask}</small>` : note ? html`<small>${note}</small>` : ""}</span>
+      <span class="lk-words"><b>${name}</b><small>${rink}${how && !change ? `, ${how}` : ""}</small>${s.cancelled ? (change ? "" : html`<small class="ir-ask">Canceled</small>`) : ask ? html`<small class="ir-ask">${ask}</small>` : note ? html`<small>${note}</small>` : ""}</span>
     </button>
     ${s.pending ? "" : html`<button class="ir-star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${said}">${pick ? STAR : PLUS}</button>`}
+    ${change ? html`<div class="ir-bar" data-act="open" data-key="${key}">${iceBar(change)}</div>` : ""}
   </li>`;
 }
 

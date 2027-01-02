@@ -13,6 +13,7 @@ const read = (f) => readFileSync(new URL(f, root), "utf8");
 
 /* Read through a my_* function the download calls: the table, and the function that reads it for the skater. */
 const THROUGH = {
+  ice_moves: "my_ice_moves",
   pages_opened: "my_pages_opened",
   skater_names_past: "my_skater_names",
   last_on: "my_online_kept", pond_stickers: "my_online_kept",
@@ -85,7 +86,7 @@ test("every table from 0028 on that holds a skater's id is in the download", () 
   /* And each function it relies on exists in a migration, for the skater to call. */
   for (const fn of new Set(Object.values(THROUGH))) {
     const sql = files.map((f) => read(`supabase/migrations/${f}`)).join("\n");
-    assert.match(sql, new RegExp(`create function public\\.${fn}\\(\\)`));
+    assert.match(sql, new RegExp(`create (or replace )?function public\\.${fn}\\(\\)`));
     assert.match(sql, new RegExp(`grant execute on function public\\.${fn}\\(\\) to authenticated`));
   }
 });
