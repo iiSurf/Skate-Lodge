@@ -9771,3 +9771,9 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** app tests 1,916, none failing. Database tests: 85 of 85 in order, 23 of 24 on their own copies (`sweep_18_anon_invite.sql` fails on purpose). `0105` run twice in a row. In Chrome on a made up site, phone and computer size: a moved, a re-timed and a removed session went from the calendar's save to the bell and the Ice page, with no errors and nothing wider than the screen.
 
 **Not verified:** on the testing project or the real one; a real lock screen alert; a real rink's calendar changing.
+
+## 2027-01-01: Two bars for an alert about moved ice (drawing, waiting for the owner)
+
+**Asked:** the owner likes the alerts but finds them "wordy and bunched up", and asked for a horizontal bar with the change and another with what the date and time used to be, "easier to read at a glance".
+
+**Drawn:** `design/ice-moved-bars-bell.jpg` and `design/ice-moved-bars-ice.jpg`, on the app's own pages with made up rinks and times. Blue "Now" bar, pale "Was" bar, red "Off the calendar" bar. The words "From the rink's calendar" leave the bell, and stay on the card a session opens. On a small phone (320 wide) each bar stays on one line, and the words are at least 5 to 1 against their bar in the usual look and the night one. **Not built:** no page has changed.
