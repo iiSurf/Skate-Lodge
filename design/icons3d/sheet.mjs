@@ -1,9 +1,10 @@
 // node design/icons3d/sheet.mjs <folder of icons.py's pictures> : puts them all in one picture, app/public/img/things.webp,
 // each trimmed and made about the same size. The order here is the order of --at in css/frame.css.
+// With a name after the folder (calendar), only that one, as its own picture: app/public/img/thing-calendar.webp.
 // Afterwards, in app/: npm run sw
 import { readFileSync, writeFileSync } from "node:fs"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const R = fileURLToPath(new URL("../../", import.meta.url)), { chromium } = createRequire(R + "demo/package.json")("playwright");
-const NAMES = "home ice map practice sessions messages passport skates warmup jumplab friends music coach programs journal club trophies pond shops explore wardrobe account learn skill privacy bake cool star bell heart".split(" "), FILE = { map: "rinkmap" }, CELL = 180, COLS = 5;
+const ONE = process.argv[3], NAMES = ONE ? [ONE] : "home ice map practice sessions messages passport skates warmup jumplab friends music coach programs journal club trophies pond shops explore wardrobe account learn skill privacy bake cool star bell heart".split(" "), FILE = { map: "rinkmap" }, CELL = 180, COLS = ONE ? 1 : 5;
 const b = await chromium.launch({ channel: "chrome" }), p = await b.newPage();
 const url = await p.evaluate(async ([pics, CELL, COLS]) => {
   const c = Object.assign(document.createElement("canvas"), { width: CELL * COLS, height: CELL * Math.ceil(pics.length / COLS) }), g = c.getContext("2d"); g.imageSmoothingQuality = "high";
@@ -15,5 +16,5 @@ const url = await p.evaluate(async ([pics, CELL, COLS]) => {
   }
   return c.toDataURL("image/webp", .86);
 }, [NAMES.map((n) => "data:image/png;base64," + readFileSync(`${process.argv[2]}/${FILE[n] || n}.png`).toString("base64")), CELL, COLS]);
-writeFileSync(R + "app/public/img/things.webp", Buffer.from(url.split(",")[1], "base64")); console.log(NAMES.map((n, i) => `${n} ${(i % COLS) * 25}% ${Math.floor(i / COLS) * 25}%`).join("\n"));
+writeFileSync(R + (ONE ? `app/public/img/thing-${ONE}.webp` : "app/public/img/things.webp"), Buffer.from(url.split(",")[1], "base64")); console.log(NAMES.map((n, i) => `${n} ${(i % COLS) * 25}% ${Math.floor(i / COLS) * 25}%`).join("\n"));
 await Promise.race([b.close(), new Promise((d) => setTimeout(d, 1500))]); process.exit(0);

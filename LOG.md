@@ -10014,3 +10014,15 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** every app test (1,938: 1,923 pass, none fail, 14 skipped, 1 known to do). The menu in Chrome on four screen sizes down to the smallest iPhone, in a light and a dark look, in a club and signed out: nothing is cut off and nothing scrolls. On the simulated iPhone, the button opens Home.
 
 **Not verified:** a real iPhone.
+
+## 2027-01-01: Calendar gets a picture of its own (on `device-check`, not live)
+
+**Asked:** "also, the calendar button and the ice button are the same which can be confusing"
+
+**What could a stranger do with this?** Nothing new: one more small picture.
+
+**Changed:** in the All menu, Calendar was using Ice's picture, snowflake and all. It now has its own: a coral top and days in colors, like the events on the club's calendar. Three were drawn and compared beside Ice at the menu's size; this was the easiest to tell apart. It is `calendar()` in `design/icons3d/icons.py`, in its own small file (`app/public/img/thing-calendar.webp`, 5 KB), so phones keep the big picture they already have. The side menu on a computer already had two icons, a blue one and a pink one with dots, and did not change.
+
+**Verified:** every app test (1,939: 1,924 pass, none fail, 14 skipped, 1 known to do). The menu in Chrome on four screen sizes, in a light and a dark look, and on the simulated iPhone.
+
+**Not verified:** a real iPhone. `design/icons3d/sheet.mjs` needs Playwright, which is not on this Mac, so its own drawing code was run in Chrome another way.

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "e615eeebf38d";
+const VERSION = "f19725cd7884";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -118,6 +118,7 @@ const FILES = [
   "/img/pond/page.webp",
   "/img/pond/tile.webp",
   "/img/pond/wide.webp",
+  "/img/thing-calendar.webp",
   "/img/things.webp",
   "/img/welcome-spiral.webp",
   "/img/welcome-stroke.webp",
@@ -495,7 +496,7 @@ const SUMS = {
   "/css/desktop.css": "930875ca39aa2c1f",
   "/css/firstday.css": "6c23b5b1c80f7912",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "43a13d84fdf8732b",
+  "/css/frame.css": "35b6b099df592eb9",
   "/css/friends.css": "683e5da18dc2afbf",
   "/css/game.css": "68987a8b4621b890",
   "/css/hatch.css": "cda980ff61449680",
@@ -666,6 +667,7 @@ const SUMS = {
   "/img/ponds/sunrise-tile.webp": "842b9b7882ef36ca",
   "/img/ponds/sunrise-wide.webp": "468255e2e2050ebe",
   "/img/ponds/themes.webp": "47ae0f154d9a262b",
+  "/img/thing-calendar.webp": "f5ab5a22fc9c1705",
   "/img/things.webp": "6d893b108653dbcd",
   "/img/toys/bunny-on.webp": "c4d8380a5ac9e0f1",
   "/img/toys/bunny.webp": "39e3f719df7a7cde",
@@ -827,7 +829,7 @@ const SUMS = {
   "/js/frame/pages.js": "fa0bb4cf38a9412b",
   "/js/frame/plusxp.js": "7c95cabb4801231d",
   "/js/frame/ring.js": "8704b30619bcf4f9",
-  "/js/frame/sheet.js": "5d56b0efbc0d3a03",
+  "/js/frame/sheet.js": "8f76cfed984b4e2b",
   "/js/frame/side.js": "1d27bf3154206d5d",
   "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",

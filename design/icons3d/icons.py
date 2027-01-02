@@ -74,6 +74,10 @@ def ice():
     for x in (-.42, .42): cyl(.09, .42, STEEL, (x, -.02, .86), (0, 0, 0), metal=True)
     for a in (0, 60, 120): box(.95, .1, .12, BLUE, (0, -.24, -.25), (0, a, 0), r=.049)
     for a in range(0, 360, 60): ball(.085, BLUE, (.47*math.cos(math.radians(a)), -.25, -.25+.47*math.sin(math.radians(a))))
+def calendar():  # the club's: days in colors, so it isn't taken for Ice (the owner, 2027-01-01)
+    box(1.75, .42, 1.7, WHITE, (0, 0, -.05), r=.2); box(1.77, .46, .5, CORAL, (0, 0, .62), r=.19)
+    for x in (-.42, .42): cyl(.09, .42, STEEL, (x, -.02, .92), (0, 0, 0), metal=True)
+    for i, c in enumerate(["#d5dcec", TEAL, "#d5dcec", GOLD, "#d5dcec", PURPLE, CORAL, "#d5dcec", TEAL]): box(.37, .12, .28, c, (-.5+(i % 3)*.5, -.23, .15-(i//3)*.38), r=.059)
 def rinkmap():
     cyl(.95, .2, WHITE, (0, .1, -.78), (0, 0, 0), b=.09); cyl(.74, .22, SKY, (0, .1, -.76), (0, 0, 0), b=.03)
     n = 40; prof = [(0, -.8)] + [(.62*math.cos(a), .42+.62*math.sin(a)) for a in [math.radians(-28 + i*(118/n)) for i in range(n+1)]]
@@ -229,7 +233,7 @@ def bell():
     ring(.17, .07, "#f0ae22", (0, 0, .86)); ball(.21, "#f0ae22", (0, -.04, -.78)); ring(.74, .055, "#ffdb7a", (0, 0, -.54), (0, 0, 0))
 def heart(): shape([(0, .5, 0), (.34, .84), (.8, .74), (.94, .3), (.62, -.3), (.1, -.8), (-.1, -.8), (-.62, -.3), (-.94, .3), (-.8, .74), (-.34, .84)], .56, "#ff5f86", b=.2); ball(.15, "#ffc2d2", (-.5, -.27, .46), (1.2, .35, .8), (0, 35, 0))
 
-ALL = {k: globals()[k] for k in "ice pond rinkmap passport skates practice sessions warmup jumplab music coach home messages friends club trophies explore journal programs wardrobe shops learn privacy account skill bake cool bell heart".split()} | {"star": medal_star}
+ALL = {k: globals()[k] for k in "ice calendar pond rinkmap passport skates practice sessions warmup jumplab music coach home messages friends club trophies explore journal programs wardrobe shops learn privacy account skill bake cool bell heart".split()} | {"star": medal_star}
 TILT = {"skates": -16, "home": 30, "coach": -14, "jumplab": 16, "music": 10, "friends": 0, "trophies": 8, "rinkmap": 0, "warmup": 10, "club": 8, "account": 0, "learn": 0, "skill": 12, "bake": 0, "cool": 14, "star": 14, "bell": -10, "heart": 14, "privacy": 16}
 
 def stage():

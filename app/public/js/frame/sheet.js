@@ -81,7 +81,7 @@ function showPages() {
     const sec = el("section", "all-group"), h = el("h2", null, g.name), list = el("ul", "all-list");
     sec.dataset.group = g.id;
     for (const p of g.pages) {
-      const li = el("li"), a = link(p.path, "all-tile"), ic = thing(p.id === "calendar" ? "ice" : p.id, { color: p.id, cls: "all-ic" });
+      const li = el("li"), a = link(p.path, "all-tile"), ic = thing(p.id, { cls: "all-ic" });
       a.dataset.page = p.id;
       a.addEventListener("click", () => a.href === location.href && sheet.box.close()); // already here: with a # in it, nothing would happen
       if (p.id === on) a.setAttribute("aria-current", "page");

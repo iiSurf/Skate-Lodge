@@ -427,6 +427,8 @@ dialog.all-sheet[open] .all-in { animation: all-rise 0.36s cubic-bezier(0.2, 0.8
 [data-pic="club"] { --at: 0% 60%; } [data-pic="trophies"] { --at: 25% 60%; } [data-pic="pond"] { --at: 50% 60%; } [data-pic="shops"] { --at: 75% 60%; } [data-pic="explore"] { --at: 100% 60%; }
 [data-pic="wardrobe"] { --at: 0% 80%; } [data-pic="account"] { --at: 25% 80%; } [data-pic="learn"] { --at: 50% 80%; } [data-pic="skill"] { --at: 75% 80%; } [data-pic="privacy"] { --at: 100% 80%; }
 [data-pic="bake"] { --at: 0% 100%; } [data-pic="cool"] { --at: 25% 100%; } [data-pic="star"] { --at: 50% 100%; } [data-pic="bell"] { --at: 75% 100%; } [data-pic="heart"] { --at: 100% 100%; }
+/* The club calendar came later, in a small picture of its own, so phones keep the big one they have (2027-01-01). */
+.jelly[data-pic="calendar"]::after { background: url("/img/thing-calendar.webp") center / 100% no-repeat; }
 .all-tile:active .all-ic { transform: scale(0.94); }
 /* The page you're on. */
 .all-tile[aria-current="page"] .all-ic { outline: 2.5px solid var(--blue); outline-offset: 2px; }

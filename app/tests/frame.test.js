@@ -257,6 +257,14 @@ test("the bar stays in place while pages change, taps go through, and there's no
   assert.match(css, /\.tabbar:empty \{ height: 66px; \}/);
 });
 
+test("Calendar has a picture of its own, not the one Ice has (the owner, 2027-01-01)", () => {
+  const css = readFileSync(new URL("css/frame.css", PUBLIC), "utf8"), sheet = readFileSync(new URL("js/frame/sheet.js", PUBLIC), "utf8");
+  const own = css.indexOf('.jelly[data-pic="calendar"]::after { background: url("/img/thing-calendar.webp")');
+  assert.ok(own > css.indexOf(".jelly[data-pic]::after"), "after the rule it takes the place of");
+  assert.ok(existsSync(new URL("img/thing-calendar.webp", PUBLIC)));
+  assert.match(sheet, /thing\(p\.id, \{ cls: "all-ic" \}\)/);
+});
+
 test("a friend's or clubmate's profile lights Friends; your own lights You (bug hunt, 2026-12-04)", () => {
   assert.equal(pageForPath("/profile#u=ice_fan"), "friends");
   assert.equal(pageForPath("/profile.html#u=ice_fan"), "friends");
