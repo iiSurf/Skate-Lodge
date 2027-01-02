@@ -10002,3 +10002,15 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Left in the testing project:** the test account `sim_skater` has one more made-up session (2027-01-01, 60 minutes, Kent Valley), Mazurka in tonight's plan, and is at Level 5.
 
 **Left as it is:** in a wide window, many pages ask twice for what your skater wears the first time a tab opens them. It is a small request and nothing looks wrong.
+
+## 2027-01-01: Home moves to the top of the All menu (on `device-check`, not live)
+
+**Asked:** "the phone version has 9 buttons at bottom of all menu, we can move home button to the bar with the other buttons like next to the graduation cap button. That was 8 buttons are on the bottom all menu area"
+
+**What could a stranger do with this?** Nothing new: the same link in another place.
+
+**Changed:** Home is a button beside the graduation cap. The lodge has eight pages in two rows of four, as big as the ones above, in place of nine squeezed five across. Someone in no club has no Calendar there, so they see seven. Signed out, the line under "Sign in" is now "Or sign up", so it stays on one line. The side menu on a computer did not change.
+
+**Verified:** every app test (1,938: 1,923 pass, none fail, 14 skipped, 1 known to do). The menu in Chrome on four screen sizes down to the smallest iPhone, in a light and a dark look, in a club and signed out: nothing is cut off and nothing scrolls. On the simulated iPhone, the button opens Home.
+
+**Not verified:** a real iPhone.

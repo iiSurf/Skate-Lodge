@@ -104,8 +104,8 @@ export function grouped() {
   return GROUPS.map(([id, name]) => ({ id, name, pages: PAGES.filter((p) => p.group === id) })).filter((g) => g.pages.length);
 }
 
-/* The "All" sheet (design/all-menu.jpg and design/all-glass.jpg, the owner's yes 2026-12-24): twenty pages, four across, all
-   on the screen at once. Your profile, Learn and Privacy are in the card at its top. These five have a place in the sheet
+/* The "All" sheet (design/all-menu.jpg and design/all-glass.jpg, the owner's yes 2026-12-24): nineteen pages, four across, all
+   on the screen at once. Your profile, Home, Learn and Privacy are in the card at its top. These five have a place in the sheet
    but light the page they belong to in the bar. */
 export const ROOMS = [
   { id: "programs", name: "Programs", path: "/programs", icon: "path" },
@@ -117,10 +117,10 @@ export const ROOMS = [
 const SHEET = [
   ["rink", ["ice", "map", "passport", "skates"]],
   ["training", ["practice", "sessions", "warmup", "jumplab", "coach", "music", "programs", "journal"]],
-  ["lodge", ["home", "messages", "friends", "club", "trophies", "pond", "shops", "explore"]],
+  ["lodge", ["messages", "friends", "club", "trophies", "pond", "shops", "explore"]],
 ];
 const SHORT = { music: "Music" }; // so every name fits on one line
-/* inClub: with Calendar, nine in the lodge, which goes five across so the sheet is no taller (css/frame.css). */
+/* inClub: with Calendar, eight in the lodge, two full rows (the owner, 2027-01-01: Home moved up beside Learn the app). */
 export function sheetGroups(inClub = false) {
   return SHEET.map(([id, ids]) => ({
     id,

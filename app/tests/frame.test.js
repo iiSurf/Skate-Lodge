@@ -106,21 +106,23 @@ test("the side menu's groups and their order (2026-12-13; My skates moved to the
   ]);
 });
 
-test("the All sheet: twenty pages in three groups, four across with no gap, as drawn (design/all-menu.jpg)", () => {
+test("the All sheet: three groups, four across, and Home beside Learn the app at its top (design/all-menu.jpg; the owner, 2027-01-01)", () => {
   const groups = sheetGroups();
   assert.deepEqual(groups.map((g) => [g.name, g.pages.map((p) => p.name)]), [
     ["At the rink", ["Ice", "Rink map", "Passport", "My skates"]],
     ["Training", ["Practice", "Sessions", "Warm up", "Jump Lab", "Coach", "Music", "Programs", "Journal"]],
-    ["The lodge", ["Home", "Messages", "Friends", "Club", "Trophies", "Pond", "Shops", "Explore"]],
+    ["The lodge", ["Messages", "Friends", "Club", "Trophies", "Pond", "Shops", "Explore"]],
   ]);
   const all = groups.flatMap((g) => g.pages);
-  assert.equal(new Set(all.map((p) => p.path)).size, 20, "no page twice");
-  for (const g of groups) assert.equal(g.pages.length % 4, 0, `${g.name}: whole rows`);
+  assert.equal(new Set(all.map((p) => p.path)).size, 19, "no page twice");
+  for (const g of sheetGroups(true)) assert.equal(g.pages.length % 4, 0, `${g.name}: whole rows, for someone in a club`);
   for (const p of all) assert.ok(existsSync(new URL(p.path === "/" ? "index.html" : `${p.path.slice(1)}.html`, PUBLIC)), p.path);
   /* The rest of the side menu is in the card at the top of the sheet. */
   const sheet = readFileSync(new URL("js/frame/sheet.js", PUBLIC), "utf8");
   for (const p of PAGES) if (!all.some((x) => x.id === p.id)) assert.match(sheet, new RegExp(`"${p.path}"`), p.id);
   assert.match(sheet, /"\/learn"/);
+  assert.match(sheet, /top\.append\(you, home, learn, privacy\)/);
+  assert.doesNotMatch(sheet + readFileSync(new URL("css/frame.css", PUBLIC), "utf8"), /all-list is-five|all-list\.is-five/);
   assert.doesNotMatch(sheet, /innerHTML|outerHTML|insertAdjacentHTML/);
 });
 
@@ -267,8 +269,8 @@ test("a friend's or clubmate's profile lights Friends; your own lights You (bug 
 test("Calendar is in both menus right after Club, for someone in a club only (the owner, 2026-12-29)", async () => {
   const { menuPage, CALENDAR } = await import("../public/js/frame/pages.js"), { sideGroups, inClub, CLUB_KEY } = await import("../public/js/frame/side.js");
   const lodge = (gs) => gs.find((g) => g.id === "lodge").pages.map((p) => p.name);
-  assert.ok(!sheetGroups().flatMap((g) => g.pages).some((p) => p.id === "calendar"), "not in a club: the twenty as drawn");
-  assert.deepEqual(lodge(sheetGroups(true)), ["Home", "Messages", "Friends", "Club", "Calendar", "Trophies", "Pond", "Shops", "Explore"]);
+  assert.ok(!sheetGroups().flatMap((g) => g.pages).some((p) => p.id === "calendar"), "not in a club");
+  assert.deepEqual(lodge(sheetGroups(true)), ["Messages", "Friends", "Club", "Calendar", "Trophies", "Pond", "Shops", "Explore"]);
   assert.deepEqual(lodge(sideGroups()), ["Friends", "Club", "Calendar", "Trophies", "Explore"]);
   assert.deepEqual(lodge(sideGroups()), ["Friends", "Club", "Calendar", "Trophies", "Explore"], "asked twice, still there once");
   assert.equal(PAGES.some((p) => p.id === "calendar"), false, "it can't be kept as a tab of the bar");

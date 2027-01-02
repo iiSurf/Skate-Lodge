@@ -1,5 +1,5 @@
-/* The "All" sheet (design/all-menu.jpg and design/all-glass.jpg, the owner's yes 2026-12-24): you at the top, with Learn the
-   app and Privacy beside your name, then every page in three groups, four across, with nothing to scroll for. Frosted
+/* The "All" sheet (design/all-menu.jpg and design/all-glass.jpg, the owner's yes 2026-12-24): you at the top, with Home, Learn
+   the app and Privacy beside your name (Home since 2027-01-01), then every page in three groups, four across, with nothing to scroll for. Frosted
    glass, and each page's own small object (css/frame.css). Built from the fixed list in pages.js as plain text, never as HTML. Your name and
    level are the ones the side menu keeps for this tab (side.js), asked for the first time the sheet opens. */
 
@@ -50,11 +50,12 @@ function build() {
   grab.addEventListener("click", () => box.close());
   const top = el("div", "all-me"), you = link("/account", "all-you"), pic = el("span", "all-face"), words = el("span", "all-who");
   you.append(pic, words);
-  const learn = link("/learn", "all-rd", "Learn the app"), privacy = link("/privacy", "all-rd", "Privacy");
+  const home = link("/home", "all-rd", "Home"), learn = link("/learn", "all-rd", "Learn the app"), privacy = link("/privacy", "all-rd", "Privacy");
+  home.append(icon("home"));
   learn.append(icon("cap"));
   privacy.append(icon("shield"));
-  for (const [a, path] of [[you, "/account"], [learn, "/learn"], [privacy, "/privacy"]]) if (location.pathname.replace(/\.html$/, "") === path) a.setAttribute("aria-current", "page");
-  top.append(you, learn, privacy);
+  for (const [a, path] of [[you, "/account"], [home, "/home"], [learn, "/learn"], [privacy, "/privacy"]]) if (location.pathname.replace(/\.html$/, "") === path) a.setAttribute("aria-current", "page");
+  top.append(you, home, learn, privacy);
   inner.append(grab, top);
   box.append(inner);
   /* A tap outside closes it, and so does a swipe down from its top. */
@@ -77,7 +78,7 @@ function showPages() {
   sheet.sign = sign;
   let count = null;
   const groups = sheetGroups(any).map((g) => {
-    const sec = el("section", "all-group"), h = el("h2", null, g.name), list = el("ul", g.pages.length % 4 ? "all-list is-five" : "all-list");
+    const sec = el("section", "all-group"), h = el("h2", null, g.name), list = el("ul", "all-list");
     sec.dataset.group = g.id;
     for (const p of g.pages) {
       const li = el("li"), a = link(p.path, "all-tile"), ic = thing(p.id === "calendar" ? "ice" : p.id, { color: p.id, cls: "all-ic" });
@@ -109,7 +110,7 @@ function showYou(user, facts) {
     i.alt = "";
     pic.replaceChildren(i);
   } else pic.replaceChildren(facts?.name ? facts.name.slice(0, 1).toUpperCase() : icon("user"));
-  words.replaceChildren(el("b", null, facts?.name || (user ? "Profile" : "Sign in")), el("small", null, facts?.level ? `Level ${facts.level}` : user ? "Account and settings" : "Or make an account"));
+  words.replaceChildren(el("b", null, facts?.name || (user ? "Profile" : "Sign in")), el("small", null, facts?.level ? `Level ${facts.level}` : user ? "Account" : "Or sign up"));
   const n = (user && facts?.unread) || 0;
   count.hidden = !n;
   count.replaceChildren(n > 99 ? "99+" : String(n), el("span", "sr", " new"));

@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "c0676511c0b7";
+const VERSION = "e615eeebf38d";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -495,7 +495,7 @@ const SUMS = {
   "/css/desktop.css": "930875ca39aa2c1f",
   "/css/firstday.css": "6c23b5b1c80f7912",
   "/css/fonts.css": "f4d1e39c0c3befb0",
-  "/css/frame.css": "64a54c75f0086ec5",
+  "/css/frame.css": "43a13d84fdf8732b",
   "/css/friends.css": "683e5da18dc2afbf",
   "/css/game.css": "68987a8b4621b890",
   "/css/hatch.css": "cda980ff61449680",
@@ -824,10 +824,10 @@ const SUMS = {
   "/js/frame/icons.js": "eaec702514025c1f",
   "/js/frame/meter.js": "cbaa55d226c1fee4",
   "/js/frame/opened.js": "9979fdc6cd8e790e",
-  "/js/frame/pages.js": "eeb10aad4424181f",
+  "/js/frame/pages.js": "fa0bb4cf38a9412b",
   "/js/frame/plusxp.js": "7c95cabb4801231d",
   "/js/frame/ring.js": "8704b30619bcf4f9",
-  "/js/frame/sheet.js": "5ad77adbf494b20f",
+  "/js/frame/sheet.js": "5d56b0efbc0d3a03",
   "/js/frame/side.js": "1d27bf3154206d5d",
   "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",
