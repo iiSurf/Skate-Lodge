@@ -9867,3 +9867,9 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** database tests 86 of 86 in order, with a new one (`block_channels.sql`), and 23 of 24 on their own copies (`sweep_18_anon_invite.sql` fails on purpose); every row of `ready.sql` true on a fresh database but the timers, which only a real project has; app tests 1,924, none failing. In Chrome on a made up club, a block from the channel's sheet took that person out of both channels, and the others stayed.
 
 **Not verified:** on the testing project or the real one: the owner runs `0106` and `ready.sql` there first. Two people at the very same moment was reasoned through, not tried.
+
+## 2027-01-01: `0106` is on the testing project
+
+**Done:** the owner ran `0106` and `ready.sql` there: every row true but row 3 (sign ups are open there, as usual).
+
+**Verified:** asked signed out, the new function is there and refuses (401), as do blocking, leaving a channel and reading who is in one. **Not verified:** a block between two signed in accounts on the testing project; it was tried only on a made up club on this computer. The real project.
