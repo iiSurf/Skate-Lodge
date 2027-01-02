@@ -8,6 +8,7 @@ import { el, button, hidden, sheetOf } from "../messages/el.js";
 import { said, note, words, input, field } from "./parts.js";
 import { hoursShort, no } from "./model.js";
 import { asked } from "./asked.js";
+import { reportOrBlock } from "./more.js";
 import { SEATS, OTHER, NO_TITLE } from "./seats.js";
 
 const TITLE_NO = {
@@ -182,14 +183,16 @@ async function screen(t, fresh) {
   who.append(t.head(m), names);
   draw();
   if (ended) msg.textContent = ended.words;
+  /* A yes or a no waiting to be tapped is for someone who may be gone from the list now, so it goes back to it. */
+  const report = reportOrBlock(t, m, { president: true, done: (what) => (what !== "block" ? null : fresh || t.sheet ? t.go("waiting") : t.leave(`/club#roster=${t.club}`)), down: () => who.querySelector(".pd-photo")?.remove() });
   const under = note(fresh ? "Only let in people you know. They aren't told if you say no. Change these any time." : "Change these any time.");
   if (wide) {
     const all = el("div", "bd-title is-member"), left = el("div", "mb-left"), side = el("div", "stack bd-jobs"), mid = el("div");
-    left.append(who, sure, msg, under);
+    left.append(who, sure, msg, under, report);
     mid.append(el("h2", "bd-h", "Position"), place);
     side.append(...(lists.skating.hidden ? [] : [el("h2", "bd-h", "Skating"), lists.skating]), el("h2", "bd-h", "Jobs"), lists.jobs);
     all.append(left, mid, side);
     return t.draw({ title: fresh ? "Let in" : `${name}'s place in the club`, scene: "member", back: fresh ? "waiting" : null, left: [all] });
   }
-  t.draw({ title: fresh ? "Let in" : `${name}'s place`, scene: "member", back: fresh ? "waiting" : null, left: [who, lists.skating, lists.jobs, sure, msg, under] });
+  t.draw({ title: fresh ? "Let in" : `${name}'s place`, scene: "member", back: fresh ? "waiting" : null, left: [who, lists.skating, lists.jobs, sure, msg, under, report] });
 }

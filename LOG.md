@@ -9835,3 +9835,19 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Corrected:** the newest two throwaway scripts read the page's errors by the wrong name, so their "no errors" meant nothing. Run again properly: none.
 
 **Not verified:** signed in on the live site; a real lock screen alert; the timer's second look; a real rink's calendar changing.
+
+## 2027-01-01: What to build next, and Block and Report on the club lists that lacked them (on `safety-lists`, not live)
+
+**Asked:** the owner picked from a list of what's left on the roadmap, and said "the others can be erased from road map".
+
+**Roadmap:** the picks are marked as chosen, and a "Next to build" list near the top holds them in an order the agent suggests. The three that were offered and not picked are gone: an alert for new ice of a kind you choose, quiet hours for lock screen alerts, and the pond's stickers in 3-D. Nothing else was erased: the roadmap has other things not built that weren't on the list shown. Old lines put right after checking: the bell is on every page, every level to 50 gives something, and the page no longer says nothing is built.
+
+**Changed:** a ⋯ with Block and Report beside everyone but you in "In this channel", "Asked to join", who came, team hours, hours to approve, and team orders; a "Report or block" button on the screen that lets someone in, on a member's place and on a skater's practice; and on "Run the club", tapping who a line is from opens the two where the line has no closer look. Pages only, no database script (`js/team/more.js`, `js/safety/menu.js`). After a block the list is read again, except where it would lose ticks or corrected times that aren't saved.
+
+**What could a stranger do with this?** Nothing new: blocking and reporting were already open to anyone signed in, with a limit a day, and answer the same whether or not the name exists. No new facts reach the page. Names go on it as text only.
+
+**Found:** someone blocked in an invite only channel you look after stays in it, and can't be removed after that. It was already so from the other menus. The menu there now says to remove them first, and the real fix, a database script, is under Suggested.
+
+**Verified:** app tests 1,924, none failing, five of them new. In Chrome on a made up club, at 320, 393 and 1440 wide, in the usual look and night ice: every button at least 44 by 44, none beside yourself, nothing spilling, no errors. A block was carried through from the channel's sheet, who came, and letting someone in.
+
+**Not verified:** on the testing project, the real one or a phone. "In this channel" was opened by itself, since the made up site can't open a chat. A report sent from the new buttons (the same sheet as everywhere else).

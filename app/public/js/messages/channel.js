@@ -2,7 +2,8 @@
    (0056_club_channels.sql); a locked channel is never shown, or said to exist, to anyone outside it. */
 import { gameCall } from "../account/auto.js";
 import { clubNames, called, beside, inFull } from "../club/names.js";
-import { clubHead } from "../club/faces.js";
+import { clubHead, photoActs } from "../club/faces.js";
+import { personDots } from "../safety/menu.js";
 import { say } from "./model.js";
 import { el, button, jewel, act, sheetOf } from "./el.js";
 
@@ -106,12 +107,19 @@ export async function peopleSheet(chat, opener, { changed, left, note }) {
     if (!s.open()) return;
     msg.textContent = "";
     if (!r?.ok) return s.fill(el("h2", "ms-more", "In this channel"), el("p", "note", "Can't reach your account. Try again in a minute."), button("Close", "btn btn--plain ms-wide", s.close));
+    const president = r.people.some((p) => p.me && p.role === "admin");
     const rows = r.people.map((p) => {
       const l = el("div", "ms-who-row"), who = el("span", "sf-who", called(held, p.username)), under = el("span");
       under.append(...said([beside(held, p.username) && p.username, p.me && "You", place(p), p.made && "Made this channel"]));
       who.append(under);
       l.append(clubHead(p, held), who);
       if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${inFull(held, p.username)}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
+      /* After a block the database neither names them here nor lets them be removed (leave_channel, 0056), so that is said before. */
+      const first = r.runs && p.role !== "admin" ? "They aren't told. To stop them reading this channel, remove them first. Once they're blocked, you can't." : null;
+      if (!p.me) l.append(personDots(p.username, inFull(held, p.username), () => [photoActs({ club: chat.club_id, who: p.username, held, president }), { note: first, onDone: () => {
+        changed();
+        if (s.open()) main();
+      } }]));
       return l;
     });
     const h = el("h2", "ms-more", `In this channel · ${r.people.length}`);

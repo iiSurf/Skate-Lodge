@@ -4,6 +4,8 @@ import { gameCall } from "../account/auto.js";
 import { el, button } from "../messages/el.js";
 import { dayMonth, dayLong, many } from "./model.js";
 import { card, small, note, row2, said, check, tick } from "./parts.js";
+import { withDots } from "../safety/menu.js";
+import { moreFor } from "./more.js";
 
 /* For an event that is over: the skater's own card, or nothing. */
 export async function wasThere(mine) {
@@ -38,19 +40,30 @@ export async function attended(t) {
     const s = await t.save(go, msg, "save_came", { p_id: d.id, p_changes: c });
     if (s) t.go("date", d.id, `Saved. ${many(s.n, "person", "people")} came.`);
   });
-  const count = () => (go.textContent = `Save · ${[...now.values()].filter(Boolean).length} came`);
+  const over = small(""), count = () => {
+    go.textContent = `Save · ${[...now.values()].filter(Boolean).length} came`;
+    over.textContent = `Members · ${r.people.length}`;
+  };
   count();
   const rows = r.people.map((p) => {
     if (p.me) {
       const row = el("div", "tm-check"), w = el("span", "tm-words", `${t.who(p.username)} (you)`);
       w.append(el("small", null, t.small(p.username, p.came ? "Someone else on the board marked you as there" : "Someone else on the board marks if you came")));
       row.append(tick(p.came), w);
-      return row;
+      return withDots(row);
     }
     const [row, box] = check(t.who(p.username), p.came, t.small(p.username));
     box.addEventListener("change", () => (now.set(p.username, box.checked), count()));
-    return row;
+    /* Blocked: they leave the list as it stands, so what's ticked and not saved yet stays. The database wouldn't take a tick for them. */
+    const line = withDots(row, moreFor(t, p, { down: () => {}, done: (what) => {
+      if (what !== "block") return;
+      r.people = r.people.filter((x) => x !== p);
+      now.delete(p.username);
+      line.remove();
+      count();
+    } }));
+    return line;
   });
-  t.draw({ over: `${d.title} · ${dayMonth(d.day)}`, title: "Who came?", back: ["date", d.id], left: [card(small(`Members · ${r.people.length}`), ...rows)],
+  t.draw({ over: `${d.title} · ${dayMonth(d.day)}`, title: "Who came?", back: ["date", d.id], left: [card(over, ...rows)],
     right: [go, msg, note(`You can change it until ${dayLong(r.until)}. The club's history shows who marked it.`)] });
 }

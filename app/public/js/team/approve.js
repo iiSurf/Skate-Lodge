@@ -4,6 +4,7 @@ import { icon } from "../frame/icons.js";
 import { el, button, sheetOf } from "../messages/el.js";
 import { hm, typedMinutes } from "./model.js";
 import { note, said, field, input, lengthBoxes } from "./parts.js";
+import { moreFor } from "./more.js";
 
 export function approveList(t, people, none) {
   const rows = people.map((p) => ({ ...p, was: p.state === "waiting" ? null : p.minutes, min: p.state === "waiting" || !p.state ? p.asked : p.minutes, why: p.note || "" }));
@@ -31,7 +32,8 @@ export function approveList(t, people, none) {
         const b = button(text, `tm-pill tm-open ${r.min ? (changed ? "is-warn" : "is-good") : ""}`, () => fix(r, b), `${r.title}: ${text}. Correct it`);
         if (changed && r.min) b.append(" ", icon("pen"));
         if (r === focus) queueMicrotask(() => b.focus({ preventScroll: true }));
-        d.append(b);
+        /* Their times still need an answer after a block, and what's been corrected here stays. */
+        d.append(b, moreFor(t, r, { done: () => {}, down: () => d.querySelector(".pd-photo")?.remove() }));
       }
       return d;
     }));

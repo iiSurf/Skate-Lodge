@@ -78,7 +78,7 @@ test("a photo is never kept on the phone, and never shown outside a club", () =>
   const uses = [];
   const walk = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).forEach((d) => (d.isDirectory() ? walk(`${dir}${d.name}/`) : d.name.endsWith(".js") && /from "[./]*club\/faces\.js"/.test(read(dir + d.name)) && uses.push(dir + d.name)));
   walk("public/js/");
-  assert.deepEqual(uses.sort(), ["public/js/club.js", "public/js/messages.js", "public/js/messages/channel.js", "public/js/messages/mention.js", "public/js/messages/person.js", "public/js/team.js", "public/js/team/board.js", "public/js/team/photo.js"]);
+  assert.deepEqual(uses.sort(), ["public/js/club.js", "public/js/messages.js", "public/js/messages/channel.js", "public/js/messages/mention.js", "public/js/messages/person.js", "public/js/team.js", "public/js/team/board.js", "public/js/team/more.js", "public/js/team/photo.js"]);
   const js = read("public/js/messages.js");
   assert.doesNotMatch(js, /clubHead\([^()]*(\([^()]*\))?[^()]*, mate/, "a chat between two people shows their skaters");
 });
@@ -92,7 +92,7 @@ test("the Reports page opens a reported photo only when asked, and offers the la
 });
 
 test("anyone's photo can be reported by a clubmate and taken down by the president, wherever their menu opens", async () => {
-  for (const f of ["public/js/club.js", "public/js/messages/person.js", "public/js/team/board.js"]) assert.match(read(f), /photoActs\(\{ club/, f);
+  for (const f of ["public/js/club.js", "public/js/messages/person.js", "public/js/messages/channel.js", "public/js/team/board.js", "public/js/team/more.js"]) assert.match(read(f), /photoActs\(\{ club/, f);
   const js = read("public/js/club/faces.js");
   assert.match(js, /gameCall\("report_club_photo", \{ p_id: id \}\)/);
   assert.match(js, /\.\.\.\(president \? \[\{ label: "Take down their photo"/);

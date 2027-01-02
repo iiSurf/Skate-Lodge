@@ -1,5 +1,6 @@
 /* Everyone in the club with their switches, on "Run the club" (design/run-the-club.jpg): the competition team, which only the
-   president switches, and practice hours, which the board does. A tap on a name opens their place in the club (member.js). */
+   president switches, and practice hours, which the board does. A tap on a name opens their place in the club (member.js),
+   their practice, or Block and Report where the reader has neither. */
 import { gameCall } from "../account/auto.js";
 import { icon, thing } from "../frame/icons.js";
 import { el, button } from "../messages/el.js";
@@ -7,6 +8,7 @@ import { many, no } from "./model.js";
 import { part, input, askFirst } from "./parts.js";
 import { openIn } from "./insheet.js";
 import { member } from "./member.js";
+import { openMore } from "./more.js";
 import { shortWords } from "../club/names.js";
 import { namesOf } from "./practice/goal.js";
 
@@ -83,7 +85,7 @@ export function peoplePart(t, d, { again, after }) {
   if (team && practice) box.classList.add("is-both");
   const personRow = (m) => {
     const r = el("div", "rc-pp"), name = t.who(m.username), sub = place(m, team), edit = president && !m.me, theirs = !edit && practice && m.practice && !m.me;
-    const who = edit ? button(null, "rc-who", () => openIn(t, who, `${name}'s place`, { view: "title", who: m.username }, member, after), `${name}${sub ? `, ${sub}` : ""}. Change their place in the club`) : el(theirs ? "a" : "span", "rc-who"), w = el("span", "lk-words");
+    const who = edit ? button(null, "rc-who", () => openIn(t, who, `${name}'s place`, { view: "title", who: m.username }, member, after), `${name}${sub ? `, ${sub}` : ""}. Change their place in the club`) : theirs || m.me ? el(theirs ? "a" : "span", "rc-who") : button(null, "rc-who", () => openMore(t, m, who), `${name}${sub ? `, ${sub}` : ""}. Block or report`), w = el("span", "lk-words");
     if (theirs) who.href = t.href("skater", null, null, m.username);
     w.append(el("b", null, name), ...(sub ? [el("small", null, sub)] : []));
     who.append(t.head(m), w);

@@ -16,6 +16,7 @@ import { checks, toAnswer, without } from "./holding.js";
 import { openIn } from "./insheet.js";
 import { letIn } from "./member.js";
 import { peoplePart, forgetPeople } from "./people.js";
+import { openMore } from "./more.js";
 import { winterPart, paceOf } from "./winter.js";
 import { OFF, WHY, spanOfDays, hAndM, isOver, paceWords, seeTerm } from "./practice/words.js";
 import { look } from "./practice/board.js";
@@ -151,9 +152,10 @@ const focusRow = (i) => (rows()[Math.min(i, rows().length - 1)]?.querySelector("
 const why = (r, who) => (r?.ok ? null : r?.why === "twice" ? `${who} already has practice counted for part of that time.` : no(r?.why));
 const send = (t, what, args) => gameCall(what, { p_club: t.club, ...args }).catch(() => null);
 
-/* One line with its two buttons, or whatever stands in their place. */
+/* One line with its two buttons, or whatever stands in their place. Tapping who it's from opens a closer look, which has Block
+   and Report in it; where a line has none, it opens those two. */
 function line(t, p, { name, sub, check = null, open = null, end = [] }) {
-  const r = el("div", "lk-ln rc-row"), who = open ? button(null, "rc-who", () => open(who), `${name}. ${sub}. Look`) : el("span", "rc-who"), w = words(name, sub);
+  const r = el("div", "lk-ln rc-row"), who = open ? button(null, "rc-who", () => open(who), `${name}. ${sub}. Look`) : p.me ? el("span", "rc-who") : button(null, "rc-who", () => openMore(t, p, who, { done: () => after(null) }), `${name}. ${sub}. Block or report`), w = words(name, sub);
   if (check) {
     const c = el("small", "rc-check", check[1]);
     c.dataset.s = check[0];
