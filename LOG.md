@@ -10026,3 +10026,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** every app test (1,939: 1,924 pass, none fail, 14 skipped, 1 known to do). The menu in Chrome on four screen sizes, in a light and a dark look, and on the simulated iPhone.
 
 **Not verified:** a real iPhone. `design/icons3d/sheet.mjs` needs Playwright, which is not on this Mac, so its own drawing code was run in Chrome another way.
+
+## 2027-01-01: The device fixes, Home at the top of All, and Calendar's picture are live
+
+**Asked:** "Put it live"
+
+**Changed:** `device-check` is merged into `main` and live at https://skate-lodge.vercel.app. Nothing in the database or on the server changed.
+
+**Verified:** GitHub's three checks passed on the commit that was merged. All 12 changed files on the live site are the same, byte for byte, as the ones tested. Nine openings of live pages in Chrome, signed out, at phone, sideways iPad and computer sizes: Home is beside the graduation cap, nothing spills, no errors. The visit counter was blocked, so these didn't add to the owner's counts.
+
+**Not verified:** a real iPhone or iPad, and anything signed in on the live site. That includes Calendar's picture in the menu, which shows only for someone in a club, and the starred ice on a computer.
