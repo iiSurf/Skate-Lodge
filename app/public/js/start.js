@@ -15,13 +15,14 @@ import { ageFirst, isYoung } from "./account/age.js";
 import { needWhy, explainNeed } from "./account/need.js";
 import { keepStart, waitingStart, forgetStart, CLUB_NAME, tidyName } from "./start/name.js";
 import { ringPush } from "./push.js";
+import { START } from "./skill/ready.js";
 
 const $ = (id) => document.getElementById(id);
 const say = (id, text) => ($(id).textContent = text);
 /* "in": the whole night rink with one card on it. "other": a short top, for the steps and for words. */
 const view = (v) => (document.body.dataset.view = v);
 /* Three skaters on the ice: yours, and two made-up ones. */
-const OTHERS = [["st-a", "out-2", { toque: "#1f7a4f", jacket: "#1f7a4f", pants: "#1b1c3a", gloves: "#f4f4f0", skates: "#f4f4f0", skin: "#f0c7a8", hair: "#a0662c" }], ["st-c", "out-0", { toque: "#a03a6a", jacket: "#d9508a", pants: "#3b2f6b", gloves: "#f4c04e", skates: "#f4f4f0", skin: "#7c4e33", hair: "#1e1611" }]];
+const OTHERS = ["st-a", "st-c"].map((to, i) => [to, ...START[i]]);
 import("./skill/pictures.js").then((m) => {
   m.yourPictures([{ img: $("st-b"), id: "night-stand" }]);
   m.picturesIn("start", OTHERS.map(([to, id, outfit]) => ({ img: $(to), id, outfit })));

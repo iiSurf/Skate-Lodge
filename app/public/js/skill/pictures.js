@@ -3,7 +3,8 @@
    this device, so the page opens with it next time and the 3-D library isn't even fetched. A change of clothes draws them
    again and drops the old ones. Nothing is sent anywhere. */
 
-import { localWorn, knowsWorn, myOutfit } from "./outfit.js";
+import { DEFAULT, localWorn, knowsWorn, myOutfit } from "./outfit.js";
+import { READY, START } from "./ready.js";
 import { keptFace, keepFace } from "../frame/face.js";
 
 export const STORE = "skater-pictures-v1"; // not "skate-lodge-...": a new version of the app's files keeps them (sw.js)
@@ -26,6 +27,17 @@ export function wornName(outfit) {
 /* A stuffed animal is only held standing on the pond or the rink, so only those pictures are drawn again for another. */
 const heldIn = (id, outfit) => (outfit?.toy && /^(pond|rink)-/.test(id) ? `+${outfit.toy}` : "");
 const keyOf = (id, outfit) => `/skater-pictures/${wornName(outfit)}/${encodeURIComponent(id)}${heldIn(id, outfit)}-${DRAWN}`;
+
+/* A picture drawn beforehand (ready.js), or null: its name has the clothes and DRAWN in it, so it never stands in for another. */
+export function readyAt(id, outfit) {
+  if (heldIn(id, outfit)) return null;
+  const worn = wornName(outfit), there = worn === wornName(DEFAULT) ? READY.includes(id) : START.some(([x, o]) => x === id && wornName(o) === worn);
+  return there ? `/img/you/${worn}-${id}-${DRAWN}.webp` : null;
+}
+async function ready(id, outfit) {
+  const at = readyAt(id, outfit), r = at && (await fetch(at).catch(() => null));
+  return r?.ok && /^image\/webp/.test(r.headers.get("content-type") || "") ? r.blob().catch(() => null) : null;
+}
 
 const urls = new Map(); // key -> object URL, for this page
 const open = async () => {
@@ -79,6 +91,14 @@ export async function picturesIn(shelf, list) {
       if (r) urls.set(key, URL.createObjectURL(await r.blob()));
     }
     if (x.img.dataset.pic !== key) return;
+    if (!urls.has(key)) {
+      const blob = await ready(x.id, x.outfit);
+      if (blob) {
+        urls.set(key, URL.createObjectURL(blob));
+        await store?.put(key, new Response(blob, { headers: { "content-type": blob.type } })).catch(() => {});
+      }
+    }
+    if (x.img.dataset.pic !== key) return;
     if (urls.has(key)) show(x.img, urls.get(key));
     else left.push({ ...x, key });
   }));
@@ -119,7 +139,14 @@ export async function picturesFor(list, outfit) {
   await Promise.all(list.map(async ({ img, id }) => {
     const key = keyOf(id, outfit);
     img.dataset.pic = key;
-    const url = await kept(id, outfit);
+    let url = await kept(id, outfit);
+    if (!url) {
+      const blob = await ready(id, outfit);
+      if (blob) {
+        url = urls.get(key) || (await keep(id, outfit, blob));
+        sweep(outfit).catch(() => {});
+      }
+    }
     if (img.dataset.pic !== key) return;
     if (url) show(img, url);
     else left.push({ img, id, key });
@@ -157,15 +184,25 @@ export async function stillOfYou(id) {
   await img.decode();
   return img;
 }
+const dataOf = (blob) => new Promise((done, no) => {
+  const f = new FileReader();
+  f.onload = () => done(f.result);
+  f.onerror = () => no(f.error);
+  f.readAsDataURL(blob);
+});
 /* The face on the round button at the top of every page, drawn once for these clothes (frame/face.js keeps it). */
 export async function drawFace(outfit) {
   if (keptFace()) return;
   /* In the same line as the pictures: they share one drawing surface, and each gives it back when it's done. */
   const work = line.then(async () => {
     if (keptFace()) return;
-    const { drawer } = await import("./booth.js"), booth = await drawer();
-    keepFace(await booth.face(outfit));
-    booth.rest();
+    const blob = await ready("face", outfit);
+    if (blob) keepFace(await dataOf(blob));
+    else {
+      const { drawer } = await import("./booth.js"), booth = await drawer();
+      keepFace(await booth.face(outfit));
+      booth.rest();
+    }
     window.dispatchEvent(new Event("skatelodge:face"));
   });
   line = work.catch(() => {});

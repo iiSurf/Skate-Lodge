@@ -1,7 +1,7 @@
 /* The celebration for a first: confetti, the card arriving with its stamps, the jump replaying on it, and ways to keep it.
    Built here so Jump Lab and the practice log share it. Everything happens on the phone. */
 
-import { drawCard, INTRO_MS, W, cardHeight } from "./card.js";
+import { drawCard, INTRO_MS, W, FIGURE_AT, cardHeight } from "./card.js";
 import { confetti, reducedMotion } from "./confetti.js";
 
 const el = (tag, cls, text) => {
@@ -29,6 +29,8 @@ function frameFor(m, range, t) {
 
 /* Your skater does the jump once as the card comes in (2.4 seconds), up to the landing, where the still picture takes over: null. */
 const JUMP_AT = 500, JUMP_MS = 2400;
+/* How far behind the card your skater is, when they're ready this long after it opened (ms). */
+export const lateBy = (ms) => Math.max(0, ms - FIGURE_AT);
 function poseAt(sheet, t) {
   if (!sheet || t === Infinity || reducedMotion()) return null;
   const i = Math.max(0, Math.round(((t - JUMP_AT) / JUMP_MS) * sheet.land));
@@ -183,21 +185,23 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
 
   /* On the page, the shape of the room it has; kept or shared, the shape of the phone's screen. */
   const roomFor = () => (stage.clientWidth > 0 && stage.clientHeight > 0 ? Math.round(W * Math.min(1.9, Math.max(0.9, stage.clientHeight / Math.min(stage.clientWidth - 60, CARD_WIDE)))) : 1740);
-  const current = { ...card, photo: null, H: 1740, outH: cardHeight(window.innerWidth, window.innerHeight), figure: null, waiting: Boolean(card.skillId && !card.moment) };
-  const toKeep = () => ({ ...view(), out: true, H: current.outH });
+  const current = { ...card, photo: null, H: 1740, outH: cardHeight(window.innerWidth, window.innerHeight), figure: null, late: 0, waiting: Boolean(card.skillId && !card.moment) };
+  const toKeep = () => ({ ...view(), out: true, H: current.outH, late: 0 });
   const view = () => ({ ...current, when: shown.when ? current.when : null, rink: shown.rink ? current.rink : null, stamps: shown.stamps ? current.stamps : [], since: shown.stamps ? current.since : null, photo: shown.photo ? current.photo : null });
   const m = card.moment, range = loopRange(m), frameAt = (t) => (m ? frameFor(m, range, t) : poseAt(current.figure?.sheet, t));
   /* Your own skater, drawn on this phone: a still one to keep, and for a jump the whole of it. */
   const drawn = current.waiting ? yourFigure(card.skillId).catch(() => null).then((f) => {
     Object.assign(current, { figure: f, waiting: false });
-    if (f?.sheet) start = Math.max(start, performance.now() - JUMP_AT); // the jump from its beginning, however long it took to draw
+    /* They come in now, and jump from the beginning, however long it took to draw them. The words and numbers already there stay:
+       the whole card used to start over (the sweep, 2027-01-01). */
+    current.late = lateBy(performance.now() - start);
     if (still) tick(0);
   }) : null;
   let start = performance.now(), raf = 0, stopConfetti = () => {};
   const still = reducedMotion();
   const tick = (now) => {
     const t = still ? Infinity : now - start;
-    drawCard(pic, view(), t, frameAt(t));
+    drawCard(pic, view(), t, frameAt(t - current.late));
     if (!still) raf = requestAnimationFrame(tick);
   };
   /* Anything that changes the card throws away a video already made, and the button goes back to making one. */

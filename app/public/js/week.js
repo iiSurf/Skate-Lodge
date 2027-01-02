@@ -791,7 +791,7 @@ function renderPhone(d, today, nowMin) {
   drawDays(strip);
   const ctx = { today, nowMin, rinkOf, sourceOf: new Map((d.sources || []).map((s) => [s.id, s])), checks: d.checks || {}, clashes, waitingOf, was: moved.was, reports: d.reports || [], crowd: d.crowd };
   const over = (s) => s.date === today && toMin(s.end) <= nowMin, ofDay = [...shown, ...waiting].filter((s) => s.date === state.day).sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
-  const done = ofDay.filter(over), list = state.past ? ofDay : ofDay.filter((s) => !over(s)), title = dayTitle(state.day, today, list, nowMin), started = mine && !state.chosen.size && !picked.length && !(d.missing && picks.keys().some((k) => k.split("|")[1] >= d.missing));
+  const done = ofDay.filter(over), list = state.past ? ofDay : ofDay.filter((s) => !over(s)), title = dayTitle(state.day, today, list, nowMin), started = mine && !state.chosen.size && !shown.length && !(d.missing && picks.keys().some((k) => k.split("|")[1] >= d.missing));
   const next = mine && !started ? nextPicked(all, isPick, today, nowMin, state.chosen) : null, showNext = next && (state.day === today || next.date === state.day);
   const row = (s) => {
     const key = s.pending ? `wait:${s.id}` : keyOf(s), w = s.pending ? s : waitingOf.get(s.shared), clash = clashes.get(key), count = s.shared && state.ice?.counts ? countWords(state.ice.counts[s.shared], isPick(key)) : "";

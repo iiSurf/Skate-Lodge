@@ -1,6 +1,7 @@
 /* "Your coaches" on the account page (the owner's choices and approved drawing, 2026-11-30): for each linked coach, a
    switch for each kind of line they may see (all off at first), saved at once, and Unlink, which ends their access at
-   once; the skater keeps the homework and cue cards. The database decides (0015_clubs.sql). */
+   once; the skater keeps the homework and cue cards. The database decides (0015_clubs.sql). account.js draws it on signing in
+   and hides it on signing out (SCREENS). */
 
 import { gameCall, signedInAs } from "./auto.js";
 import { ringSweep } from "../coachclip/api.js";
@@ -78,8 +79,3 @@ export async function draw() {
     return box;
   }));
 }
-
-/* The account page draws itself after signing in; wait a moment so the sign-in is ready. account.js draws it again on
-   signing in there, and hides it on signing out (SCREENS): it stayed on a shared phone after sign-out, and stayed
-   hidden after signing in on the page (bug hunt, 2026-12-04). */
-setTimeout(draw, 1200);

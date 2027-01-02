@@ -11,7 +11,8 @@
 //     only the first time they're used;
 //   - the app icons' PNG pictures in NOT_KEPT (public/icons, see tools/icons.mjs): over two megabytes that a phone asks for
 //     only when Skate Lodge is added to its Home Screen, so they come from the site then. The small ones the pages show
-//     (.webp), and the default icon's own copies (apple-touch-icon.png, icon-192.png) are kept: the alerts use icon-192.png.
+//     (.webp), and the default icon's own copies (apple-touch-icon.png, icon-192.png) are kept: the alerts use icon-192.png;
+//   - the skater's ready pictures (public/img/you), also in NOT_KEPT: js/skill/pictures.js keeps the ones a phone has shown, with those it drew.
 // VERSION is made from the listed files' paths and contents and from vercel.json, because a kept page keeps the headers
 // it was served with (the content security policy among them): a change to either reaches phones as a new version.
 // LIBS_VERSION is made from the big libraries' paths and contents, so a library changed in place is fetched again, and an
@@ -24,7 +25,7 @@ import { fileURLToPath } from "node:url";
 export const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const ON_DEMAND = [/^vendor\/mediapipe-[^/]+\//, /^vendor\/three-[^/]+\//, /^models\//, /^img\/ponds\//, /^img\/buddies\//, /^img\/trophies\//, /^img\/toys\//];
 const SKIP = [/^sw\.js$/, /^404\.html$/, /(^|\/)\./, /\.(txt|md|map)$/i];
-const NOT_KEPT = [/^icons\/[^/]+\.png$/, /^icon-512\.png$/];
+const NOT_KEPT = [/^icons\/[^/]+\.png$/, /^icon-512\.png$/, /^img\/you\//];
 
 function walk(dir, base = "") {
   const out = [];

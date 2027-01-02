@@ -303,6 +303,16 @@ test("A8: signed out in another tab, nothing of the chats stays; losing the sign
   assert.doesNotMatch(document.body.textContent, /carpools/, "a late answer doesn't bring it back");
 });
 
+test("the list of chats is asked for once when it opens, not again a second later (the sweep, 2027-01-01)", async () => {
+  const S = chatAccount(), chats = S.account.rpc.my_chats;
+  let asked = 0;
+  S.account.rpc.my_chats = () => (asked++, chats());
+  const p = await openPage("messages.html", "js/messages.js", { account: S.account });
+  await until(() => p.$("list").textContent.includes("carpools"), "the list");
+  await tick(2500);
+  assert.equal(asked, 1);
+});
+
 test("A8: signed out after a chat wouldn't open, it asks to sign in, not to check the signal", async () => {
   const S = chatAccount(), p = await openChat(S);
   A.fail.chat_with = true;

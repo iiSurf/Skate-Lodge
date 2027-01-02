@@ -9941,3 +9941,28 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** GitHub's three checks passed on the commit that was merged. The 12 main changed files on the live site are the same, byte for byte, as the ones tested. All seven celebrations were opened on the live site in Chrome at a phone's size, signed out, with made-up numbers: the skater shows, nothing spills, no errors.
 
 **Not verified:** a real iPhone, and the owner's own account with its own numbers.
+
+## 2027-01-01: A sweep for bugs, logic errors and slow spots (on `sweep-7`, not live)
+
+**Asked:** "lets do ful bug, logical error, and performance improvement sweep."
+
+**What could a stranger do with this?** Nothing new. The ready pictures show only the skater everyone starts with, in the lodge's own clothes, and the two made-up skaters on Sign up. Nothing new is sent, asked for or kept, and the database and the server functions did not change.
+
+**Faster:** a first visit to nine pages (Account, Practice, Sign up, Learn, Trophies, Explore, Edit profile, Music, Privacy) fetches about 850 KB less. Privacy went from 1,268 KB to 333, Practice from 1,552 to 632. They fetched the 3-D library and the skater only to draw one still picture of the same clothes for everyone. That picture is now drawn beforehand (ten pictures, 5 to 21 KB each, `design/you/draw.mjs`). Anyone who has chosen clothes, or holds a stuffed animal, is drawn on the phone as before.
+
+**Fixed, each with a test:**
+- Ice on a phone: someone who had only starred a session, and chosen no rinks, saw "Which ice do you skate?" when that session left the rink's calendar. They now see the notice that it's off the calendar. It came with the ice alerts of this week.
+- The first landed card started over from nothing when the skater took more than a moment to draw. The words and numbers now stay, and the skater comes in and does the whole jump.
+- Messages asked for the list of chats again a second after opening.
+- Account asked for your coaches twice.
+- `ROADMAP.md` still said accounts without a code, and recovery codes, were not live. They have been since 2026-12-28.
+
+**Looked at, and nothing wrong found:** the server functions and the readers of the rinks' calendars, the two newest database scripts, Practice, Ice, and the pages changed since 30 December, read line by line. About 2,000 random taps on 21 openings of the pages, on four screen sizes. All 30 pages in four places and dates, New Year's Eve among them. The database with a club of 300: nothing slower than about 35 thousandths of a second. Signed in, no page moves while it loads.
+
+**Verified:** every app test (1,935: 1,920 pass, none fail, 14 skipped for missing settings or clips, 1 known to do). The test for Messages fails on the old code. In Chrome: the nine pages show the skater with no errors, Messages and Account each ask once, the card with the computer slowed eight times, and the starred session before and after the fix.
+
+**Not verified:** a real iPhone or Safari, the live site with these changes, and the two days a year the clocks change. Some big pages (Programs, Club, Jump Lab, Music, Sessions, My skates) were tapped through and covered by tests, but not read line by line this time.
+
+**Left as it is:** every page loads the code that saves to an account (about 120 KB) even signed out. Making it wait would touch signing in and saving, so it would be a change of its own.
+
+**Note:** the agent opened three pages of the live site while measuring, so the owner's visit counts for today are three higher.

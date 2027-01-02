@@ -231,6 +231,7 @@ async function loadChats() {
   if (!stillMe() || (who && who !== owner)) return null;
   if (r && !r.error) {
     chats = r;
+    listed = Date.now();
     if (left) fillList();
     else sayUnread(chats);
     if (r.on !== false && (left || !$("list").hidden || !now.chat)) loadLines();
@@ -281,6 +282,7 @@ async function openList(said = "") {
   closeSide();
   if (said !== null) $("ms-said").textContent = said;
   if (chats) drawList();
+  looked = Date.now(); // the next look is half a minute from now, not a second
   const r = await loadChats();
   if (mine !== turn) return;
   if (!r || r.error) {

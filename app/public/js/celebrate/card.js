@@ -27,6 +27,8 @@ const at = (t, start, dur) => (t === Infinity ? 1 : clamp01((t - start) / dur));
 export const STAMP_TIMES = (n) => Array.from({ length: n }, (_, k) => 900 + k * 220);
 /* How long the video is: the words, one whole jump, and a moment on the landing. */
 export const INTRO_MS = 5200;
+/* When your skater starts to come in. */
+export const FIGURE_AT = 250;
 
 function roundRect(g, x, y, w, h, r) {
   g.beginPath();
@@ -110,7 +112,7 @@ function fall(g, H, t) {
 
 /* Your skater, standing in the box: a still picture, or one picture of a whole jump's sheet (skill/moving.js). */
 function figure(g, box, f, i, t) {
-  const p = easeOut(at(t, 250, 600));
+  const p = easeOut(at(t, FIGURE_AT, 600));
   g.save();
   g.globalAlpha = p;
   if (i != null && f.sheet) {
@@ -159,7 +161,7 @@ function emblem(g, box, word, t) {
 }
 
 /* card: { H, label, title, when, rink, since, stamps: [{big, small}], measure, moment: { frames, w, h, peak } | null, figure: { still,
-   sheet } | null, waiting (the figure is still being drawn), emblem, photo, out }. out: to keep or share, in the shape of a phone's
+   sheet } | null, late (how long after the card they were ready, in ms), waiting (the figure is still being drawn), emblem, photo, out }. out: to keep or share, in the shape of a phone's
    screen, with what it's for and the app's name on it; on the page both are around it already. frame: which picture of the jump to
    draw: the skeleton's (the caller loops it; the top of the jump if none), or your skater's. */
 export function drawCard(canvas, card, t = Infinity, frame = null) {
@@ -243,7 +245,7 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
     const p = m.frames[i] || m.frames[m.peak];
     drawSkeleton(g, p, mapFor(p), { width: 11 });
     g.restore();
-  } else if (card.figure) figure(g, box, card.figure, frame, t);
+  } else if (card.figure) figure(g, box, card.figure, frame, t - (card.late || 0));
   else if (!card.waiting) emblem(g, box, card.emblem || "skill", t);
   if (card.out && t !== Infinity) fall(g, H, t);
 
