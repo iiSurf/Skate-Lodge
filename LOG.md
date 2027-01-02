@@ -9777,3 +9777,9 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Asked:** the owner likes the alerts but finds them "wordy and bunched up", and asked for a horizontal bar with the change and another with what the date and time used to be, "easier to read at a glance".
 
 **Drawn:** `design/ice-moved-bars-bell.jpg` and `design/ice-moved-bars-ice.jpg`, on the app's own pages with made up rinks and times. Blue "Now" bar, pale "Was" bar, red "Off the calendar" bar. The words "From the rink's calendar" leave the bell, and stay on the card a session opens. On a small phone (320 wide) each bar stays on one line, and the words are at least 5 to 1 against their bar in the usual look and the night one. **Not built:** no page has changed.
+
+## 2027-01-01: Two more designs for moved ice (drawings, waiting for the owner)
+
+**Asked:** of the two bars, "looking better, lets try another design just to see if we can perfect the look".
+
+**Drawn:** `design/ice-moved-side-by-side.jpg` (one bar, the old time on the left pointing into the new one on the right) and `design/ice-moved-big-time.jpg` (the new time big, with the old one in a slimmer bar joined under it). Made up rinks and times. Looked at on a 440 and a 320 wide phone, in the usual look and the night one: words at least 5 to 1 against their bar. The longest times ("11:30 AM to 12:30 PM") take two lines side by side on any phone, and only on the smallest with the big time. **Not built:** no page has changed.
