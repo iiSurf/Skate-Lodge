@@ -1,10 +1,11 @@
-/* The week's sheet, with your own 3-D skater (the owner's pick 2027-01-01, design/week-sheet-new.jpg; before it, the drawn one of
-   2026-12-13). Four looks, one a week in turn by the week's Monday, so a week always shows the same one, even reopened from
-   Sessions:
-     A take a bow: you on a podium under the spotlight, the goal ring on its block, and a stuffed animal on the ice for each session;
-     B lantern night: your pond, with a lantern for each week in a row (a pale frost one for a week a freeze held);
-     C you did it!: a sunset and confetti, and you leaping through the goal ring;
-     D scores are in: the week's numbers on one board, and you beside it.
+/* The week's sheet: your own 3-D skater in drawn places (the mix of the old sheet and the 3-D one, the owner's pick 2027-01-01,
+   design/celebrations-mix.jpg). Four looks, one a week in turn by the week's Monday, so a week always shows the same one, even
+   reopened from Sessions:
+     A take a bow: the arena, you on the podium with the goal ring on its block, and a stuffed animal and flowers for your sessions;
+     B lantern night: your pond, the goal ring as the moon, fireworks, and a lantern for each week in a row (a pale frost one for a
+       week a freeze held);
+     C you did it!: a sunburst, and you leaping over the goal ring;
+     D scores are in: the lit-up board, the badges the week earned, and you beside them.
    Each has its own words for a small week. A tap skips to the finished scene; with Reduce Motion the finished scene is simply
    there. Nothing is put on the page as markup, and no style attribute is written: delays and lengths go in as CSS variables. */
 
@@ -12,7 +13,8 @@ import { hours } from "../season/model.js";
 import { DEFAULT_GOAL } from "../season/week.js";
 import { ORDER, picOfToy } from "../toy/list.js";
 import { isBuddy, picOf } from "../buddy/list.js";
-import { el, s, after, still, topOf, beams, stats, note, ring, confettiBits, friend, you, drawYou, partyDialog } from "../celebrate/party.js";
+import { el, after, still, topOf, stats, note, friend, you, drawYou, partyDialog } from "../celebrate/party.js";
+import { arena, lanternSky, sunburst, lamps, board, badgesFor, badge, pills } from "../celebrate/scenery.js";
 
 export { still };
 const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
@@ -53,8 +55,11 @@ export function weekFacts(t, ring) {
   /* A week gone by with the ring not closed and the run still going: a freeze was used on it. */
   const held = Boolean(ring) && !met && !t.thisWeek && streak > 0;
   const kind = met ? (streak <= 1 ? "first" : "closed") : t.thisWeek ? "sofar" : count === 0 ? (held ? "freeze" : "none") : count === 1 ? "one" : "close";
-  return { goal, count, met, streak, freezes, held, kind, fill: met ? 1 : Math.min(1, count / goal),
-    ringText: met && ring && ring.count == null ? "✓" : `${count}/${goal}` };
+  /* An older week the account says didn't close, though the log has enough sessions for today's goal (they came late, or the goal was
+     another one then): the sessions alone, never "3/3" on a ring that isn't closed. */
+  const short = !met && count >= goal;
+  return { goal, count, met, short, streak, freezes, held, kind, fill: met ? 1 : short ? 0 : count / goal,
+    ringText: met && ring && ring.count == null ? "✓" : short ? String(count) : `${count}/${goal}` };
 }
 
 /* The line under the headline, for a week that isn't closed (or has just started a run): the same in all four looks. A longer run
@@ -80,7 +85,7 @@ const HEADS = {
   lanterns: { closed: "The whole pond came out", first: "Your lantern is lit", close: "The pond is glowing", one: "You still lit a lantern",
     freeze: "A frost lantern saved your streak", none: "A quiet night on the pond", sofar: "The lanterns are going up" },
   didit: { closed: "You did it!", first: "You did it!", close: "So close!", one: "You showed up!", freeze: "Still going!", none: "Rest counts!", sofar: "Keep going!" },
-  scores: { closed: "Scores are in", first: "Scores are in", close: "Every score counts", one: "Every score counts", freeze: "Your streak is safe", none: "A rest week on the board", sofar: "The scores so far" },
+  scores: { closed: "The scores are in", first: "The scores are in", close: "Every score counts", one: "Every score counts", freeze: "Your streak is safe", none: "A rest week", sofar: "The scores so far" },
 };
 export const headline = (look, kind) => HEADS[look][kind];
 
@@ -91,6 +96,22 @@ export function shortSpan(week) {
   return `${SHORT(week.start, two)} to ${SHORT(week.end, two)}`;
 }
 
+/* The week's number in its year, as a rink's board would show it (ISO: the year of its Thursday). */
+export function weekNumber(monday) {
+  const thu = new Date(Date.parse(`${monday}T00:00:00Z`) + 3 * DAY);
+  return Math.floor((thu - Date.UTC(thu.getUTCFullYear(), 0, 1)) / DAY / 7) + 1;
+}
+const clock = (min) => `${Math.floor(min / 60)}:${String(Math.round(min) % 60).padStart(2, "0")}`;
+const comma = (n) => n.toLocaleString("en-US");
+
+/* The weeks in a row, and the freezes: what one just did, or how many are left. */
+export function factsOf(f) {
+  const out = f.streak ? [["flame", `${many(f.streak, "week")} in a row`]] : [];
+  if (f.held) out.push(["flake", "Kept by a freeze"]);
+  else if (f.freezes) out.push(["flake", `${many(f.freezes, "freeze")} left`]);
+  return out;
+}
+
 /* The animals on the ice: one for each session, three at most, and other ones each week. */
 export function animalsFor(monday, sessions) {
   const n = Math.floor((Date.parse(`${monday}T00:00:00Z`) - Date.parse(`${FIRST_MONDAY}T00:00:00Z`)) / DAY / 7), all = ORDER.length;
@@ -99,59 +120,39 @@ export function animalsFor(monday, sessions) {
 
 /* ---------- the four scenes ---------- */
 
-const GOLD = ["#ffd15c", "#ffab3d"];
-const toys = (stage, week, t, from = 0.9) => animalsFor(week.start, t.sessions).forEach((id, i) => stage.append(after(friend(picOfToy(id), `pt-toy${i + 1}`), from + i * 0.15)));
-
-function podium(stage, { f, t, week, pics }) {
-  const block = el("div", "pt-block");
-  block.append(ring({ size: 72, r: 29, w: 8, fill: f.fill, color: GOLD[1], track: "#e3e8f6", text: f.ringText, delay: 0.5 }));
-  stage.append(block, you(f.met ? "party-cheer" : "party-wave", pics, "pt-up"));
-  toys(stage, week, t);
-}
-
-/* The string of lanterns over the pond: one for each week in a row, seven at most. */
-const MOST = 7;
-function lanterns(stage, { f, pics }) {
-  const g = s(null, "svg", { viewBox: "0 0 390 118", "aria-hidden": "true", focusable: "false" }, "pt-string"), d = s(g, "defs");
-  const shade = (id, stops) => {
-    const l = s(d, "linearGradient", { id, x1: 0, y1: 0, x2: 1, y2: 0 });
-    stops.forEach((c, i) => s(l, "stop", { offset: i / (stops.length - 1), "stop-color": c }));
-  };
-  shade("pt-warm", ["#f29a2e", "#ffe08a", "#f08a22"]);
-  shade("pt-frost", ["#8fc4ee", "#f2fbff", "#7fb2e4"]);
-  const glow = s(d, "radialGradient", { id: "pt-glow" });
-  s(glow, "stop", { offset: 0, "stop-color": "#ffc766", "stop-opacity": 0.75 });
-  s(glow, "stop", { offset: 1, "stop-color": "#ffb04a", "stop-opacity": 0 });
-  const y = (x) => 10 + 118 * (x / 390) * (1 - x / 390);
-  s(g, "path", { d: "M0 10 Q195 69 390 10", fill: "none", stroke: "#c9a877", "stroke-width": 1.6 });
-  const lit = Math.min(MOST, f.streak), gap = Math.min(73, 320 / Math.max(1, lit - 1));
-  for (let i = 0; i < lit; i++) {
-    const x = 195 + (i - (lit - 1) / 2) * gap, top = y(x), frost = f.held && i === lit - 1, one = s(g, "g", { transform: `translate(${x.toFixed(1)} ${top.toFixed(1)})` }), b = after(s(one, "g", {}, "pt-e pt-light"), 0.4 + i * 0.16);
-    if (!frost) s(b, "circle", { cx: 0, cy: 27, r: 32, fill: "url(#pt-glow)" });
-    s(b, "path", { d: "M0 0V9", stroke: "#e9d3a6", "stroke-width": 1.6 });
-    s(b, "rect", { x: -12, y: 11, width: 24, height: 32, rx: 9, fill: `url(#pt-${frost ? "frost" : "warm"})` });
-    s(b, "rect", { x: -7.5, y: 8, width: 15, height: 5, rx: 2, fill: frost ? "#47688f" : "#8a4b1c" });
-    s(b, "rect", { x: -7.5, y: 41, width: 15, height: 4.5, rx: 2, fill: frost ? "#47688f" : "#8a4b1c" });
-    s(b, "rect", { x: -6, y: 17, width: 4, height: 19, rx: 2, fill: "#fff", opacity: 0.55 });
-  }
-  stage.append(g, you("party-wave", pics));
-}
-
-function didit(stage, { f, pics }) {
-  const big = ring({ size: 280, r: 122, w: 32, fill: f.fill, color: "url(#pt-sun)", track: "rgba(255, 255, 255, 0.2)", cls: "pt-hoop", delay: 0.2 }), d = s(big, "defs"), g = s(d, "linearGradient", { id: "pt-sun", x1: 0, y1: 0, x2: 1, y2: 1 });
-  s(g, "stop", { offset: 0, "stop-color": "#ffe27a" });
-  s(g, "stop", { offset: 1, "stop-color": "#ffa03a" });
-  stage.append(big);
-  if (f.met) stage.append(confettiBits());
-  stage.append(you(f.met ? "party-leap" : "party-glide", pics));
-}
-
-function scores(stage, { f, t, week, pics }) {
-  stage.append(you(f.met ? "party-hips" : "party-wave", pics));
-  const id = animalsFor(week.start, t.sessions)[0];
-  if (id) stage.append(after(friend(picOfToy(id), "pt-toy1"), 1));
-}
-const SCENES = { podium, lanterns, didit, scores };
+const SCENES = {
+  podium(stage, { f, t, week, pics }) {
+    const box = arena(f, t.sessions);
+    box.append(you(f.met ? "party-cheer" : "party-wave", pics));
+    animalsFor(week.start, t.sessions).forEach((id, i) => box.append(after(friend(picOfToy(id), `pt-toy${i + 1}`), 0.9 + i * 0.15)));
+    stage.append(box);
+  },
+  lanterns(stage, { f, t, pics }) {
+    const box = lanternSky(f, t.sessions);
+    box.append(you("party-wave", pics));
+    stage.append(box);
+  },
+  didit(stage, { f, pics }) {
+    const box = sunburst(f);
+    box.append(you(f.met ? "party-leap" : "party-glide", pics));
+    stage.append(box);
+  },
+  scores(stage, { f, pics, best, cards }) {
+    const won = badgesFor(f, best?.first), row = el("div", "pt-badges");
+    row.setAttribute("aria-hidden", "true"); // the board and the card below say the same in words
+    won.forEach((id, i) => {
+      const b = badge(id, f);
+      b.classList.add("pt-e", "pt-slam");
+      row.append(after(b, 1.5 + i * 0.25));
+    });
+    const side = el("div", "pt-earned"), facts = factsOf(f).filter(([id]) => id === "flake");
+    side.append(row);
+    /* Nothing to stand beside: you're in the middle. */
+    stage.classList.toggle("is-bare", !won.length);
+    if (facts.length) (won.length ? side : cards).append(pills(facts));
+    stage.append(you(f.met ? "party-hips" : "party-wave", pics), side);
+  },
+};
 
 /* ---------- the sheet ---------- */
 
@@ -166,7 +167,8 @@ function ensureStyles() {
   });
 }
 
-/* week: season/week.js's weekFrom(); totals: weekTotals(); best: momentWords() or null, with skillId when it's about a skill;
+/* week: season/week.js's weekFrom(); totals: weekTotals(); best: momentWords() or null, with skillId when it's about a skill and
+   first: true when it's a first landing;
    ring: ringFor() or null; xp: the week's XP signed in, or null; buddy: a promise of the id of the blade buddy you picked, or null;
    look: one of LOOKS to show another week's look (pictures), else the week's own. first: waited for just before it opens.
    Resolves when closed. */
@@ -179,35 +181,22 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, buddy 
     dialog.dataset.look = look;
     dialog.dataset.kind = f.kind;
     const title = headline(look, f.kind), top = topOf(t.thisWeek ? `This week, ${shortSpan(week)}` : shortSpan(week), title, "wk-title");
-    /* A small week's kind word, and the freeze that kept a run going, in every look. */
-    const kept = f.held && f.kind !== "freeze" ? `A freeze kept your ${many(f.streak, "week")}.` : "", lines = [weekLine(f), look === "lanterns" ? "" : kept].filter(Boolean);
-    for (const x of lines) top.append(el("p", "pt-line", x));
-    const stage = el("div", "pt-stage"), cards = el("div", "pt-cards");
-    SCENES[look](stage, { f, t, week, pics });
-
-    const xpOrSkills = xp != null ? [`+${xp.toLocaleString("en-US")}`, "XP"] : [String(t.skills), t.skills === 1 ? "skill" : "skills"], sessions = t.sessions === 1 ? "session" : "sessions";
+    if (weekLine(f)) top.append(el("p", "pt-line", weekLine(f)));
+    const stage = el("div", "pt-stage"), cards = el("div", "pt-cards"), sessions = t.sessions === 1 ? "session" : "sessions", facts = factsOf(f);
+    SCENES[look](stage, { f, t, week, pics, best, cards });
+    let rolls = [];
     if (look === "scores") {
-      const board = el("div", "pt-board");
-      for (const [k, v] of [["Sessions", String(t.sessions)], ["On the ice", hours(t.minutes)], ["Weeks in a row", String(f.streak)]]) {
-        const row = el("div");
-        row.append(el("span", null, k), el("b", null, v));
-        board.append(row);
-      }
-      const sum = el("p", `pt-sum${xp > 999 ? " is-long" : ""}`);
-      sum.append(el("b", null, xpOrSkills[0]), ` ${xpOrSkills[1]}`);
-      board.append(sum);
-      sheet.append(beams(), top, board, stage, cards);
+      const b = board({ f, head: [t.thisWeek ? "This week" : `Week ${weekNumber(week.start)}`, shortSpan(week)],
+        rows: [["Sessions", t.sessions, String], ["On the ice", t.minutes, clock], ["Weeks in a row", f.streak, String], xp != null ? ["XP this week", xp, (n) => `+${comma(n)}`] : ["Skills practiced", t.skills, String]] });
+      rolls = b.rolls;
+      top.querySelector(".pt-small").remove(); // the dates are on the board
+      sheet.append(lamps(), top, b.board, stage, cards);
     } else {
-      if (look === "podium") sheet.append(beams());
       sheet.append(top, stage, cards);
-      if (look === "lanterns" && f.streak) {
-        const run = el("div", "pt-card pt-run");
-        run.append(el("b", null, `${many(f.streak, "week")} in a row`), el("small", null, f.held ? "The frost lantern is the week a freeze kept" : f.streak > MOST ? "Look at that glow" : f.streak === 1 ? "One lantern, lit" : "One lantern for each"));
-        cards.append(run);
-      }
-      cards.append(stats([[String(t.sessions), sessions], [hours(t.minutes), "on the ice"], xpOrSkills]));
+      if (facts.length) cards.append(pills(facts));
+      cards.append(stats([[String(t.sessions), sessions], [hours(t.minutes), "on the ice"], xp != null ? [`+${comma(xp)}`, "XP"] : [String(t.skills), t.skills === 1 ? "skill" : "skills"]]));
     }
-    if (best && look !== "lanterns") {
+    if (best) {
       const img = el("img");
       img.alt = "";
       pics.push({ img, id: best.skillId || "front" });
@@ -228,19 +217,38 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, buddy 
     said.setAttribute("role", "status");
     const sayWords = [
       title.replace(/([^!?.])$/, "$1."),
-      weekLine(f), kept,
-      `${t.sessions} ${sessions}, ${spokenTime(t.minutes)} on the ice${xp != null ? `, ${xp} XP` : `, ${t.skills} ${xpOrSkills[1]}`}.`,
-      f.streak ? `${many(f.streak, "week")} in a row.` : "",
+      weekLine(f), f.held && f.kind !== "freeze" ? "A freeze kept your run going." : "",
+      `${t.sessions} ${sessions}, ${spokenTime(t.minutes)} on the ice${xp != null ? `, ${xp} XP` : `, ${many(t.skills, "skill")}`}.`,
+      f.streak ? `${many(f.streak, "week")} in a row.` : "", f.freezes && !f.held ? `${many(f.freezes, "freeze")} left.` : "",
       best ? `Best moment: ${best.title[0].toLowerCase()}${best.title.slice(1)}, ${best.sub}.` : "",
     ].filter(Boolean).join(" ").replace(/\.(\s*\.)+/g, ".");
     sheet.append(acts, said);
     document.body.append(dialog);
 
+    /* The board's numbers roll up, row by row. */
+    let finished = still();
+    const finish = () => {
+      finished = true;
+      for (const x of rolls) x.v.textContent = x.show(x.value);
+    };
+    if (!finished && rolls.length) {
+      const t0 = performance.now(), step = (now) => {
+        if (finished) return;
+        rolls.forEach((x, i) => (x.v.textContent = x.show(Math.round(x.value * (1 - (1 - Math.min(1, Math.max(0, (now - t0 - 250 - i * 250) / 600))) ** 3)))));
+        if (now - t0 < 850 + rolls.length * 250) requestAnimationFrame(step);
+        else finish();
+      };
+      for (const x of rolls) x.v.textContent = x.show(0);
+      requestAnimationFrame(step);
+    }
     sheet.addEventListener("click", (e) => {
-      if (!e.target.closest("button, a")) dialog.classList.add("pt-now");
+      if (e.target.closest("button, a")) return;
+      dialog.classList.add("pt-now");
+      finish();
     });
     done.addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => {
+      finished = true;
       dialog.remove();
       resolve();
     });
@@ -249,7 +257,7 @@ export async function showWeekSheet({ week, totals: t, best, ring: r, xp, buddy 
     dialog.scrollTop = 0; // opening scrolls to its first button on a small phone: the scene comes first
     drawYou(pics);
     /* The blade buddy you picked comes out too, when the account answers. */
-    if (look === "lanterns" || look === "scores") Promise.resolve(buddy).then((id) => isBuddy(id) && stage.append(friend(picOf(id), "pt-buddy"))).catch(() => {});
+    if (look === "lanterns") Promise.resolve(buddy).then((id) => isBuddy(id) && stage.querySelector(".pt-art").append(friend(picOf(id), "pt-buddy"))).catch(() => {});
     const sayAt = setTimeout(() => (said.textContent = sayWords), 400);
     dialog.addEventListener("close", () => clearTimeout(sayAt));
   });

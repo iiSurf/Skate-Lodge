@@ -18,28 +18,25 @@ export function showKissAndCry({ numbers, when, pbName, progress }) {
     const top = topOf(when, numbers.empty ? "Session saved" : "Nice skate", "kc-title");
     const stage = el("div", "pt-stage"), cards = el("div", "pt-cards");
 
-    /* The XP, big, beside the skater. A tap on it shows what it's made of. */
-    const xp = el("button", "pt-xp"), num = el("b");
-    xp.type = "button";
-    xp.hidden = true;
-    xp.setAttribute("aria-expanded", "false");
-    xp.setAttribute("aria-controls", "kc-parts");
+    /* The XP, big, and what it's made of, beside the skater. */
+    const tally = el("div", "pt-tally"), xp = el("p", "pt-xp"), num = el("b"), parts = el("dl", "pt-parts");
+    tally.hidden = true;
     xp.append(num, el("span", null, "XP"));
-    stage.append(you("party-cheer", pics), xp);
+    tally.append(xp, parts);
+    stage.append(you("party-cheer", pics), tally);
 
     const row = [[hours(numbers.minutes), "on the ice"], [String(numbers.practiced), numbers.practiced === 1 ? "skill" : "skills"]];
     if (numbers.tries > 0) row.push([`${numbers.landed}/${numbers.tries}`, "landed"]);
-    else if (numbers.targets > 0) row.push([`${numbers.met}/${numbers.targets}`, numbers.targets === 1 ? "target" : "targets"]);
-    cards.append(stats(row));
+    if (numbers.targets > 0) row.push([`${numbers.met}/${numbers.targets}`, numbers.targets === 1 ? "target" : "targets"]);
+    const nums = stats(row);
+    nums.classList.toggle("is-four", row.length > 3);
+    cards.append(nums);
     if (numbers.pb) {
       const img = el("img");
       img.alt = "";
       pics.push({ img, id: numbers.pb.skillId });
       cards.append(note(img, `Your best ${pbName || "yet"}`, starsOf(numbers.pb.stars)));
     }
-    const parts = el("dl", "pt-card pt-parts");
-    parts.id = "kc-parts";
-    parts.hidden = true;
     const why = el("p", "pt-card pt-why");
     why.hidden = true;
     const lvl = el("div", "pt-card pt-level"), lvlTop = el("div"), lvlName = el("b"), lvlNum = el("small"), bar = el("span", "pt-bar"), fill = el("i");
@@ -47,7 +44,7 @@ export function showKissAndCry({ numbers, when, pbName, progress }) {
     bar.append(fill);
     lvl.append(lvlTop, bar);
     lvl.hidden = true;
-    cards.append(parts, why, lvl);
+    cards.append(why, lvl);
     [...cards.children].forEach((c, i) => comes(c, 0.35 + i * 0.13).classList.add("pt-e", "pt-rise"));
 
     /* The scoreboard said once as it opens, as words (the screen-reader pass, 2026-12-13); the XP follows in its own line, once,
@@ -99,16 +96,11 @@ export function showKissAndCry({ numbers, when, pbName, progress }) {
       dialog.classList.add("pt-now");
       showXp();
     });
-    xp.addEventListener("click", () => {
-      parts.hidden = !parts.hidden;
-      xp.setAttribute("aria-expanded", String(!parts.hidden));
-      if (!parts.hidden) parts.scrollIntoView?.({ block: "nearest", behavior: still() ? "auto" : "smooth" });
-    });
-
     /* The XP, from the database. */
     const tell = (...words) => {
       why.replaceChildren(...words);
       why.hidden = false;
+      dialog.classList.toggle("is-alone", xpTarget == null); // no XP to stand beside
     };
     const account = (text) => Object.assign(el("a", null, text), { href: "/account" });
     Promise.resolve(progress).then((p) => {
@@ -122,14 +114,12 @@ export function showKissAndCry({ numbers, when, pbName, progress }) {
       const nothing = !s.eligible && numbers.empty, lines = nothing ? [] : breakdown(s.parts);
       const line = (label, n) => parts.append(el("dt", null, label), el("dd", null, String(n)));
       for (const [label, n] of lines) line(label, n);
-      if (s.parts?.checked_in) line("Checked in at the rink", "× 1.5");
+      if (s.parts?.checked_in) line("Checked in", "× 1.5");
       for (const [label, n] of afterBonus(s.parts)) line(label, n);
       /* Homework from a coach this session met: 15 each, in "added" (bug hunt PR-3). */
       const hw = Math.max(0, Number(s.homework) || 0);
-      if (hw) line(hw === 1 ? "Coach homework done" : `${hw} homework skills done`, 15 * hw);
-      if (s.ring_closed) line("Weekly goal ring closed", 30);
-      /* Nothing to open: the number is only a number. */
-      xp.disabled = !parts.children.length;
+      if (hw) line(hw === 1 ? "Homework" : `${hw} homework skills`, 15 * hw);
+      if (s.ring_closed) line("Goal ring closed", 30);
       /* The limit of the session's own day, which Double XP doubles (bug hunt GAME-2). */
       const limit = `${s.today === false ? "That day's" : "Today's"} limit is ${s.cap || p.cap} XP${s.fresh ? " (Double XP)" : ""}`;
       if (nothing) tell("Nothing in this session yet. Add minutes, a skill or a note and it earns XP.");
@@ -139,7 +129,7 @@ export function showKissAndCry({ numbers, when, pbName, progress }) {
       before = levelFrom(Math.max(0, p.total - xpTarget));
       setBar(before);
       xp.classList.toggle("is-long", xpTarget > 999);
-      xp.hidden = false;
+      tally.hidden = false;
       lvl.hidden = false;
       showXp();
     });

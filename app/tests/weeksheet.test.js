@@ -10,7 +10,9 @@ import * as W from "../public/js/season/week.js";
 import * as Z from "../public/js/season/model.js";
 import { cleanLog } from "../public/js/practice/log.js";
 import { isToy } from "../public/js/toy/list.js";
-import { weekFacts, weekLine, lookFor, LOOKS, headline, animalsFor, shortSpan, still } from "../public/js/game/weeksheet.js";
+import { weekFacts, weekLine, lookFor, LOOKS, headline, animalsFor, shortSpan, still, factsOf, weekNumber } from "../public/js/game/weeksheet.js";
+import { badgesFor } from "../public/js/celebrate/scenery.js";
+import { sinceLine } from "../public/js/celebrate/stamps.js";
 
 const root = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), "utf8");
@@ -161,6 +163,9 @@ test("the kind of week and its line, the same in all four looks", () => {
   /* an older week from my_season: closed, with no count */
   assert.equal(weekFacts(t(), { count: null, goal: 4, met: true, streak: 3, freezes: null }).ringText, "✓");
   assert.equal(weekFacts(t({ sessions: 2 }), R({ count: 2, goal: 3, met: false })).fill, 2 / 3);
+  /* and one the account says didn't close never reads as "3/3" */
+  const late = weekFacts(t(), { count: null, goal: 3, met: false, streak: 0, freezes: null });
+  assert.deepEqual([late.kind, late.ringText, late.fill, late.short], ["close", "3", 0, true]);
   /* every look has a headline for every kind */
   for (const l of LOOKS) for (const k of ["closed", "first", "close", "one", "freeze", "none", "sofar"]) assert.ok(headline(l, k), `${l} ${k}`);
   assert.equal(headline("didit", "one"), "You showed up!");
@@ -184,6 +189,30 @@ test("the animals on the ice: one for each session, three at most, never two the
   assert.equal(animalsFor("2023-12-25", 3).every(isToy), true, "a week before the fixed Monday too");
 });
 
+test("weeks in a row and freezes, on every look; badges only for what the week earned", () => {
+  const t = (o = {}) => ({ sessions: 3, inARow: 2, thisWeek: false, ...o }), R = (o = {}) => ({ count: 3, goal: 3, met: true, streak: 5, freezes: 1, offIce: 0, ...o });
+  const facts = (...a) => factsOf(weekFacts(...a)).map(([, words]) => words), won = (tt, r, first = false) => badgesFor(weekFacts(tt, r), first);
+  assert.deepEqual(facts(t(), R()), ["5 weeks in a row", "1 freeze left"]);
+  assert.deepEqual(facts(t(), R({ streak: 1, freezes: 2 })), ["1 week in a row", "2 freezes left"]);
+  assert.deepEqual(facts(t({ sessions: 1 }), R({ count: 1, met: false })), ["5 weeks in a row", "Kept by a freeze"]);
+  assert.deepEqual(facts(t({ sessions: 0 }), R({ count: 0, met: false, streak: 0, freezes: 0 })), [], "nothing to say, nothing shown");
+  assert.deepEqual(facts(t(), null), ["2 weeks in a row"], "signed out there are no freezes");
+  assert.deepEqual(won(t(), R(), true), ["ring", "streak", "first"]);
+  assert.deepEqual(won(t(), R({ streak: 1 })), ["ring"]);
+  assert.deepEqual(won(t({ sessions: 1 }), R({ count: 1, met: false }), true), ["showed", "streak", "first"], "three at most");
+  assert.deepEqual(won(t({ sessions: 0 }), R({ count: 0, met: false })), ["streak", "freeze"]);
+  assert.deepEqual(won(t({ sessions: 0 }), R({ count: 0, met: false, streak: 0 })), []);
+  /* the board's week number, by the week's Thursday */
+  assert.deepEqual(["2026-12-21", "2026-12-28", "2027-01-04", "2025-12-29", "2024-12-30"].map(weekNumber), [52, 53, 1, 1, 1]);
+});
+
+test("the card says since when, with the year only when it's another one", () => {
+  assert.equal(sinceLine({ first: "2026-11-29", days: 27 }, "2026-12-26"), "Working on it since November 29");
+  assert.equal(sinceLine({ first: "2025-09-14", days: 120 }, "2026-01-12T10:00:00Z"), "Working on it since September 14, 2025");
+  assert.equal(sinceLine({ first: "2026-12-26", days: 0 }, "2026-12-26"), null, "landed on its first day");
+  assert.equal(sinceLine({ first: null, days: 0 }), null);
+});
+
 test("Reduce Motion: the finished scene, still, with no roll, no thump and no buzz", () => {
   const before = globalThis.matchMedia;
   try {
@@ -198,7 +227,7 @@ test("Reduce Motion: the finished scene, still, with no roll, no thump and no bu
   assert.match(css, /prefers-reduced-motion: reduce\) \{ \.pt \*, \.pt \*::before, \.pt \*::after \{ animation: none !important; transition: none !important; \}/);
   assert.match(css, /\.pt-now \.pt-e, \.pt-now \.pt-you \{ animation: none !important; \}/, "a tap skips to the finished scene");
   /* every entry ends where the still scene is: none gives its own class a hidden resting state */
-  for (const cls of ["pt-rise", "pt-drop", "pt-fill", "pt-light", "pt-fly", "pt-pop"]) {
+  for (const cls of ["pt-rise", "pt-drop", "pt-fill", "pt-light", "pt-fly", "pt-pop", "pt-toss", "pt-burst", "pt-glow", "pt-unfurl", "pt-slam"]) {
     assert.match(css, new RegExp(`\\.${cls} \\{[^}]*animation: ${cls} `), cls);
     assert.doesNotMatch(css, new RegExp(`\\.${cls} \\{[^}]*opacity: 0`), cls);
   }
@@ -207,7 +236,7 @@ test("Reduce Motion: the finished scene, still, with no roll, no thump and no bu
 });
 
 test("the sheet puts everything on the page as text, has a Reduce Motion off state, and is opened from three places", () => {
-  for (const f of ["game/weeksheet", "game/kisscry", "celebrate/party", "celebrate/celebrate"]) {
+  for (const f of ["game/weeksheet", "game/kisscry", "celebrate/party", "celebrate/scenery", "celebrate/celebrate"]) {
     const src = read(`public/js/${f}.js`);
     assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML/, f);
     assert.doesNotMatch(src, /setAttribute\(\s*"style"|"style":|\bstyle: |\.style\s*=|cssText/, `${f}: no style attribute: the page allows only its own style files`);

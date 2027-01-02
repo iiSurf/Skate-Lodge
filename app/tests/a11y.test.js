@@ -98,7 +98,7 @@ test("pictures are named or hidden: <img> has alt, an inline <svg> is aria-hidde
   }
   /* The drawn scenes: the pond on Home, and the week sheet's scene. */
   assert.match(read("home.html"), /<a class="hm-pond pn" href="\/pond" aria-label="Your pond">/);
-  for (const f of ["js/game/weeksheet.js", "js/celebrate/party.js"]) for (const [line] of SRC[f].matchAll(/s\(null, "svg", .*/g)) assert.match(line, /"aria-hidden": "true"/, f);
+  for (const f of ["js/game/weeksheet.js", "js/celebrate/party.js", "js/celebrate/scenery.js"]) for (const [line] of SRC[f].matchAll(/s\(null, "svg", .*/g)) assert.match(line, /"aria-hidden": "true"/, f);
   assert.match(SRC["js/celebrate/party.js"], /const picture = \(src, cls\) => \{\s*const i = el\("img", cls\);\s*i\.alt = "";/, "the skater, the animals and the buddy are pictures only: the words beside them say it");
   assert.match(SRC["js/frame/icons.js"], /s\.setAttribute\("aria-hidden", "true"\);/, "the bar's icons are hidden: the names are beside them");
 });

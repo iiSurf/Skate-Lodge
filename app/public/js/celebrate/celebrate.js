@@ -128,7 +128,7 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
   const stage = el("div", "cele-stage");
   const pic = el("canvas", "cele-card");
   pic.setAttribute("role", "img");
-  pic.setAttribute("aria-label", [card.label, card.title, card.when, card.rink && `at ${card.rink}`, ...card.stamps.map((s) => `${s.big} ${s.small}`)].filter(Boolean).join(". "));
+  pic.setAttribute("aria-label", [card.label, card.title, card.when, card.rink && `at ${card.rink}`, ...card.stamps.map((s) => `${s.big} ${s.small}`), card.since].filter(Boolean).join(". "));
   stage.append(pic);
 
   /* What goes on the picture: everything by default; each can be left off one picture with a tap. */
@@ -162,7 +162,7 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
   };
   if (card.when) toggle("when", "Date", true);
   if (card.rink) toggle("rink", "Rink", true);
-  if (card.stamps.length) toggle("stamps", "Numbers", true);
+  if (card.stamps.length || card.since) toggle("stamps", "Numbers", true);
   if (photo) toggle("photo", "Video picture", false);
 
   const msg = el("p", "cele-note");
@@ -185,7 +185,7 @@ export function celebrate({ card, photo = null, name = "skate-lodge-milestone", 
   const roomFor = () => (stage.clientWidth > 0 && stage.clientHeight > 0 ? Math.round(W * Math.min(1.9, Math.max(0.9, stage.clientHeight / Math.min(stage.clientWidth - 60, CARD_WIDE)))) : 1740);
   const current = { ...card, photo: null, H: 1740, outH: cardHeight(window.innerWidth, window.innerHeight), figure: null, waiting: Boolean(card.skillId && !card.moment) };
   const toKeep = () => ({ ...view(), out: true, H: current.outH });
-  const view = () => ({ ...current, when: shown.when ? current.when : null, rink: shown.rink ? current.rink : null, stamps: shown.stamps ? current.stamps : [], photo: shown.photo ? current.photo : null });
+  const view = () => ({ ...current, when: shown.when ? current.when : null, rink: shown.rink ? current.rink : null, stamps: shown.stamps ? current.stamps : [], since: shown.stamps ? current.since : null, photo: shown.photo ? current.photo : null });
   const m = card.moment, range = loopRange(m), frameAt = (t) => (m ? frameFor(m, range, t) : poseAt(current.figure?.sheet, t));
   /* Your own skater, drawn on this phone: a still one to keep, and for a jump the whole of it. */
   const drawn = current.waiting ? yourFigure(card.skillId).catch(() => null).then((f) => {

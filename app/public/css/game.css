@@ -75,7 +75,7 @@
 .kc-best .sub { color: #dbe7f0; font-size: 15px; }
 .kc-rows .v small { white-space: normal; }
 
-/* ---------- the celebrations, with your own 3-D skater (the owner's pick 2027-01-01, design/week-sheet-new.jpg and
+/* ---------- the celebrations, with your own 3-D skater (the owner's pick 2027-01-01, design/celebrations-mix.jpg and
    celebrations-new.jpg): the week's sheet, the scoreboard after a session and a new level. The same night, white cards and blue
    button in every theme. What comes in once is a .pt-e: a tap skips it, and Reduce Motion never starts it. ---------- */
 .pt { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden auto; overscroll-behavior: contain;
@@ -99,7 +99,7 @@
 .pt-beams i:nth-child(3) { top: auto; bottom: 16%; height: 34%; width: 150%; margin-left: -75%; clip-path: none; background: radial-gradient(closest-side, rgba(150, 184, 255, 0.75), rgba(110, 145, 255, 0.3) 55%, transparent); }
 
 /* The cards. */
-.pt-cards { position: relative; z-index: 2; display: grid; gap: 10px; }
+.pt-cards { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .pt-card { background: #fff; color: var(--ink); border-radius: 26px; box-shadow: 0 10px 26px rgba(8, 12, 60, 0.2); }
 .pt-card b { display: block; font-weight: 730; letter-spacing: -0.04em; }
 .pt-card small { display: block; font-size: 0.95rem; color: var(--soft); }
@@ -127,62 +127,92 @@
 .pt-bits { position: absolute; left: -14px; top: -6%; width: calc(100% + 28px); height: 112%; overflow: visible; }
 .pt-bits rect { transform-box: fill-box; transform-origin: center; }
 
+/* The drawn places (js/celebrate/scenery.js): an art box as big as the scene's room allows, with everything in it placed by its
+   own size, so a short phone shows the same picture smaller. The drawing goes on past its edges. */
+:is(.pt-podium, .pt-lanterns, .pt-didit) .pt-stage { container-type: size; }
+.pt-art { position: absolute; left: 50%; bottom: 0; width: min(100cqw + 28px, 100cqh * var(--wide)); aspect-ratio: var(--wide); transform: translateX(-50%); }
+.pt-art > svg { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pt-art text { font-family: var(--font); letter-spacing: -0.02em; }
+.pt-facts { display: flex; justify-content: center; gap: 8px; margin: 0; }
+.pt-facts span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 13px 6px 9px; border-radius: 99px; background: rgba(9, 12, 52, 0.66); color: #fff; font-size: 0.95rem; font-weight: 680; letter-spacing: -0.01em; white-space: nowrap; }
+.pt-facts svg { flex: none; width: 19px; height: 19px; }
+
 /* A: take a bow. */
-.pt-podium, .pt-scores, .pt-skate { background: linear-gradient(#0b0e38, #171c68 34%, #3f5ad8 66%, #2b34b4); }
-.pt-podium .pt-block { position: absolute; z-index: 0; left: 50%; bottom: 13%; width: 48%; height: 22%; margin-left: -24%; display: grid; place-items: center; border-radius: 22px; background: linear-gradient(#fff, #dfe7fb); box-shadow: 0 16px 26px rgba(8, 12, 70, 0.35); }
-.pt-podium .pt-ring { height: 78%; }
-.pt-podium .pt-you { bottom: 33%; height: 68%; }
-.pt-podium .pt-toy1 { left: 1%; bottom: 0; width: 21%; } .pt-podium .pt-toy2 { right: 1%; bottom: 3%; width: 19%; } .pt-podium .pt-toy3 { right: 20%; bottom: -2%; width: 14%; }
+.pt-skate { background: linear-gradient(#0b0e38, #171c68 34%, #3f5ad8 66%, #2b34b4); }
+.pt-podium { background: linear-gradient(#060a22 60%, #18275a 78%, #101a44) #060a22; }
+.pt-arena { --wide: 390 / 448; }
+.pt-arena .pt-you { height: 52.7%; bottom: 36.4%; }
+.pt-arena .pt-toy1 { left: 6%; top: 79%; width: 20%; } .pt-arena .pt-toy2 { left: 76%; top: 81%; width: 18%; } .pt-arena .pt-toy3 { left: 60%; top: 88.5%; width: 13.5%; }
 
 /* B: lantern night. The pond's own picture (design/pond-new.jpg), and the ice goes on below it. */
 .pt-lanterns { background: #262d6e; }
 .pt-lanterns .pt-sheet::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgba(6, 7, 38, 0.72), rgba(6, 7, 38, 0.2) 30%, transparent 45%, transparent 66%, rgba(38, 45, 110, 0.9) 84%, #262d6e), url("/img/pond/page.webp") 50% 0 / auto 108% no-repeat; }
 .pt-lanterns .pt-top h2 { text-shadow: 0 2px 16px rgba(6, 7, 38, 0.6); }
-.pt-string { position: absolute; left: -14px; top: 0; width: calc(100% + 28px); overflow: visible; }
-.pt-lanterns .pt-you { height: 70%; bottom: 1%; left: 48%; }
-.pt-lanterns .pt-buddy { right: 11%; bottom: 0; width: 20%; }
+.pt-sky { --wide: 390 / 402; }
+.pt-sky .pt-you { left: 48.5%; height: 49%; bottom: 3%; }
+.pt-sky .pt-buddy { right: 14%; bottom: 4.5%; width: 17%; }
 
-/* On a wide window the whole pond, edge to edge (its wide picture), and the spotlight's pool isn't cut off. */
+/* On a wide window the whole pond, edge to edge (its wide picture, the cabin to the left of you), and the spotlight's pool isn't cut off. */
 @media (min-width: 620px) {
-  .pt-lanterns { background: linear-gradient(rgba(6, 7, 38, 0.72), rgba(6, 7, 38, 0.2) 30%, transparent 45%, transparent 66%, rgba(38, 45, 110, 0.9) 84%, #262d6e), url("/img/pond/wide.webp") 50% 0 / cover no-repeat #262d6e; }
+  .pt-lanterns { background: linear-gradient(rgba(6, 7, 38, 0.72), rgba(6, 7, 38, 0.2) 30%, transparent 45%, transparent 66%, rgba(38, 45, 110, 0.9) 84%, #262d6e), url("/img/pond/wide.webp") 82% 0 / cover no-repeat #262d6e; }
   .pt-lanterns .pt-sheet::before { content: none; }
   .pt-beams { overflow: visible; }
 }
 
 /* C: you did it! */
 .pt-didit { background: linear-gradient(168deg, #3f1d8f, #7b2f9c 32%, #d9567e 66%, #ffa04f) #4a2092; } /* the plain color is for Safari's own bars, which were white without one */
-.pt-hoop { position: absolute; left: 50%; top: 50%; height: min(86%, 300px); transform: translate(-50%, -50%); filter: drop-shadow(0 0 34px rgba(255, 190, 90, 0.45)); overflow: visible; }
-.pt-didit .pt-you { height: min(78%, 275px); bottom: auto; top: 50%; translate: 0 -50%; }
-
+.pt-didit .pt-top { text-align: center; }
+.pt-didit .pt-line { margin-inline: auto; }
+.pt-didit[data-kind="closed"] h2, .pt-didit[data-kind="first"] h2 { font-size: clamp(2.8rem, 15vw, 3.75rem); font-weight: 860; letter-spacing: -0.05em; text-shadow: 0 4px 0 #3b1554, 0 0 30px rgba(255, 220, 140, 0.55); }
+.pt-burstbox { --wide: 390 / 430; }
+.pt-burstbox .pt-you { height: 50%; bottom: 46.5%; }
+.pt-didit .pt-facts span { background: rgba(59, 21, 84, 0.72); }
 .pt-didit .pt-quiet { background: rgba(74, 20, 84, 0.5); }
 
 /* D: scores are in. */
-.pt-board { position: relative; z-index: 1; margin: 6px -2px 0; padding: 11px 24px 14px; border-radius: 30px; background: rgba(13, 17, 78, 0.9); box-shadow: 0 0 0 6px rgba(92, 108, 220, 0.32); }
-.pt-board > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(160, 175, 255, 0.28); font-size: 1.05rem; }
-.pt-board > div b { font-size: 1.45rem; font-weight: 730; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pt-sum { margin: 12px 0 0; font-size: 1.2rem; font-weight: 720; color: #ffd15c; }
-.pt-sum b { margin-right: 2px; font-size: 3.4rem; font-weight: 760; line-height: 1; letter-spacing: -0.055em; font-variant-numeric: tabular-nums; }
-.pt-sum.is-long b { font-size: 2.7rem; }
-.pt-scores .pt-you { z-index: 2; left: 72%; height: calc(100% + 66px); }
-.pt-scores .pt-buddy { left: 11%; bottom: 7%; width: 23%; } .pt-scores .pt-toy1 { left: 37%; bottom: 1%; width: 15%; }
-.pt-scores .pt-stage { min-height: 210px; }
+.pt-scores { background: radial-gradient(90% 46% at 50% 0, #2a2034, transparent) #07060b; }
+.pt-scores .pt-top { padding-top: 8px; text-align: center; }
+.pt-scores .pt-top h2 { font-size: 0.97rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: #ffb347; }
+.pt-scores .pt-line { max-width: none; font-size: 1rem; }
+.pt-sheet:has(.pt-line) .pt-lamps { top: -22px; }
+.pt-scores .pt-top:has(.pt-line) h2 { letter-spacing: 0.11em; }
+.pt-lamps { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; margin-top: calc(58px - 17%); overflow: visible; pointer-events: none; }
+.pt-board { position: relative; z-index: 1; padding: 13px 14px 11px; border: 6px solid #2e2836; border-radius: 16px; background: #16131c; box-shadow: 0 0 0 2px #4a3f55, 0 14px 30px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(0, 0, 0, 0.8);
+            font-family: "SF Mono", Menlo, ui-monospace, monospace; letter-spacing: 0.05em; text-transform: uppercase; color: #ffc878; text-shadow: 0 0 6px rgba(255, 160, 40, 0.7), 0 0 16px rgba(255, 120, 20, 0.4); }
+.pt-board::after { content: ""; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; background: radial-gradient(circle, transparent 1.3px, rgba(10, 8, 14, 0.3) 1.6px) 0 0 / 4px 4px; }
+.pt-bhead { display: flex; justify-content: space-between; gap: 10px; font-size: 0.84rem; letter-spacing: 0.02em; white-space: nowrap; color: #ff9a72; text-shadow: 0 0 6px rgba(255, 100, 60, 0.7); }
+.pt-bring { display: flex; align-items: center; gap: 14px; padding: 5px 0; font-size: 1.35rem; line-height: 1.15; }
+.pt-bring svg { flex: none; width: 62px; height: 62px; } .pt-bring text { font-family: inherit; fill: #ffe9a8; }
+.pt-bring span { display: block; } .pt-closed { color: #9dffc4; text-shadow: 0 0 8px rgba(80, 255, 150, 0.7); }
+.pt-brow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0 3px; border-top: 1px dashed rgba(255, 179, 71, 0.2); font-size: 1rem; }
+.pt-brow b { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pt-sum { padding-top: 5px; text-align: center; font-size: 0.84rem; }
+.pt-sum b { display: block; font-size: 2.85rem; font-weight: 800; line-height: 1; letter-spacing: 0; color: #ffe27a; text-shadow: 0 0 8px rgba(255, 220, 100, 0.9), 0 0 26px rgba(255, 170, 40, 0.6); font-variant-numeric: tabular-nums; }
+.pt-scores .pt-stage { min-height: 170px; }
+.pt-scores .pt-you { left: 16%; bottom: max(0px, 50% - 125px); height: min(100%, 250px); }
+.pt-scores .is-bare .pt-you { left: 50%; }
+.pt-earned { position: absolute; left: 31%; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.pt-badges { display: flex; justify-content: center; align-items: center; gap: 4px; }
+.pt-badge { flex: 0 1 88px; min-width: 0; height: auto; } .pt-badge text { font-family: var(--font); }
+.pt-badge:nth-child(1) { rotate: -9deg; } .pt-badge:nth-child(3) { rotate: 7deg; }
+.pt-scores .pt-facts span { background: rgba(191, 230, 255, 0.16); color: #dff1ff; }
 
-/* The scoreboard after a session. */
-.pt-skate .pt-you { left: 73%; height: min(100%, 400px); }
-.pt-xp { position: absolute; z-index: 2; left: 9px; top: 24%; padding: 0; border: 0; background: none; color: #ffd15c; font: 760 1.2rem var(--font); letter-spacing: -0.03em; text-align: left; cursor: pointer; }
-.pt-xp b { display: block; font-size: clamp(3.6rem, 18.5vw, 4.7rem); line-height: 0.95; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; }
+/* The scoreboard after a session. The XP and what it's made of set how tall the scene is, when there's a lot of it. */
+.pt-skate .pt-stage { display: flex; flex: 1 0 auto; }
+.pt-skate .pt-you { left: 77%; height: min(100%, 318px, 78vw); }
+.pt-skate.is-alone .pt-you { left: 50%; height: min(100%, 400px); }
+.pt-tally { position: relative; z-index: 2; width: 54%; margin: auto 0; padding-left: 9px; }
+.pt-tally[hidden] { display: none; }
+.pt-xp { margin: 0; color: #ffd15c; font-size: 1.2rem; font-weight: 760; letter-spacing: -0.03em; }
+.pt-xp b { display: block; font-size: clamp(3.4rem, 18.5vw, 4.7rem); line-height: 0.95; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; }
 .pt-xp.is-long b { font-size: clamp(2.5rem, 12.5vw, 3.3rem); }
-.pt-xp span::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin: 0 0 0.2em 0.4em; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
-.pt-xp[aria-expanded="true"] span::after { transform: rotate(225deg); margin-bottom: -0.05em; }
-.pt-parts { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; padding: 13px 18px; font-size: 1rem; }
-.pt-parts dt { color: var(--soft); } .pt-parts dd { margin: 0; font-weight: 720; text-align: right; font-variant-numeric: tabular-nums; }
+.pt-parts { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin: 14px 0 0; font-size: 1rem; line-height: 1.2; color: #e9edff; }
+.pt-parts dd { margin: 0; font-weight: 730; text-align: right; white-space: nowrap; color: #fff; font-variant-numeric: tabular-nums; }
+.is-four b { font-size: clamp(1.1rem, 5.7vw, 1.4rem); } .is-four small { font-size: 0.86rem; }
 .pt-why { margin: 0; padding: 13px 18px; font-size: 1rem; line-height: 1.35; } .pt-why a { color: #1f45ff; font-weight: 700; }
 .pt-level { padding: 13px 18px 15px; }
 .pt-level > div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; } .pt-level b { font-size: 1.1rem; }
 .pt-bar { display: block; height: 12px; margin-top: 9px; border-radius: 6px; overflow: hidden; background: #e1e7f8; } .pt-bar i { display: block; height: 100%; width: var(--w, 0%); border-radius: 6px; background: linear-gradient(90deg, #ffc04a, #ffab2e); transition: width 1.1s ease-out; }
-
-.pt-xp:disabled { cursor: default; } .pt-xp:disabled span::after { display: none; }
-.pt-skate:has(.pt-parts:not([hidden])) .pt-stage { min-height: 190px; }
 
 /* A new level. */
 .pt-newlevel { background: radial-gradient(90% 46% at 50% 52%, #5f7bf0, transparent), linear-gradient(#23178a, #3d3fd0 52%, #7a45d8); }
@@ -199,6 +229,14 @@
 @keyframes pt-fill { from { stroke-dashoffset: var(--len); } }
 @keyframes pt-light { from { opacity: 0.12; } }
 @keyframes pt-fly { from { transform: translateY(90px) scale(0.1); opacity: 0; } }
+@keyframes pt-toss { from { transform: translateY(-420px) rotate(-200deg); opacity: 0; } }
+@keyframes pt-burst { from { transform: scale(0.2); opacity: 0; } }
+@keyframes pt-glow { from { opacity: 0.1; } }
+@keyframes pt-unfurl { from { stroke-dashoffset: 1; } }
+@keyframes pt-slam { from { transform: scale(2.2); opacity: 0; } 60% { transform: scale(0.94); opacity: 1; } }
+@keyframes pt-tw { 50% { opacity: 0.35; } }
+@keyframes pt-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes pt-spin { to { transform: rotate(360deg); } }
 @keyframes pt-pop { from { transform: scale(0.5); opacity: 0; } }
 .pt-rise { animation: pt-rise 0.55s var(--spring) var(--d, 0s) both; }
 .pt-drop { animation: pt-drop 0.8s var(--spring) var(--d, 0s) both; }
@@ -206,8 +244,22 @@
 .pt-light { animation: pt-light 0.5s ease-out var(--d, 0s) both; }
 .pt-fly { animation: pt-fly 0.8s ease-out var(--d, 0s) both; }
 .pt-pop { animation: pt-pop 0.6s var(--spring) var(--d, 0s) both; }
+.pt-toss { animation: pt-toss 0.9s var(--spring) var(--d, 0s) both; }
+.pt-burst { animation: pt-burst 1s ease-out var(--d, 0s) both; }
+.pt-glow { animation: pt-glow 0.8s ease-out both; }
+.pt-unfurl { stroke-dasharray: 1 1; animation: pt-unfurl 0.9s ease-out var(--d, 0s) both; }
+.pt-slam { animation: pt-slam 0.45s ease-out var(--d, 0s) both; }
+/* These go on for as long as it's open. */
+.pt-tw { animation: pt-tw 2.6s ease-in-out infinite; } .pt-tw2 { animation: pt-tw 3.3s ease-in-out 0.6s infinite; }
+.pt-sway { transform-origin: 195px -200px; animation: pt-sway 6s ease-in-out infinite alternate; } .pt-sway2 { animation-delay: -3s; }
+.pt-spin { animation: pt-spin 60s linear infinite; }
 .pt-now .pt-e, .pt-now .pt-you { animation: none !important; } .pt-now .pt-bar i { transition: none; }
 @media (prefers-reduced-motion: reduce) { .pt *, .pt *::before, .pt *::after { animation: none !important; transition: none !important; } }
 .pt-still *, .pt-still *::before, .pt-still *::after { animation: none !important; transition: none !important; }
 /* A short phone, or one on its side. */
-@media (max-height: 700px) { .pt-sheet { gap: 8px; } .pt-top h2 { font-size: 2.1rem; } .pt-stage { min-height: 215px; } .pt-stats { padding: 9px 4px; } .pt-pic { width: 50px; height: 50px; border-radius: 16px; } .pt-board { padding-block: 5px 10px; } .pt-board > div { padding: 5px 0; font-size: 1rem; } .pt-board > div b { font-size: 1.25rem; } .pt-sum { margin-top: 8px; font-size: 1.05rem; } .pt-sum b, .pt-sum.is-long b { font-size: 2.2rem; } .pt-scores .pt-stage { min-height: 180px; } .pt-scores .pt-you { left: 77%; height: calc(100% + 44px); } .pt-acts .btn { min-height: 48px; } }
+@media (max-height: 700px) {
+  .pt-sheet { gap: 8px; } .pt-top h2 { font-size: 2.1rem; } .pt-stage { min-height: 215px; } .pt-stats { padding: 9px 4px; } .pt-pic { width: 50px; height: 50px; border-radius: 16px; } .pt-acts .btn { min-height: 48px; }
+  .pt-scores .pt-top { padding-top: 0; } .pt-lamps { top: -9px; } .pt-board { padding-block: 7px 6px; } .pt-bring { padding: 2px 0; font-size: 1.12rem; } .pt-bring svg { width: 46px; height: 46px; } .pt-brow { padding: 2px 0 1px; font-size: 0.94rem; } .pt-brow b { font-size: 1.2rem; } .pt-sum b { font-size: 2rem; } .pt-scores .pt-stage { min-height: 140px; }
+  .pt-parts { gap: 3px 10px; margin-top: 8px; font-size: 0.94rem; }
+}
+@media (max-width: 350px) { .pt-facts { gap: 6px; } .pt-facts span { gap: 4px; padding: 5px 9px 5px 6px; font-size: 0.84rem; } .pt-facts svg { width: 16px; height: 16px; } }

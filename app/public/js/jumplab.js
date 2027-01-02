@@ -13,7 +13,7 @@ import { createStatus } from "./jump/status.js";
 import { drawSkeleton, bodyFrame, steadyTorso, placeGhost } from "./jump/draw.js";
 import { getClip } from "./jump/history.js";
 import { celebrate } from "./celebrate/celebrate.js";
-import { buildUp, builtUp, skillForJump, jumpForSkill, localDay } from "./celebrate/stamps.js";
+import { buildUp, builtUp, sinceLine, skillForJump, jumpForSkill, localDay } from "./celebrate/stamps.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
@@ -818,6 +818,7 @@ async function celebrateJump(j, { liveClip = false, heading, first = true } = {}
       when: whenText(when),
       rink: j.rink?.name || null,
       stamps: builtUp("landed", built),
+      since: sinceLine(built, localDay(when)),
       measure: agrees ? `Jump Lab: ${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns · measured by Jump Lab, not judged` : null,
       moment: { frames, w: pts.w, h: pts.h, peak, from: r ? r.from - pts.from : null, to: r ? r.to - pts.from : null },
       emblem: "jump",

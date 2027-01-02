@@ -9913,3 +9913,21 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Changed in the app:** nothing. The drawings were made from the app's own pieces in a throwaway copy.
 
 **Not verified:** smaller phones, tablets and computers, small weeks, long names, Reduce Motion and download size: these come with building it.
+
+## 2027-01-01: The mix of the old and new celebrations, built (on `celebrations`, not live)
+
+**Asked:** "Build the mix", from `design/celebrations-mix.jpg`.
+
+**What could a stranger do with this?** Nothing new. It draws the skater's own numbers on their own phone. Nothing new is sent, asked for or kept, and everything is put on the page as text and elements, never as markup.
+
+**Changed:**
+- `js/celebrate/scenery.js` is new: the arena, lantern night's sky, the sunburst, and the lit board with its badges, drawn in code. Each grows and shrinks as one piece, so a small phone shows the same picture smaller.
+- The week's sheet: a smaller 3-D skater in those places, weeks in a row and freezes on every look, and the best moment on Lantern night again. Badges show only what the week earned.
+- After a session: what the XP is made of is always there (it was behind a tap), with targets met and landed side by side.
+- The first landed card says "Working on it since", on the page and in the saved picture. The Numbers button turns it off too.
+- On a wide screen the cabin is to the left of the skater, not behind the goal ring.
+- Fixed on the way: an older week whose ring the account says didn't close could read "3/3" (sessions that came late). It now shows the sessions alone, and the board says "Not closed".
+
+**Verified:** every app test (1,928: 1,913 pass, none fail, 14 skipped for missing settings or clips, 1 known to do). In Chrome: a usual week at four sizes, quiet and very busy weeks on a phone and a very small phone, the longest XP list, four themes, and Reduce Motion with nothing moving. Nothing spills and no errors. Home, Sessions and saving on Practice open them. The saved picture was looked at. Code sent: 40 KB, the same as live. The skater shows in about a quarter of a second with the processor slowed 4 times. On a simulated iPhone in Safari, with made-up numbers: the four weekly looks, the scoreboard and the card.
+
+**Not verified:** a real iPhone, the real account, a save on the testing project with this version (the one before it was saved there), the saved video with its new line, and a card from a real Jump Lab clip.

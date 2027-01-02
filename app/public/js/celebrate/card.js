@@ -158,7 +158,7 @@ function emblem(g, box, word, t) {
   g.textAlign = "left";
 }
 
-/* card: { H, label, title, when, rink, stamps: [{big, small}], measure, moment: { frames, w, h, peak } | null, figure: { still,
+/* card: { H, label, title, when, rink, since, stamps: [{big, small}], measure, moment: { frames, w, h, peak } | null, figure: { still,
    sheet } | null, waiting (the figure is still being drawn), emblem, photo, out }. out: to keep or share, in the shape of a phone's
    screen, with what it's for and the app's name on it; on the page both are around it already. frame: which picture of the jump to
    draw: the skeleton's (the caller loops it; the top of the jump if none), or your skater's. */
@@ -210,7 +210,7 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
   g.globalAlpha = 1;
 
   /* The moment fills the room left between the words and the numbers. */
-  const bottom = py + ph - (card.out ? 130 : 70), pills = card.stamps.slice(0, 2), tall = pills.length ? 150 : 0, top = y + 40;
+  const bottom = py + ph - (card.out ? 130 : 70) - (card.since ? 62 : 0), pills = card.stamps.slice(0, 2), tall = pills.length ? 150 : 0, top = y + 40;
   const box = { x: x0, y: top, w: inner, h: Math.max(360, bottom - tall - (tall ? 42 : 20) - top) };
   const m = card.moment;
   if (m && m.frames[m.peak]) {
@@ -247,6 +247,15 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
   else if (!card.waiting) emblem(g, box, card.emblem || "skill", t);
   if (card.out && t !== Infinity) fall(g, H, t);
 
+  if (card.since) {
+    g.globalAlpha = easeOut(at(t, 900, 600));
+    g.fillStyle = "#ffffff";
+    g.font = `600 40px ${FONT}`;
+    g.textAlign = "center";
+    g.fillText(card.since, W / 2, bottom + 62, inner);
+    g.textAlign = "left";
+    g.globalAlpha = 1;
+  }
   /* The numbers land one by one. */
   const gap = 26, wide = (inner - gap * (pills.length - 1)) / Math.max(1, pills.length), times = STAMP_TIMES(pills.length);
   pills.forEach((s, k) => {

@@ -54,7 +54,7 @@ export async function openWeek(week, today = todayISO(), first = null) {
     first: first && (async () => (await whenClear(), first())), // the toy toss may have opened while this was asked for
     week, totals,
     /* When and where, in a few words, and the skill your skater does beside them. */
-    best: words && { title: words.title, sub: words.sub.replace(/(, after [^,]*)?\.$/, ""), skillId: moment.skillId || null },
+    best: words && { title: words.title, sub: words.sub.replace(/(, after [^,]*)?\.$/, ""), skillId: moment.skillId || null, first: moment.kind === "first" },
     buddy: import("../account/auto.js").then((m) => m.gameCall("my_extras")).then((x) => (x?.ok ? x.buddy : null)).catch(() => null),
     ring: account?.ring || null,
     xp: account ? account.xp : null,

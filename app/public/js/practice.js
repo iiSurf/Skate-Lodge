@@ -7,7 +7,7 @@ import { loadSkills } from "./practice/skills.js";
 import { starRow } from "./practice/stars.js";
 import { fillPlaces, chosenPlace, placeIn, showPlace, rememberPlace, lastPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
-import { buildUp, builtUp, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
+import { buildUp, builtUp, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumpHeads, keepStorage } from "./jump/history.js";
 import { autoSync, syncSoon, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
@@ -904,6 +904,7 @@ async function celebrateFirst({ kind, entry }, session, jumps) {
       rink: session.rink?.name || null,
       skillId: entry.skillId,
       stamps: builtUp(kind, built),
+      since: sinceLine(built, session.date),
       measure: null,
       moment: null,
       emblem: cat,
