@@ -9903,3 +9903,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Left behind:** one made up session, 2027-01-01, in the test skater's log on the testing project.
 
 **Not verified:** on a real iPhone; the real project; End session on Home; a new level reached by really earning it; a card from a real Jump Lab clip (a made up skeleton was used).
+
+## 2027-01-01: A mix of the old and new celebrations, drawn (not built)
+
+**Asked:** after a video of old and new side by side, the owner said some of the old flat designs are better, and that the 3-D skater takes room from things that were left out. The agent suggested a mix, and the owner said "Draw the mix".
+
+**Drawn:** `design/celebrations-mix.jpg`, and next to old and new in `design/celebrations-old-new-mix.jpg`. Take a bow: the old arena, a smaller 3-D skater, flowers and animals. Lantern night: the new pond, with the goal ring, fireworks and best moment back. You did it!: the old sunburst, ribbons and ring, with the skater leaping over it. Scores are in: the old lit board, a little brighter, its three badges, and a small skater. After a session: the new one with a smaller skater, what the XP is made of always shown, and targets back. A new level: as built. First landed: as built, with "Working on it since". Weeks in a row and freezes left are back on all four weekly looks.
+
+**Changed in the app:** nothing. The drawings were made from the app's own pieces in a throwaway copy.
+
+**Not verified:** smaller phones, tablets and computers, small weeks, long names, Reduce Motion and download size: these come with building it.
