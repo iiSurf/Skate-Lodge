@@ -150,7 +150,7 @@
 }
 
 /* C: you did it! */
-.pt-didit { background: linear-gradient(168deg, #3f1d8f, #7b2f9c 32%, #d9567e 66%, #ffa04f); }
+.pt-didit { background: linear-gradient(168deg, #3f1d8f, #7b2f9c 32%, #d9567e 66%, #ffa04f) #4a2092; } /* the plain color is for Safari's own bars, which were white without one */
 .pt-hoop { position: absolute; left: 50%; top: 50%; height: min(86%, 300px); transform: translate(-50%, -50%); filter: drop-shadow(0 0 34px rgba(255, 190, 90, 0.45)); overflow: visible; }
 .pt-didit .pt-you { height: min(78%, 275px); bottom: auto; top: 50%; translate: 0 -50%; }
 

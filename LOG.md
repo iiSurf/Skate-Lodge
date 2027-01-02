@@ -9896,4 +9896,10 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 
 **Verified:** app tests 1,926: 1,911 pass, none fail, 14 skipped for want of settings or clips and 1 known to do, as before. Tests that named the old sheet were rewritten to check the same rules on the new one. In Chrome with made up skaters: each screen on a phone, the week's sheet also at 320, tablet and computer width, small weeks and very large numbers, three other looks, and Reduce Motion (nothing moves), with nothing spilling and no errors. The week's sheet opened by itself on Home once and not again, and from Sessions; saving on Practice led to the scoreboard and then the card. A picture and a 5 second video were saved and looked at.
 
-**Not verified:** on a real iPhone or the simulated one, where saving and sharing work differently; signed in on the testing or the real project; End session on Home; a new level reached by really earning it (shown with made up numbers); a card from a real Jump Lab clip (a made up skeleton was used).
+**Verified on the simulated iPhone (Safari):** the test skater saved a session on Practice on the testing project: the scoreboard showed their own outfit and the 100 XP the database gave, and no card came, since both skills were landed before. With made up numbers: the week's four looks, a new level, and the card. Its video was made and the share sheet offered "Save Video" (MP4, 3.9 MB).
+
+**Found there and fixed:** "You did it!" had white strips at the top and bottom in Safari.
+
+**Left behind:** one made up session, 2027-01-01, in the test skater's log on the testing project.
+
+**Not verified:** on a real iPhone; the real project; End session on Home; a new level reached by really earning it; a card from a real Jump Lab clip (a made up skeleton was used).
