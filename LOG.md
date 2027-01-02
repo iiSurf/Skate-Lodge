@@ -9966,3 +9966,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Left as it is:** every page loads the code that saves to an account (about 120 KB) even signed out. Making it wait would touch signing in and saving, so it would be a change of its own.
 
 **Note:** the agent opened three pages of the live site while measuring, so the owner's visit counts for today are three higher.
+
+## 2027-01-01: The sweep is live
+
+**Asked:** "Put it live".
+
+**Changed:** `sweep-7` is merged into `main` and live at https://skate-lodge.vercel.app. Nothing in the database or on the server changed.
+
+**Verified:** GitHub's three checks passed on the commit that was merged. All 38 changed files on the live site are the same, byte for byte, as the ones tested. Twelve live pages were opened in Chrome at a phone's size, signed out: the skater shows, nothing spills, no errors, and the nine lighter pages no longer fetch the 3-D library (Privacy is 365 KB in all, counted on the live site). The visit counter was blocked while checking, so these didn't add to the owner's counts.
+
+**Not verified:** a real iPhone or Safari, and anything signed in on the live site, which includes the Messages, Account, starred ice and first landed fixes (checked on the made-up site).
