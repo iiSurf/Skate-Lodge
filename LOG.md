@@ -9803,3 +9803,11 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Changed:** in the three dark looks (night ice, pixel and neon) the old time's side of the bar has a lighter fill and brighter words (`css/app.css`). Against its card it was 1.1 to 1.2 to 1, and is now 2.3 to 2.5; its words are at least 4.6 to 1. The light looks are unchanged. The database script is unchanged.
 
 **Verified:** the bar measured in all 15 looks, and the three dark ones looked at in Chrome, in the bell and on the Ice page for night ice and on the Ice page for the others. App tests 1,918, none failing. **Not verified:** on a real phone's screen.
+
+## 2027-01-01: `0105` is on the testing project; its row in `ready.sql` was wrong
+
+**Done:** the owner ran `0105` and `ready.sql` on the testing project: every row true but row 3 (sign ups are open there, as usual) and "Your ice moved". Asked signed out, all twelve functions looked at are there and refuse (401).
+
+**The fault was the check's, not the app's:** it wanted `inbox_items` to run with the database's own rights, and it never has (only `my_inbox` and `mark_inbox_read`, which call it, do). The agent had said the row would be true without seeing it: the throwaway test of `ready.sql` showed only older rows. Both are fixed. `0105` itself is unchanged and needn't be run again.
+
+**Verified:** on a fresh database, and on one that had the first `0105` and then today's, every row is true but the timers that only a real project has. **Not verified:** the corrected row on the testing project.

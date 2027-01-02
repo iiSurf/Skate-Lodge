@@ -784,9 +784,11 @@ select what, coalesce(ok, false) as ok from (values
         or (p.proname = 'replace_source_sessions' and p.prosrc like '%public.ice_watch(%' and has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
         or (p.proname = 'forget_source' and p.prosrc like '%public.ice_moves%' and has_function_privilege('service_role', p.oid, 'execute') and not has_function_privilege('authenticated', p.oid, 'execute'))
         or (p.proname = 'push_due' and p.prosrc like '%public.ice_moves%' and not has_function_privilege('authenticated', p.oid, 'execute'))
-        or (p.proname = 'inbox_items' and p.prosrc like '%icecal:%' and not has_function_privilege('authenticated', p.oid, 'execute'))
         or (p.proname = 'my_inbox' and p.prosrc like '%public.ice_bars(uid)%' and has_function_privilege('authenticated', p.oid, 'execute'))
-        or (p.proname in ('start_fresh', 'my_ice_moves') and p.prosrc like '%public.ice_moves%' and has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 13),
+        or (p.proname in ('start_fresh', 'my_ice_moves') and p.prosrc like '%public.ice_moves%' and has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 12
+    -- Runs with its caller's rights, which only my_inbox and mark_inbox_read are.
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'inbox_items' and p.prosrc like '%icecal:%'
+      and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
   (132, 'Scheduled: the second look at a calendar that changed (0105)',
     pg_temp.n($q$select count(*) from cron.job where jobname = 'ice-second-look' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1)
 ) as t(n, what, ok)
