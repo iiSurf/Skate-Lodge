@@ -89,7 +89,8 @@ export function newMessages(chats) {
 const asked = new Map();
 export function askOnce(name, ask, { ms = 60000, now = Date.now() } = {}) {
   const key = `${readyAs()}|${name}`, had = asked.get(key);
-  if (had && now - had.at < ms) return had.answer;
+  /* An answer from the future is from before the clock was put back: asked again (2027-01-01). */
+  if (had && now >= had.at && now - had.at < ms) return had.answer;
   const answer = Promise.resolve().then(ask), one = { at: now, answer };
   const drop = () => asked.get(key) === one && asked.delete(key);
   asked.set(key, one);
@@ -295,7 +296,9 @@ function addFind() {
   b.append(icon("find"));
   const open = () => import("./find.js").then((m) => m.openFind(b)).catch(() => {});
   b.addEventListener("click", open);
-  acts.prepend(b);
+  /* After the bell, whichever came first: an iPad turned on its side had them swapped (2027-01-01). */
+  const bell = acts.querySelector(".bell-btn");
+  bell ? bell.after(b) : acts.prepend(b);
   document.addEventListener("keydown", (e) => {
     if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || !matchMedia(WIDE).matches || document.querySelector("dialog[open]")) return;
     e.preventDefault();

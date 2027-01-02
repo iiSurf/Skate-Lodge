@@ -71,19 +71,20 @@ export function kindsAt(rinkId, sessions, chosen) {
 
 const isMine = (s, chosen) => chosen.has(choiceKey(s.rinkId, s.kind));
 
-/* One day's chosen ice, in time order. Cancelled sessions stay, so a skater sees what was called off. */
-export function iceOn(sessions, chosen, date) {
+/* One day's chosen ice, in time order, and whatever starred says is starred. Cancelled sessions stay, so a skater sees what was
+   called off. */
+export function iceOn(sessions, chosen, date, starred = () => false) {
   return sessions
-    .filter((s) => s.date === date && isMine(s, chosen))
+    .filter((s) => s.date === date && (isMine(s, chosen) || starred(s)))
     .sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end) || a.rinkId.localeCompare(b.rinkId));
 }
 
-/* Seven days from today, each with how many chosen sessions it has (cancelled ones don't count). */
-export function dayStrip(sessions, chosen, today) {
+/* Seven days from today, each with how many chosen or starred sessions it has (cancelled ones don't count). */
+export function dayStrip(sessions, chosen, today, starred = () => false) {
   const days = [];
   for (let i = 0; i < 7; i++) {
     const date = addDays(today, i);
-    days.push({ date, count: sessions.filter((s) => s.date === date && !s.cancelled && isMine(s, chosen)).length });
+    days.push({ date, count: sessions.filter((s) => s.date === date && !s.cancelled && (isMine(s, chosen) || starred(s))).length });
   }
   return days;
 }

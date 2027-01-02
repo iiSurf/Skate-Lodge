@@ -24,7 +24,7 @@ import { drawPeople } from "./messages/person.js";
 import { besideThread } from "./messages/thread.js";
 import { clubNames, forgetNames, called, beside, inFull, calledApart, shortWords, NO_NAMES } from "./club/names.js";
 import { wholeYears } from "./util.js";
-import { isWide, WIDE, sayUnread, resetSide } from "./frame/side.js";
+import { isWide, WIDE, sayUnread, resetSide, askOnce } from "./frame/side.js";
 import { storedSession } from "./frame/cloud.js";
 import { icon } from "./frame/icons.js";
 
@@ -227,7 +227,8 @@ window.addEventListener("storage", (e) => (!e.key || e.key.startsWith("sb-")) &&
 window.addEventListener("pageshow", (e) => e.persisted && stillMe());
 
 async function loadChats() {
-  const who = owner, r = await inTime(gameCall("my_chats"), 15000).catch(() => ({ error: true }));
+  /* Always asked again here; the side menu uses the same answer and doesn't ask for its own (2027-01-01). */
+  const who = owner, r = await inTime(askOnce("chats", () => gameCall("my_chats"), { ms: 0 }), 15000).catch(() => ({ error: true }));
   if (!stillMe() || (who && who !== owner)) return null;
   if (r && !r.error) {
     chats = r;

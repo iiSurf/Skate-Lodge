@@ -89,7 +89,7 @@ export function weekGrid(days, sessions, ctx) {
             const s = x.s, rink = ctx.rinkOf.get(s.rinkId) || { name: "A rink" }, on = going(s), over = date === ctx.today && x.end <= ctx.nowMin;
             const state = s.offCalendar ? "Off the calendar" : s.cancelled ? "Canceled" : s.pending ? "Suggested, waiting" : on ? "★ You're going" : "";
             return html`<button type="button" class="iw-s ${on ? "is-pick" : ""} ${s.cancelled ? "is-off" : ""} ${s.pending ? "is-wait" : ""} ${over ? "is-over" : ""}" data-act="open" data-key="${s.pending ? `wait:${s.id}` : ctx.keyOf(s)}" data-rk="${rink.color || ""}" ${at}
-              aria-label="${fmtRange(s.start, s.end)}, ${kindName(s.kind)} at ${rink.name}${state ? `. ${state.replace("★ ", "")}` : ""}${over ? ". Finished" : ""}"><b>${short(s.start)} ${kindName(s.kind)}</b><span>${state || rink.name}</span></button>`;
+              aria-label="${fmtRange(s.start, s.end)}, ${kindName(s.kind)} at ${rink.name}${state ? `. ${state.replace("★ ", "")}` : ""}${over ? ". Finished" : ""}"><b>${short(s.start)} ${kindName(s.kind)}</b><span>${s.offCalendar ? "Off calendar" : state || rink.name}</span></button>`; /* short enough for an iPad's narrow day */
           })}
         </div>
       </section>`;

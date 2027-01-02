@@ -186,7 +186,7 @@ body.is-welcome main.home { display: block; max-width: none; padding: 0; }
 .ice-days, .ice-seg .seg-a { display: none; }
 body:has(.ice-seg) .top { padding-bottom: 82px; }
 .ice-seg { position: relative; z-index: 2; height: 0; max-width: 1384px; padding: 0 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.ice-seg > * { transform: translateY(-52px); }
+.ice-seg > * { transform: translateY(-67px); }
 .ice-seg .seg { width: auto; color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.17); } .ice-seg .seg button { padding-inline: 18px; white-space: nowrap; } .ice-seg .seg button[aria-pressed="true"] { background: #fff; color: #12162b; }
 .ice-seg .weeknav { display: flex; } .ice-seg .range { color: #fff; } .ice-seg :focus-visible { outline-color: #fff; }
 body[data-ice-view="mine"] .weeknav, :root:not([data-room~="all"]) body:not([data-ice-view]) .weeknav { display: none; }
@@ -292,7 +292,7 @@ body.ms-cols :is(#make, #forward, #report) { width: 100%; max-width: 620px; marg
 .bars > span { display: grid; gap: 3px; justify-items: center; }
 .bars-in { width: 100%; height: 104px; display: flex; align-items: flex-end; }
 .bars i { display: block; width: 100%; border-radius: 9px 9px 3px 3px; background: color-mix(in srgb, var(--blue) 30%, var(--card)); }
-.bars .is-now i { background: var(--solid); } .bars b { font-size: 0.92rem; } .bars small { color: var(--mute); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.bars .is-now i { background: var(--solid); } .bars b { font-size: 0.92rem; } .bars small { min-height: 1lh; color: var(--mute); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 
 /* Practice (5-practice.jpg). */
 #progress :is(.lv-ring, #lv-week-title) { display: none; }

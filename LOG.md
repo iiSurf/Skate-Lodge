@@ -9976,3 +9976,29 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** GitHub's three checks passed on the commit that was merged. All 38 changed files on the live site are the same, byte for byte, as the ones tested. Twelve live pages were opened in Chrome at a phone's size, signed out: the skater shows, nothing spills, no errors, and the nine lighter pages no longer fetch the 3-D library (Privacy is 365 KB in all, counted on the live site). The visit counter was blocked while checking, so these didn't add to the owner's counts.
 
 **Not verified:** a real iPhone or Safari, and anything signed in on the live site, which includes the Messages, Account, starred ice and first landed fixes (checked on the made-up site).
+
+## 2027-01-01: The sweep tried on an iPhone, an iPad and a computer (fixes on `device-check`, not live)
+
+**Asked:** "can test these bug fix changes and any additional findings from the test account on the simulator iphone, ipad, and desktop"
+
+**What could a stranger do with this?** Nothing new. The page shows the skater's own stars and nothing else, and the database and the server functions did not change.
+
+**Where it was tried:**
+- Simulated iPhone, signed in as the test account on the testing project: Messages, My coach in Account, a practice session saved, its XP, a level up, the "Now solid!" card, Home, Trophies and Ice. All the sweep's fixes work there. The starred session that left the calendar was tried on the made-up site.
+- Simulated iPad, upright and sideways, and Chrome at a computer's size: on the made-up site, because the test account's password was not kept.
+
+**Found and fixed, each with a test or a picture:**
+- My Ice on a computer, or an iPad held sideways, left out starred sessions. With no rinks chosen it asked "Which ice do you skate?" even when a starred session had just left the calendar. It now shows starred ice in the week and the day, as a phone does.
+- Messages in a wide window still asked for the chats twice: once itself, once for the side menu's count. The menu now uses the same answer.
+- If a device's clock was put back, a page could show an answer kept from before. It now asks again. An old test caught this while the fix above was being made.
+- The search and bell buttons swapped places when an iPad was turned.
+- "Off the calendar" was cut short in an iPad's week. The box now says "Off calendar"; its card and what a screen reader says are unchanged.
+- Small looks in a wide window: the My Ice and All Ice buttons sat on the edge of the dark band, a rink's green Calendar label stretched, and Practice's eight empty weeks did not line up.
+
+**Verified:** every app test (1,938: 1,923 pass, none fail, 14 skipped for missing settings or clips, 1 known to do). 19 pages at two computer sizes: no errors, nothing spills sideways. 444 random taps, no errors. After the fixes, My Ice and its card again on the iPad sideways, and Messages and Ice again on the iPhone with the test account.
+
+**Not verified:** a real iPhone or iPad, a real test account on the iPad or a computer, and the live site with these fixes.
+
+**Left in the testing project:** the test account `sim_skater` has one more made-up session (2027-01-01, 60 minutes, Kent Valley), Mazurka in tonight's plan, and is at Level 5.
+
+**Left as it is:** in a wide window, many pages ask twice for what your skater wears the first time a tab opens them. It is a small request and nothing looks wrong.

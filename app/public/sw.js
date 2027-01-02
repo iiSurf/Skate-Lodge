@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "c7d6c45e12a8";
+const VERSION = "c0676511c0b7";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -485,14 +485,14 @@ const SUMS = {
   "/club": "a2a8ef8d53ac9541",
   "/coach": "8696f9f1466f2b0a",
   "/css/addhome.css": "2a9ebe34f67259aa",
-  "/css/app.css": "5710e26f821f77b9",
+  "/css/app.css": "3b5c40c29269161e",
   "/css/board.css": "91cf2391a2303c21",
   "/css/calendar.css": "5512339a8dd2f24e",
   "/css/challenge.css": "cf1e0f42e5c93f12",
   "/css/club.css": "3f9c6155339a8358",
   "/css/coach.css": "9813812222483e22",
   "/css/codes.css": "09fc776da52be06a",
-  "/css/desktop.css": "68404cbca479340a",
+  "/css/desktop.css": "930875ca39aa2c1f",
   "/css/firstday.css": "6c23b5b1c80f7912",
   "/css/fonts.css": "f4d1e39c0c3befb0",
   "/css/frame.css": "64a54c75f0086ec5",
@@ -828,7 +828,7 @@ const SUMS = {
   "/js/frame/plusxp.js": "7c95cabb4801231d",
   "/js/frame/ring.js": "8704b30619bcf4f9",
   "/js/frame/sheet.js": "5ad77adbf494b20f",
-  "/js/frame/side.js": "62445b6ea95a2b24",
+  "/js/frame/side.js": "1d27bf3154206d5d",
   "/js/frame/turn.js": "3f5b5c458462aab3",
   "/js/frame/visits.js": "fd05c27b3f36478e",
   "/js/fresh.js": "d77692ff509b503e",
@@ -876,7 +876,7 @@ const SUMS = {
   "/js/ice/follow.js": "58c05caec0c36d77",
   "/js/ice/moved.js": "35e1ecf8935fdaca",
   "/js/ice/phone.js": "a7ddc16d32ecb300",
-  "/js/ice/weekview.js": "7e8d00dc8bb000ac",
+  "/js/ice/weekview.js": "fb80763a03d7ee55",
   "/js/journal.js": "288ca8b89d35f897",
   "/js/journal/look.js": "633f8171f189cdde",
   "/js/journal/model.js": "7598a7284cd3ae0d",
@@ -905,7 +905,7 @@ const SUMS = {
   "/js/map/shapes.js": "581fa4dd6637005d",
   "/js/map/sound.js": "01bcdc4b29e3eb75",
   "/js/map/view.js": "efb89ad39d51b146",
-  "/js/messages.js": "59066cd2d0987269",
+  "/js/messages.js": "af8ae71e6e737548",
   "/js/messages/alerts.js": "807f3661b87270d6",
   "/js/messages/api.js": "e041b18619882ab2",
   "/js/messages/atname.js": "06fda8b9608c28c5",
@@ -925,7 +925,7 @@ const SUMS = {
   "/js/music/parts.js": "d1386513d433ce3f",
   "/js/music/read.js": "35df33d3fd172087",
   "/js/music/store.js": "0774d504fc2ec1e3",
-  "/js/myice.js": "52ca11b676fbb798",
+  "/js/myice.js": "11b799223c2f3375",
   "/js/passport.js": "6b42148d7eff0503",
   "/js/passport/checkin.js": "a8744a441ea57459",
   "/js/passport/here.js": "7ca098c20a51b292",
@@ -1069,7 +1069,7 @@ const SUMS = {
   "/js/wardrobe.js": "b6a76939bc589cc8",
   "/js/warmup.js": "6eefef8ba6290f7e",
   "/js/warmup/model.js": "5c4efce428b13eea",
-  "/js/week.js": "e99f5f40cab15d4c",
+  "/js/week.js": "860b73785437b434",
   "/js/words.js": "1f7ba0da9b42f6cd",
   "/jumplab": "d184169f3b02c1fc",
   "/learn": "f11fb340f5f63500",

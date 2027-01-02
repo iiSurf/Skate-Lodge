@@ -330,7 +330,7 @@ function takeRink() {
 }
 takeRink();
 /* The day of an ice alert, from the inbox (/#day=2027-01-02), with nothing filtered out: My Ice on a phone, the week on a
-   computer, where My Ice leaves out a session that was only starred. */
+   computer, which goes on after My Ice's seven days. */
 function takeDay() {
   const day = /^#day=(20\d\d-\d\d-\d\d)$/.exec(globalThis.location?.hash || "")?.[1];
   if (!day) return false;
@@ -703,10 +703,12 @@ function renderMine(d, today, now) {
   chosenNow();
   const shared = state.shared.filter((s) => s.date >= today);
   const blocks = joinBlocks(d.sessions.filter((s) => s.date >= today)), moved = movedIce(state.moves, blocks, isPick), all = [...blocks, ...moved.gone.filter((s) => s.date >= today), ...shared];
-  const strip = dayStrip(all, state.chosen, today);
+  /* As on a phone: the kinds you chose, and anything you starred. An iPad turned on its side lost the starred ones (2027-01-01). */
+  const starred = (s) => isPick(keyOf(s)), strip = dayStrip(all, state.chosen, today, starred);
+  const some = state.chosen.size > 0 || strip.some((x) => iceOn(all, state.chosen, x.date, starred).length);
   if (!strip.some((x) => x.date === state.day)) state.day = today;
   const week = state.shape === "week";
-  const list = iceOn(all, state.chosen, state.day).filter(inFilters);
+  const list = iceOn(all, state.chosen, state.day, starred).filter(inFilters);
   const picked = all.filter((s) => !s.cancelled && isPick(keyOf(s)));
   const clashes = new Map();
   for (const a of picked) for (const b of picked) if (keyOf(a) !== keyOf(b) && a.date === b.date && a.start < b.end && b.start < a.end && !clashes.has(keyOf(a))) clashes.set(keyOf(a), b);
@@ -722,9 +724,9 @@ function renderMine(d, today, now) {
   main.innerHTML = String(html`
     ${d.demo ? html`<p class="banner">Made up sessions for testing on this computer. These are not real times.</p>` : ""}
     ${state.msg ? html`<p class="banner" role="status">${state.msg}</p>` : ""}
-    ${state.chosen.size ? wideTools({ rinks: d.rinks.filter((r) => [...state.chosen].some((k) => k.startsWith(`${r.id}|`))), kinds: KINDS.filter((k) => [...state.chosen].some((c) => c.endsWith(`|${k.id}`))), plus: true }) : ""}
-    ${week && state.chosen.size ? weekGrid(strip.map((x) => x.date), strip.flatMap((x) => iceOn(all, state.chosen, x.date)).filter(inFilters), { ...ctx, keyOf, isPick, missing: d.missing }) : strip7(strip)}
-    ${state.chosen.size && cutOff(week ? strip.at(-1).date : state.day) ? cutCard() : week && state.chosen.size ? "" : state.chosen.size ? html`
+    ${some ? wideTools({ rinks: d.rinks.filter((r) => [...state.chosen].some((k) => k.startsWith(`${r.id}|`)) || picked.some((s) => s.rinkId === r.id)), kinds: KINDS.filter((k) => [...state.chosen].some((c) => c.endsWith(`|${k.id}`)) || picked.some((s) => s.kind === k.id)), plus: true }) : ""}
+    ${week && some ? weekGrid(strip.map((x) => x.date), strip.flatMap((x) => iceOn(all, state.chosen, x.date, starred)).filter(inFilters), { ...ctx, keyOf, isPick, missing: d.missing }) : strip7(strip)}
+    ${some && cutOff(week ? strip.at(-1).date : state.day) ? cutCard() : week && some ? "" : some ? html`
       <div class="mi-head"><h2>${dayName}</h2><button class="linkish" type="button" data-act="choose">Choose My Ice</button></div>
       ${list.length ? html`<div class="sessions">${list.map((s) => (s.shared ? sharedCard(s, cardCtx(s)) : sessionCard(s, cardCtx(s))))}</div>`
         : html`<section class="card empty"><p class="dim">Nothing in My Ice ${state.day === today ? "today" : `on ${fmtDate(state.day, { weekday: "long" })}`}. <button class="linkish" type="button" data-view="all">See All Ice</button></p></section>`}`
