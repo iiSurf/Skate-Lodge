@@ -9825,3 +9825,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** app tests 1,919, none failing. In Chrome, from the Ice page and from Home, phone and computer; on the simulated iPhone, from Ice, Home and Profile. The stars were taken off, the calendar emptied and the look set back; three alerts stay in that account's inbox.
 
 **Not verified:** a real lock screen alert (a tap on one opens Ice on today: it says nothing about which session, on purpose); the timer that asks for the second look (the second save was made by hand); a real rink's calendar changing; the real project.
+
+## 2027-01-01: "Your ice moved" is live
+
+**Done:** the owner ran `0105` and `ready.sql` on the real project (all 130 rows true) and said "put it live". `ice-moved` was pushed, GitHub's three checks passed on it, and it was merged into `main`.
+
+**Verified on the live site, signed out:** the new functions are there and refuse a stranger (401); the six files looked at are the ones in this repository; Ice, Home, Practice, Trophies and Profile open at phone and computer width with no errors and nothing spilling; `/#day=` opens that day, and an address that isn't a date is ignored.
+
+**Corrected:** the newest two throwaway scripts read the page's errors by the wrong name, so their "no errors" meant nothing. Run again properly: none.
+
+**Not verified:** signed in on the live site; a real lock screen alert; the timer's second look; a real rink's calendar changing.
