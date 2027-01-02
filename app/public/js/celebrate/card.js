@@ -1,12 +1,13 @@
-/* The milestone card: a picture shaped like the phone's screen (1080 wide, as tall as the screen's shape), drawn on the
-   phone. A glowing "liquid glass" background fills it edge to edge, so in Photos it fills the screen with no black bars.
+/* The card for a first: a picture drawn on the phone (1080 wide), with your own 3-D skater doing the skill under the spotlight
+   (the owner's pick 2027-01-01, design/celebrations-new.jpg), or Jump Lab's skeleton of your own jump. On the page it takes the room
+   it's given; the one you save is as tall as the phone's screen, so in Photos it fills it with no black bars.
    drawCard(canvas, card, t, frame) draws it as it looks `t` milliseconds into the celebration (Infinity: finished).
    Nothing is sent anywhere. */
 
 import { drawSkeleton, bodyFrame } from "../jump/draw.js";
 
 export const W = 1080;
-const GOLD = "#f4c04e", DIM = "#c8d6e6", FONT = "system-ui, -apple-system, sans-serif";
+const GOLD = "#ffcf57", DIM = "#dfe6ff", FONT = "system-ui, -apple-system, sans-serif", EDGE = 17;
 
 /* The card's height for a screen of this shape: as tall as the phone's screen in portrait, 9 by 16 otherwise. */
 export function cardHeight(width = 390, height = 844) {
@@ -23,8 +24,9 @@ const thunk = (x) => {
 };
 const at = (t, start, dur) => (t === Infinity ? 1 : clamp01((t - start) / dur));
 
-export const STAMP_TIMES = (n) => Array.from({ length: n }, (_, k) => 1500 + k * 380);
-export const INTRO_MS = (n) => 1500 + n * 380 + 900;
+export const STAMP_TIMES = (n) => Array.from({ length: n }, (_, k) => 900 + k * 220);
+/* How long the video is: the words, one whole jump, and a moment on the landing. */
+export const INTRO_MS = 5200;
 
 function roundRect(g, x, y, w, h, r) {
   g.beginPath();
@@ -36,97 +38,89 @@ function roundRect(g, x, y, w, h, r) {
   g.closePath();
 }
 
-/* The background: deep navy with soft lights drifting slowly behind the glass. */
-function backdrop(g, H, t) {
+/* The night behind the skater: a spotlight from above and its pool on the ice, as on every celebration (css/game.css, .pt). */
+function backdrop(g, H) {
   const sky = g.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#163a78");
-  sky.addColorStop(0.45, "#0e2347");
-  sky.addColorStop(1, "#071530");
+  for (const [at, c] of [[0, "#0a0c30"], [0.36, "#171c68"], [0.7, "#3c55d2"], [1, "#2a33b0"]]) sky.addColorStop(at, c);
   g.fillStyle = sky;
   g.fillRect(0, 0, W, H);
-  const drift = t === Infinity ? 0 : t / 1000;
-  const lights = [
-    [170, 0.16, 560, "244, 192, 78", 0.5, 0.0],
-    [960, 0.42, 640, "127, 208, 255", 0.38, 1.7],
-    [140, 0.78, 560, "217, 56, 44", 0.26, 3.1],
-    [930, 0.95, 520, "244, 192, 78", 0.34, 4.4],
-  ];
-  for (const [x, yf, r, rgb, a, phase] of lights) {
-    const cx = x + Math.sin(drift * 0.35 + phase) * 40, cy = yf * H + Math.cos(drift * 0.3 + phase) * 50;
-    const glow = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-    glow.addColorStop(0, `rgba(${rgb}, ${a})`);
-    glow.addColorStop(1, `rgba(${rgb}, 0)`);
-    g.fillStyle = glow;
-    g.fillRect(0, 0, W, H);
+  const light = g.createLinearGradient(0, 0, 0, H);
+  light.addColorStop(0, "rgba(206, 220, 255, 0.42)");
+  light.addColorStop(0.75, "rgba(190, 208, 255, 0.12)");
+  light.addColorStop(1, "rgba(190, 208, 255, 0.03)");
+  g.fillStyle = light;
+  for (const wide of [0.42, 0.27]) {
+    g.beginPath();
+    g.moveTo(W * 0.43, 0);
+    g.lineTo(W * 0.57, 0);
+    g.lineTo(W * (0.5 + wide), H);
+    g.lineTo(W * (0.5 - wide), H);
+    g.closePath();
+    g.fill();
   }
+  const cx = W / 2, cy = H * 0.72, pool = g.createRadialGradient(cx, cy, 0, cx, cy, W * 0.62);
+  pool.addColorStop(0, "rgba(160, 192, 255, 0.55)");
+  pool.addColorStop(1, "rgba(120, 155, 255, 0)");
+  g.fillStyle = pool;
+  g.fillRect(0, 0, W, H);
 }
 
-/* The frosted glass panel the card sits in, with a gold edge drawn around as it arrives. */
-function glass(g, x, y, w, h, t) {
-  g.save();
-  roundRect(g, x, y, w, h, 72);
-  g.fillStyle = "rgba(255, 255, 255, 0.08)";
-  g.fill();
-  g.clip();
-  const shine = g.createLinearGradient(0, y, 0, y + h * 0.35);
-  shine.addColorStop(0, "rgba(255, 255, 255, 0.20)");
-  shine.addColorStop(1, "rgba(255, 255, 255, 0)");
-  g.fillStyle = shine;
-  g.fillRect(x, y, w, h * 0.35);
-  /* A sheen passing across the glass while the card arrives. */
-  if (t !== Infinity && t > 500 && t < 2300) {
-    const sx = ((t - 500) / 1800) * (w + 600) + x - 300, band = g.createLinearGradient(sx - 160, 0, sx + 160, 0);
-    band.addColorStop(0, "rgba(255,255,255,0)");
-    band.addColorStop(0.5, "rgba(255,255,255,0.16)");
-    band.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = band;
-    g.fillRect(x, y, w, h);
-  }
-  g.restore();
-  roundRect(g, x, y, w, h, 72);
-  g.lineWidth = 2;
-  g.strokeStyle = "rgba(255, 255, 255, 0.35)";
-  g.stroke();
+/* The gold edge, drawn around as the card arrives. */
+function edge(g, x, y, w, h, r, t) {
   const per = 2 * (w + h);
   g.setLineDash([per * easeOut(at(t, 0, 900)), per]);
-  roundRect(g, x + 14, y + 14, w - 28, h - 28, 60);
-  g.lineWidth = 6;
+  roundRect(g, x, y, w, h, r);
+  g.lineWidth = EDGE;
   g.strokeStyle = GOLD;
   g.stroke();
   g.setLineDash([]);
 }
 
-function stamp(g, x, y, r, { big, small }, rot, scale) {
+/* A white pill with a number in it: "9 sessions". */
+function pill(g, x, y, w, h, text, scale) {
   g.save();
-  g.translate(x, y);
-  g.rotate(rot);
+  g.translate(x + w / 2, y + h / 2);
   g.scale(scale, scale);
-  g.fillStyle = "rgba(14, 35, 71, 0.85)";
-  g.beginPath();
-  g.arc(0, 0, r, 0, Math.PI * 2);
+  roundRect(g, -w / 2, -h / 2, w, h, 54);
+  g.fillStyle = "rgba(255, 255, 255, 0.94)";
   g.fill();
-  g.lineWidth = 7;
-  g.strokeStyle = GOLD;
-  g.stroke();
-  g.setLineDash([6, 7]);
-  g.lineWidth = 2.5;
-  g.beginPath();
-  g.arc(0, 0, r - 15, 0, Math.PI * 2);
-  g.stroke();
-  g.setLineDash([]);
+  g.fillStyle = "#12162b";
   g.textAlign = "center";
-  g.fillStyle = GOLD;
-  g.font = `800 ${Math.round((big.length > 3 ? 44 : 58) * (r / 96))}px ${FONT}`;
-  g.fillText(big, 0, -2, r * 1.5);
-  g.fillStyle = "#ffffff";
-  g.font = `700 ${Math.round(20 * (r / 96))}px ${FONT}`;
-  const lines = [];
-  for (const w of small.toUpperCase().split(" ")) {
-    const line = lines.length ? `${lines[lines.length - 1]} ${w}` : w;
-    if (lines.length && g.measureText(line).width > r * 1.45) lines.push(w);
-    else lines[Math.max(0, lines.length - 1)] = line;
+  g.font = `740 52px ${FONT}`;
+  g.fillText(text, 0, 18, w - 48);
+  g.textAlign = "left";
+  g.restore();
+}
+
+/* Confetti falling past the skater, in the video only: on the screen it falls over the whole page (confetti.js). */
+function fall(g, H, t) {
+  const c = ["#ffd15c", "#ffffff", "#ff8fa9", "#7fe3cf", "#b9a5ff"];
+  for (let i = 0; i < 46; i++) {
+    const u = (t - 350 - (i % 9) * 90) / 2600;
+    if (u <= 0 || u >= 1) continue;
+    g.save();
+    g.globalAlpha = Math.min(1, (1 - u) * 4);
+    g.translate(((i * 0.618) % 1) * W + Math.sin(u * 7 + i) * 34, (u * 1.15 - 0.08 - ((i * 0.37) % 0.25)) * H);
+    g.rotate(i + u * 9);
+    g.fillStyle = c[i % c.length];
+    g.fillRect(-15, -8, 30, 16);
+    g.restore();
   }
-  lines.slice(0, 2).forEach((l, k) => g.fillText(l, 0, 32 * (r / 96) + k * 23 * (r / 96), r * 1.6));
+}
+
+/* Your skater, standing in the box: a still picture, or one picture of a whole jump's sheet (skill/moving.js). */
+function figure(g, box, f, i, t) {
+  const p = easeOut(at(t, 250, 600));
+  g.save();
+  g.globalAlpha = p;
+  if (i != null && f.sheet) {
+    /* A sheet's picture has room over and beside the skater for the jump: this much of it is the skater standing. */
+    const s = f.sheet, h = box.h / 0.72, w = (h * s.w) / s.h;
+    g.drawImage(s.img, (i % s.across) * s.w, Math.floor(i / s.across) * s.h, s.w, s.h, box.x + box.w / 2 - w / 2, box.y + box.h - h * 0.955, w, h);
+  } else if (f.still) {
+    const k = Math.min(box.w / f.still.width, box.h / f.still.height), w = f.still.width * k, h = f.still.height * k;
+    g.drawImage(f.still, box.x + (box.w - w) / 2, box.y + box.h - h + (1 - p) * 60, w, h);
+  }
   g.restore();
 }
 
@@ -164,20 +158,21 @@ function emblem(g, box, word, t) {
   g.textAlign = "left";
 }
 
-/* card: { H, label, title, when, rink, since, stamps: [{big, small}], measure, moment: { frames, w, h, peak } | null,
-   emblem, photo }. frame: which skeleton frame to draw (the caller loops it through the jump); defaults to the peak. */
+/* card: { H, label, title, when, rink, since, stamps: [{big, small}], measure, moment: { frames, w, h, peak } | null, figure: { still,
+   sheet } | null, waiting (the figure is still being drawn), emblem, photo, out }. out: to keep or share, in the shape of a phone's
+   screen, with what it's for and the app's name on it; on the page both are around it already. frame: which picture of the jump to
+   draw: the skeleton's (the caller loops it; the top of the jump if none), or your skater's. */
 export function drawCard(canvas, card, t = Infinity, frame = null) {
   const H = card.H || 1920;
   canvas.width = W;
   canvas.height = H;
   const g = canvas.getContext("2d");
   g.textAlign = "left";
-  backdrop(g, H, t);
+  backdrop(g, H);
 
-  /* The glass panel, with room above and below for the phone's own edges. */
-  const px = 52, py = Math.round(H * 0.05), pw = W - 2 * px, ph = H - 2 * py;
-  glass(g, px, py, pw, ph, t);
-  const x0 = px + 84, inner = pw - 168;
+  /* On a phone's own screen the edge leaves room above and below for its clock and its bar. */
+  const px = card.out ? 46 : EDGE / 2, py = card.out ? Math.round(H * 0.055) : EDGE / 2, pw = W - 2 * px, ph = H - 2 * py;
+  const x0 = card.out ? 128 : 88, inner = W - 2 * x0;
 
   /* The words at the top slide up into place. */
   const rise = (start) => {
@@ -185,12 +180,16 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
     g.globalAlpha = p;
     return (1 - p) * 30;
   };
-  let y = py + 150, dy = rise(250);
-  g.fillStyle = GOLD;
-  g.font = `800 46px ${FONT}`;
-  g.fillText(card.label, x0, y + dy, inner);
-  y += 108;
-  dy = rise(400);
+  let y = py + 92, dy = rise(150);
+  if (card.out) {
+    y += 20;
+    g.fillStyle = GOLD;
+    g.font = `740 46px ${FONT}`;
+    g.fillText(card.label, x0, y + dy, inner);
+    y += 40;
+  }
+  y += 62;
+  dy = rise(250);
   g.fillStyle = "#ffffff";
   /* A long name wraps onto a second (or third) line, smaller if it must, rather than being squeezed sideways to fit
      (simulator test, 2026-12-05). */
@@ -199,29 +198,28 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
     if (k) y += titleLines.size * 1.08;
     g.fillText(l, x0, y + dy, inner);
   });
-  dy = rise(650);
+  g.letterSpacing = "0px";
+  dy = rise(400);
   g.fillStyle = DIM;
-  g.font = `600 38px ${FONT}`;
-  y += 72;
-  if (card.when) g.fillText(card.when, x0, y + dy, inner);
-  y += 50;
-  if (card.rink) g.fillText(`at ${card.rink}`, x0, y + dy, inner);
+  g.font = `600 44px ${FONT}`;
+  y += 10;
+  for (const line of [card.when, card.rink && `at ${card.rink}`]) if (line) g.fillText(line, x0, (y += 58) + dy, inner);
+  /* Jump Lab's own number, and that it was measured and not judged. */
+  g.font = `500 34px ${FONT}`;
+  if (card.measure) for (const line of card.measure.split(" · ")) g.fillText(line, x0, (y += 48) + dy, inner);
   g.globalAlpha = 1;
 
-  /* The moment fills the room left between the words and the stamps. */
-  const bottom = py + ph, stampsY = bottom - 430, top = y + 50;
-  const box = { x: x0, y: top, w: inner, h: Math.max(360, stampsY - 140 - top) };
-  g.save();
-  g.globalAlpha = easeOut(at(t, 450, 700));
-  roundRect(g, box.x, box.y, box.w, box.h, 40);
-  g.fillStyle = "rgba(255, 255, 255, 0.07)";
-  g.fill();
-  g.strokeStyle = "rgba(255, 255, 255, 0.14)";
-  g.lineWidth = 2;
-  g.stroke();
-  g.clip();
+  /* The moment fills the room left between the words and the numbers. */
+  const bottom = py + ph - (card.out ? 130 : 70) - (card.since ? 62 : 0), pills = card.stamps.slice(0, 2), tall = pills.length ? 150 : 0, top = y + 40;
+  const box = { x: x0, y: top, w: inner, h: Math.max(360, bottom - tall - (tall ? 42 : 20) - top) };
   const m = card.moment;
   if (m && m.frames[m.peak]) {
+    g.save();
+    g.globalAlpha = easeOut(at(t, 450, 700));
+    if (card.photo) {
+      roundRect(g, box.x, box.y, box.w, box.h, 54);
+      g.clip();
+    }
     const anchor = bodyFrame(m.frames[m.peak], m.w, m.h);
     const scale = (Math.min(box.h, box.w * 1.25) * 0.86) / Math.max(anchor.torso * 3.6, 1);
     /* Every frame is centred on its own hips, at the size of the top of the jump: the skater travels across the ice during
@@ -244,41 +242,45 @@ export function drawCard(canvas, card, t = Infinity, frame = null) {
     }
     const p = m.frames[i] || m.frames[m.peak];
     drawSkeleton(g, p, mapFor(p), { width: 11 });
-  } else emblem(g, box, card.emblem || "skill", t);
-  g.restore();
+    g.restore();
+  } else if (card.figure) figure(g, box, card.figure, frame, t);
+  else if (!card.waiting) emblem(g, box, card.emblem || "skill", t);
+  if (card.out && t !== Infinity) fall(g, H, t);
 
-  /* The stamps land one by one. */
-  const n = card.stamps.length, r = 92, times = STAMP_TIMES(n), rots = [-0.1, 0.07, -0.05, 0.11];
-  const gap = n > 1 ? (inner - 2 * r) / (n - 1) : 0;
-  card.stamps.forEach((s, k) => {
+  if (card.since) {
+    g.globalAlpha = easeOut(at(t, 900, 600));
+    g.fillStyle = "#ffffff";
+    g.font = `600 40px ${FONT}`;
+    g.textAlign = "center";
+    g.fillText(card.since, W / 2, bottom + 62, inner);
+    g.textAlign = "left";
+    g.globalAlpha = 1;
+  }
+  /* The numbers land one by one. */
+  const gap = 26, wide = (inner - gap * (pills.length - 1)) / Math.max(1, pills.length), times = STAMP_TIMES(pills.length);
+  pills.forEach((s, k) => {
     const p = at(t, times[k], 420);
-    if (p <= 0) return;
-    stamp(g, n > 1 ? x0 + r + k * gap : W / 2, stampsY, r, s, rots[k % rots.length], t === Infinity ? 1 : 1.7 - 0.7 * thunk(p));
+    if (p > 0) pill(g, x0 + k * (wide + gap), bottom - tall, wide, tall, `${s.big} ${s.small}`, t === Infinity ? 1 : 0.6 + 0.4 * thunk(p));
   });
-
-  /* The last lines. */
-  g.globalAlpha = easeOut(at(t, 1500 + n * 380, 600));
-  g.fillStyle = DIM;
-  g.font = `500 32px ${FONT}`;
-  let ly = stampsY + 170;
-  if (card.since) (g.fillText(card.since, x0, ly, inner), (ly += 48));
-  if (card.measure) g.fillText(card.measure, x0, ly, inner);
-  g.fillStyle = GOLD;
-  g.font = `800 34px ${FONT}`;
-  g.textAlign = "right";
-  g.fillText("SKATE LODGE", x0 + inner, bottom - 70);
-  g.textAlign = "left";
-  g.globalAlpha = 1;
+  if (card.out) {
+    g.fillStyle = "rgba(255, 255, 255, 0.85)";
+    g.font = `720 36px ${FONT}`;
+    g.textAlign = "center";
+    g.fillText("Skate Lodge", W / 2, py + ph - 56);
+    g.textAlign = "left";
+  }
+  edge(g, px, py, pw, ph, card.out ? 96 : 84, t);
 }
 
-/* The title in as few lines as fit (at most 3), at the largest size that lets every word fit across: 98px for a short
-   name, then 78, 64 and 54. Sets the context's font to the size chosen. */
+/* The title in as few lines as fit (at most 3), at the largest size that lets every word fit across: 116px for a short
+   name, then down to 54. Sets the context's font to the size chosen. */
 function wrapTitle(g, title, width) {
   const words = String(title).split(/\s+/).filter(Boolean);
-  const sizes = String(title).length > 16 ? [78, 64, 54] : [98, 78, 64, 54];
+  const sizes = String(title).length > 16 ? [88, 72, 60, 54] : [116, 98, 78, 64, 54];
   let best = null;
   for (const size of sizes) {
-    g.font = `800 ${size}px ${FONT}`;
+    g.font = `760 ${size}px ${FONT}`;
+    g.letterSpacing = "-3px";
     const lines = [];
     let line = "";
     for (const w of words) {

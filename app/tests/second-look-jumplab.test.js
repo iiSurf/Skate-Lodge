@@ -336,8 +336,8 @@ test("03-b: of two landed waltz jumps saved earlier under different levels, only
     await tick(50);
     return jl.celebrations.at(-1)?.card?.label;
   };
-  assert.equal(await label(row("Nov 28")), "FIRST LANDED");
-  assert.equal(await label(row("Nov 30")), "LANDED");
+  assert.equal(await label(row("Nov 28")), "First landed");
+  assert.equal(await label(row("Nov 30")), "Landed");
 });
 
 const ghost = (o) => ({ outcome: "landed", measured: { clear: true, turns: 0.5 }, tried: 0.5, savedAt: "2026-11-29T10:00:00Z", points: { w: 1000, h: 1000, fps: 60, from: 0, frames: [[[0.5, 0.5, 1]]] }, ...o });

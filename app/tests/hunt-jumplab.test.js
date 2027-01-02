@@ -388,13 +388,13 @@ test("JL-4: every landed jump keeps its milestone card, and only the first one's
   await save({ jump: "salchow", when: "2026-12-04T18:00" });
   assert.equal(jl.history.jumps.length, 2);
   assert.equal(await hasCardButton(row("Dec 4")), true, "a later landed jump can make its card again (the plan of 2026-11-26)");
-  assert.equal(await label(row("Nov 30")), "FIRST LANDED", "Monday's, the first");
-  assert.equal(await label(row("Dec 4")), "LANDED", "Friday's is the second landed salchow");
+  assert.equal(await label(row("Nov 30")), "First landed", "Monday's, the first");
+  assert.equal(await label(row("Dec 4")), "Landed", "Friday's is the second landed salchow");
   /* The practice log had it landed the day before: no Jump Lab jump is the first. A landing logged later doesn't change it. */
   jl = await openPage({ jumps: [savedJump(1)], practice: [practiceDay("2026-11-29", 1)] });
-  assert.equal(await label(row("Salchow")), "LANDED");
+  assert.equal(await label(row("Salchow")), "Landed");
   jl = await openPage({ jumps: [savedJump(1)], practice: [practiceDay("2026-12-02", 1)] });
-  assert.equal(await label(row("Salchow")), "FIRST LANDED");
+  assert.equal(await label(row("Salchow")), "First landed");
 });
 
 test("JL-5: When keeps to the years the account takes (2000 to 2099), so one jump can't stop every sync", async () => {

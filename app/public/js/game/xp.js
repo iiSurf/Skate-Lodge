@@ -55,3 +55,10 @@ export function breakdown(parts) {
 export function afterBonus(parts) {
   return parts?.reported ? [["Session report", 5]] : [];
 }
+
+/* "Saturday at Cedar Ice Arena" for a session of the last seven days, "December 12 at Cedar Ice Arena" for an older one. */
+export function whenWhere(date, rink, today) {
+  const at = (d) => Date.parse(`${d}T12:00:00Z`), ago = Math.round((at(today) - at(date)) / 864e5), other = date.slice(0, 4) !== today.slice(0, 4);
+  const day = new Date(at(date)).toLocaleDateString("en-US", { timeZone: "UTC", ...(ago >= 0 && ago < 7 ? { weekday: "long" } : { month: "long", day: "numeric", ...(other && { year: "numeric" }) }) });
+  return rink ? `${day} at ${rink}` : day;
+}

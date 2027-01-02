@@ -251,35 +251,31 @@ video.measuring { position: static; width: 160px; height: auto; opacity: 1; bord
 @keyframes spin { to { transform: rotate(360deg); } }
 body:has(.status:not([hidden])) { padding-bottom: 160px; }
 .note.warn { color: #7a4a00; background: var(--gold-soft); border-radius: 10px; padding: 8px 10px; }
-/* The celebration fills the screen: liquid glass over the page, the card in the middle, controls in a frosted strip. */
-.cele { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; color: #fff; overflow: hidden;
-  background:
-    radial-gradient(circle at 15% 12%, rgba(244, 192, 78, 0.38), transparent 42%),
-    radial-gradient(circle at 92% 44%, rgba(127, 208, 255, 0.30), transparent 46%),
-    radial-gradient(circle at 12% 86%, rgba(217, 56, 44, 0.24), transparent 42%),
-    radial-gradient(circle at 88% 96%, rgba(244, 192, 78, 0.30), transparent 40%),
-    linear-gradient(180deg, rgba(22, 58, 120, 0.82), rgba(14, 35, 71, 0.86) 45%, rgba(7, 21, 48, 0.92));
-  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+/* A first, full screen (design/celebrations-new.jpg): its card in the middle with your own skater on it, and the ways to keep it. */
+.cele { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; color: #fff; overflow: hidden; background: linear-gradient(#0d1040, #1c2480 45%, #353dbb); }
 .cele[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-html.celebrating, html.celebrating body { background: #0b1d3d; }
-.cele::backdrop { background: rgba(7, 21, 48, 0.35); }
+html.celebrating, html.celebrating body { background: #0d1040; }
+.cele::backdrop { background: rgba(7, 10, 40, 0.5); }
 .cele-confetti { position: fixed; inset: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 3; }
-.cele-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 6px; }
-.cele-head { font-weight: 800; font-size: 1.35rem; line-height: 1.2; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
-.cele-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.4); background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 1.1rem; font-weight: 800; cursor: pointer; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.cele-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; box-sizing: border-box; width: 100%; max-width: 460px; margin: 0 auto; padding: calc(max(env(safe-area-inset-top), 12px) + 14px) 16px 12px 23px; }
+.cele-head p { margin: 0; font-size: 1.02rem; font-weight: 600; color: #e9edff; }
+.cele-head h2 { margin: 1px 0 0; font-size: clamp(2.1rem, 11.4vw, 2.95rem); font-weight: 760; letter-spacing: -0.055em; line-height: 1.02; color: #fff; }
+.cele-close { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
 .cele-stage { position: relative; min-height: 0; }
 /* Fitted inside the stage, keeping its shape: as tall as there is room for between the top and the strip. */
-.cele-card { position: absolute; inset: 4px 12px; margin: auto; width: auto; height: auto; max-width: calc(100% - 24px); max-height: calc(100% - 8px); border-radius: 26px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); }
-.cele-sheet { margin: 0 10px calc(10px + env(safe-area-inset-bottom)); padding: 12px; display: grid; gap: 10px; border-radius: 24px; border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.14); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); }
-.cele-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.cele-chip { min-height: 40px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.45); background: transparent; color: #fff; font-weight: 700; cursor: pointer; }
+.cele-card { position: absolute; inset: 0 30px; margin: auto; width: auto; height: auto; max-width: min(calc(100% - 60px), 420px); max-height: 100%; border-radius: 30px; box-shadow: 0 18px 40px rgba(4, 6, 40, 0.45); }
+.cele-sheet { box-sizing: border-box; width: 100%; max-width: 460px; margin: 0 auto; padding: 14px 14px calc(max(env(safe-area-inset-bottom), 6px) + 10px); display: grid; gap: 12px; }
+.cele-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cele-chip { min-height: 44px; padding: 6px 17px; border-radius: 99px; border: 0; background: rgba(255, 255, 255, 0.18); color: #fff; font: inherit; font-weight: 690; letter-spacing: -0.02em; cursor: pointer; }
 .cele-chip::before { content: "○ "; }
-.cele-chip[aria-pressed="true"] { background: var(--card); color: var(--navy); border-color: #fff; }
+.cele-chip[aria-pressed="true"] { background: #fff; color: #12162b; }
 .cele-chip[aria-pressed="true"]::before { content: "✓ "; }
-.cele-note { font-size: 0.92rem; color: #e3ecf6; }
+.cele-note { margin: 0; text-align: center; font-size: 0.95rem; color: #e9edff; }
 .cele-note:empty { display: none; }
-.cele-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cele-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+.cele-acts .btn { min-height: 54px; padding-inline: 8px; }
+.cele .btn.cele-go { background: #1f45ff; color: #fff; } .cele .btn--glass { background: rgba(255, 255, 255, 0.2); border: 0; }
+.cele :focus-visible { outline-color: #fff; }
 .btn--glass { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1.5px solid rgba(255, 255, 255, 0.5); box-shadow: none; }
 .btn--glass:active { transform: translate(1px, 1px); box-shadow: none; }
 

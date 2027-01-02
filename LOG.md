@@ -9881,3 +9881,53 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified on the live site, signed out:** the channel sheet's file is the one in this repository; the new function is there and refuses a stranger (401), as do blocking, leaving a channel and reading who is in one; Club, Messages, Ice and Practice open at phone and computer width with no errors and nothing spilling.
 
 **Not verified:** signed in on the live site; how many people the script took out of channels there.
+
+## 2027-01-01: Celebrations with your own 3-D skater (on `celebrations`, not live)
+
+**Asked:** the owner said "Start building" to the two drawings, `design/week-sheet-new.jpg` and `design/celebrations-new.jpg`. The agent had said it would reuse the skater the app already has, and give the download size before anything goes live.
+
+**Changed:** the week's sheet (its four looks), the scoreboard after a session, a new level, and the "first landed" card all show your own skater, in your own outfit. The card's saved video shows your skater doing the jump and landing it. Pages only, no database script. What they share is `js/celebrate/party.js`; the old drawn figures and `week.css` are gone. The pictures of it built are in `design/celebrations-built.jpg`.
+
+**Different from the drawings:** a new buddy's egg is said to be in Trophies, because that is where it is; the card keeps its close button and a "Numbers" choice; the XP on the scoreboard can be tapped to see what it's made of, in place of a list that was always there; the week's sheet has no "Whole week" button, since "Report card" opens the same week. A skill the app has no movement for keeps the gold star, and a Jump Lab card keeps the replay of your own jump.
+
+**Download:** the code sent is about 6 KB smaller than before (127.5 to 121.6 KB for the files changed). The skater is the one Home and Practice already use, so nothing large is new. The first time a week's sheet opens it fetched 70 KB (one file of styles and three stuffed animals), then nothing. With the computer slowed four times, the skater was there in about a quarter of a second, and the longest pause on the card was about the same.
+
+**What could a stranger do with this?** Nothing new. It is drawn on the phone from the skater's own records, asks the database only what those screens asked before plus your own buddy, and sends nothing. Words go on the page as text only. A saved picture or video leaves the phone only if the skater shares it, and the date, rink and numbers can each be left off.
+
+**Verified:** app tests 1,926: 1,911 pass, none fail, 14 skipped for want of settings or clips and 1 known to do, as before. Tests that named the old sheet were rewritten to check the same rules on the new one. In Chrome with made up skaters: each screen on a phone, the week's sheet also at 320, tablet and computer width, small weeks and very large numbers, three other looks, and Reduce Motion (nothing moves), with nothing spilling and no errors. The week's sheet opened by itself on Home once and not again, and from Sessions; saving on Practice led to the scoreboard and then the card. A picture and a 5 second video were saved and looked at.
+
+**Verified on the simulated iPhone (Safari):** the test skater saved a session on Practice on the testing project: the scoreboard showed their own outfit and the 100 XP the database gave, and no card came, since both skills were landed before. With made up numbers: the week's four looks, a new level, and the card. Its video was made and the share sheet offered "Save Video" (MP4, 3.9 MB).
+
+**Found there and fixed:** "You did it!" had white strips at the top and bottom in Safari.
+
+**Left behind:** one made up session, 2027-01-01, in the test skater's log on the testing project.
+
+**Not verified:** on a real iPhone; the real project; End session on Home; a new level reached by really earning it; a card from a real Jump Lab clip (a made up skeleton was used).
+
+## 2027-01-01: A mix of the old and new celebrations, drawn (not built)
+
+**Asked:** after a video of old and new side by side, the owner said some of the old flat designs are better, and that the 3-D skater takes room from things that were left out. The agent suggested a mix, and the owner said "Draw the mix".
+
+**Drawn:** `design/celebrations-mix.jpg`, and next to old and new in `design/celebrations-old-new-mix.jpg`. Take a bow: the old arena, a smaller 3-D skater, flowers and animals. Lantern night: the new pond, with the goal ring, fireworks and best moment back. You did it!: the old sunburst, ribbons and ring, with the skater leaping over it. Scores are in: the old lit board, a little brighter, its three badges, and a small skater. After a session: the new one with a smaller skater, what the XP is made of always shown, and targets back. A new level: as built. First landed: as built, with "Working on it since". Weeks in a row and freezes left are back on all four weekly looks.
+
+**Changed in the app:** nothing. The drawings were made from the app's own pieces in a throwaway copy.
+
+**Not verified:** smaller phones, tablets and computers, small weeks, long names, Reduce Motion and download size: these come with building it.
+
+## 2027-01-01: The mix of the old and new celebrations, built (on `celebrations`, not live)
+
+**Asked:** "Build the mix", from `design/celebrations-mix.jpg`.
+
+**What could a stranger do with this?** Nothing new. It draws the skater's own numbers on their own phone. Nothing new is sent, asked for or kept, and everything is put on the page as text and elements, never as markup.
+
+**Changed:**
+- `js/celebrate/scenery.js` is new: the arena, lantern night's sky, the sunburst, and the lit board with its badges, drawn in code. Each grows and shrinks as one piece, so a small phone shows the same picture smaller.
+- The week's sheet: a smaller 3-D skater in those places, weeks in a row and freezes on every look, and the best moment on Lantern night again. Badges show only what the week earned.
+- After a session: what the XP is made of is always there (it was behind a tap), with targets met and landed side by side.
+- The first landed card says "Working on it since", on the page and in the saved picture. The Numbers button turns it off too.
+- On a wide screen the cabin is to the left of the skater, not behind the goal ring.
+- Fixed on the way: an older week whose ring the account says didn't close could read "3/3" (sessions that came late). It now shows the sessions alone, and the board says "Not closed".
+
+**Verified:** every app test (1,928: 1,913 pass, none fail, 14 skipped for missing settings or clips, 1 known to do). In Chrome: a usual week at four sizes, quiet and very busy weeks on a phone and a very small phone, the longest XP list, four themes, and Reduce Motion with nothing moving. Nothing spills and no errors. Home, Sessions and saving on Practice open them. The saved picture was looked at. Code sent: 40 KB, the same as live. The skater shows in about a quarter of a second with the processor slowed 4 times. On a simulated iPhone in Safari, with made-up numbers: the four weekly looks, the scoreboard and the card.
+
+**Not verified:** a real iPhone, the real account, a save on the testing project with this version (the one before it was saved there), the saved video with its new line, and a card from a real Jump Lab clip.

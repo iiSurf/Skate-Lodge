@@ -264,7 +264,7 @@ async function celebration() {
   const button = (text) => find(dialog, (n) => n.tagName === "BUTTON" && n.textContent === text);
   /* The words on the last frame of the newest video made. */
   const video = () => drawn.get([...drawn.keys()].filter((c) => c.className === "offstage").at(-1)) || [];
-  return { p, dialog, button, video, saveVid: button("Save the animation"), rink: button("Rink") };
+  return { p, dialog, button, video, saveVid: button("Save the video"), rink: button("Rink") };
 }
 
 test("PR-6: what goes on the card can't change while its video is being made, so the video matches the chips", async () => {
@@ -274,24 +274,24 @@ test("PR-6: what goes on the card can't change while its video is being made, so
   await c.rink.click();
   assert.equal(c.rink.getAttribute("aria-pressed"), "true", "a tap on Rink while the video is made changes nothing");
   await making;
-  assert.equal(c.saveVid.textContent, "Save the video");
+  assert.equal(c.saveVid.textContent, "Save it now");
   assert.equal(c.rink.disabled, false, "the chips work again once the video is ready");
   assert.ok(c.video().includes("at North Star Ice"), "the video shows the rink, as the chip says");
   /* Leaving the rink off now throws the video away; the next one is made without it. */
   await c.rink.click();
   assert.equal(c.rink.getAttribute("aria-pressed"), "false");
-  assert.equal(c.saveVid.textContent, "Save the animation");
+  assert.equal(c.saveVid.textContent, "Save the video");
   await c.saveVid.click();
   assert.ok(!c.video().includes("at North Star Ice"), "a rink left off is not on the video");
   c.dialog.close();
 });
 
-test("PR-15: after the phone turns, the button goes back to \"Save the animation\" (the video made at the old shape is gone)", async () => {
+test("PR-15: after the phone turns, the button goes back to \"Save the video\" (the video made at the old shape is gone)", async () => {
   const c = await celebration();
   await c.saveVid.click();
-  assert.equal(c.saveVid.textContent, "Save the video");
+  assert.equal(c.saveVid.textContent, "Save it now");
   c.p.fireWindow("resize");
-  assert.equal(c.saveVid.textContent, "Save the animation");
+  assert.equal(c.saveVid.textContent, "Save the video");
   assert.equal(c.saveVid.className, "btn btn--glass");
   c.dialog.close();
 });
