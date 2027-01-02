@@ -9873,3 +9873,11 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Done:** the owner ran `0106` and `ready.sql` there: every row true but row 3 (sign ups are open there, as usual).
 
 **Verified:** asked signed out, the new function is there and refuses (401), as do blocking, leaving a channel and reading who is in one. **Not verified:** a block between two signed in accounts on the testing project; it was tried only on a made up club on this computer. The real project.
+
+## 2027-01-01: A block takes someone out of the channels you look after: live
+
+**Done:** the owner ran `0106` and `ready.sql` on the real project (all 131 rows true) and said "put it live". GitHub's three checks had passed on `block-leaves-channel`, and it was merged into `main`.
+
+**Verified on the live site, signed out:** the channel sheet's file is the one in this repository; the new function is there and refuses a stranger (401), as do blocking, leaving a channel and reading who is in one; Club, Messages, Ice and Practice open at phone and computer width with no errors and nothing spilling.
+
+**Not verified:** signed in on the live site; how many people the script took out of channels there.

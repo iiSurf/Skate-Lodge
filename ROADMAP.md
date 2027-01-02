@@ -39,7 +39,7 @@ It serves three audiences: the skater, the coach, and the club.
 
 Chosen from a list of what's left. The numbers are an order the agent suggests, not one the owner set.
 
-1. Block and Report on the club lists that lack them. *(Live 2027-01-01.)* Blocking someone also takes them out of the invite only channels you look after (the owner, 2027-01-01: "also the full fix"): built on `block-leaves-channel`, waits for `0106` on both projects.
+1. Block and Report on the club lists that lack them. *(Live 2027-01-01.)* Blocking someone also takes them out of the invite only channels you look after (the owner, 2027-01-01: "also the full fix"): live 2027-01-01 (`0106`).
 2. Celebrations with your own 3-D skater: the week's sheet, and the scoreboard, new level and "first landed" card (`design/week-sheet-new.jpg`, `design/celebrations-new.jpg`).
 3. Your patterns (`design/four-ideas.jpg`).
 4. Buddy visits (`design/four-ideas.jpg`).
