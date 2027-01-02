@@ -7,12 +7,12 @@ import { loadSkills } from "./practice/skills.js";
 import { starRow } from "./practice/stars.js";
 import { fillPlaces, chosenPlace, placeIn, showPlace, rememberPlace, lastPlace } from "./place.js";
 import { celebrate } from "./celebrate/celebrate.js";
-import { buildUp, stampsFor, sinceLine, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
+import { buildUp, builtUp, firstsIn, jumpForSkill } from "./celebrate/stamps.js";
 import { listJumpHeads, keepStorage } from "./jump/history.js";
-import { autoSync, syncSoon, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, myName, canReport, reportSession, gameCall } from "./account/auto.js";
+import { autoSync, syncSoon, forgetPlan, deleteRemoteAll, inAccount, myProgress, setWeeklyGoal, canReport, reportSession, gameCall } from "./account/auto.js";
 import { showKissAndCry } from "./game/kisscry.js";
 import { readSkates, settleSkates, withPair, afterAsked } from "./skates/store.js";
-import { sessionNumbers, levelFrom } from "./game/xp.js";
+import { sessionNumbers, levelFrom, whenWhere } from "./game/xp.js";
 import { stamp, later } from "./account/stamps.js";
 import { mountPunch, offerPunch } from "./practice/punchcard.js";
 import { cardHref } from "./skill/link.js";
@@ -664,7 +664,6 @@ $("log-save").addEventListener("click", async () => {
     if (ok && storageOk && $("log-msg").textContent === said) $("log-msg").textContent = said.replace(/^Saved\./, "Saved to your account.");
   });
   /* The kiss and cry: the session's own numbers at once, then its XP from the database (after it syncs). */
-  const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
   const numbers = sessionNumbers(session, log.sessions.filter((x) => x.id !== session.id));
   const pbName = numbers.pb ? (skill(numbers.pb.skillId)?.name || numbers.pb.skillId).split(" (")[0] : null;
   /* A session report first (if the skater chose both answers), so its 5 XP are on the scoreboard. */
@@ -673,9 +672,8 @@ $("log-save").addEventListener("click", async () => {
     if (answer) await reportSession(session.id, answer.busy, answer.ice);
     return myProgress(session.id);
   })();
-  const who = myName();
   resetReport();
-  await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who, pbName, progress });
+  await showKissAndCry({ numbers, when: whenWhere(session.date, session.rink?.name, today()), pbName, progress });
   /* Ask the browser not to clear this phone's log when space runs low or the site goes unused (the owner, 2026-12-03). */
   keepStorage();
   showProgress();
@@ -893,21 +891,19 @@ onNewDay(async () => {
 /* A first in the practice log: a jump's first landed try, or a skill's first "Solid". */
 async function celebrateFirst({ kind, entry }, session, jumps) {
   const k = skill(entry.skillId), name = (k ? k.name : entry.skillId).split(" (")[0];
-  const sameDay = session.date === today();
-  const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-  const when = sameDay ? `${day} · ${new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M$/, (_, x) => ` ${x.toLowerCase()}m`)}` : day;
+  const when = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
   const built = buildUp({ skillId: entry.skillId, jump: jumpForSkill(entry.skillId), level: 1, sessions: log.sessions, jumps, when: session.date });
   const cat = k?.cat === "jumps" ? "jump" : k?.cat === "spins" ? "spin" : "skill";
   await celebrate({
-    heading: kind === "landed" ? `First landed ${name.toLowerCase()}!` : `${name} is solid!`,
+    heading: kind === "landed" ? "First landed!" : "Now solid!",
     name: `skate-lodge-${entry.skillId.replace(/[^a-z0-9-]/gi, "-")}-${kind}`,
     card: {
-      label: kind === "landed" ? "FIRST LANDED" : "NOW SOLID",
+      label: kind === "landed" ? "First landed" : "Now solid",
       title: name,
       when,
       rink: session.rink?.name || null,
-      since: sinceLine(built),
-      stamps: stampsFor(kind, built),
+      skillId: entry.skillId,
+      stamps: builtUp(kind, built),
       measure: null,
       moment: null,
       emblem: cat,

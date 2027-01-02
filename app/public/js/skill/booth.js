@@ -137,8 +137,8 @@ export async function drawer() {
       return blob;
     },
     /* A whole jump as one sheet of small pictures, in rows (skill/moving.js plays them). o: { card, w, h, n, across, light,
-       bones }. */
-    async sheet({ card, w, h, n, across, light, bones }, outfit) {
+       bones, turn (which side it's seen from) }. */
+    async sheet({ card, w, h, n, across, light, bones, turn = 0.5 }, outfit) {
       await looksReady(outfit);
       const s = room(light), sk = model ? softSkater(model, outfit) : skater(outfit), cam = new THREE.PerspectiveCamera(29, w / h, 0.05, 50), at = new THREE.Vector3();
       const u = document.createElement("canvas"), g = u.getContext("2d");
@@ -152,7 +152,7 @@ export async function drawer() {
       for (let i = 0; i < n; i++) {
         const { q } = poseOn(CARDS[card], i / (n - 1)), x = (i % across) * w, y = Math.floor(i / across) * h;
         (model ? poseSoft : poseHard)(sk, q);
-        sk.root.rotation.y = 0.5 + (q.root?.ry || 0);
+        sk.root.rotation.y = turn + (q.root?.ry || 0);
         sk.root.updateMatrixWorld(true);
         r.setSize(w, h, false);
         r.render(s, cam);

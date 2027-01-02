@@ -32,6 +32,8 @@ export function stillOf(id) {
   }
   return [c.turns === "spin" ? 0.6 : 0.55, 0.75];
 }
+/* A jump on its landing, from the side: where in the card, and how the skater is turned. */
+export const LANDING = { t: 0.95, ry: H * 1.2 };
 /* The big ones: Home's night rink, and the round button's face. */
 const SCENES = {
   "night-spiral": { card: "basic-6.fwd-spiral", t: 0.55, ry: H * 0.8, light: "night", max: 800 },
@@ -49,6 +51,9 @@ const SCENES = {
 const OUT = [{ pose: "layback", ry: H * 0.7 }, { card: "pre-free-skate.waltz-jump", t: 0.5, ry: 0.5 }, { pose: "glideL", ry: 0.3 }, { pose: "glideL", ry: -0.5 }, { card: "basic-6.fwd-spiral", t: 0.55, ry: H * 0.8 }];
 for (const [i, o] of OUT.entries()) (SCENES[`out-${i}`] = { ...o, light: "night", max: 520 }), (SCENES[`tile-${i}`] = { ...o, max: 340 });
 export const OUTS = OUT.length; // pictures.js says the same number, so a page needn't fetch this file for it
+/* The celebrations: the week's sheet, the scoreboard after a session and a new level (design/week-sheet-new.jpg and
+   celebrations-new.jpg). Nothing in their hands, so both arms are free. */
+for (const [id, o] of Object.entries({ cheer: { pose: STAND.cheer.pose, ry: 0.06 }, wave: { pose: STAND.wave.pose, ry: 0 }, hips: { pose: STAND.hips.pose, ry: -0.08 }, glide: { pose: "glideL", ry: 0.5 }, leap: { card: "pre-free-skate.waltz-jump", t: 0.41, ry: 1.1 } })) SCENES[`party-${id}`] = { ...o, light: "night", max: 900 };
 const MOVES = {
   spiral: { card: "basic-6.fwd-spiral", t: 0.55, ry: 1.25 }, "waltz-jump": { card: "pre-free-skate.waltz-jump", t: 0.5, ry: 0.5 }, "layback-spin": { pose: "layback", ry: 1.1 }, "sit-spin": { card: "free-skate-4.sit-spin", t: 0.55, ry: 1.2 },
   "camel-spin": { card: "free-skate-5.camel-spin", t: 0.55, ry: 1.4 }, "loop-jump": { card: "free-skate-3.loop-jump", t: 0.55, ry: 0.6 }, axel: { card: "free-skate-6.beginning-axel", t: 0.5, ry: 0.5 },
@@ -67,6 +72,11 @@ export const sceneOf = (id) => {
   if (cut) return { card: "pre-free-skate.waltz-jump", t: Number(cut[1]) / 100, ry: H * 0.9, box: [120, 20, 860, 940], max: 520 };
   /* "move-spiral": the moves from the level road (home/lap.js does them on Home). */
   if (id.startsWith("move-") && Object.hasOwn(MOVES, id.slice(5))) return { max: 420, ...MOVES[id.slice(5)] };
+  /* "big-pre-free-skate.waltz-jump": a skill on its "first landed" card: a jump on its landing, anything else at its best. */
+  if (id.startsWith("big-")) {
+    const skill = id.slice(4), c = CARDS[skill];
+    return { ...sceneOf(skill), ...(c?.turns === "jump" && !c.mates && LANDING), light: "night", max: 900 };
+  }
   const m = moveScene(id);
   if (m) return m;
   const s = stillOf(id);

@@ -254,10 +254,10 @@ test("BUG: a waiting shop's site link, given 13px of invisible tap area, sits 6p
 /* ---------- 25-c: the kiss and cry's personal best ---------- */
 
 test("BUG: the personal best's '3 stars' label is put on a plain span, which VoiceOver ignores (it reads 'black star' three times)", () => {
-  const k = src("js/game/kisscry.js");
-  const fn = k.slice(k.indexOf("function row("), k.indexOf("export function showKissAndCry"));
-  assert.match(fn, /v\.setAttribute\("aria-label", said\)/);
+  const k = src("js/celebrate/party.js"), fn = k.slice(k.indexOf("export function starsOf("), k.indexOf("export function ring("));
+  assert.match(fn, /v\.setAttribute\("aria-label", `\$\{n\} \$\{n === 1 \? "star" : "stars"\}`\)/);
   assert.match(fn, /v\.setAttribute\("role", "(img|text)"\)/, "an aria-label on a span with no role is not read (Sessions gives its stars role=img for this)");
+  assert.match(src("js/game/kisscry.js"), /starsOf\(numbers\.pb\.stars\)/);
 });
 
 test("BUG: the kiss and cry tells a screen reader '1 minutes on the ice'", () => {

@@ -150,6 +150,13 @@ export async function yourPictures(list) {
   const now = (await askWorn())?.worn;
   return now && wornName(now) !== wornName(worn) ? picturesFor(list, now).catch(() => {}) : drawn;
 }
+/* One picture of you, ready for a canvas (celebrate/celebrate.js). */
+export async function stillOfYou(id) {
+  const img = new Image();
+  await yourPictures([{ img, id }]);
+  await img.decode();
+  return img;
+}
 /* The face on the round button at the top of every page, drawn once for these clothes (frame/face.js keeps it). */
 export async function drawFace(outfit) {
   if (keptFace()) return;

@@ -202,3 +202,18 @@ test("the bell uses the kept inbox only through the account check, and goes when
   assert.ok(!/sessionStorage/.test(src), "no other way into the tab's storage");
   assert.match(src, /else if \(!signedInAs\(\)\) \{[\s\S]{0,200}?return btn\.remove\(\);/);
 });
+
+import { whenWhere } from "../public/js/game/xp.js";
+
+test("the scoreboard names the weekday for the last seven days, and the date before that", () => {
+  assert.equal(whenWhere("2026-12-26", "Cedar Ice Arena", "2026-12-26"), "Saturday at Cedar Ice Arena");
+  assert.equal(whenWhere("2026-12-20", null, "2026-12-26"), "Sunday");
+  assert.equal(whenWhere("2026-12-19", "Cedar Ice Arena", "2026-12-26"), "December 19 at Cedar Ice Arena", "a week ago today would say today's own name");
+  assert.equal(whenWhere("2026-12-30", "", "2027-01-08"), "December 30, 2026");
+});
+
+test("a new buddy's egg is said to be where it is, in Trophies, and a first's card has your skater on it", () => {
+  const k = readFileSync(new URL("../public/js/game/kisscry.js", import.meta.url), "utf8"), p = readFileSync(new URL("../public/js/practice.js", import.meta.url), "utf8");
+  assert.match(k, /buddy: "Its egg is waiting in Trophies"/);
+  assert.match(p, /skillId: entry\.skillId,\s*stamps: builtUp\(kind, built\)/, "a first in the log is drawn with your own skater doing it");
+});

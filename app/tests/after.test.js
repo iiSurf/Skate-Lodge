@@ -97,7 +97,7 @@ test("Save in the sheet ends with Practice's kiss and cry, once, with the same n
   assert.match(js, /import\("\.\.\/game\/kisscry\.js"\)/);
   assert.match(js, /const numbers = sessionNumbers\(session, readLog\(\)\.sessions\.filter\(\(x\) => x\.id !== session\.id\)\);/);
   assert.match(practice, /const numbers = sessionNumbers\(session, log\.sessions\.filter\(\(x\) => x\.id !== session\.id\)\);/);
-  assert.match(js, /await showKissAndCry\(\{ numbers, when: \[day, session\.rink\?\.name\]\.filter\(Boolean\)\.join\(" · "\), who: auto\.myName\(\), pbName, progress: auto\.myProgress\(session\.id\) \}\);/);
+  assert.match(js, /await showKissAndCry\(\{ numbers, when: whenWhere\(session\.date, session\.rink\?\.name, todayISO\(\)\), pbName, progress: auto\.myProgress\(session\.id\) \}\);/);
   /* Once: only on the saved path of the sheet's close, which runs once per sheet; Back (nothing saved) returns first. */
   assert.equal((home.match(/showScoreboard\(/g) || []).length, 1);
   assert.match(home, /done: \(saved\) => \{\s*if \(!saved\) return opener\?\.isConnected && opener\.focus\(\);[\s\S]{0,420}showScoreboard\(saved\)/);
@@ -116,9 +116,8 @@ test("the sheet's minutes and Home's saved line use the one helper, so the numbe
 });
 
 test("the scoreboards' level line doesn't take the page top's class, which put its picture behind it", () => {
-  for (const f of ["kisscry", "seasonsheet"]) {
-    const s = readFileSync(new URL(`../public/js/game/${f}.js`, import.meta.url), "utf8");
-    assert.doesNotMatch(s, /el\("div", "top"\)/, f);
-    assert.match(s, /keptFace\(\)/, `${f} shows the skater's own face`);
-  }
+  const read = (f) => readFileSync(new URL(`../public/js/game/${f}.js`, import.meta.url), "utf8");
+  for (const f of ["kisscry", "seasonsheet"]) assert.doesNotMatch(read(f), /el\("div", "top"\)/, f);
+  assert.match(read("seasonsheet"), /keptFace\(\)/, "the season sheet shows the skater's own face");
+  assert.match(read("kisscry"), /you\("party-cheer", pics\)/, "and the scoreboard the whole skater");
 });

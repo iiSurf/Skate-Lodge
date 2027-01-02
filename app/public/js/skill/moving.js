@@ -16,15 +16,15 @@ export function shown(part) {
   return { i: Math.min(N - 1, Math.round((t / (1 - REST)) * (N - 1))), alpha: Math.min(1, t / 0.05, (1 - t) / 0.05) };
 }
 
-async function sheetFor({ card, size, light, bones, outfit, shelf }) {
+async function sheetFor({ card, size, light, bones, outfit, shelf, turn }) {
   const [w, h] = size, at = shelf ? `/skater-pictures-${shelf}/` : "/skater-pictures/";
-  const key = `${at}${wornName(outfit)}/${encodeURIComponent(card)}~${w}x${h}-${light}${bones ? "-bones" : ""}-${MOVING}`;
+  const key = `${at}${wornName(outfit)}/${encodeURIComponent(card)}~${w}x${h}-${light}${bones ? "-bones" : ""}${turn == null ? "" : `-${turn.toFixed(2)}`}-${MOVING}`;
   if (!sheets.has(key)) {
     sheets.set(key, (async () => {
       const store = await openStore(), was = await store?.match(key).catch(() => null);
       const blob = was ? await was.blob() : await inLine(async () => {
         const { drawer } = await import("./booth.js"), booth = await drawer();
-        const b = await booth.sheet({ card, w, h, n: N, across: ACROSS, light, bones }, outfit);
+        const b = await booth.sheet({ card, w, h, n: N, across: ACROSS, light, bones, turn }, outfit);
         booth.rest();
         await store?.put(key, new Response(b, { headers: { "content-type": b.type } })).catch(() => {});
         if (shelf) await dropOthers(store, at, `${at}${wornName(outfit)}/`).catch(() => {});
@@ -39,6 +39,10 @@ async function sheetFor({ card, size, light, bones, outfit, shelf }) {
   }
   return sheets.get(key);
 }
+
+/* The same pictures for a canvas of the caller's own (celebrate/celebrate.js): { img, n, across, w, h }. turn: the side it's seen
+   from. */
+export const framesOf = async ({ card, size, outfit, turn, light = "night" }) => ({ img: await sheetFor({ card, size, light, bones: false, outfit, turn }), n: N, across: ACROSS, w: size[0], h: size[1] });
 
 /* A friend's jumps: only the friend looked at last has theirs kept, by the clothes and never by whose they are. */
 async function dropOthers(store, at, mine) {

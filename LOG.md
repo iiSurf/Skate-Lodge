@@ -9881,3 +9881,19 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified on the live site, signed out:** the channel sheet's file is the one in this repository; the new function is there and refuses a stranger (401), as do blocking, leaving a channel and reading who is in one; Club, Messages, Ice and Practice open at phone and computer width with no errors and nothing spilling.
 
 **Not verified:** signed in on the live site; how many people the script took out of channels there.
+
+## 2027-01-01: Celebrations with your own 3-D skater (on `celebrations`, not live)
+
+**Asked:** the owner said "Start building" to the two drawings, `design/week-sheet-new.jpg` and `design/celebrations-new.jpg`. The agent had said it would reuse the skater the app already has, and give the download size before anything goes live.
+
+**Changed:** the week's sheet (its four looks), the scoreboard after a session, a new level, and the "first landed" card all show your own skater, in your own outfit. The card's saved video shows your skater doing the jump and landing it. Pages only, no database script. What they share is `js/celebrate/party.js`; the old drawn figures and `week.css` are gone. The pictures of it built are in `design/celebrations-built.jpg`.
+
+**Different from the drawings:** a new buddy's egg is said to be in Trophies, because that is where it is; the card keeps its close button and a "Numbers" choice; the XP on the scoreboard can be tapped to see what it's made of, in place of a list that was always there; the week's sheet has no "Whole week" button, since "Report card" opens the same week. A skill the app has no movement for keeps the gold star, and a Jump Lab card keeps the replay of your own jump.
+
+**Download:** the code sent is about 6 KB smaller than before (127.5 to 121.6 KB for the files changed). The skater is the one Home and Practice already use, so nothing large is new. The first time a week's sheet opens it fetched 70 KB (one file of styles and three stuffed animals), then nothing. With the computer slowed four times, the skater was there in about a quarter of a second, and the longest pause on the card was about the same.
+
+**What could a stranger do with this?** Nothing new. It is drawn on the phone from the skater's own records, asks the database only what those screens asked before plus your own buddy, and sends nothing. Words go on the page as text only. A saved picture or video leaves the phone only if the skater shares it, and the date, rink and numbers can each be left off.
+
+**Verified:** app tests 1,926: 1,911 pass, none fail, 14 skipped for want of settings or clips and 1 known to do, as before. Tests that named the old sheet were rewritten to check the same rules on the new one. In Chrome with made up skaters: each screen on a phone, the week's sheet also at 320, tablet and computer width, small weeks and very large numbers, three other looks, and Reduce Motion (nothing moves), with nothing spilling and no errors. The week's sheet opened by itself on Home once and not again, and from Sessions; saving on Practice led to the scoreboard and then the card. A picture and a 5 second video were saved and looked at.
+
+**Not verified:** on a real iPhone or the simulated one, where saving and sharing work differently; signed in on the testing or the real project; End session on Home; a new level reached by really earning it (shown with made up numbers); a card from a real Jump Lab clip (a made up skeleton was used).

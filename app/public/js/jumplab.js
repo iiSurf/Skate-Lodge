@@ -13,7 +13,7 @@ import { createStatus } from "./jump/status.js";
 import { drawSkeleton, bodyFrame, steadyTorso, placeGhost } from "./jump/draw.js";
 import { getClip } from "./jump/history.js";
 import { celebrate } from "./celebrate/celebrate.js";
-import { buildUp, stampsFor, sinceLine, skillForJump, jumpForSkill, localDay } from "./celebrate/stamps.js";
+import { buildUp, builtUp, skillForJump, jumpForSkill, localDay } from "./celebrate/stamps.js";
 import { fillPlaces, chosenPlace } from "./place.js";
 import { cleanLog } from "./practice/log.js";
 import { autoSync, syncSoon, forgetJump, deleteRemoteAll, inAccount } from "./account/auto.js";
@@ -735,8 +735,7 @@ const localStamp = (d) => {
 };
 const whenText = (v) => {
   const d = new Date(v);
-  if (Number.isNaN(d.getTime())) return null;
-  return `${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(/\s?([AP])M$/, (_, x) => ` ${x.toLowerCase()}m`)}`;
+  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
 };
 function practiceSessions() {
   try {
@@ -809,17 +808,16 @@ async function celebrateJump(j, { liveClip = false, heading, first = true } = {}
   const m = j.measured;
   const agrees = m.turnsLow != null && m.turnsLow <= j.tried && j.tried <= m.turnsHigh && m.clear !== false && !m.rough;
   await celebrate({
-    heading: heading || `First landed ${nameOf(j).toLowerCase()}!`,
+    heading: heading || "First landed!",
     name: `skate-lodge-${j.jump}-${first ? "first-" : ""}landed`,
     card: {
       /* Every landed jump can make its card again (the plan of 2026-11-26); only the first says "First landed" (bug
          hunt, 2026-12-04). */
-      label: first ? "FIRST LANDED" : "LANDED",
+      label: first ? "First landed" : "Landed",
       title: cap(nameOf(j)),
       when: whenText(when),
       rink: j.rink?.name || null,
-      since: sinceLine(built),
-      stamps: stampsFor("landed", built),
+      stamps: builtUp("landed", built),
       measure: agrees ? `Jump Lab: ${turnsText(m.turnsLow)} to ${turnsText(m.turnsHigh)} turns · measured by Jump Lab, not judged` : null,
       moment: { frames, w: pts.w, h: pts.h, peak, from: r ? r.from - pts.from : null, to: r ? r.to - pts.from : null },
       emblem: "jump",

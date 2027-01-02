@@ -88,12 +88,8 @@ export function stampsFor(kind, built) {
   return stamps.slice(0, 4);
 }
 
-/* "Since Tuesday, October 6" style line for the card, when it took more than a day. */
-export function sinceLine(built) {
-  if (!built.first || built.days < 1) return "";
-  const d = new Date(built.first + "T12:00:00");
-  return `Working on it since ${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}`;
-}
+/* The two numbers on the card: the tries and the sessions before them, or the days when there aren't two of those. */
+export const builtUp = (kind, built) => stampsFor(kind, built).slice(1).slice(-2).map((s) => ({ ...s, small: s.small.replace(" in the making", "") }));
 
 /* The firsts in a session just logged, given every session before it and Jump Lab's saved jumps: a jump's first landed try
    (unless Jump Lab already celebrated it), or a skill's first "Solid" (4 stars) or better. */

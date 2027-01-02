@@ -30,9 +30,9 @@ test("A6: desktop.css never styles a class that a sheet opened over other pages 
   const desktop = alone(read("css/desktop.css"));
   /* Fetched by the page code when its sheet opens, so it meets desktop.css on pages that never named it. */
   const later = [...new Set(readdirSync(new URL("../public/js", import.meta.url), { recursive: true }).filter((f) => f.endsWith(".js")).flatMap((f) => [...read("js/" + f).matchAll(/href: "\/css\/([\w-]+\.css)"/g)].map((m) => m[1])))];
-  assert.ok(later.includes("week.css"), "the week sheet's styles are among them");
+  assert.ok(later.includes("game.css"), "the celebrations' styles are among them");
   for (const f of later) assert.deepEqual([...alone(read("css/" + f))].filter((c) => desktop.has(c)), [], `desktop.css and ${f}`);
-  assert.doesNotMatch(read("css/desktop.css"), /\.wk\b/, "the week sheet's names are its own");
+  assert.doesNotMatch(read("css/desktop.css"), /\.pt\b/, "the celebrations' names are their own");
   assert.match(read("js/ice/weekview.js"), /class="iw"/);
 });
 

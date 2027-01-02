@@ -169,7 +169,7 @@ test("the ghost is your best of each jump: landed first, then the clearest count
   assert.deepEqual(best.map((x) => x.id).sort(), [3, 5], "salchow: the landed, clear one nearest 1 turn; loop: the only one; flip: no points, left out");
 });
 
-import { buildUp, stampsFor, sinceLine, firstsIn, localDay, skillForJump, jumpForSkill } from "../public/js/celebrate/stamps.js";
+import { buildUp, stampsFor, builtUp, firstsIn, localDay, skillForJump, jumpForSkill } from "../public/js/celebrate/stamps.js";
 import { cleanPlace } from "../public/js/place.js";
 
 test("what built up to a first: days practised, tries, and since when, from the log and Jump Lab together", () => {
@@ -186,10 +186,11 @@ test("what built up to a first: days practised, tries, and since when, from the 
   const b = buildUp({ skillId: "free-skate-2.salchow", jump: "salchow", level: 1, sessions, jumps, when: "2026-11-02T18:40" });
   assert.deepEqual(b, { sessions: 3, tries: 13, first: "2026-10-06", days: 27 }, "the later session and the double are left out");
   assert.deepEqual(stampsFor("landed", b), [{ big: "1st", small: "landed" }, { big: "27", small: "days in the making" }, { big: "3", small: "sessions" }, { big: "13", small: "tries" }]);
-  assert.match(sinceLine(b), /^Working on it since .*October 6, 2026$/);
+  assert.deepEqual(builtUp("landed", b), [{ big: "3", small: "sessions" }, { big: "13", small: "tries" }], "the two on the card");
+  assert.deepEqual(builtUp("landed", { days: 27, sessions: 3, tries: 1 }), [{ big: "27", small: "days" }, { big: "3", small: "sessions" }], "and days, in one word, when there are no tries");
   const quick = buildUp({ skillId: "x", sessions: [{ date: "2026-11-29", entries: [{ skillId: "x", tries: null, stars: 4 }] }], when: "2026-11-29" });
   assert.deepEqual(stampsFor("solid", quick), [{ big: "★", small: "solid" }], "a first on day one has just its own stamp");
-  assert.equal(sinceLine(quick), "");
+  assert.deepEqual(builtUp("solid", quick), [], "and no numbers");
 });
 
 test("firsts in a logged session: a jump's first landed try, and a skill's first Solid, once each", () => {

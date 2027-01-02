@@ -19,6 +19,7 @@ import { stamp } from "../account/stamps.js";
 import { thing, goIcon } from "../frame/icons.js";
 import { clockTime } from "../sessions/model.js";
 import { askCancel } from "../frame/go.js";
+import { todayISO } from "../util.js";
 
 /* "4:10 to 5:15 pm", or "11:50 am to 1:05 pm" across noon. */
 export function fromTo(startedAt, endedAt) {
@@ -68,7 +69,7 @@ function chipRow(label, pairs, onPick) {
    the same numbers: this session against the rest of the log, its personal best by name, and its XP from the account.
    Resolves when it closes. */
 export async function showScoreboard(session) {
-  const [{ showKissAndCry }, { sessionNumbers }, auto] = await Promise.all([import("../game/kisscry.js"), import("../game/xp.js"), import("../account/auto.js")]);
+  const [{ showKissAndCry }, { sessionNumbers, whenWhere }, auto] = await Promise.all([import("../game/kisscry.js"), import("../game/xp.js"), import("../account/auto.js")]);
   const numbers = sessionNumbers(session, readLog().sessions.filter((x) => x.id !== session.id));
   let pbName = null;
   if (numbers.pb) {
@@ -78,8 +79,7 @@ export async function showScoreboard(session) {
       pbName = numbers.pb.skillId.split(" (")[0];
     }
   }
-  const day = new Date(session.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-  await showKissAndCry({ numbers, when: [day, session.rink?.name].filter(Boolean).join(" · "), who: auto.myName(), pbName, progress: auto.myProgress(session.id) });
+  await showKissAndCry({ numbers, when: whenWhere(session.date, session.rink?.name, todayISO()), pbName, progress: auto.myProgress(session.id) });
 }
 
 /* Opens the sheet for the running clock. rink: the picked session's rink, if the clock ran during one. done(session)
