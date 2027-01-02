@@ -25,7 +25,7 @@
    it already has; unregistering the worker would also end every phone's alerts. */
 
 // BEGIN FILES (written by tools/sw-files.mjs: run `npm run sw` after changing anything in public/)
-const VERSION = "d72a7e516166";
+const VERSION = "37b4cfcbddcf";
 const LIBS_VERSION = "20c813872478";
 const FILES = [
   "/account",
@@ -253,6 +253,7 @@ const FILES = [
   "/js/home/welcome.js",
   "/js/ice.js",
   "/js/ice/follow.js",
+  "/js/ice/moved.js",
   "/js/ice/phone.js",
   "/js/ice/weekview.js",
   "/js/journal.js",
@@ -736,9 +737,9 @@ const SUMS = {
   "/img/trophies/week-1.webp": "9a1a2f07ac6145d2",
   "/img/welcome-spiral.webp": "371670c099cad7fa",
   "/img/welcome-stroke.webp": "66ae6e184a35eec7",
-  "/": "2094dffc00213732",
+  "/": "524623936f68772b",
   "/journal": "7dd9ccbd838a2789",
-  "/js/account.js": "520c6a2bc7b249c1",
+  "/js/account.js": "2d14999fffeac8a6",
   "/js/account/age.js": "ca3297c3bb82760c",
   "/js/account/auto.js": "25d872b7f87e9d20",
   "/js/account/breach.js": "e8f998c0c4ea6f00",
@@ -835,7 +836,7 @@ const SUMS = {
   "/js/friends/same.js": "c84774300fb0d74e",
   "/js/from-coach.js": "ddedeaaf59714b8f",
   "/js/game/badges.js": "56fabfafe1e2e80e",
-  "/js/game/bell.js": "7280271421352689",
+  "/js/game/bell.js": "ac32ef604f9284c7",
   "/js/game/cases.js": "f8c22e1972ddff2c",
   "/js/game/double.js": "ac22acfc0c7c20db",
   "/js/game/gifts.js": "c7f3be9c3ad64cee",
@@ -867,8 +868,9 @@ const SUMS = {
   "/js/home/welcome.js": "a0d475d6f65bf1db",
   "/js/ice.js": "dac7ff6a4e6ea6f2",
   "/js/ice/follow.js": "58c05caec0c36d77",
-  "/js/ice/phone.js": "eb167e591455354a",
-  "/js/ice/weekview.js": "6e1cb3f4cc549502",
+  "/js/ice/moved.js": "566529e585b3db40",
+  "/js/ice/phone.js": "c0a55df405977de2",
+  "/js/ice/weekview.js": "7e8d00dc8bb000ac",
   "/js/journal.js": "288ca8b89d35f897",
   "/js/journal/look.js": "633f8171f189cdde",
   "/js/journal/model.js": "7598a7284cd3ae0d",
@@ -1059,7 +1061,7 @@ const SUMS = {
   "/js/wardrobe.js": "b6a76939bc589cc8",
   "/js/warmup.js": "6eefef8ba6290f7e",
   "/js/warmup/model.js": "5c4efce428b13eea",
-  "/js/week.js": "003981800c798ba9",
+  "/js/week.js": "03c6b96464f613c6",
   "/js/words.js": "1f7ba0da9b42f6cd",
   "/jumplab": "4e42719890cd7e82",
   "/learn": "895a9cbaf37c480b",
@@ -1109,7 +1111,7 @@ const SUMS = {
   "/passport": "1fb34e208cc4d207",
   "/pond": "cb321d36f6e13a6c",
   "/practice": "632439e751aaccd3",
-  "/privacy": "8874ebd2024d8b5e",
+  "/privacy": "903c08166577e4e1",
   "/probe": "c3128cb001c339ba",
   "/profile": "17bbc2ff85d5b4fc",
   "/programs": "e04d9ca5260aadc9",

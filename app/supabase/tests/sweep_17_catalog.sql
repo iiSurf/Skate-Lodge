@@ -168,7 +168,7 @@ do $$ declare x text; begin
       'my_coach_videos','owner_keep_show','owner_show','owner_show_done','owner_shows','report_show','show_access','show_delete','show_detail','show_hide','show_pending','show_start','show_who','shows_by_me','shows_for_me',
       'close_account','club_requests','club_roster','code_given_recently','coach_view','confirm_change','confirm_shop','create_my_profile','decide_club','delete_my_account','delete_under_13',
       'dismiss_reports','end_presence','end_rink_share','forget_all_phones','forget_phone','friend_profile','give_homework','leave_club','log_off_ice','make_club_invite','make_friend_code',
-      'make_invite','mark_inbox_read','my_badges','my_blocks','my_challenges','my_clubs','my_coaching','my_fresh_ice','my_friends','my_ice','my_inbox','my_look','my_outfit','my_progress',
+      'make_invite','mark_inbox_read','my_badges','my_blocks','my_challenges','my_clubs','my_coaching','my_fresh_ice','my_friends','my_ice','my_ice_moves','my_inbox','my_look','my_outfit','my_progress',
       'my_reports','my_rink_sharing','my_season','my_skate_extras','my_students','phone_saved','pick_shared','push_ring','remove_friend','remove_member','reopen_account','report_account',
       'report_change','report_cue','report_session','report_shop','review_reports','review_schedule','rink_map','rink_reports','save_phone','send_cue_card','set_coach_shares','set_count_me',
       'server_now','set_look','set_map_status','set_outfit','start_fresh','set_profile','set_weekly_goal','set_who_may_ask','shared_week','shops_live','shops_waiting','signups_open','start_presence','suggest_change',

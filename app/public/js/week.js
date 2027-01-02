@@ -20,6 +20,7 @@ import { weekGrid, placeGrid } from "./ice/weekview.js";
 import { storedSession } from "./frame/cloud.js";
 import { stamp } from "./account/stamps.js";
 import { followIce } from "./ice/follow.js";
+import { movedIce, goneWords } from "./ice/moved.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
@@ -69,7 +70,7 @@ try {
 }
 
 const state = { shape: "week", open: null, week: 0, data: null, kinds: new Set(), rinks: new Set(), picksOnly: false, filtersOpen: false, error: "",
-  shared: [], ice: null, serverPicks: null, unsure: new Set(), msg: "", form: null,
+  shared: [], moves: [], ice: null, serverPicks: null, unsure: new Set(), msg: "", form: null,
   /* My ice (design/my-ice.html): which view, the day tapped, and the ice chosen, kept on this phone. */
   view: "mine", day: null, chosen: null };
 const VIEW = "skatelodge.iceview.v1";
@@ -349,7 +350,7 @@ async function load() {
   const start = monday(0);
   const end = addDays(start, 13);
   let drawn = false;
-  const extra = Promise.all([loadShared(start, end), loadIce(start, end), gameCall("who_checked_in").catch(() => null)]);
+  const extra = Promise.all([loadShared(start, end), loadIce(start, end), gameCall("who_checked_in").catch(() => null), gameCall("my_ice_moves").then((r) => (Array.isArray(r) ? r : []), () => [])]);
   try {
     const [one, two] = await Promise.all([getWeek(start), getWeek(addDays(start, 7)).catch(() => null)]);
     const later = addDays(start, 7), kept = !two && had?.from === start && !had.missing ? had.sessions.filter((s) => s.date >= later) : null;
@@ -370,11 +371,11 @@ async function load() {
     const more = await extra;
     if (mine !== loads) return;
     /* Nothing came with it (signed out, say): the page is right as it is. */
-    if (drawn && !more[0].length && !more[1] && !more[2]) return;
+    if (drawn && !more[0].length && !more[1] && !more[2] && !more[3].length) return;
     state.data = data;
     askedOn = day;
     gotAt = when();
-    [state.shared, state.ice, state.here] = more;
+    [state.shared, state.ice, state.here, state.moves] = more;
     state.serverPicks = state.ice && Array.isArray(state.ice.picks) ? new Set(state.ice.picks) : null;
     /* Signed in: ask the server to send any alerts that are due, in case the tab that made a change closed first. */
     if (state.ice) ringPush();
@@ -412,22 +413,23 @@ function sessionCard(s, ctx) {
      names other times, the rink's calendar disagrees with itself, and the card says so. */
   const times = titleTimes(s.title, s.start, s.end);
   const showTitle = s.title && !plainTitle.test(s.title.trim()) && times !== "same";
-  return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""}" data-rk="${rink.color || ""}">
+  return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""} ${s.offCalendar ? "is-cancelled" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
-      <span class="time">${fmtRange(s.start, s.end)}${soonTag(s, ctx)}</span>
-      <span class="kind">${kindName(s.kind)}</span>
+      <span class="time">${s.offCalendar ? html`<s>${fmtRange(s.start, s.end)}</s>` : html`${fmtRange(s.start, s.end)}${soonTag(s, ctx)}`}</span>
+      <span class="kind">${s.offCalendar ? `Off the calendar: ${kindName(s.kind).toLowerCase()}` : kindName(s.kind)}</span>
       <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
+      ${s.offCalendar ? html`<span class="from">${goneWords(s)}</span>` : ctx.was?.get(key) ? html`<span class="from">${ctx.was.get(key)}</span>` : ""}
       ${showTitle ? html`<span class="title">${times === "differs" ? `The rink's calendar also says ${s.title.trim()}. Check its page.` : s.title}</span>` : ""}
       ${slotWords(s.parts) ? html`<span class="slots">${slotWords(s.parts)}</span>` : ""}
       <span class="from ${stale ? "is-stale" : ""}">From ${rink.schedule_page ? html`<a href="${rink.schedule_page}" target="_blank" rel="noopener noreferrer">${src ? src.label : "the rink's calendar"}</a>` : src ? src.label : "the rink's calendar"}${check.lastOk ? html`, checked ${ago(check.lastOk)}` : ""}${stale ? ". It may be out of date." : ""}</span>
       ${over ? html`<span class="from">Finished for today</span>` : ""}
-      ${crowdBlock(s, ctx)}
-      ${reportBlock(reportFor(ctx.reports, s.rinkId, s.date, s.start))}
+      ${s.offCalendar ? "" : crowdBlock(s, ctx)}
+      ${s.offCalendar ? "" : reportBlock(reportFor(ctx.reports, s.rinkId, s.date, s.start))}
     </div>
     <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
     ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
     <div class="acts">
-      <button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}" aria-label="Add to calendar: ${what}">Add to calendar</button>
+      ${s.offCalendar ? "" : html`<button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}" aria-label="Add to calendar: ${what}">Add to calendar</button>`}
       ${rink.address ? html`<a class="btn btn--plain btn--small" href="${"https://maps.apple.com/?daddr=" + encodeURIComponent(rink.address)}" target="_blank" rel="noopener noreferrer" aria-label="Directions to ${rink.name}, in Maps">Directions</a>` : ""}
     </div>
   </article>`;
@@ -575,7 +577,7 @@ function draw() {
   const inWeek = (s) => s.date >= wk && s.date <= addDays(wk, 6);
   const shared = state.shared.filter((s) => s.date >= today && inWeek(s));
   const weekSessions = d.sessions.filter(inWeek);
-  const all = [...joinBlocks(weekSessions.filter((s) => s.date >= today)), ...shared];
+  const blocks = joinBlocks(weekSessions.filter((s) => s.date >= today)), moved = movedIce(state.moves, blocks, isPick), all = [...blocks, ...moved.gone.filter((s) => s.date >= today && inWeek(s)), ...shared];
   const waitingOf = new Map();
   const pendingAdds = [];
   for (const w of (state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : [])) {
@@ -596,7 +598,7 @@ function draw() {
   const pickCount = all.filter((s) => isPick(keyOf(s))).length;
   const kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id));
   const rinksHere = d.rinks.filter((r) => withSessions.has(r.id));
-  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [], crowd: d.crowd };
+  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, was: moved.was, reports: d.reports || [], crowd: d.crowd };
 
   const days = [], ahead = Array.from({ length: 7 }, (_, i) => addDays(wk, i)).filter((x) => x >= today);
   if (!ahead.includes(state.day)) state.day = ahead[0];
@@ -680,7 +682,7 @@ function renderMine(d, today, now) {
   const checks = d.checks || {};
   chosenNow();
   const shared = state.shared.filter((s) => s.date >= today);
-  const all = [...joinBlocks(d.sessions.filter((s) => s.date >= today)), ...shared];
+  const blocks = joinBlocks(d.sessions.filter((s) => s.date >= today)), moved = movedIce(state.moves, blocks, isPick), all = [...blocks, ...moved.gone.filter((s) => s.date >= today), ...shared];
   const strip = dayStrip(all, state.chosen, today);
   if (!strip.some((x) => x.date === state.day)) state.day = today;
   const week = state.shape === "week";
@@ -692,7 +694,7 @@ function renderMine(d, today, now) {
   for (const w of state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []) if (w.session) waitingOf.set(w.session, w);
   /* Only the first session today that hasn't finished says how soon. */
   const next = list.find((s) => soonWords(s, today, nowMin));
-  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, reports: d.reports || [], crowd: d.crowd, mine: true };
+  const ctx = { today, nowMin, rinkOf, sourceOf, checks, clashes, waitingOf, was: moved.was, reports: d.reports || [], crowd: d.crowd, mine: true };
   const cardCtx = (s) => (s === next ? ctx : { ...ctx, mine: false });
   const dayName = state.day === today ? "Today" : state.day === addDays(today, 1) ? "Tomorrow" : fmtDate(state.day, { weekday: "long", month: "short", day: "numeric" });
   const rinks = rinksByCalendar(d.rinks, d.sources);
@@ -753,7 +755,7 @@ function drawDays(strip) {
 function renderPhone(d, today, nowMin) {
   const main = document.getElementById("main"), mine = state.view === "mine", rinkOf = new Map(d.rinks.map((r) => [r.id, r]));
   chosenNow();
-  const all = [...joinBlocks(d.sessions.filter((s) => s.date >= today)), ...state.shared.filter((s) => s.date >= today)];
+  const blocks = joinBlocks(d.sessions.filter((s) => s.date >= today)), moved = movedIce(state.moves, blocks, isPick), all = [...blocks, ...moved.gone.filter((s) => s.date >= today), ...state.shared.filter((s) => s.date >= today)];
   const waitingOf = new Map(), pendingAdds = [];
   for (const w of state.ice && Array.isArray(state.ice.waiting) ? state.ice.waiting : []) {
     if (w.session) waitingOf.set(w.session, w);
@@ -767,13 +769,13 @@ function renderPhone(d, today, nowMin) {
   const strip = daysAhead(today, (x) => shown.filter((s) => s.date === x && !s.cancelled).length);
   if (!strip.some((x) => x.date === state.day)) state.day = today;
   drawDays(strip);
-  const ctx = { today, nowMin, rinkOf, sourceOf: new Map((d.sources || []).map((s) => [s.id, s])), checks: d.checks || {}, clashes, waitingOf, reports: d.reports || [], crowd: d.crowd };
+  const ctx = { today, nowMin, rinkOf, sourceOf: new Map((d.sources || []).map((s) => [s.id, s])), checks: d.checks || {}, clashes, waitingOf, was: moved.was, reports: d.reports || [], crowd: d.crowd };
   const over = (s) => s.date === today && toMin(s.end) <= nowMin, ofDay = [...shown, ...waiting].filter((s) => s.date === state.day).sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
   const done = ofDay.filter(over), list = state.past ? ofDay : ofDay.filter((s) => !over(s)), title = dayTitle(state.day, today, list, nowMin), started = mine && !state.chosen.size && !picked.length && !(d.missing && picks.keys().some((k) => k.split("|")[1] >= d.missing));
   const next = mine && !started ? nextPicked(all, isPick, today, nowMin, state.chosen) : null, showNext = next && (state.day === today || next.date === state.day);
   const row = (s) => {
     const key = s.pending ? `wait:${s.id}` : keyOf(s), w = s.pending ? s : waitingOf.get(s.shared), clash = clashes.get(key), count = s.shared && state.ice?.counts ? countWords(state.ice.counts[s.shared], isPick(key)) : "";
-    const ask = s.pending || (w && w.may && !w.mine && state.ice?.on && !state.unsure.has(w.id)) ? "Is this right?" : s.waiting ? ICON_WAIT : clash ? `Overlaps your ${fmtTime(clash.start).toLowerCase()}` : "";
+    const ask = s.pending || (w && w.may && !w.mine && state.ice?.on && !state.unsure.has(w.id)) ? "Is this right?" : s.waiting ? ICON_WAIT : clash ? `Overlaps your ${fmtTime(clash.start).toLowerCase()}` : moved.was.get(key) || "";
     return line(s, { key, pick: !s.pending && isPick(key), rink: (rinkOf.get(s.rinkId) || { name: "A rink" }).name, over: over(s), ask, note: count });
   };
   const later = strip.find((x) => x.date > state.day && x.count), kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id)), rinksHere = d.rinks.filter((r) => all.some((s) => s.rinkId === r.id));

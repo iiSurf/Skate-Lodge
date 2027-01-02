@@ -878,6 +878,7 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
       my_students: [],
       my_blocks: [{ username: "not_nice", avatar_colour: null, at: "2026-11-20T00:00:00Z" }],
       my_ice: { count_me: true, may_count: true, picks: ["p1"], counts: { p2: 4 }, waiting: [{ id: 7, mine: true }, { id: 8, mine: false }] },
+      my_ice_moves: [{ rink: "kent", date: "2026-12-24", start: "06:00", end: "07:00", kind: "freestyle", now: null }],
       my_fresh_ice: { held: 1, this_week: 0, days: [], kept: 2 },
       my_inbox: [{ key: "alert:1", kind: "alert" }],
       my_reports: { accounts: [{ username: "not_nice", reason: "unkind", note: null, at: "2026-11-20T00:00:00Z" }], schedule_changes: [] },
@@ -903,6 +904,7 @@ test("AC-12: \"Download everything\" holds friends, clubs, coaching, blocks, pic
     assert.deepEqual(file.club_life, rpc.my_club_life, "fundraiser times, hours, orders and reminders (0060)");
     assert.deepEqual(file.here_now, rpc.my_here_now, "who can see you're here, and your count (0050)");
     assert.deepEqual(file.coach_clips, rpc.my_coach_clips, "the jumps sent to a coach, their notes and the replies (0044)");
+    assert.deepEqual(file.ice_moved, rpc.my_ice_moves, "starred times that moved (0105)");
     assert.deepEqual(file.rink_sharing, rpc.my_rink_sharing, "whom you share rinks with, and your own \"I am here\" (0036)");
     assert.deepEqual(file.skate_extras, rpc.my_skate_extras, "the sharpening alerts and shops (0034)");
     assert.deepEqual(file.reports, rpc.my_reports, "the reports this skater sent (privacy.html: \"blocks and reports included\")");

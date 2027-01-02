@@ -9744,3 +9744,30 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Checked:** GitHub's three checks passed on the branch and again on `main`. All 686 live files are the same as in the repository. In Chrome, signed out: 12 addresses open with no errors, on phone and computer sizes, and the site keeps its 444 files for use without a signal. From outside, with only the public key, the real project refuses the new script's helper and the club functions.
 
 **Not checked:** the live pages signed in, and a real phone.
+
+## 2027-01-01: "Your ice moved" for the rinks' own calendars (plan)
+
+**Asked:** the owner thought this was built already, and said "yes lets build it if it has not been built yet, that is huge!" Half was: since December 2026 an alert comes when a session that skaters keep is changed. A session read from a rink's own calendar (Kent, Bremerton, Kraken, Sprinker) could move or go, and nobody who starred it was told.
+
+**What was there already:** stars on calendar sessions are kept with the account (`ice_picks`, 0028), and every calendar, the Kraken rink's too, is saved through one database function (`replace_source_sessions`). Calendars are read four times a day, the Kraken rink's three (0082).
+
+**Plan:**
+- When a calendar is saved, the database compares the ice before and after, for the starred times at that rink. A star is fine while its whole time is still that kind of ice, so joining, splitting or renaming half hours tells nobody anything.
+- **No false alarms.** One look is never enough. A change is only noted the first time; about 12 minutes later the calendar is read again, and the alert goes out only if it still says the same. A read that fails saves nothing, so it can't look like a change.
+- **What it says,** never more than the calendar does: "Your freestyle changed" with the new time and the old; "Off the calendar: freestyle" when it's gone (the app can't know whether the rink canceled it); "Back on the calendar: freestyle" if it returns. If exactly one new time of the same kind appears that day, that's given as the new time.
+- Where: the bell, the lock screen for those who turned alerts on (the same fixed words as today, and the same limit of 10 a day), and the Ice page, crossed out with the reason, in the look approved on 2026-12-02 (`design/ice-moves.html`'s canceled card). No new look.
+- Nobody is told about ice that has started, or that they've since unstarred. An off switch (`ice_watch`). Kept until a week after the day, then deleted.
+
+**What could a stranger do with this?** Nothing to them: there's nothing to send, type or ask for. Only a rink's own calendar can start an alert. A skater can read only their own, and starring many sessions only brings themselves more, at most 10 lock screen alerts a day. What a skater starred says where they plan to be, so the table is closed to everyone, the lock screen never says which rink or when, and no count or list of who starred something is made. The extra reads go through the same one-time tickets, and can't be asked for by a page. Someone who takes over a rink's calendar could send its skaters a wrong time, as they could already show one on the Ice page.
+
+## 2027-01-01: "Your ice moved" for the rinks' own calendars, built on `ice-moved` (not live)
+
+**Changed:** `0105_ice_moved.sql` (a closed table, `ice_moves`; the comparing inside `replace_source_sessions`; a five minute timer that asks for the second look, at most three times for a change; the alerts join the ones for sessions skaters keep, in `push_due`; the bell; a switch, `ice_watch`). The Ice page (`js/ice/moved.js`) shows a starred time that's gone crossed out, with the new time if there is one, and "Was 6:15 to 7:15 AM" on a star that followed its ice. `privacy.html`, "Download everything" and Start fresh cover it. `ready.sql` has 130 rows now.
+
+**Decided while building:** only the calendar that changed can confirm its own change, since a rink can have two and the other one's save would have "agreed" with old times. A rink left with no ice at all tells nobody: that's far more likely a calendar in trouble. A rink that takes back its yes has these deleted, with no alert.
+
+**The security review** (a pass of its own over the whole change, by the same agent): nothing found that a stranger or another skater could use. The table and every inner function refuse signed out visitors, skaters and the site's server key; a skater reads only their own, with the code given; the two functions that now run with the database's own rights can still be called by the server alone; no page can ask for a calendar to be read. Trouble in the comparing never stops the ice times from being saved. It did find the comparing far too slow for a crowd: over two minutes for 3,000 skaters with 20 moved stars each. Now about 5 seconds, and it grows evenly.
+
+**Verified:** app tests 1,916, none failing. Database tests: 85 of 85 in order, 23 of 24 on their own copies (`sweep_18_anon_invite.sql` fails on purpose). `0105` run twice in a row. In Chrome on a made up site, phone and computer size: a moved, a re-timed and a removed session went from the calendar's save to the bell and the Ice page, with no errors and nothing wider than the screen.
+
+**Not verified:** on the testing project or the real one; a real lock screen alert; a real rink's calendar changing.

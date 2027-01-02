@@ -51,7 +51,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 
 **Works only in part, and matters most:**
 
-- "Your ice moved" only covers sessions that skaters keep. When a rink's own calendar (Kent, Bremerton, Kraken, Sprinker) moves or cancels one you picked, nobody is told.
+- "Your ice moved" for the rinks' own calendars: built on `ice-moved`, not live yet: `0105` has to run on the testing project, then the real one (2027-01-01).
 - Skill cards: 113 of 132 have no common mistakes; none has a picture on its front; a card can't add its skill to tonight's plan; no coach has checked one yet; a coach can't draw on the rink from above.
 - Block and report are missing from "In this channel", "Asked to join", and the lists of who came, hours and orders.
 - The bell is missing on Sessions, Programs, the Music room, Journal and Warm-up.
@@ -75,6 +75,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 
 ### Foundations
 
+- [ ] "Your ice moved" for the rinks' own calendars too, not only the sessions skaters keep (the owner, 2027-01-01: "yes lets build it if it has not been built yet, that is huge!"). In the bell, on the lock screen for those with alerts on, and on the Ice page; told only when a second look at the calendar agrees. Built on `ice-moved`, not live yet.
 - [x] A skater's records are saved to their account in the database, not kept on the phone alone (the owner, 2026-12-12: "things like this need to be in the database so that they are saved ... it cant sit in the phone only because of deletion risk. This is why we have a database"). Phone storage is only a copy for use without signal. This covers aches and rest, and anything else a skater records; settings like a dismissed guide or the last map view may stay on the phone.
 - [x] The skate clock's finished sessions are saved to the account too, and a page lists finished session history with all of its stats (the owner, 2026-12-12: "skate clock for example is data we want in the database for example we want a page of finished session history with all of the stats"). Each timed session also keeps its start and end times, readable only by the skater (the owner, 2026-12-12: "Yes, save them"); this replaces the bench plan's choice to keep them on the phone. A finished session keeps everything recorded during it, journal entries included, and its history shows all of it. Ending a session updates what depends on it: the blade time on the pair worn is added from the session timer automatically, and the skater can still add or fix ice time on a blade by hand (the owner, 2026-12-12). *Live.*
 - [x] The look of session history (the owner approved the drawing, 2026-12-13, `design/session-history.html`): Sessions on Practice, newest first by week with a week/month/year summary; one session opened with its times (only you see them), blade time added, skills, the journal page, run-throughs and aches, with Edit and Delete; and "Your ice time" stats (hours a week, by rink, by skates, usual length), numbers beside every bar. *Live.*
