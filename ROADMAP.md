@@ -1,6 +1,6 @@
 # Skate Lodge roadmap
 
-The record of what we have decided to build, so that neither the owner nor the agent forgets it. This is planning only: nothing is built yet. Update this file when a decision changes, and note the change in `LOG.md`.
+The record of what we have decided to build, so that neither the owner nor the agent forgets it. Most of it is built and live: a ticked box is built. Update this file when a decision changes, and note the change in `LOG.md`.
 
 The platform is called **Skate Lodge** (chosen 2026-11-14). The repository is github.com/iiSurf/Skate-Lodge, and the folder on the owner's computer is `Skate-Lodge`.
 
@@ -35,6 +35,23 @@ Around these sit the things that make it fun to come back to: a scoreboard when 
 
 It serves three audiences: the skater, the coach, and the club.
 
+## Next to build (the owner, 2027-01-01: "I like these")
+
+Chosen from a list of what's left. The numbers are an order the agent suggests, not one the owner set.
+
+1. Block and Report on the club lists that lack them.
+2. Celebrations with your own 3-D skater: the week's sheet, and the scoreboard, new level and "first landed" card (`design/week-sheet-new.jpg`, `design/celebrations-new.jpg`).
+3. Your patterns (`design/four-ideas.jpg`).
+4. Buddy visits (`design/four-ideas.jpg`).
+5. Your pond: decorate it yourself, and a pond for a club.
+6. Together: cheers, postcards, the swap shelf and the show board.
+7. Practice: plan my week, and say your log out loud.
+8. Ice: the trip finder, and the competition and test board.
+9. Coaches: open lesson times that skaters can book.
+10. Jump Lab: time in the air, height, landing, and what to correct. It needs real clips at 60 frames a second.
+
+Numbers 5 to 10 have no drawing yet, and each gets one before it's built. Left out the same day and taken off this page: an alert for new ice of a kind you choose, quiet hours for lock screen alerts, and the pond's stickers in 3-D.
+
 ## What's still open (every box checked against the code, 2026-12-23)
 
 On 2026-12-23 every open box in this file and in `SECURITY.md` was compared with the code, and the ones that are built were ticked. A box that is still open now means something is left, and most say what. The code was read; each feature was not tried again.
@@ -54,8 +71,6 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 - "Your ice moved" for the rinks' own calendars: live since 2027-01-01 (`0105`). Still to be seen for real: a lock screen alert, and a rink changing its calendar.
 - Skill cards: 113 of 132 have no common mistakes; none has a picture on its front; a card can't add its skill to tonight's plan; no coach has checked one yet; a coach can't draw on the rink from above.
 - Block and report are missing from "In this channel", "Asked to join", and the lists of who came, hours and orders.
-- The bell is missing on Sessions, Programs, the Music room, Journal and Warm-up.
-- ~~The level road names six sticker packs that can't be used, and some levels give nothing.~~ Built 2026-12-25 on `level-road`: the packs are stickers for a friend's pond, and every level to 50 gives something.
 - The last day of "This week" sticks out of its card on Home at 1280 wide.
 
 **Decided, and not built:**
@@ -63,11 +78,11 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 - Jump Lab: time in the air, height, landing and axis; what to correct; adding a competition's official call to a clip. Turning speed is worked out and never shown.
 - Coaches: booking a lesson; the coach board.
 - Practice: say it, don't type it; plan my week; your patterns; "learn first" and "next" on each skill card; the off-ice studio; the record book's other programs.
-- Ice: rink guides (directions are built); adding a rink of your own; the trip finder; an alert for a new session of a kind you choose; which clubmates picked your session; the competition and test board.
+- Ice: rink guides (directions are built); adding a rink of your own; the trip finder; which clubmates picked your session; the competition and test board.
 - Together: cheering a friend; postcards; lodge hosts; the swap shelf; the show board; all seven team goals (this list used to say two were built; they aren't); friends' and clubs' podiums; the full player card.
 - The pond and the game: blade buddies and their visits; decorating your pond; tracings as stickers; a club's pond; designing a dress (choosing clothes in the wardrobe is built); rare cards for the big firsts.
 - Small ones: a note that skaters clear their own music; the map's status set from tonight's plan; the reminder an hour before starred ice; the encouraging lines for before your ice and for test day.
-- Settings: four favourites in the menu, with a set-up step; themes in a rink's colours; quiet hours for lock-screen alerts; signing in with Google or Apple.
+- Settings: four favourites in the menu, with a set-up step; themes in a rink's colours; signing in with Google or Apple.
 
 **Only the owner can do:** the lines marked "Waits for the owner" in `SECURITY.md`; turning on the rink map; asking coaches and clubs to try it; naming the jumps in the four stands clips.
 
@@ -97,11 +112,11 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 - [x] The name is Skate Lodge.
 - [x] The whole app feels like staying in a cozy winter village, in the spirit of Whistler Village or the Chateau at Lake Louise. The feeling to aim for is community and coziness.
 - [ ] Each skater has their own frozen pond. It is their personal space, where their buddies live and thaw. *(Checked 2026-12-23: partly built. Missing: buddies that live and thaw there.)*
-- [ ] A skater can visit their pond, edit it, and decorate it. *(Checked 2026-12-23: partly built. Missing: editing and decorating.)*
+- [ ] A skater can visit their pond, edit it, and decorate it. *(Checked 2026-12-23: partly built. Missing: editing and decorating.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] Friends can come and visit a pond. A friend's pond looks like another Lake Louise style scene, with their pond in it.
-- [ ] A club is "your pond" too: the pond idea carries through to clubs. *(Checked 2026-12-23: not built.)*
+- [ ] A club is "your pond" too: the pond idea carries through to clubs. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] Probably not live multiplayer. Visiting does not need everyone online at once.
-- [ ] Decorating works like a page in a sticker book: the skater places things anywhere they like. Floating decorations are allowed and can be fun, so no gravity physics is needed. *(Checked 2026-12-23: not built.)*
+- [ ] Decorating works like a page in a sticker book: the skater places things anywhere they like. Floating decorations are allowed and can be fun, so no gravity physics is needed. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] Skaters get a customizable character of our own design.
 - [x] The character appears on ponds, the skater's own and friends'.
 - [ ] Possibly in Jump Lab too: the character drawn in the video view with the skeleton's joints and lines. If that is too much, a toggle goes back to the skeleton alone. *(Checked 2026-12-23: not built.)*
@@ -136,10 +151,10 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 
 ### Jump Lab
 
-- [ ] Record a jump and measure it: air time, height, how many rotations, rotation speed, the landing, and where the skater's axis was. *(Checked 2026-12-23: partly built. Missing: air time, height, landing, axis. Turn speed is computed (js/jump/turns.js) but never shown.)*
+- [ ] Record a jump and measure it: air time, height, how many rotations, rotation speed, the landing, and where the skater's axis was. *(Checked 2026-12-23: partly built. Missing: air time, height, landing, axis. Turn speed is computed (js/jump/turns.js) but never shown.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] Label which jump it was.
-- [ ] Show problem areas: what was done, and what to correct in body placement to complete the skill. *(Checked 2026-12-23: not built.)*
-- [ ] Save each result to that skill's history. *(Checked 2026-12-23: partly built. Missing: results on that skill's own row or card.)*
+- [ ] Show problem areas: what was done, and what to correct in body placement to complete the skill. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
+- [ ] Save each result to that skill's history. *(Checked 2026-12-23: partly built. Missing: results on that skill's own row or card.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] Require 60 frames a second. If the clip is not 60, a pop-up explains that the feature needs it for accurate numbers.
 - [x] Works best with the phone still, on a tripod or the boards.
 - [x] The body-tracking files (Google's MediaPipe, Apache 2.0 licence) ship inside the app, served from our own site, and the security policy allows WebAssembly for them (`'wasm-unsafe-eval'`). The owner, 2026-11-28, answering the question that asked for this yes: "Lets get started."
@@ -152,7 +167,7 @@ Pictures of the new look from the app itself: `design/new-look-built-pages.jpg`,
 - [x] Buddies and stamps are enough kinds of collectible for now.
 - [x] A more sophisticated badge and XP system than MySkate has.
 - [x] Many more ways to earn XP.
-- [ ] Every level unlocks something new. *(Checked 2026-12-23: partly built. js/game/rewards.js, js/skill/setlist.js. Levels 21, 23, 24 and past 25 give nothing; six sticker packs unlock but can't be used.)*
+- [x] Every level unlocks something new. *(Checked 2027-01-01: every level to 50 gives something, and the sticker packs are for a friend's pond, built 2026-12-25.)*
 - [x] The skater can see the levels ahead and what each one will unlock.
 - [x] Off-ice training challenges (stretching, working out).
 - [x] Extra XP for finishing tasks a coach sent.
@@ -232,13 +247,13 @@ After you skate:
 - [x] The bottom bar never floats mid-screen (the owner, 2026-12-22): it hides while the phone's keyboard is up.
 - [x] Where things sit (the owner approved the drawing, 2026-12-13, `design/layout-before-after.html`): Practice follows the day (Tonight's plan and the after-skating log first; Sessions, Warm-up, Programs, Music and Journal as one row of small tiles; then level, coach, off the ice, aches, punch cards, skills, the log; the long sessions list leaves Practice for the Sessions page); Home gets a Warm up button beside New ice session, and ending a session opens one After skating sheet (the log with minutes from the clock, sore spots, Used one punch, Write in your journal); the All sheet groups At the rink: Ice, Rink map, Passport; Training: Practice, Sessions, Warm-up, Jump Lab, Music room, Coach, My skates; The lodge: Home, Friends, Club, Trophies; You: You, Privacy. The bottom bar stays. Layout built on branch `layout` (2026-12-13, not merged; no migration; `design/layout-built.png`).
 - [x] The Sessions icon is option C from `design/sessions-icon.html`: a cyan clock with a list, so it no longer looks like Practice (the owner, 2026-12-13: "C, cyan clock").
-- [ ] Your patterns. The app finds things in your own log and tells you: "You land more waltz jumps in morning sessions", "Your best practices come after a rest day". A new one every week or two. *(Checked 2026-12-23: not built.)* Drawn in `design/four-ideas.jpg` (2026-12-26), **waiting for the owner's yes** before it is built.
+- [ ] Your patterns. The app finds things in your own log and tells you: "You land more waltz jumps in morning sessions", "Your best practices come after a rest day". A new one every week or two. *(Checked 2026-12-23: not built.)* Drawn in `design/four-ideas.jpg` (2026-12-26). **Chosen to build (the owner, 2027-01-01).**
 
 With other skaters, safely:
 
 - [ ] Who is on the ice. On a session you picked, see which clubmates picked it too. Skating the same session (both checked in by location) earns both a bonus. Clubmates only, and only skaters who have turned it on for themselves. *(Checked 2026-12-23: not built.)*
-- [ ] Buddy visits. Send one of your buddies to a friend's pond. It is there when they open the app, and it comes home the next day with a sticker from them. No typing anywhere. *(Checked 2026-12-23: not built.)* Drawn in `design/four-ideas.jpg` (2026-12-26), **waiting for the owner's yes** before it is built.
-- [ ] The swap shelf. A club's board for outgrown dresses and skates: a kind, a size, and a picture of the item, approved by a club admin before it shows. Families need this every season. *(Checked 2026-12-23: not built.)*
+- [ ] Buddy visits. Send one of your buddies to a friend's pond. It is there when they open the app, and it comes home the next day with a sticker from them. No typing anywhere. *(Checked 2026-12-23: not built.)* Drawn in `design/four-ideas.jpg` (2026-12-26). **Chosen to build (the owner, 2027-01-01).**
+- [ ] The swap shelf. A club's board for outgrown dresses and skates: a kind, a size, and a picture of the item, approved by a club admin before it shows. Families need this every season. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] Cue cards. After a lesson the coach taps a few cues from a list or adds their own ("more knee bend on the landing"). The skater sees their coach's three cues before the next practice.
 
 At home, off the ice:
@@ -329,7 +344,7 @@ The owner said yes to all sixteen of these on 2026-11-16. They were the agent's 
 
 At the rink:
 
-- [ ] Say it, don't type it. Step off the ice and say "waltz jump, eight out of ten, sit spin three stars". The AI fills in the session log for you to confirm. *(Checked 2026-12-23: not built.)*
+- [ ] Say it, don't type it. Step off the ice and say "waltz jump, eight out of ten, sit spin three stars". The AI fills in the session log for you to confirm. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] The music room. Keep your program music, mark where each element falls, slow it down to practise a section, and count clean run-throughs.
 - [x] The punch card. Track the passes and punch cards you have bought at each rink, and be told when one is nearly used up or about to run out. Built 2026-12-13 on branch `punch-warmup` (not merged yet): a Punch cards and passes card on Practice, with a note at 1 or 2 punches left or within 7 days of the last day, and "Used one punch" offered after a session at that rink; saved to the account (0040). Notes are in the app only, no lock-screen alert.
 - [ ] Rink guides. A page for each rink: parking, rental skates, the pro shop, lockers, and the rules for freestyle and music. Kept up to date the same way as schedules, by a suggestion that someone else confirms. *(Checked 2026-12-23: not built.)*
@@ -337,10 +352,10 @@ At the rink:
 
 Planning:
 
-- [ ] Plan my week. Give it your free time, your budget, and your goals, and it picks the sessions for the week, favouring the ones skaters report as quiet. *(Checked 2026-12-23: not built.)*
-- [ ] The trip finder. Going somewhere? See the rinks near where you will be, with their sessions on your dates, and the stamps you could earn. *(Checked 2026-12-23: not built.)*
+- [ ] Plan my week. Give it your free time, your budget, and your goals, and it picks the sessions for the week, favouring the ones skaters report as quiet. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
+- [ ] The trip finder. Going somewhere? See the rinks near where you will be, with their sessions on your dates, and the stamps you could earn. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 - [x] The program builder's score. As you lay a program out, see what its elements add up to in base value, so you can weigh one layout against another. Built 2026-12-06 in the program planner: the BASE column of ISU Communication 2786 (2026-27), only for elements that match it plainly.
-- [ ] The competition and test board. Local competitions and test sessions with their entry deadlines, a reminder before each, and a packing list. *(Checked 2026-12-23: not built.)*
+- [ ] The competition and test board. Local competitions and test sessions with their entry deadlines, a reminder before each, and a packing list. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 
 Looking after yourself and your skates:
 
@@ -349,11 +364,11 @@ Looking after yourself and your skates:
 
 People:
 
-- [ ] The coach board. Coaches at each rink who are taking new skaters, what they teach, and their open lesson times. A skater asks for a time and the coach says yes or no. *(Checked 2026-12-23: not built.)*
-- [ ] Cheers. One tap to cheer a friend's milestone: a first clean jump, a new level, a hundredth hour. *(Checked 2026-12-23: not built.)*
-- [ ] Postcards. Earn a postcard at each rink you visit and send it to a friend's pond, where it sits on a shelf. *(Checked 2026-12-23: not built.)*
+- [ ] The coach board. Coaches at each rink who are taking new skaters, what they teach, and their open lesson times. A skater asks for a time and the coach says yes or no. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
+- [ ] Cheers. One tap to cheer a friend's milestone: a first clean jump, a new level, a hundredth hour. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
+- [ ] Postcards. Earn a postcard at each rink you visit and send it to a friend's pond, where it sits on a shelf. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 - [ ] Lodge hosts. An experienced skater who offers to welcome newcomers at their rink wears a host mark on the map. A newcomer can see who to say hello to. *(Checked 2026-12-23: not built.)*
-- [ ] The show board. For a club's ice show or event: sign up, see your group and rehearsal times, and take a volunteer shift. *(Checked 2026-12-23: not built.)*
+- [ ] The show board. For a club's ice show or event: sign up, see your group and rehearsal times, and take a volunteer shift. *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
 
 Build these three first (the agent's pick): say it, don't type it; plan my week; and the coach board.
 
@@ -371,7 +386,6 @@ From the study of 44 figure skating apps (2026-11-20). The owner left the call t
 - [x] The streak is counted in weeks: a weekly goal ring the skater sets (for example 3 sessions), where off-ice training and planned rest count. A rest week, a sore week, or a week the rink cancelled uses a freeze by itself instead of breaking the streak. The server works it out.
 - [x] The coach sees only the lines and notes the skater turns on for them. Unlinking ends the coach's access at once in the database rules, and the skater keeps everything, including the coach's cue cards and homework.
 - [x] A plan can be printed or saved as a sheet made on the phone, to hand to a coach who has not joined. It holds skills and targets only, never a rink, session, or time. There is no public link.
-- [ ] A second schedule alert the skater can turn on: a new session of a chosen kind (for example freestyle) has appeared at my rinks. Same bell, same rule that only confirmed changes or a rink's own calendar trigger it (as in Open Ice). *(Checked 2026-12-23: not built.)* Drawn in `design/four-ideas.jpg` (2026-12-26), **waiting for the owner's yes** before it is built.
 - [x] Each picked session has an "add to my calendar" button, and each rink guide a "directions" link that opens the phone's own maps app with the rink's address. The app never reads or sends the skater's position for this.
 - [x] The music room has a countdown before the music starts, so the skater can put the phone on the boards and get into position (as in SkateLoops).
 - [ ] A skater can add the official call for their own jump from a competition protocol (clean, under-rotated, downgraded, an edge call) to a clip of that jump, as a known answer for Jump Lab. Taken from IceReel, which puts official scores on competition video; the replay itself is left to IceReel. *(Checked 2026-12-23: not built.)*
@@ -585,7 +599,7 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 - [x] Checking in at a rink for the first time and collecting its stamp is more exciting (the owner, 2026-12-22, after using the app at a rink: "More excitement is needed when checking into a rink for the first time and collecting the stamp"). The first drawing got "Even bigger"; the louder one is `design/rink-moment-big.html` and was approved the same day ("Yes, build it"). Built and live 2026-12-22.
 - [x] A skater can delete all of their data (the owner, 2026-12-22: "There needs to be an option for the user to delete all of their data if they choose to"). The owner chose "Both choices" the same day: "Start fresh" (deletes everything logged, with stamps and XP; keeps the account, username, friends and clubs) or "Delete everything and my account". Both clear the phone too. Built and live 2026-12-22.
 - [x] A stamp is animated being added to the passport. It does not just appear.
-- [ ] A notifications button at the top of every page, for a new stamp or collectible and the like. *(Checked 2026-12-23: partly built. The bell is on 22 pages (js/game/bell.js) but not Sessions, Programs, Music room, Journal or Warm-up.)*
+- [x] A notifications button at the top of every page, for a new stamp or collectible and the like. *(Checked 2027-01-01: the bell is on every page a skater uses. First day setup has none, on purpose.)*
 - [x] Fun color.
 
 ### Privacy
@@ -594,14 +608,13 @@ The owner said yes on 2026-11-20, after the agent checked Apple Music's and Spot
 
 ### Asked for on 2026-12-03 (the owner)
 
-- [ ] Quiet hours for lock-screen alerts, which was a suggestion: alerts are held overnight and sent in the morning. The bell still has them at once. *(Checked 2026-12-23: not built.)* Drawn in `design/four-ideas.jpg` (2026-12-26), **waiting for the owner's yes** before it is built.
 - [x] The Safari card that asks to add Skate Lodge to the Home Screen says what it's for now: alerts when a session you picked changes. Built 2026-12-12 on the branch `small-fixes` (LOG.md, 2026-12-12): it also names the sharpening alert, which is live.
 - [x] Show each new skater how to add Skate Lodge to the Home Screen, so lock-screen alerts can work: on first use, or the first time they sign in. Built 2026-12-12 on the branch `small-fixes` from the drawing in `design/screens.html` (LOG.md, 2026-12-12).
 - [ ] Get sending a Jump Lab clip to your own linked coach, and a coach's own demonstration for their linked students (both decided 2026-12-01), working and tested with the owner's clips in `clips/`. *(Checked 2026-12-23: partly built. Sending a clip is live (0044). A coach's own demonstration (0066) went live the same night. Neither was tried with the clips in clips/ on a real account.)*
 - [ ] Find skate shops and skate techs nearby, for sharpening and fitting. Look through the many skate shops in the area, not just the nearest one (asked again 2026-12-05). *(Checked 2026-12-24: partly built. It lists eight shops and no skate techs.)*
   - Where the list comes from (the owner, 2026-12-05): both. We enter shops and techs by hand, and skaters suggest more, which go live once someone else confirms them, the same way as rink guides. The owner pointed to the dealer finder on Skates US (skatesus.com/dealers), which lists ice dealers by state. Its terms (read 2026-12-05) claim copyright on the list as a whole and forbid republishing it without written permission, so we never copy that list: shops go in one at a time, from what each shop publishes about itself, with a link to the finder. Or we ask Skates US for permission. A suggestion is made of choices and short fields the server checks, not free text. Read a shop's site's terms of use before reading anything from it.
   - Built 2026-12-09, live the same day (LOG.md, 2026-12-09): the Skate shops page, sorted by your rinks, with 4 shops read from their own sites, Suggest a shop and This is wrong. The Sno-King rinks' shops aren't listed yet: their sites couldn't be read automatically. Sprinker's was added 2026-12-24, from its page as the owner read it.
-- [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete (asked again 2026-12-05). *(Checked 2026-12-23: not built.)*
+- [ ] Coach bookings: a coach publishes open lesson times and a skater books one. This is the coach board's "asks for a time" made concrete (asked again 2026-12-05). *(Checked 2026-12-23: not built.)* **Chosen to build (the owner, 2027-01-01).**
   - Who may book (the owner, 2026-12-05): anyone with an account, skaters of 13 to 17 included, may book any certified coach. The owner: most coaches already show their picture and how to reach them on their rink's website.
   - A coach can be booked only once they have their own account and publish their own open times. We never build a coach's profile from a rink's page. A coach shows as certified once an admin of a club they belong to confirms it (the owner, 2026-12-05); until then they can't be booked.
   - Payment stays out of the app (the owner, 2026-12-05). A booking holds a time; the skater and coach settle payment themselves.
@@ -850,9 +863,8 @@ The owner wondered about "a mission control page for the president with all of t
 - Small choices the agent made while building the board (2026-12-26), for the owner to change: only the president sees which places are open; next year's board can be chosen from March; the president can clear a card but never write one; someone who stays on the board is asked for a fresh card each year; a direct message between clubmates shows the skater, not the photo.
 - [ ] The board sees everyone who has logged volunteer hours, not only the competition team (the owner asked on 2026-12-26 whether it does). Today anyone in the club can send in hours and the board approves them all, but once approved, someone who isn't on the team is in no list the board can open. A second list under Competition team on Team hours, with each person's approved and waiting hours for the quarter and no goal. Waiting for the owner's yes.
 - Edit profile's eight charms and six backgrounds in the app's 3-D look (the agent, 2026-12-26, `design/charms.jpg`, made by `design/charms/`). They are the last flat drawings in the app. Same charms, same backgrounds, earned the same way. Not built.
-- [ ] The pond's 24 stickers as small 3-D things, in place of the emoji they are now. The same stickers in the same packs; only the pictures change. Drawn in `design/pond-stickers.jpg` (2026-12-26; `design/stickers/`), waiting for the owner's answer.
-- [ ] The week's sheet with your own 3-D skater in all four looks (podium, lantern night, You did it!, Scores are in), the club's plush animals as what lands on the ice, and the same white card and buttons as every other page. Today it still shows a flat drawn skater from before the new look. Drawn in `design/week-sheet-new.jpg` (2026-12-26), waiting for the owner's answer.
-- [ ] The same for the three other celebrations: the scoreboard after a session, a new level, and the "first landed" card you can save, each with your own 3-D skater (the card shows a plain star today). Drawn in `design/celebrations-new.jpg` (2026-12-26), waiting for the owner's answer.
+- [ ] The week's sheet with your own 3-D skater in all four looks (podium, lantern night, You did it!, Scores are in), the club's plush animals as what lands on the ice, and the same white card and buttons as every other page. Today it still shows a flat drawn skater from before the new look. Drawn in `design/week-sheet-new.jpg` (2026-12-26). **Chosen to build (the owner, 2027-01-01).**
+- [ ] The same for the three other celebrations: the scoreboard after a session, a new level, and the "first landed" card you can save, each with your own 3-D skater (the card shows a plain star today). Drawn in `design/celebrations-new.jpg` (2026-12-26). **Chosen to build (the owner, 2027-01-01).**
 - How the weekly club challenge counts (the agent, 2026-12-25, redone after the owner said 15 to 20 of the 52 skate in a week, and that it must be reachable even if nobody skates more, yet not by a few). The goal follows the club's own usual turnout, not its member count: the middle of its last four weeks. It starts at a third of the members, goes up by at most one skater a week and comes down faster, and stays between a sixth and a half of the members (never under 3). Each skater's XP counts up to 150 a week. The boost is 1 plus skaters this week divided by the usual number (at most 2.5), so the usual turnout doubles the club's XP. A near miss is 70 percent or more, shown from Wednesday, once the week can't be won any more. The goal is 220 XP for each usual skater: 3,740 when 17 is usual. A gold version of the prize takes half as much again. Tried on made-up clubs over 8,000 weeks each (LOG.md, 2026-12-25); set the numbers again after a month of real weeks.
 - How many stuffed animals the club challenge needs (the agent, 2026-12-25): 26, which is half a year of weeks, then the same ones come round again wearing a different ribbon, so nobody who missed a week has missed that animal for good. Nine are made: teddy bear, floppy bunny, lamb, puppy, elephant, moose, octopus, dinosaur and orca. Also suggested, in the drawing: a small card on Home with how far along the club is, and a missed week that says how close it was and shows the next animal. The ice sculpture drawn first that day is set aside: the owner wanted a prize the skater does something with. The other seventeen are drawn, for the owner to look at (2026-12-26, `design/stuffed-animals-next.jpg`); none is in the app.
 - What the shared year card leaves out (the agent, 2026-12-25): the skater sees everything in the app, but the picture that leaves it shows numbers and their own 3-D skater, with no friend's name and no rink's name unless the skater adds the rinks. It comes out for the calendar year, beside the season sheet, which keeps the skater's own season.
