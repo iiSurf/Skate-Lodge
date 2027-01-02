@@ -9931,3 +9931,13 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** every app test (1,928: 1,913 pass, none fail, 14 skipped for missing settings or clips, 1 known to do). In Chrome: a usual week at four sizes, quiet and very busy weeks on a phone and a very small phone, the longest XP list, four themes, and Reduce Motion with nothing moving. Nothing spills and no errors. Home, Sessions and saving on Practice open them. The saved picture was looked at. Code sent: 40 KB, the same as live. The skater shows in about a quarter of a second with the processor slowed 4 times. On a simulated iPhone in Safari, with made-up numbers: the four weekly looks, the scoreboard and the card.
 
 **Not verified:** a real iPhone, the real account, a save on the testing project with this version (the one before it was saved there), the saved video with its new line, and a card from a real Jump Lab clip.
+
+## 2027-01-01: The celebrations are live
+
+**Asked:** "Put it live".
+
+**Changed:** `celebrations` is merged into `main` and live at https://skate-lodge.vercel.app. Nothing in the database or on the server changed.
+
+**Verified:** GitHub's three checks passed on the commit that was merged. The 12 main changed files on the live site are the same, byte for byte, as the ones tested. All seven celebrations were opened on the live site in Chrome at a phone's size, signed out, with made-up numbers: the skater shows, nothing spills, no errors.
+
+**Not verified:** a real iPhone, and the owner's own account with its own numbers.
