@@ -184,6 +184,7 @@ begin
   select x into i from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'key' = 'ice:live:' || current_setting('t.move');
   if i is null then raise exception 'TEST FAILED: the picker got no alert: %', public.my_inbox(); end if;
   if i ->> 'detail' !~ 'Confirmed by 2 skaters' or i ->> 'detail' !~ 'was' then raise exception 'TEST FAILED: the alert said %', i; end if;
+  if i #>> '{ice,how}' <> 'moved' or i #> '{ice,was}' = 'null' or i #> '{ice,now}' = 'null' or i #> '{ice,was}' = i #> '{ice,now}' or i #>> '{ice,by}' <> 'Confirmed by 2 skaters' then raise exception 'TEST FAILED: the alert''s bar: %', i; end if;
   if i::text ~ '(ana_axel|bo_bracket)' then raise exception 'TEST FAILED: a name in the alert'; end if;
 end;
 $$;
@@ -232,7 +233,7 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000905');
 do $$
 begin
-  if not exists (select 1 from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'key' = 'ice:undone:' || current_setting('t.move')) then
+  if not exists (select 1 from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'key' = 'ice:undone:' || current_setting('t.move') and x #>> '{ice,how}' = 'moved' and x #>> '{ice,by}' = 'A change was undone') then
     raise exception 'TEST FAILED: the picker wasn''t told it was undone';
   end if;
 end;
@@ -285,7 +286,8 @@ $$;
 select pg_temp.act_as('00000000-0000-0000-0000-000000000905');
 do $$
 begin
-  if not exists (select 1 from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'title' like 'Canceled:%' and x ->> 'detail' like '%Changed by a coach%') then
+  if not exists (select 1 from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'title' like 'Canceled:%' and x ->> 'detail' like '%Changed by a coach%'
+      and x #>> '{ice,how}' = 'canceled' and x #> '{ice,now}' = 'null' and x #> '{ice,was}' <> 'null') then
     raise exception 'TEST FAILED: the cancel alert: %', public.my_inbox();
   end if;
   if (public.undo_change(current_setting('t.cancel')::bigint) ->> 'ok')::boolean then raise exception 'TEST FAILED: a skater undid a change'; end if;

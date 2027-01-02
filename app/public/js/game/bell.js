@@ -7,6 +7,8 @@ import { myInbox, markInboxRead, signedInAs } from "../account/auto.js";
 import { cachedInbox, rememberInbox } from "./inboxcache.js";
 import { storedSession } from "../frame/cloud.js";
 import { goesTo } from "./goes.js";
+import { kindName } from "../ice.js";
+import { barParts, isOffBar } from "../ice/bar.js";
 
 const SEEN = "skatelodge.bell.v1";
 /* The count is kept for 2 minutes in this tab, for the account signed in now only (inboxcache.js). Opening the inbox
@@ -153,20 +155,33 @@ function open(show, opener) {
   const draw = () => {
     list.replaceChildren(...(box.items.length ? box.items.map((it) => {
       const li = el("li", it.new ? "is-new" : "");
-      const ic = it.kind === "ice" && /^(Cancell?ed|Off the calendar)/.test(it.title) ? ICONS.cancel : ICONS[it.kind] || ICONS.badge;
+      const bar = it.kind === "ice" ? barParts(it.ice) : null;
+      const ic = it.kind === "ice" && (bar ? isOffBar(it.ice) : /^(Cancell?ed|Off the calendar)/.test(it.title)) ? ICONS.cancel : ICONS[it.kind] || ICONS.badge;
       const art = el("span", "bell-ic");
       art.style.setProperty("--bg", ic.bg);
       art.append(svg(ic.paths, { fill: ic.stroke ? "none" : ic.fill, stroke: ic.stroke || null, width: ic.width }));
       const words = el("span", "bell-words");
-      const t = el("b", null, it.title);
+      const t = el("b", null, bar ? kindName(it.ice.kind) : it.title);
       if (it.new) t.append(el("span", "sr-only", " (new)"));
-      words.append(t, el("span", null, `${it.detail} · ${when(it.day)}`));
+      words.append(t, el("span", null, bar ? [it.ice.rink, it.ice.by].filter(Boolean).join(" · ") : `${it.detail} · ${when(it.day)}`));
       const to = goesTo(it), row = el(to ? "a" : "div", "bell-row");
       row.append(art, words);
       if (to) {
         row.href = to;
         row.append(svg(["M9 5l7 7-7 7"], { size: 18, stroke: "currentColor" }));
         row.addEventListener("click", leave);
+      }
+      /* Ice that changed: the old time and the new in one bar, across the whole line. */
+      if (bar) {
+        const whole = el("span", "mvd");
+        for (const p of bar) {
+          const part = el("span", p.cls), big = el("b");
+          big.append(...p.big.flatMap((x) => [el("i", null, x), " "]));
+          part.append(el("small", null, p.small), " ", big);
+          whole.append(part, " ");
+        }
+        row.classList.add("has-bar");
+        row.append(whole);
       }
       li.append(row);
       return li;

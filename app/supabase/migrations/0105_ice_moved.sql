@@ -318,6 +318,39 @@ select pg_temp.swap('inbox_items', $w$    -- Your own change went live: how many
       from public.ice_moves m join public.rinks k on k.id = m.rink_id where m.user_id = p_uid and m.told_at is not null
     -- Your own change went live: how many it reached, and the token.$w$);
 
+-- The bell's ice lines as one bar, the old time beside the new (the owner, 2027-01-01: "Build side by side"): the times on their own, for those above and for
+-- the sessions skaters keep. The words stay with each line, for the pages before this one.
+create or replace function public.ice_bars(p_uid uuid)
+returns table (key text, ice jsonb) language sql stable security definer set search_path = '' as $$
+  with t (key, kind, rink, how, was_day, was_from, was_to, now_day, now_from, now_to, said) as (
+    select 'icecal:' || m.id || ':' || extract(epoch from m.told_at)::bigint, m.kind, m.rink_id, case m.told when 'gone' then 'gone' when 'on' then 'back' else 'moved' end,
+      case when m.told <> 'on' then m.day end, m.start_time, m.end_time, case when m.told <> 'gone' then m.day end,
+      case when m.told = 'on' then m.start_time when m.told <> 'gone' then time '00:00' + split_part(m.told, '-', 1)::integer * interval '1 minute' end,
+      case when m.told = 'on' then m.end_time when m.told <> 'gone' then time '00:00' + split_part(m.told, '-', 2)::integer * interval '1 minute' end, null::text
+      from public.ice_moves m where m.user_id = p_uid and m.told_at is not null
+    union all select 'ice:' || a.what || ':' || c.id, c.kind, c.rink_id, h.how,
+      case when h.how in ('canceled', 'removed') or (a.what = 'undone' and c.action = 'move') then c.day when h.how = 'moved' then b.day end,
+      case when h.how = 'moved' and a.what = 'live' then b.s else c.start_time end, case when h.how = 'moved' and a.what = 'live' then b.e else c.end_time end,
+      case when h.how in ('canceled', 'removed') then null when a.what = 'undone' then b.day else c.day end,
+      case when a.what = 'undone' then b.s else c.start_time end, case when a.what = 'undone' then b.e else c.end_time end,
+      case when a.what = 'undone' then 'A change was undone' when c.how = 'skaters' then 'Confirmed by 2 skaters' when c.how = 'coach' then 'Confirmed by a coach' else 'Changed by a coach' end
+      from public.schedule_alerts a join public.session_changes c on c.id = a.change_id
+      cross join lateral (select (c.before ->> 'day')::date as day, (c.before ->> 'start')::time as s, (c.before ->> 'end')::time as e, coalesce(c.before ->> 'cancelled', 'false') = 'true' as off) b
+      cross join lateral (select case when a.what = 'undone' and c.action = 'add' then 'removed' when a.what = 'undone' and b.off then 'canceled' when a.what = 'undone' and c.action = 'cancel' then 'back'
+        when a.what = 'undone' then 'moved'
+        when c.action = 'cancel' then 'canceled' when c.action = 'move' and b.off then 'back' when c.action = 'move' then 'moved' else 'new' end as how) h
+      -- Only the kind, price or note changed: the words say it, since both halves would be the same.
+      where a.user_id = p_uid and not (h.how = 'moved' and (b.day, b.s, b.e) is not distinct from (c.day, c.start_time, c.end_time))
+  )
+  select t.key, jsonb_build_object('kind', t.kind, 'rink', k.name, 'how', t.how, 'by', t.said,
+      'was', case when t.was_day is not null then jsonb_build_object('day', t.was_day, 'start', to_char(t.was_from, 'HH24:MI'), 'end', to_char(t.was_to, 'HH24:MI')) end,
+      'now', case when t.now_day is not null then jsonb_build_object('day', t.now_day, 'start', to_char(t.now_from, 'HH24:MI'), 'end', to_char(t.now_to, 'HH24:MI')) end)
+    from t join public.rinks k on k.id = t.rink;
+$$;
+revoke all on function public.ice_bars(uuid) from public, anon, authenticated, service_role;
+select pg_temp.swap('my_inbox', $w$'day', it.day, 'new', it.fresh) order by it.day desc, it.key) from it)$w$, $w$'day', it.day, 'new', it.fresh)
+        || case when b.ice is null then '{}'::jsonb else jsonb_build_object('ice', b.ice) end order by it.day desc, it.key) from it left join public.ice_bars(uid) b on b.key = it.key)$w$);
+
 do $do$
 begin
   if exists (select 1 from pg_catalog.pg_available_extensions where name = 'pg_cron') and exists (select 1 from pg_catalog.pg_available_extensions where name = 'pg_net') then

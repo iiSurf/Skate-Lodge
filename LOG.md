@@ -9783,3 +9783,15 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Asked:** of the two bars, "looking better, lets try another design just to see if we can perfect the look".
 
 **Drawn:** `design/ice-moved-side-by-side.jpg` (one bar, the old time on the left pointing into the new one on the right) and `design/ice-moved-big-time.jpg` (the new time big, with the old one in a slimmer bar joined under it). Made up rinks and times. Looked at on a 440 and a 320 wide phone, in the usual look and the night one: words at least 5 to 1 against their bar. The longest times ("11:30 AM to 12:30 PM") take two lines side by side on any phone, and only on the smallest with the big time. **Not built:** no page has changed.
+
+## 2027-01-01: Moved ice as one bar, old beside new, built on `ice-moved` (not live)
+
+**Asked:** "Build side by side" (`design/ice-moved-side-by-side.jpg`).
+
+**Changed:** `js/ice/bar.js` makes the bar; the bell, the Ice page's list and the card a session opens use it. The bell's line is the kind of ice and the rink, then the bar. The database sends the old and new times on their own (`ice_bars`, closed to everyone, read only through `my_inbox` for the skater's own lines), so the page never picks times out of a sentence. Sessions that skaters keep use the same bar, so one kind of alert has one look; those still say who confirmed it. Ice that's back, or new, is one blue part. If only the kind, price or note changed, the words are used as before. The Inbox's list is a little taller on tall phones. `0105` changed, so it has to be the version from this commit that's run; `ready.sql` still has 130 rows.
+
+**What could a stranger do with this?** Nothing new: the same facts as before, to the same skater, and the bell still writes text only, never markup.
+
+**Verified:** app tests 1,917, none failing; database tests 85 of 85 in order and 23 of 24 on their own copies (`sweep_18_anon_invite.sql` fails on purpose). In Chrome on a made up site at 440, 320 and 1440 wide, in the usual look and the night one: three alerts from the calendar's save to the bell and the Ice page, every time inside its part, a tap on a bar opens the session, no errors.
+
+**Not verified:** on the testing project or the real one; a real lock screen alert; a real rink's calendar changing; the other looks' bars by eye.

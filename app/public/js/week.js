@@ -20,7 +20,8 @@ import { weekGrid, placeGrid } from "./ice/weekview.js";
 import { storedSession } from "./frame/cloud.js";
 import { stamp } from "./account/stamps.js";
 import { followIce } from "./ice/follow.js";
-import { movedIce, goneWords } from "./ice/moved.js";
+import { movedIce } from "./ice/moved.js";
+import { iceBar } from "./ice/bar.js";
 import { NOTES, noteName, sharedKey, isSharedKey, keptPicks, fromShared, changeLine, waitingWords, dayChoices, TIMES, problemWith, countWords, slotWords, emptyWords, otherRinks } from "./shared.js";
 import { ringPush } from "./push.js";
 import { onlyFor } from "./friends/same.js";
@@ -416,9 +417,8 @@ function sessionCard(s, ctx) {
   return html`<article class="sess ${pick ? "is-pick" : ""} ${over ? "is-over" : ""} ${s.offCalendar ? "is-cancelled" : ""}" data-rk="${rink.color || ""}">
     <div class="info">
       <span class="time">${s.offCalendar ? html`<s>${fmtRange(s.start, s.end)}</s>` : html`${fmtRange(s.start, s.end)}${soonTag(s, ctx)}`}</span>
-      <span class="kind">${s.offCalendar ? `Off the calendar: ${kindName(s.kind).toLowerCase()}` : kindName(s.kind)}</span>
+      <span class="kind">${kindName(s.kind)}</span>
       <span class="rink"><i class="dot" data-rk="${rink.color || ""}"></i>${rink.name}</span>
-      ${s.offCalendar ? html`<span class="from">${goneWords(s)}</span>` : ctx.was?.get(key) ? html`<span class="from">${ctx.was.get(key)}</span>` : ""}
       ${showTitle ? html`<span class="title">${times === "differs" ? `The rink's calendar also says ${s.title.trim()}. Check its page.` : s.title}</span>` : ""}
       ${slotWords(s.parts) ? html`<span class="slots">${slotWords(s.parts)}</span>` : ""}
       <span class="from ${stale ? "is-stale" : ""}">From ${rink.schedule_page ? html`<a href="${rink.schedule_page}" target="_blank" rel="noopener noreferrer">${src ? src.label : "the rink's calendar"}</a>` : src ? src.label : "the rink's calendar"}${check.lastOk ? html`, checked ${ago(check.lastOk)}` : ""}${stale ? ". It may be out of date." : ""}</span>
@@ -427,6 +427,7 @@ function sessionCard(s, ctx) {
       ${s.offCalendar ? "" : reportBlock(reportFor(ctx.reports, s.rinkId, s.date, s.start))}
     </div>
     <button class="star" type="button" data-act="pick" data-key="${key}" aria-pressed="${pick}" aria-label="${pick ? "Remove from My picks" : "Add to My picks"}: ${what}">${STAR}</button>
+    ${s.change || ctx.was?.get(key) ? html`<div class="sess-bar">${iceBar(s.change || ctx.was.get(key))}</div>` : ""}
     ${clash ? html`<p class="clash">Overlaps another pick: ${kindName(clash.kind)} at ${(ctx.rinkOf.get(clash.rinkId) || { name: "another rink" }).name}, ${fmtRange(clash.start, clash.end)}</p>` : ""}
     <div class="acts">
       ${s.offCalendar ? "" : html`<button class="btn btn--plain btn--small" type="button" data-act="ics" data-key="${key}" aria-label="Add to calendar: ${what}">Add to calendar</button>`}
@@ -775,8 +776,8 @@ function renderPhone(d, today, nowMin) {
   const next = mine && !started ? nextPicked(all, isPick, today, nowMin, state.chosen) : null, showNext = next && (state.day === today || next.date === state.day);
   const row = (s) => {
     const key = s.pending ? `wait:${s.id}` : keyOf(s), w = s.pending ? s : waitingOf.get(s.shared), clash = clashes.get(key), count = s.shared && state.ice?.counts ? countWords(state.ice.counts[s.shared], isPick(key)) : "";
-    const ask = s.pending || (w && w.may && !w.mine && state.ice?.on && !state.unsure.has(w.id)) ? "Is this right?" : s.waiting ? ICON_WAIT : clash ? `Overlaps your ${fmtTime(clash.start).toLowerCase()}` : moved.was.get(key) || "";
-    return line(s, { key, pick: !s.pending && isPick(key), rink: (rinkOf.get(s.rinkId) || { name: "A rink" }).name, over: over(s), ask, note: count });
+    const ask = s.pending || (w && w.may && !w.mine && state.ice?.on && !state.unsure.has(w.id)) ? "Is this right?" : s.waiting ? ICON_WAIT : clash ? `Overlaps your ${fmtTime(clash.start).toLowerCase()}` : "";
+    return line(s, { key, pick: !s.pending && isPick(key), rink: (rinkOf.get(s.rinkId) || { name: "A rink" }).name, over: over(s), ask, note: count, change: s.change || moved.was.get(key) });
   };
   const later = strip.find((x) => x.date > state.day && x.count), kindsHere = KINDS.filter((k) => all.some((s) => s.kind === k.id)), rinksHere = d.rinks.filter((r) => all.some((s) => s.rinkId === r.id));
   const active = state.kinds.size + state.rinks.size + (state.picksOnly ? 1 : 0), count = list.filter((s) => !s.cancelled).length, says = cutOff(state.day) && !count ? "Not loaded" : `${count} ${count === 1 ? "session" : "sessions"}`;

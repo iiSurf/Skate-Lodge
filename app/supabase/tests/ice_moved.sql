@@ -51,6 +51,11 @@ select pg_temp.cal('move-a', '06:15-07:15 freestyle', '18:00-19:30 public');
 select pg_temp.want(pg_temp.bell(1) like 'Your freestyle changed / Made Up Rink · now % (was %) · From the rink''s calendar' and pg_temp.bell(1) not like '%;%', 'the second look at the same calendar tells them: ' || coalesce(pg_temp.bell(1), 'nothing'));
 select pg_temp.want(pg_temp.bell(2) is null, 'and nobody else');
 
+create function pg_temp.bar(i integer) returns text language sql as $$ select string_agg(concat_ws(' ', x.ice ->> 'how', x.ice ->> 'kind', x.ice ->> 'rink', x.ice #>> '{was,start}', x.ice #>> '{was,end}', '>', x.ice #>> '{now,start}', x.ice #>> '{now,end}'), '; ') from public.ice_bars(pg_temp.u(i)) x
+  where x.key in (select key from public.inbox_items(pg_temp.u(i))) $$;
+select pg_temp.want(pg_temp.bar(1) = 'moved freestyle Made Up Rink 06:00 07:00 > 06:15 07:15', 'the bar has the old time and the new: ' || coalesce(pg_temp.bar(1), 'nothing'));
+select pg_temp.want(pg_temp.bar(2) is null, 'and nobody else''s');
+
 -- ---------- put back, moved again, gone ----------
 update public.ice_moves set told_at = told_at - interval '1 hour';
 create temp table firstkey as select key from public.inbox_items(pg_temp.u(1)) where key like 'icecal:%';
@@ -60,10 +65,12 @@ select pg_temp.want((select count(*) = 1 and bool_and(saw = 'gone') from public.
 select pg_temp.wait();
 select pg_temp.cal('move-a', '18:00-19:30 public');
 select pg_temp.want(pg_temp.bell(1) like 'Off the calendar: freestyle / Made Up Rink · %', 'gone is said as off the calendar, never as canceled: ' || coalesce(pg_temp.bell(1), 'nothing'));
+select pg_temp.want(pg_temp.bar(1) = 'gone freestyle Made Up Rink 06:00 07:00 >', 'gone: only what it was: ' || coalesce(pg_temp.bar(1), 'nothing'));
 select pg_temp.want(not exists (select 1 from public.inbox_items(pg_temp.u(1)) i join firstkey f using (key)), 'and is new in the bell, though the first one was read');
 select pg_temp.cal('move-a', '06:00-07:15 freestyle', '18:00-19:30 public'), pg_temp.wait();
 select pg_temp.cal('move-a', '06:00-07:15 freestyle', '18:00-19:30 public');
 select pg_temp.want(pg_temp.bell(1) like 'Back on the calendar: freestyle / %', 'back again is said too');
+select pg_temp.want(pg_temp.bar(1) = 'back freestyle Made Up Rink > 06:00 07:00', 'back: only what it is: ' || coalesce(pg_temp.bar(1), 'nothing'));
 select pg_temp.clear();
 
 -- ---------- no false alarms ----------
@@ -140,7 +147,9 @@ do $$
 declare q text;
 begin
   if (select jsonb_array_length(public.my_ice_moves())) <> 1 or public.my_ice_moves() -> 0 ->> 'start' <> '06:00' or public.my_ice_moves() -> 0 -> 'now' <> 'null' then raise exception 'TEST FAILED: my own: %', public.my_ice_moves(); end if;
-  foreach q in array array['select * from public.ice_moves', 'delete from public.ice_moves', $q$insert into public.ice_moves (user_id, rink_id, day, start_time, end_time, kind, was, source_id) values (auth.uid(), 'moverink', '2027-01-04', '06:00', '07:00', 'adult', '{}', 'move-a')$q$,
+  if (select count(*) from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'key' like 'icecal:%' and x -> 'ice' ->> 'how' = 'gone') <> 1
+    or exists (select 1 from jsonb_array_elements(public.my_inbox() -> 'items') x where x ->> 'kind' <> 'ice' and x ? 'ice') then raise exception 'TEST FAILED: the inbox''s bars: %', public.my_inbox(); end if;
+  foreach q in array array['select * from public.ice_moves', 'select * from public.ice_bars(auth.uid())', 'delete from public.ice_moves', $q$insert into public.ice_moves (user_id, rink_id, day, start_time, end_time, kind, was, source_id) values (auth.uid(), 'moverink', '2027-01-04', '06:00', '07:00', 'adult', '{}', 'move-a')$q$,
     $q$select * from public.ice_stars('moverink')$q$, $q$select public.ice_watch('moverink', 'move-a', '{}')$q$, 'select public.ice_second_look()', 'select public.ring_ice()', $q$select public.replace_source_sessions('move-a', '2027-01-01', '[]')$q$, $q$select public.forget_source('move-a')$q$] loop
     begin
       execute q;
