@@ -98,6 +98,7 @@ test("letting someone in: Report or block is on the screen, and after a block it
 
 test("the channel's sheet, Asked to join, and practice have it too, never for yourself", () => {
   assert.match(read("messages/channel.js"), /if \(!p\.me\) l\.append\(personDots\(p\.username, /);
+  assert.match(read("messages/channel.js"), /r\.runs && p\.role !== "admin" \? "[^"]*Blocking also takes them out of the invite only channels you look after\." : null/, "said only where it happens (0106)");
   assert.match(read("club.js"), /return withDots\(a, personDots\(p\.username, name \|\| p\.username, \(\) => \[\[\], \{ onDone: \(\) => open\(current\) \}\]\)\);/);
   const js = read("team/practice/board.js");
   assert.equal([...js.matchAll(/moreFor\(t, |reportOrBlock\(t, /g)].length, 3, "a skater, a closer look, and time off");
