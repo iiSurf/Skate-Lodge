@@ -790,6 +790,12 @@ select what, coalesce(ok, false) as ok from (values
     and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'inbox_items' and p.prosrc like '%icecal:%'
       and not has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')$q$) = 1),
   (132, 'Scheduled: the second look at a calendar that changed (0105)',
-    pg_temp.n($q$select count(*) from cron.job where jobname = 'ice-second-look' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1)
+    pg_temp.n($q$select count(*) from cron.job where jobname = 'ice-second-look' and active and exists (select 1 from pg_catalog.pg_extension where extname = 'pg_net')$q$) = 1),
+  (133, 'Blocking someone takes them out of the invite only channels you look after (0106)',
+    pg_temp.n($q$select count(*) from pg_catalog.pg_trigger t where t.tgname = 'on_block_channels' and t.tgenabled = 'O'$q$) = 1
+    and pg_temp.n($q$select count(*) from pg_catalog.pg_proc p where p.pronamespace = 'public'::regnamespace and not has_function_privilege('anon', p.oid, 'execute')
+      and ((p.proname = 'part_in_channels' and p.prosrc like '%public.runs_channel(p_by, c.id)%' and p.prosrc like '%''admin''%' and not has_function_privilege('authenticated', p.oid, 'execute'))
+        or (p.proname = 'on_block_channels' and p.prosrc like '%public.part_in_channels(%' and not has_function_privilege('authenticated', p.oid, 'execute'))
+        or (p.proname = 'leave_channel' and p.prosrc not like '%is_blocked_between%' and has_function_privilege('authenticated', p.oid, 'execute')))$q$) = 3)
 ) as t(n, what, ok)
 order by n;

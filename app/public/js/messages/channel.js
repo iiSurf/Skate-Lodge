@@ -114,8 +114,8 @@ export async function peopleSheet(chat, opener, { changed, left, note }) {
       who.append(under);
       l.append(clubHead(p, held), who);
       if (r.runs && !p.me && p.role !== "admin") l.append(button("Remove", "btn btn--plain btn--small", () => sure(`Remove ${inFull(held, p.username)}?`, "They can't read this channel any more, or see that it's here.", "Remove", () => gameCall("leave_channel", { p_chat: chat.id, p_username: p.username }), () => (changed(), main())), `Remove ${p.username}`));
-      /* After a block the database neither names them here nor lets them be removed (leave_channel, 0056), so that is said before. */
-      const first = r.runs && p.role !== "admin" ? "They aren't told. To stop them reading this channel, remove them first. Once they're blocked, you can't." : null;
+      /* A block takes them out of it too, where the reader looks after it (0106), never the president. */
+      const first = r.runs && p.role !== "admin" ? "They aren't told who did it. Blocking also takes them out of the invite only channels you look after." : null;
       if (!p.me) l.append(personDots(p.username, inFull(held, p.username), () => [photoActs({ club: chat.club_id, who: p.username, held, president }), { note: first, onDone: () => {
         changed();
         if (s.open()) main();

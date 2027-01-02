@@ -9851,3 +9851,25 @@ The owner said yes to pushing `dock-icon-steps` and to making it live. GitHub's 
 **Verified:** app tests 1,924, none failing, five of them new. In Chrome on a made up club, at 320, 393 and 1440 wide, in the usual look and night ice: every button at least 44 by 44, none beside yourself, nothing spilling, no errors. A block was carried through from the channel's sheet, who came, and letting someone in.
 
 **Not verified:** on the testing project, the real one or a phone. "In this channel" was opened by itself, since the made up site can't open a chat. A report sent from the new buttons (the same sheet as everywhere else).
+
+## 2027-01-01: Block and Report on the club lists is live; a block also takes someone out of the channel (`0106`, on `block-leaves-channel`, not live)
+
+**Asked:** the owner said yes to putting the buttons live, "and also the full fix" for the invite only channel.
+
+**Live:** `safety-lists` passed GitHub's three checks and was merged into `main`. On the live site, signed out, the seven files looked at are the ones in this repository, and Club, Messages, Ice and Practice open at phone and computer width with no errors and nothing spilling. Not looked at signed in.
+
+**Planned and built:** blocking someone, or a report with "Block them too", takes them out of every invite only channel the blocker is in and looks after (`0106_block_leaves_channels.sql`). Never the club's president, as with Remove. Nobody leaves a channel the blocker doesn't look after, or an open one. Lifting the block brings nobody back: they're invited again. Remove also works across a block now. Running the script takes out, once, anyone blocked before today. The menu in the channel's sheet says what a block does there, in place of "remove them first".
+
+**What could a stranger do with this?** Nothing. Someone who looks after a channel gets nothing they couldn't do with Remove. The person notices the channel is gone, as with Remove, and isn't told of a block. The function that does it can't be called by anyone. Memberships are held first and then the channels, in the order every other change uses, so an invite sent at the same moment can't slip past a block.
+
+**Left for the owner:** the other way round. Someone in a channel who blocks the person looking after it stays in it and isn't shown to them, so they can't be removed from the page. Showing them would hint that there's a block. It's under Suggested.
+
+**Verified:** database tests 86 of 86 in order, with a new one (`block_channels.sql`), and 23 of 24 on their own copies (`sweep_18_anon_invite.sql` fails on purpose); every row of `ready.sql` true on a fresh database but the timers, which only a real project has; app tests 1,924, none failing. In Chrome on a made up club, a block from the channel's sheet took that person out of both channels, and the others stayed.
+
+**Not verified:** on the testing project or the real one: the owner runs `0106` and `ready.sql` there first. Two people at the very same moment was reasoned through, not tried.
+
+## 2027-01-01: `0106` is on the testing project
+
+**Done:** the owner ran `0106` and `ready.sql` there: every row true but row 3 (sign ups are open there, as usual).
+
+**Verified:** asked signed out, the new function is there and refuses (401), as do blocking, leaving a channel and reading who is in one. **Not verified:** a block between two signed in accounts on the testing project; it was tried only on a made up club on this computer. The real project.
